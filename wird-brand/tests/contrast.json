@@ -1,0 +1,86 @@
+[
+  {
+    "fg": "ink",
+    "bg": "ivory",
+    "ratio": 14.25,
+    "use": "نص أساسي",
+    "verdict": "AAA"
+  },
+  {
+    "fg": "ink",
+    "bg": "paper",
+    "ratio": 15.54,
+    "use": "نص أساسي على البطاقات",
+    "verdict": "AAA"
+  },
+  {
+    "fg": "muted",
+    "bg": "paper",
+    "ratio": 6.0,
+    "use": "نص ثانوي",
+    "verdict": "AA"
+  },
+  {
+    "fg": "emerald",
+    "bg": "ivory",
+    "ratio": 6.21,
+    "use": "روابط و«القرآن الكريم»",
+    "verdict": "AA"
+  },
+  {
+    "fg": "ivory",
+    "bg": "mushaf-green",
+    "ratio": 10.78,
+    "use": "نص على الأخضر",
+    "verdict": "AAA"
+  },
+  {
+    "fg": "sage",
+    "bg": "mushaf-green",
+    "ratio": 6.04,
+    "use": "نص ثانوي على الأخضر",
+    "verdict": "AA"
+  },
+  {
+    "fg": "matte-gold",
+    "bg": "mushaf-green",
+    "ratio": 4.25,
+    "use": "زخرفة/عناصر رسومية على الأخضر",
+    "verdict": "AA كبير / رسومي"
+  },
+  {
+    "fg": "ink-gold",
+    "bg": "ivory",
+    "ratio": 4.2,
+    "use": "الكسرة والصفحات على الفاتح (عنصر رسومي)",
+    "verdict": "AA كبير / رسومي"
+  },
+  {
+    "fg": "matte-gold",
+    "bg": "ivory",
+    "ratio": 2.54,
+    "use": "ممنوع على الفاتح",
+    "verdict": "غير صالح للنص"
+  },
+  {
+    "fg": "ivory-dim",
+    "bg": "night",
+    "ratio": 12.9,
+    "use": "نص أساسي — الوضع الليلي",
+    "verdict": "AAA"
+  },
+  {
+    "fg": "emerald-light",
+    "bg": "night",
+    "ratio": 6.66,
+    "use": "روابط — الوضع الليلي",
+    "verdict": "AA"
+  },
+  {
+    "fg": "gold-light",
+    "bg": "night",
+    "ratio": 7.69,
+    "use": "زخرفة — الوضع الليلي",
+    "verdict": "AAA"
+  }
+]
