@@ -1,0 +1,63 @@
+{
+  "order": "fixed — never cycle; a 9th category folds into «أخرى»",
+  "validated": "dataviz validate_palette.js: light on #F7F5F0, dark on #161B26 — all checks pass; worst adjacent CVD ΔE 11.8 / 10.1",
+  "relief": "slots 2,3,4,5 are < 3:1 on the light surface → always show direct labels or the legend + list",
+  "categories": [
+    {
+      "slot": 1,
+      "key": "housing",
+      "name_ar": "سكن",
+      "light": "#257DE0",
+      "dark": "#338CED"
+    },
+    {
+      "slot": 2,
+      "key": "food",
+      "name_ar": "طعام وبقالة",
+      "light": "#F47230",
+      "dark": "#E76624"
+    },
+    {
+      "slot": 3,
+      "key": "transport",
+      "name_ar": "مواصلات",
+      "light": "#00B894",
+      "dark": "#00A888"
+    },
+    {
+      "slot": 4,
+      "key": "bills",
+      "name_ar": "فواتير",
+      "light": "#F2A600",
+      "dark": "#D28E05"
+    },
+    {
+      "slot": 5,
+      "key": "shopping",
+      "name_ar": "تسوق",
+      "light": "#EE7FAC",
+      "dark": "#E24D8B"
+    },
+    {
+      "slot": 6,
+      "key": "health",
+      "name_ar": "صحة",
+      "light": "#008A17",
+      "dark": "#0AAC23"
+    },
+    {
+      "slot": 7,
+      "key": "entertainment",
+      "name_ar": "ترفيه",
+      "light": "#6A4CE2",
+      "dark": "#9887EF"
+    },
+    {
+      "slot": 8,
+      "key": "other",
+      "name_ar": "أخرى",
+      "light": "#EC4647",
+      "dark": "#EB6263"
+    }
+  ]
+}

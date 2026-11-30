@@ -1,0 +1,107 @@
+{
+  "families": {
+    "arabic": {
+      "name": "Noto Kufi Arabic",
+      "license": "SIL OFL 1.1",
+      "source": "github.com/google/fonts/ofl/notokufiarabic",
+      "why": "الخط الوحيد المفحوص الذي يجعل الأرقام العربية 0123 والهندية ٠١٢٣ مجدولة افتراضياً"
+    },
+    "latin": {
+      "name": "Inter",
+      "license": "SIL OFL 1.1",
+      "source": "github.com/google/fonts/ofl/inter",
+      "why": "أرقام مجدولة عبر tnum، ومتوازن مع الكوفي في الارتفاع والوزن"
+    },
+    "wordmark-arabic": {
+      "name": "Readex Pro (معدّل، محوّل إلى مسارات)",
+      "license": "SIL OFL 1.1"
+    },
+    "wordmark-latin": {
+      "name": "Inter (محوّل إلى مسارات)",
+      "license": "SIL OFL 1.1"
+    }
+  },
+  "stack": "'Noto Kufi Arabic', 'Inter', system-ui, sans-serif",
+  "numeric": {
+    "font-feature-settings": "'tnum' 1, 'lnum' 1",
+    "default-digits": "latn (0123)",
+    "option": "arab (٠١٢٣)"
+  },
+  "scale": [
+    {
+      "name": "display-amount",
+      "size": 40,
+      "line": 48,
+      "weight": 700,
+      "use": "الرصيد في الشاشة الرئيسية"
+    },
+    {
+      "name": "title-1",
+      "size": 28,
+      "line": 40,
+      "weight": 700,
+      "use": "عناوين الشاشات"
+    },
+    {
+      "name": "title-2",
+      "size": 22,
+      "line": 32,
+      "weight": 700,
+      "use": "عناوين الأقسام"
+    },
+    {
+      "name": "headline",
+      "size": 17,
+      "line": 28,
+      "weight": 600,
+      "use": "عناوين البطاقات، أسماء العمليات"
+    },
+    {
+      "name": "body",
+      "size": 15,
+      "line": 26,
+      "weight": 400,
+      "use": "النص الأساسي (العربي يحتاج سطراً أطول)"
+    },
+    {
+      "name": "amount-list",
+      "size": 15,
+      "line": 22,
+      "weight": 600,
+      "use": "المبالغ في القوائم (tnum)"
+    },
+    {
+      "name": "caption",
+      "size": 13,
+      "line": 20,
+      "weight": 500,
+      "use": "التواريخ والتلميحات"
+    },
+    {
+      "name": "micro",
+      "size": 11,
+      "line": 16,
+      "weight": 600,
+      "use": "شارات صغيرة — لا تستخدم للنص الطويل"
+    }
+  ],
+  "space": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    56
+  ],
+  "radius": {
+    "sm": 8,
+    "md": 14,
+    "lg": 20,
+    "xl": 28,
+    "tile": "25%"
+  }
+}

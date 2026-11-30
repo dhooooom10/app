@@ -178,9 +178,16 @@ def mark_H(w=150, lx=470, rx=700, cy=380, r=120, bcx=318, br=185, tip=40):
     return {"main": union(stroked(ring, w), stroked(bowl, w, cap=ROUND)), "accent": pathops.Path()}
 
 
-def mark_I(s=470, off=120, r=120):
-    """Two glass tiles — what comes in and what goes out — overlapping. The overlap is the part
-    you control."""
-    a = _rrect(500 - s / 2 - off, 500 - s / 2 - off, s, s, r)
-    b = _rrect(500 - s / 2 + off, 500 - s / 2 + off, s, s, r)
+def mark_I(sa=500, sb=380, ov=210, r=None):
+    """Two glass tiles. The larger (top-right, read first in RTL) is what comes in; the smaller
+    (bottom-left) is what goes out — spending sits inside income's reach, never bigger than it.
+    The overlap is the part you control."""
+    ra = sa * 0.25 if r is None else r
+    rb = sb * 0.25 if r is None else r
+    # place A top-right, B bottom-left, overlapping by `ov` on both axes; centre the pair in 1000
+    W = sa + sb - ov
+    x0 = (1000 - W) / 2
+    y0 = (1000 - W) / 2
+    a = _rrect(x0 + W - sa, y0, sa, sa, ra)
+    b = _rrect(x0, y0 + W - sb, sb, sb, rb)
     return {"a": a, "b": b, "ov": inter(a, b)}
