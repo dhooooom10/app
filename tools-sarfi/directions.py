@@ -14,7 +14,7 @@ from marks import MARKS  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "sarfi-brand"))
 OUT = os.path.join(ROOT, "explorations")
-FONTS = os.path.join(ROOT, "tokens", "fonts")
+FONTS = os.path.join(HERE, "fonts-explore")  # exploration fonts (finals are symlinked here)
 os.makedirs(OUT, exist_ok=True)
 
 DIRS = {

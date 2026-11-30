@@ -14,7 +14,7 @@ from marks import mark_H, mark_I  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "sarfi-brand"))
 OUT = os.path.join(ROOT, "explorations")
-FONTS = os.path.join(ROOT, "tokens", "fonts")
+FONTS = os.path.join(HERE, "fonts-explore")  # exploration fonts (finals are symlinked here)
 
 # Official Saudi riyal sign (SAMA, 2025) — used as the SVG fallback for U+20C1.
 RIYAL = ('<svg viewBox="0 0 1124.14 1256.39" class="sar" aria-label="ريال سعودي"><path fill="currentColor" d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z"/>'

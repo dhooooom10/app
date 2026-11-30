@@ -48,3 +48,8 @@
 ## ٦. المهارات
 - **حُمّلت واتُّبعت:** `brandkit`، وطُبّقت روحه في لوحات العرض.
 - **متاحة في الحساب وستُحمَّل في مراحلها:** `brand`، `design-system`، `typeset`، `rtl-arabic-ui`، `high-end-visual-design`، `design-taste-frontend`، `stitch-design-taste`، `minimalist-ui`، `colorize`، `dataviz`، `critique`، `polish`، `adapt`، `imagegen-frontend-mobile`، `banner-design`، `pdf`، `playwright-expert`، `karpathy-guidelines`.
+
+## ٧. القرار (بعد ثلاث جولات)
+- **الاتجاه المعتمد:** ط · الزجاج المتقاطع، بألوان جديدة: ذهب الرمل + فيروز البحر الأحمر على حبر الليل.
+- **التعديلات على المعتمد:** صارت البلاطة الكبرى للدخل (500) والصغرى للصرف (380)، وزاد التداخل إلى 210، ونقطة الفاء في «صرفي» صارت بلاطة ذهبية.
+- **الحزمة الكاملة:** `sarfi-brand/` و`sarfi-brand.zip`.
