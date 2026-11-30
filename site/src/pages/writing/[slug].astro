@@ -102,7 +102,7 @@ const ld = {
   .post-foot { padding-block-end: var(--section-y); }
   html[dir='rtl'] .post-foot .btn-icon svg { transform: scaleX(-1); }
   @media (max-width: 64rem) {
-    .post-body { grid-template-columns: 1fr; }
+    .post-body { grid-template-columns: minmax(0, 1fr); }
     .toc { position: static; order: -1; border: 1px solid var(--line); padding: 1rem 1.25rem; }
     .toc a::before { display: none; }
   }
