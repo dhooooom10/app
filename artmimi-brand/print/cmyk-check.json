@@ -1,0 +1,72 @@
+{
+  "print/business-card-90x50mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 256,
+    "spot_ops": 0
+  },
+  "print/letterhead-A4.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 52,
+    "spot_ops": 0
+  },
+  "print/rollup-banner-850x2000mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 472,
+    "spot_ops": 0
+  },
+  "print/booth-backwall-3000x2400mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 538,
+    "spot_ops": 0
+  },
+  "packaging/gift-box-dieline-554x302mm_box-160x110x60.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 1439,
+    "spot_ops": 2
+  },
+  "packaging/sticker-round-60mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 47,
+    "spot_ops": 1
+  },
+  "packaging/sticker-rect-80x40mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 17,
+    "spot_ops": 1
+  },
+  "packaging/thank-you-card-A6.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 209,
+    "spot_ops": 0
+  },
+  "packaging/packing-tape-48mm_repeat-500mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 76,
+    "spot_ops": 0
+  },
+  "packaging/tote-bag-print-A3.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 28,
+    "spot_ops": 0
+  },
+  "packaging/tshirt-chest-print-90x90mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 17,
+    "spot_ops": 0
+  },
+  "packaging/tshirt-back-print-280x350mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 279,
+    "spot_ops": 0
+  },
+  "packaging/mug-wrap-200x90mm.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 29,
+    "spot_ops": 0
+  },
+  "packaging/notebook-cover-A5.pdf": {
+    "rgb_ops": 0,
+    "cmyk_ops": 269,
+    "spot_ops": 0
+  }
+}

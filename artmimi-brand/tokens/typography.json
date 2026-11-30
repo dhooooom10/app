@@ -1,0 +1,65 @@
+{
+  "ratio": 1.25,
+  "base_px": 16,
+  "families": {
+    "display_latin": {
+      "family": "Inter Tight",
+      "weights": [
+        500,
+        700
+      ],
+      "license": "SIL OFL 1.1"
+    },
+    "text_latin": {
+      "family": "IBM Plex Sans",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "SIL OFL 1.1"
+    },
+    "arabic": {
+      "family": "IBM Plex Sans Arabic",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "license": "SIL OFL 1.1"
+    },
+    "mono": {
+      "family": "IBM Plex Mono",
+      "weights": [
+        400,
+        500
+      ],
+      "license": "SIL OFL 1.1",
+      "use": "numbers, code, data labels"
+    }
+  },
+  "scale_px": {
+    "micro": 12,
+    "caption": 14,
+    "body": 16,
+    "lead": 20,
+    "h4": 25,
+    "h3": 31,
+    "h2": 39,
+    "h1": 49,
+    "display": 61,
+    "hero": 76
+  },
+  "line_height": {
+    "latin_display": 1.1,
+    "latin_text": 1.5,
+    "arabic_display": 1.35,
+    "arabic_text": 1.8
+  },
+  "rules": [
+    "No letter-spacing and no all-caps on Arabic.",
+    "Latin display tracking -1% to -2%; caps labels +6%.",
+    "Arabic sits one step larger than Latin at the same role when set side by side.",
+    "Numbers: Western digits (ar-SA-u-nu-latn) in product UI."
+  ]
+}

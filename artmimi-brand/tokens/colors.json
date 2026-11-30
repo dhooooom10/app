@@ -1,0 +1,319 @@
+{
+  "meta": {
+    "brand": "ARTmimi",
+    "version": "1.0",
+    "note": "Pantone values are approximate; confirm with a physical swatch book before printing."
+  },
+  "colors": {
+    "silicon": {
+      "name_ar": "سيليكون",
+      "name_en": "Silicon",
+      "role": "primary",
+      "hex": "#0E1116",
+      "rgb": [
+        14,
+        17,
+        22
+      ],
+      "cmyk": [
+        75,
+        65,
+        55,
+        85
+      ],
+      "pantone": "Black 6 C"
+    },
+    "gold": {
+      "name_ar": "ذهب الوصلات",
+      "name_en": "Contact Gold",
+      "role": "primary",
+      "hex": "#D9AE4E",
+      "rgb": [
+        217,
+        174,
+        78
+      ],
+      "cmyk": [
+        12,
+        30,
+        78,
+        2
+      ],
+      "pantone": "7563 C ≈"
+    },
+    "gold_deep": {
+      "name_ar": "ذهب عميق",
+      "name_en": "Deep Gold",
+      "role": "secondary",
+      "hex": "#7D601A",
+      "rgb": [
+        125,
+        96,
+        26
+      ],
+      "cmyk": [
+        25,
+        40,
+        100,
+        35
+      ],
+      "pantone": "7560 C ≈"
+    },
+    "graphite": {
+      "name_ar": "جرافيت",
+      "name_en": "Graphite",
+      "role": "secondary",
+      "hex": "#262B33",
+      "rgb": [
+        38,
+        43,
+        51
+      ],
+      "cmyk": [
+        70,
+        58,
+        45,
+        65
+      ],
+      "pantone": "433 C ≈"
+    },
+    "signal": {
+      "name_ar": "إشارة",
+      "name_en": "Signal",
+      "role": "secondary",
+      "hex": "#4FB3D9",
+      "rgb": [
+        79,
+        179,
+        217
+      ],
+      "cmyk": [
+        65,
+        10,
+        5,
+        0
+      ],
+      "pantone": "298 C ≈"
+    },
+    "paper": {
+      "name_ar": "ورق",
+      "name_en": "Paper",
+      "role": "neutral",
+      "hex": "#F1EFEA",
+      "rgb": [
+        241,
+        239,
+        234
+      ],
+      "cmyk": [
+        3,
+        3,
+        6,
+        0
+      ],
+      "pantone": "Warm Gray 1 C (tint) ≈"
+    },
+    "mist": {
+      "name_ar": "ضباب",
+      "name_en": "Mist",
+      "role": "neutral",
+      "hex": "#E4E2DC",
+      "rgb": [
+        228,
+        226,
+        220
+      ],
+      "cmyk": [
+        8,
+        7,
+        11,
+        0
+      ],
+      "pantone": "Warm Gray 1 C ≈"
+    },
+    "slate": {
+      "name_ar": "أردواز",
+      "name_en": "Slate",
+      "role": "neutral",
+      "hex": "#5B626C",
+      "rgb": [
+        91,
+        98,
+        108
+      ],
+      "cmyk": [
+        55,
+        42,
+        35,
+        25
+      ],
+      "pantone": "Cool Gray 10 C ≈"
+    },
+    "ash": {
+      "name_ar": "رماد",
+      "name_en": "Ash",
+      "role": "neutral",
+      "hex": "#A3A9B1",
+      "rgb": [
+        163,
+        169,
+        177
+      ],
+      "cmyk": [
+        32,
+        22,
+        20,
+        2
+      ],
+      "pantone": "Cool Gray 6 C ≈"
+    },
+    "white": {
+      "name_ar": "أبيض",
+      "name_en": "White",
+      "role": "neutral",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "cmyk": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pantone": "—"
+    }
+  },
+  "contrast": [
+    {
+      "text": "silicon",
+      "background": "paper",
+      "ratio": 16.46,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "silicon",
+      "background": "white",
+      "ratio": 18.91,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "silicon",
+      "background": "mist",
+      "ratio": 14.6,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "paper",
+      "background": "silicon",
+      "ratio": 16.46,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "white",
+      "background": "silicon",
+      "ratio": 18.91,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "paper",
+      "background": "graphite",
+      "ratio": 12.38,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "gold",
+      "background": "silicon",
+      "ratio": 9.11,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "gold",
+      "background": "graphite",
+      "ratio": 6.85,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": false
+    },
+    {
+      "text": "gold_deep",
+      "background": "paper",
+      "ratio": 5.13,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": false
+    },
+    {
+      "text": "gold_deep",
+      "background": "white",
+      "ratio": 5.9,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": false
+    },
+    {
+      "text": "slate",
+      "background": "paper",
+      "ratio": 5.36,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": false
+    },
+    {
+      "text": "slate",
+      "background": "white",
+      "ratio": 6.16,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": false
+    },
+    {
+      "text": "ash",
+      "background": "silicon",
+      "ratio": 7.99,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "ash",
+      "background": "graphite",
+      "ratio": 6.01,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": false
+    },
+    {
+      "text": "signal",
+      "background": "silicon",
+      "ratio": 7.91,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    },
+    {
+      "text": "silicon",
+      "background": "gold",
+      "ratio": 9.11,
+      "AA_normal": true,
+      "AA_large": true,
+      "AAA": true
+    }
+  ]
+}

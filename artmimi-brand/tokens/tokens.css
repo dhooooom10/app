@@ -1,0 +1,50 @@
+:root {
+  --am-silicon: #0E1116;
+  --am-gold: #D9AE4E;
+  --am-gold-deep: #7D601A;
+  --am-graphite: #262B33;
+  --am-signal: #4FB3D9;
+  --am-paper: #F1EFEA;
+  --am-mist: #E4E2DC;
+  --am-slate: #5B626C;
+  --am-ash: #A3A9B1;
+  --am-white: #FFFFFF;
+  /* semantic — light */
+  --am-bg: var(--am-paper);
+  --am-surface: var(--am-white);
+  --am-text: var(--am-silicon);
+  --am-text-muted: var(--am-slate);
+  --am-accent: var(--am-gold-deep);
+  --am-accent-fill: var(--am-gold);
+  --am-border: var(--am-mist);
+  --am-font-display: 'Inter Tight', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --am-font-text: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --am-font-ar: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --am-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --am-size-micro: 0.75rem;
+  --am-size-caption: 0.875rem;
+  --am-size-body: 1rem;
+  --am-size-lead: 1.25rem;
+  --am-size-h4: 1.562rem;
+  --am-size-h3: 1.938rem;
+  --am-size-h2: 2.438rem;
+  --am-size-h1: 3.062rem;
+  --am-size-display: 3.812rem;
+  --am-size-hero: 4.75rem;
+  --am-space-1: 4px; --am-space-2: 8px; --am-space-3: 12px; --am-space-4: 16px; --am-space-5: 24px; --am-space-6: 32px; --am-space-7: 48px; --am-space-8: 64px; --am-space-9: 96px;
+  --am-radius-s: 8px; --am-radius-m: 14px; --am-radius-l: 22px; --am-radius-pill: 999px;
+  --am-node: 0.4375em; /* node diameter relative to text, from the symbol */
+  --am-ease: cubic-bezier(.2,.7,.1,1); --am-dur-1: 160ms; --am-dur-2: 320ms; --am-dur-3: 640ms;
+}
+[data-theme='dark'], .am-dark {
+  --am-bg: var(--am-silicon);
+  --am-surface: var(--am-graphite);
+  --am-text: var(--am-paper);
+  --am-text-muted: var(--am-ash);
+  --am-accent: var(--am-gold);
+  --am-accent-fill: var(--am-gold);
+  --am-border: #2F353E;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
+  --am-bg: var(--am-silicon); --am-surface: var(--am-graphite); --am-text: var(--am-paper); --am-text-muted: var(--am-ash); --am-accent: var(--am-gold); --am-border: #2F353E; } }
+:lang(ar) { font-family: var(--am-font-ar); letter-spacing: 0; line-height: 1.8; }
