@@ -98,7 +98,7 @@ export default config({
         title: fields.text({ label: 'المسمى المهني', validation: { isRequired: true, length: { min: 2, max: 60 } } }),
         bio: fields.text({ label: 'النبذة', description: 'ثلاثة أسطر تقريباً. تظهر في الافتتاحية.', multiline: true, validation: { isRequired: true, length: { max: 280 } } }),
         photo: fields.image({ label: 'الصورة الشخصية', description: 'تُقص تلقائياً داخل إطار القوس. يُفضل صورة طولية.', ...img('profile') }),
-        photoAlt: fields.text({ label: 'وصف الصورة الشخصية', description: 'إلزامي. مثال: «صورة شخصية لعبدالرحمن مبتسماً».', validation: { isRequired: true, length: { min: 3, max: 160 } }, defaultValue: 'صورة شخصية' }),
+        photoAlt: fields.text({ label: 'وصف الصورة الشخصية', description: 'إلزامي. مثال: «صورة شخصية مبتسماً في المكتب».', validation: { isRequired: true, length: { min: 3, max: 160 } }, defaultValue: 'صورة شخصية' }),
         photoFocus: fields.select({
           label: 'موضع التركيز في الصورة عند القص',
           options: [

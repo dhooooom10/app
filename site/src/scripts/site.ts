@@ -389,7 +389,7 @@ async function initMotion() {
     const arch = $<SVGPathElement>('[data-arch]');
     if (arch) gsap.set(arch, { strokeDasharray: 1, strokeDashoffset: 1 });
     tl.fromTo('[data-intro-word]', { yPercent: 105, opacity: 1 }, { yPercent: 0, opacity: 1, duration: duration.feature, stagger: stagger.loose })
-      .fromTo('[data-intro="photo"]', { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: duration.feature }, 0.1)
+      .fromTo('[data-intro="photo"] .arch', { scale: 1.04 }, { scale: 1, duration: duration.feature * 1.4 }, 0)
       .to(arch, { strokeDashoffset: 0, duration: duration.feature * 1.4, ease: 'power2.inOut' }, 0.15)
       .fromTo('[data-intro="meta"]', { opacity: 0, y: distance.small }, { opacity: 1, y: 0, duration: duration.enter }, 0.35)
       .fromTo('[data-intro="title"]', { opacity: 0, y: distance.base }, { opacity: 1, y: 0, duration: duration.enter }, 0.55)

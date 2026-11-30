@@ -62,7 +62,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     {ogUrl && <meta property="og:image:alt" content={imageAlt || site.ogImageAlt || fullTitle} />}
     <meta name="twitter:card" content="summary_large_image" />
     {ogUrl && <meta name="twitter:image" content={ogUrl} />}
-    {ld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    {ld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />)}
     <script is:inline>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t;}catch(e){}})();</script>
     {intro && (
       <script is:inline>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('intro-seen'))return;sessionStorage.setItem('intro-seen','1');document.documentElement.classList.add('intro');}catch(e){}})();</script>

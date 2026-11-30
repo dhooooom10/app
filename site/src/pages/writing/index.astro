@@ -11,7 +11,7 @@ const all = await getArticles();
       <h1>المقالات والشروحات</h1>
       <p class="measure" aria-hidden="true">{countLabel(all.length, 'مقال واحد', 'مقالان', 'مقالات', 'مقالاً')}</p>
     </header>
-    {all.length ? <ArticlesList /> : <p class="muted">لا توجد مقالات منشورة بعد.</p>}
+    {all.length ? <ArticlesList level={2} /> : <p class="muted">لا توجد مقالات منشورة بعد.</p>}
   </section>
 </Base>
 <style>

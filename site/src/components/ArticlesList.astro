@@ -1,8 +1,9 @@
 ---
 import { getArticles } from '../lib/data';
 import { fmtDate, readingMinutes, minutesLabel } from '../lib/format';
-interface Props { limit?: number; lang?: 'ar' | 'en' }
-const { limit } = Astro.props;
+interface Props { limit?: number; level?: 2 | 3 }
+const { limit, level = 3 } = Astro.props;
+const H = `h${level}` as 'h3';
 const all = await getArticles();
 const items = (limit ? all.slice(0, limit) : all).map((a) => ({ ...a, min: readingMinutes(a.body ?? '') }));
 ---
@@ -12,7 +13,7 @@ const items = (limit ? all.slice(0, limit) : all).map((a) => ({ ...a, min: readi
       <a class="post" href={`/writing/${a.id}/`}>
         <time class="mono date" datetime={a.data.date.toISOString().slice(0, 10)}>{fmtDate(a.data.date)}</time>
         <div>
-          <h3 dir="auto">{a.data.title}</h3>
+          <H class="t" dir="auto">{a.data.title}</H>
           {a.data.excerpt && <p class="muted" dir="auto">{a.data.excerpt}</p>}
         </div>
         <span class="read mono">{minutesLabel(a.min)}</span>
@@ -29,9 +30,9 @@ const items = (limit ? all.slice(0, limit) : all).map((a) => ({ ...a, min: readi
     transition: background-color var(--dur-interact) var(--ease-standard);
   }
   .date, .read { font-size: var(--fs-small); color: var(--muted); white-space: nowrap; }
-  h3 { font-size: var(--fs-h3); font-weight: 600; transition: color var(--dur-interact) var(--ease-standard); }
+  .t { font-size: var(--fs-h3); font-weight: 600; transition: color var(--dur-interact) var(--ease-standard); }
   .post p { margin-block-start: 0.35rem; max-inline-size: 64ch; font-size: 0.98rem; }
-  @media (hover: hover) { .post:hover h3 { color: var(--accent); } }
+  @media (hover: hover) { .post:hover .t { color: var(--accent); } }
   @media (max-width: 40rem) {
     .post { grid-template-columns: 1fr; gap: 0.3rem; }
     .read { order: 3; }
