@@ -88,3 +88,68 @@ def mark_C(w=94, hx=660, hy=430, hr=118, base=None, left=170, lift_r=120, dot_r=
 
 
 MARKS = {"A": mark_A, "B": mark_B, "C": mark_C}
+
+
+# ================================================================== round 2 — budget vs spending
+def _rrect(x, y, w, h, r):
+    r = min(r, w / 2, h / 2)
+    p = pathops.Path()
+    p.moveTo(x + r, y)
+    p.lineTo(x + w - r, y)
+    _arc(p, x + w - r, y + r, r, -90, 0)
+    p.lineTo(x + w, y + h - r)
+    _arc(p, x + w - r, y + h - r, r, 0, 90)
+    p.lineTo(x + r, y + h)
+    _arc(p, x + r, y + h - r, r, 90, 180)
+    p.lineTo(x, y + r)
+    _arc(p, x + r, y + r, r, 180, 270)
+    p.close()
+    return p
+
+
+# ------------------------------------------------------------------ D · المعادلة
+# Budget (top bar) over spending (bottom bar, shorter): an "=" that is honest about the gap.
+# What's left is not a bar but a single dot — the riyals still yours. RTL: bars start on the right.
+def mark_D(W=700, h=200, gap=96, spent=0.56, dot_gap=64):
+    x0, y0 = 150, 500 - h - gap / 2
+    budget = _rrect(x0, y0, W, h, h / 2)
+    sw = W * spent
+    spend = _rrect(x0 + W - sw, y0 + h + gap, sw, h, h / 2)
+    dot = circle(x0 + W - sw - dot_gap - h / 2, y0 + h + gap + h / 2, h / 2)
+    return {"main": union(budget, dot), "accent": spend}
+
+
+# ------------------------------------------------------------------ E · خريطة الصرف
+# A treemap: one month's money divided into category blocks of honest, unequal sizes.
+# The accent block is the one you're watching this month.
+def mark_E(S=720, g=46, r=58):
+    x0 = y0 = (1000 - S) / 2
+    big_w = S * 0.54
+    a = _rrect(x0 + S - big_w, y0, big_w, S, r)                       # largest, right (first in RTL)
+    lw = S - big_w - g
+    top_h = S * 0.56
+    b = _rrect(x0, y0, lw, top_h, r)
+    sm_y = y0 + top_h + g
+    sm_h = S - top_h - g
+    sw = (lw - g) * 0.5
+    c = _rrect(x0 + lw - sw, sm_y, sw, sm_h, r * 0.8)
+    d = _rrect(x0, sm_y, lw - g - sw, sm_h, r * 0.7)
+    return {"main": union(a, b, c), "accent": d}
+
+
+# ------------------------------------------------------------------ F · أطوار الشهر
+# The month's budget as a full ring; inside, what remains waxes and wanes like the moon between
+# one payday and the next. The goal is simple: never let it go dark before the month ends.
+def mark_F(R=340, ring=62, inset=40, phase=0.40):
+    cx = cy = 500
+    outer = circle(cx, cy, R)
+    hole = circle(cx, cy, R - ring)
+    rim = diff(outer, hole)
+    ri = R - ring - inset
+    inner = circle(cx, cy, ri)
+    shadow = circle(cx - ri * 2 * phase, cy, ri)   # offset disc eats the spent part (left = later in RTL)
+    remain = diff(inner, shadow)
+    return {"main": rim, "accent": remain}
+
+
+MARKS.update({"D": mark_D, "E": mark_E, "F": mark_F})

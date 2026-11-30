@@ -18,35 +18,35 @@ FONTS = os.path.join(ROOT, "tokens", "fonts")
 os.makedirs(OUT, exist_ok=True)
 
 DIRS = {
-    "A": dict(
-        name="عين الصاد", latin="The Eye of Ṣād",
-        primary=("#2B1E3F", "باذنجاني ليلي"), accent=("#E2A33C", "زعفران"),
-        ground="#F5F1EA", ink="#1D1526",
-        ar_font=("ReadexPro.ttf", 600), la_font=("ReadexPro.ttf", 500),
-        idea=("حلقة الصاد في «صرفي» تصبح حلقة ميزانية تمتلئ: الزعفراني ما صُرف، والباذنجاني ما بقي. "
-              "وذيل الصاد يمتد تحتها كأرضية الشهر. الرمز حرف عربي أولاً، ثم أداة قياس. "
-              "يقرأه العربي «ص»، ويقرؤه الجميع مؤشراً هادئاً يقول: أنت ترى مالك بوضوح."),
-        tagline="مالك، بوضوح.",
-    ),
-    "B": dict(
-        name="الكفّتان", latin="Two Pans",
-        primary=("#A84B2F", "طين نجدي"), accent=("#1F1A17", "حبر"),
-        ground="#F2E9DC", ink="#1F1A17",
-        ar_font=("Rubik.ttf", 600), la_font=("Rubik.ttf", 500),
-        idea=("قرص واحد يقطعه خط مستوٍ: نصف لما يدخل ونصف لما يخرج. يتحرك النصفان، لكن وزنهما واحد. "
-              "إنه الميزان مجرّداً حتى آخر حدّ، ويُقرأ بهدوء حرف S في Sarfi. "
-              "لونه طين البيوت النجدية: دافئ ومحلي، وبعيد عن أخضر البنوك وأزرقها."),
-        tagline="الميزان بيدك.",
-    ),
-    "C": dict(
-        name="نقطة الفاء", latin="The Point of Fāʾ",
-        primary=("#0F4C52", "بترولي عميق"), accent=("#F2795A", "مرجاني"),
-        ground="#F1F3F0", ink="#0B2A2D",
+    "D": dict(
+        label="د", name="المعادلة", latin="The Equation",
+        primary=("#1E2229", "جرافيت"), accent=("#F5A524", "كهرماني"),
+        ground="#F4F2EE", ink="#1E2229", acc_on_primary="#F5A524", on_accent="#1E2229",
         ar_font=("NotoKufiArabic.ttf", 700), la_font=("Inter.ttf", 600),
-        idea=("فاء «صرفي» بخط واحد هادئ: حلقة صغيرة حيث يُصرف الريال، وخط أفقي طويل هو الشهر، ثم يرتفع في آخره. "
-              "وفوقها النقطة المرجانية، الشيء الذي تعرفه دائماً: أين أنت الآن. "
-              "رمز حرفي ودود يصلح أن يكون مؤشراً داخل الواجهة نفسها."),
-        tagline="اعرف أين أنت.",
+        idea=("أبسط حساب في المال: الميزانية فوق، والصرف تحتها. «يساوي» صادقة لا تخفي الفرق؛ "
+              "شريط الصرف أقصر، والفرق ليس فراغاً بل نقطة: الريالات التي ما زالت لك. "
+              "الرمز هو نفسه عنصر الواجهة الأهم: الميزانية مقابل الصرف."),
+        tagline="الميزانية − الصرف = راحة بال.",
+    ),
+    "E": dict(
+        label="هـ", name="خريطة الصرف", latin="Spend Map",
+        primary=("#2A2F6B", "نيلي حبري"), accent=("#F4A582", "خوخي"),
+        ground="#F3F1F6", ink="#1C1F45", acc_on_primary="#F4A582", on_accent="#1C1F45",
+        ar_font=("Rubik.ttf", 600), la_font=("Rubik.ttf", 500),
+        idea=("مربع واحد هو مال الشهر، مقسوم إلى فئات بأحجامها الحقيقية: السكن أكبر، ثم الطعام، ثم الباقي. "
+              "إنها «الخريطة الشجرية» (treemap) التي يرى بها المحاسبون أين يذهب المال، مختصرة في رمز. "
+              "الكتلة الخوخية هي الفئة التي تراقبها هذا الشهر."),
+        tagline="شوف وين تروح فلوسك.",
+    ),
+    "F": dict(
+        label="و", name="أطوار الشهر", latin="Phases of the Month",
+        primary=("#3A2318", "بُنّي التمر"), accent=("#D9A441", "ذهبي الرطب"),
+        ground="#F6F0E6", ink="#2A1810", acc_on_primary="#E9C27A", on_accent="#2A1810",
+        ar_font=("ReadexPro.ttf", 600), la_font=("ReadexPro.ttf", 500),
+        idea=("الحلقة ميزانية الشهر كاملة، وما بداخلها هو المتبقي: يبدأ بدراً يوم الراتب ويتناقص مع الصرف كأطوار القمر. "
+              "فكرة محلية قديمة، الشهر القمري، تصبح أداة حساب حديثة. "
+              "والهدف واحد: ألا يظلم القمر قبل نهاية الشهر."),
+        tagline="خلّ القمر منوّر لآخر الشهر.",
     ),
 }
 
@@ -121,7 +121,7 @@ def sheet(k, d):
     p, a = d["primary"][0], d["accent"][0]
     ground, ink = d["ground"], d["ink"]
     on_p = ground  # mark colour on primary
-    acc_on_p = a if k != "B" else "#F2E9DC"
+    acc_on_p = d["acc_on_primary"]
     main_on_light, acc_on_light = p, a
     big = svg_mark(k, on_p, acc_on_p)
     icon = svg_mark(k, on_p, acc_on_p, bg=p, size=600)
@@ -160,7 +160,7 @@ grid-template-columns:560px 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:16px}}
 .bar{{height:10px;border-radius:5px;background:#E8E4DD;overflow:hidden}} .bar i{{display:block;height:100%;width:62%;background:{p}}}
 .tg{{font:700 34px Kufi;color:{ground}}}
 </style></head><body>
-<div class="p hero"><span class="lbl" style="color:{ground}">الاتجاه {"أ" if k=="A" else "ب" if k=="B" else "ج"}</span>{big}
+<div class="p hero"><span class="lbl" style="color:{ground}">الاتجاه {d['label']}</span>{big}
  <div class="t"><h1>{d['name']}</h1><span class="en">Direction {k} · {d['latin']}</span></div></div>
 <div class="p light lk"><span class="lbl">الشعار الأفقي</span>{lk_light}</div>
 <div class="p dark lk"><span class="lbl" style="color:#bbb">على الداكن</span>{lk_dark}</div>
@@ -169,7 +169,7 @@ grid-template-columns:560px 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:16px}}
  <div class="ic"><div style="width:60px;height:60px">{icon}</div>60</div>
  <div class="ic"><div style="width:29px;height:29px">{icon}</div>29</div></div>
 <div class="p sw"><div style="background:{p};color:{ground}">{d['primary'][1]}<small>{p}</small></div>
- <div style="background:{a};color:{'#1F1A17' if k!='B' else '#F2E9DC'}">{d['accent'][1]}<small>{a}</small></div></div>
+ <div style="background:{a};color:{d['on_accent']}">{d['accent'][1]}<small>{a}</small></div></div>
 <div class="p idea" style="grid-row:3;grid-column:3"><span class="lbl">الفكرة</span><b>{d['tagline']}</b>{d['idea']}</div>
 <div class="p ui" style="grid-row:3;grid-column:2"><span class="lbl">داخل الواجهة · مثال</span>
  <div class="card"><div class="row"><span style="font:600 14px Kufi">صرف نوفمبر</span><span style="width:26px;height:26px;display:block">{svg_mark(k, p, a)}</span></div>
@@ -183,10 +183,10 @@ def overview():
     cols = []
     for k, d in DIRS.items():
         p, a, g = d["primary"][0], d["accent"][0], d["ground"]
-        acc_on_p = a if k != "B" else "#F2E9DC"
+        acc_on_p = d["acc_on_primary"]
         lk, _ = lockup_svg(k, d, p, a, d["ink"], d["ink"])
         cols.append(f"""<div class="c"><div class="top" style="background:{p}">{svg_mark(k, g, acc_on_p)}</div>
-<div class="bot" style="background:{g}">{lk}<h2 style="color:{p}">{k} · {d['name']}</h2>
+<div class="bot" style="background:{g}">{lk}<h2 style="color:{p}">{d['label']} · {d['name']}</h2>
 <p>{d['tagline']}</p><div class="sw"><i style="background:{p}"></i><i style="background:{a}"></i><i style="background:{g};outline:1px solid #ccc"></i></div></div></div>""")
     html = f"""<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{FONT_CSS}
 *{{margin:0;box-sizing:border-box}} body{{width:1800px;height:1000px;background:#151515;padding:28px;display:flex;gap:18px;font-family:Kufi}}
@@ -195,7 +195,7 @@ def overview():
 .bot{{flex:1;padding:30px 34px;display:flex;flex-direction:column;gap:12px}} .bot svg{{width:330px;height:auto}}
 h2{{font:700 26px Kufi}} p{{font:500 17px Kufi;color:#444}} .sw{{display:flex;gap:8px}} .sw i{{width:36px;height:36px;border-radius:50%}}
 </style></head><body>{''.join(cols)}</body></html>"""
-    write("overview.html", html)
+    write("overview2.html", html)
 
 
 if __name__ == "__main__":
@@ -204,7 +204,7 @@ if __name__ == "__main__":
         sheet(k, d)
         jobs.append({"in": os.path.join(OUT, f"dir{k}_sheet.html"), "out": os.path.join(OUT, f"dir{k}_sheet.png"), "w": 1600, "h": 1000, "scale": 2})
     overview()
-    jobs.append({"in": os.path.join(OUT, "overview.html"), "out": os.path.join(OUT, "overview.png"), "w": 1800, "h": 1000, "scale": 2})
+    jobs.append({"in": os.path.join(OUT, "overview2.html"), "out": os.path.join(OUT, "overview2.png"), "w": 1800, "h": 1000, "scale": 2})
     with open(os.path.join(OUT, ".jobs.json"), "w") as f:
         json.dump(jobs, f)
     print(len(jobs), "jobs")
