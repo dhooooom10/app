@@ -1,0 +1,6 @@
+---
+interface Props { level: number; id?: string }
+const { level, id } = Astro.props;
+const Tag = `h${level}` as 'h2';
+---
+<Tag id={id} data-toc-level={level} dir="auto"><slot /></Tag>

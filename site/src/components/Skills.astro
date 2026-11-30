@@ -1,0 +1,75 @@
+---
+import { getSkills } from '../lib/data';
+import SectionHead from './SectionHead.astro';
+interface Props { title: string }
+const data = await getSkills();
+const domains = (data.domains ?? []).filter((d: any) => d.name && d.skills?.length);
+---
+{domains.length > 0 && (
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <SectionHead id="skills" title={Astro.props.title} intro={data.intro} />
+      <div class="skills" data-skills>
+        <ul class="domains" aria-label="المجالات">
+          {domains.map((d: any, i: number) => (
+            <li>
+              <button type="button" class="domain" data-domain={i} aria-pressed="false">
+                <span class="d-name">{d.name}</span>
+                {d.description && <span class="d-desc">{d.description}</span>}
+                <span class="d-count mono" aria-hidden="true">{d.skills.length}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <ul class="cloud" aria-label="المهارات">
+          {domains.flatMap((d: any, i: number) =>
+            d.skills.filter((s: any) => s.name).map((s: any) => (
+              <li class="skill" data-in={i} data-reveal>
+                <span class="s-name"><bdi>{s.name}</bdi></span>
+                <span class="level" role="img" aria-label={`المستوى ${s.level} من 5`}>
+                  {[1, 2, 3, 4, 5].map((n) => <span class={n <= s.level ? 'on' : ''} />)}
+                </span>
+              </li>
+            )),
+          )}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .skills { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .domains { list-style: none; border-top: 1px solid var(--ink); }
+  .domains li { border-bottom: 1px solid var(--line); }
+  .domain {
+    inline-size: 100%;
+    display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem;
+    padding: 1.1rem 0;
+    border: 0; background: none; text-align: start;
+    transition: color var(--dur-interact) var(--ease-standard), transform var(--dur-interact) var(--ease-out);
+  }
+  .d-name { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; }
+  .d-desc { grid-column: 1; font-size: var(--fs-small); color: var(--muted); }
+  .d-count { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: var(--fs-small); color: var(--muted); }
+  .domain[aria-pressed='true'], .domain:hover { color: var(--accent); }
+  .domain[aria-pressed='true'] { transform: translateX(calc(6px * var(--dir))); }
+
+  .cloud { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; align-content: start; }
+  .skill {
+    display: inline-flex; align-items: center; gap: 0.85rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: opacity var(--dur-interact) var(--ease-standard), border-color var(--dur-interact) var(--ease-standard), color var(--dur-interact) var(--ease-standard), transform var(--dur-interact) var(--ease-out);
+  }
+  .s-name { font-weight: 500; }
+  .level { display: inline-flex; gap: 3px; direction: rtl; }
+  html[dir='ltr'] .level { direction: ltr; }
+  .level span { inline-size: 3px; block-size: 12px; background: var(--line); }
+  .level span.on { background: var(--muted); }
+  /* الإضاءة: المجال المختار يضيء مهاراته ويبهت الباقي */
+  .skills.has-active .skill { opacity: 0.28; }
+  .skills.has-active .skill.is-lit { opacity: 1; border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .skills.has-active .skill.is-lit .level span.on { background: var(--accent); }
+  @media (max-width: 52rem) { .skills { grid-template-columns: 1fr; } }
+</style>

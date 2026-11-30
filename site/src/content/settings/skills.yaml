@@ -1,0 +1,26 @@
+intro: قف على مجال لترى مهاراته. (محتوى تجريبي)
+domains:
+  - name: الواجهات
+    description: بناء واجهات سريعة ومتاحة للجميع.
+    skills:
+      - { name: TypeScript, level: 5 }
+      - { name: React, level: 5 }
+      - { name: Astro, level: 4 }
+      - { name: CSS, level: 5 }
+  - name: التصميم
+    description: من الفكرة إلى نظام تصميم قابل للتوسع.
+    skills:
+      - { name: Figma, level: 4 }
+      - { name: أنظمة التصميم, level: 4 }
+      - { name: الحركة, level: 3 }
+  - name: الخوادم
+    description: واجهات برمجية وبنية تحتية خفيفة.
+    skills:
+      - { name: Node.js, level: 4 }
+      - { name: SQL, level: 3 }
+      - { name: Cloudflare, level: 4 }
+  - name: القيادة
+    description: فرق صغيرة، وقرارات واضحة.
+    skills:
+      - { name: إدارة المنتج, level: 4 }
+      - { name: التوجيه, level: 3 }

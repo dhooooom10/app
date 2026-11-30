@@ -1,0 +1,26 @@
+---
+import { getProfile, getContact } from '../lib/data';
+const profile = await getProfile();
+const contact = await getContact();
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap footer-in">
+    <p class="footer-name">{profile.nameAr}{profile.nameEn && <bdi class="mono en" lang="en" dir="ltr">{profile.nameEn}</bdi>}</p>
+    <ul class="footer-links">
+      {(contact.links ?? []).filter((l: any) => l.url).map((l: any) => (
+        <li><a class="link" href={l.url} rel="me noopener" target="_blank"><bdi>{l.label}</bdi></a></li>
+      ))}
+    </ul>
+    <p class="mono muted small">© {year}</p>
+  </div>
+</footer>
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: 2.5rem calc(2.5rem + env(safe-area-inset-bottom)); }
+  .footer-in { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  .footer-name { font-family: var(--font-display); font-weight: 600; display: flex; gap: 0.75rem; align-items: baseline; }
+  .en { font-size: var(--fs-micro); color: var(--muted); font-weight: 400; }
+  .footer-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-inline-start: auto; font-size: var(--fs-small); }
+  .footer-links a { display: inline-flex; min-block-size: 2.75rem; align-items: center; }
+  .small { font-size: var(--fs-micro); }
+</style>

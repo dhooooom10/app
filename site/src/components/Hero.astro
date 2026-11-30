@@ -1,0 +1,143 @@
+---
+import { Picture } from 'astro:assets';
+import { getProfile, getContact, getHome } from '../lib/data';
+import { resolveImage } from '../lib/images';
+
+const p = await getProfile();
+const contact = await getContact();
+const home = await getHome();
+const photo = resolveImage(p.photo);
+const words = (p.nameAr || '').split(/\s+/).filter(Boolean);
+const showContact = (home.sections ?? []).some((s: any) => s.section === 'contact' && s.visible);
+const showProjects = (home.sections ?? []).some((s: any) => s.section === 'projects' && s.visible);
+const focus = { top: '50% 18%', center: '50% 50%', bottom: '50% 85%' }[p.photoFocus as 'top'] ?? '50% 18%';
+---
+<section class="hero" aria-labelledby="hero-name" data-hero>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      {p.available && (
+        <p class="avail" data-intro="meta">
+          <span class="pulse" aria-hidden="true"></span>{p.availableText || 'متاح للتعاون'}
+        </p>
+      )}
+      <h1 id="hero-name" class="name">
+        {words.map((w: string) => (
+          <span class="word"><span class="word-in" data-intro-word>{w}</span></span>
+        ))}
+      </h1>
+      {p.nameEn && <p class="name-en mono" lang="en" data-intro="meta"><bdi>{p.nameEn}</bdi></p>}
+      {p.title && <p class="title" data-intro="title">{p.title}</p>}
+      {p.bio && <p class="bio" data-intro="bio">{p.bio}</p>}
+      <div class="ctas" data-intro="bio">
+        {showProjects && (
+          <a class="btn" href="#projects">
+            أعمالي
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></span>
+          </a>
+        )}
+        {showContact && (contact.email || contact.formEnabled) && (
+          <a class="btn btn--ghost" href="#contact">
+            تواصل معي
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg></span>
+          </a>
+        )}
+      </div>
+    </div>
+
+    {photo && (
+      <figure class="portrait" data-intro="photo">
+        <svg class="arch-line" viewBox="0 0 200 260" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M6 258 V100 A94 94 0 0 1 194 100 V258" pathLength="1" data-arch />
+        </svg>
+        <div class="arch">
+          <Picture
+            src={photo}
+            alt={p.photoAlt || `صورة ${p.nameAr}`}
+            widths={[320, 480, 720, 960]}
+            sizes="(max-width: 52rem) 70vw, 30rem"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            loading="eager"
+            fetchpriority="high"
+            style={`object-position:${focus}`}
+          />
+        </div>
+      </figure>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: calc(var(--nav-h) + clamp(3rem, 2rem + 6vw, 7rem)) clamp(4rem, 3rem + 5vw, 7rem);
+    min-block-size: min(100svh, 62rem);
+    display: flex;
+    align-items: center;
+  }
+  :global(.sample ~ main) .hero { padding-block-start: clamp(2rem, 1rem + 4vw, 4.5rem); min-block-size: auto; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4.5fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    align-items: end;
+  }
+  .avail {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.3rem 0.85rem 0.3rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    margin-block-end: 1.75rem;
+    background: var(--surface);
+  }
+  .pulse { position: relative; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: #1f9d55; }
+  .pulse::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit;
+    animation: pulse 2.4s var(--ease-out) infinite;
+  }
+  @keyframes pulse { 0% { transform: scale(1); opacity: 0.6; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
+
+  .name {
+    font-size: var(--fs-display);
+    font-weight: 800;
+    line-height: 1.12;
+    display: flex; flex-wrap: wrap; column-gap: 0.28em;
+  }
+  .word { display: inline-block; overflow: hidden; padding-block: 0.08em 0.12em; margin-block: -0.08em -0.12em; }
+  .word-in { display: inline-block; }
+  .name-en { margin-block-start: 0.6rem; font-size: var(--fs-small); color: var(--muted); }
+  .title {
+    margin-block-start: 1.75rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .bio { margin-block-start: 1rem; max-inline-size: 46ch; color: var(--muted); font-size: 1.1rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 2.25rem; }
+
+  .portrait { position: relative; margin: 0; justify-self: end; inline-size: min(100%, 26rem); }
+  .arch {
+    position: relative;
+    aspect-ratio: 200 / 260;
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    margin: 14px;
+  }
+  .arch :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .arch-line { position: absolute; inset: 0; z-index: 1; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .arch-line path { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+  @media (max-width: 52rem) {
+    .hero { min-block-size: auto; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .portrait { order: -1; justify-self: start; inline-size: min(62%, 15rem); }
+  
+  /* الافتتاحية: تُخفى العناصر فقط حين يقرر السكربت تشغيلها، مع مهلة أمان */
+  :global(html.intro) [data-intro], :global(html.intro) [data-intro-word] { opacity: 0; animation: failsafe 0s 2.6s forwards; }
+  :global(html.intro) [data-intro-word] { transform: translateY(105%); }
+  @keyframes failsafe { to { opacity: 1; transform: none; } }
+</style>

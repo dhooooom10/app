@@ -1,0 +1,175 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects, getProfile } from '../../lib/data';
+import { resolveImage } from '../../lib/images';
+import { vtName } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.map((p, i) => ({ params: { slug: p.id }, props: { project: p, next: all[(i + 1) % all.length] } }));
+}
+
+const { project, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const profile = await getProfile();
+const cover = resolveImage(d.cover);
+const gallery = d.gallery.map((g: any) => ({ ...g, img: resolveImage(g.image) })).filter((g: any) => g.img);
+const hasBody = (project.body ?? '').trim().length > 0;
+const nextCover = next && next.id !== project.id ? resolveImage(next.data.cover) : null;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.title,
+  description: d.summary,
+  author: { '@type': 'Person', name: profile.nameAr },
+  dateCreated: d.year || undefined,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  keywords: d.tech.join(', ') || undefined,
+};
+---
+<Base title={d.title} description={d.summary} image={d.cover} imageAlt={d.coverAlt} type="article" jsonLd={ld}>
+  <article class="case">
+    <header class="wrap case-head">
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <a class="link" href="/#projects" data-back>المشاريع</a>
+        <span aria-hidden="true">‹</span>
+        <span aria-current="page">{d.title}</span>
+      </nav>
+      <h1 style={`view-transition-name:${vtName('ptitle', project.id)}`}>{d.title}</h1>
+      {d.summary && <p class="lede">{d.summary}</p>}
+      <dl class="facts">
+        {d.role && <div><dt>دوري</dt><dd>{d.role}</dd></div>}
+        {d.client && <div><dt>الجهة</dt><dd><bdi>{d.client}</bdi></dd></div>}
+        {d.year && <div><dt>السنة</dt><dd class="mono">{d.year}</dd></div>}
+        {d.tech.length > 0 && <div><dt>التقنيات</dt><dd><bdi>{d.tech.join('، ')}</bdi></dd></div>}
+      </dl>
+      {(d.link || d.repo) && (
+        <p class="case-links">
+          {d.link && <a class="btn" href={d.link} target="_blank" rel="noopener">زيارة المشروع<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 7 7 17M7 8v9h9" /></svg></span></a>}
+          {d.repo && <a class="btn btn--ghost" href={d.repo} target="_blank" rel="noopener">الكود<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span></a>}
+        </p>
+      )}
+    </header>
+
+    {cover && (
+      <div class="wrap">
+        <div class="cover ticks">
+          <Picture
+            src={cover}
+            alt={d.coverAlt || d.title}
+            widths={[640, 960, 1280, 1600, 2000]}
+            sizes="(max-width: 82rem) 100vw, 78rem"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            loading="eager"
+            fetchpriority="high"
+            style={`view-transition-name:${vtName('pimg', project.id)}`}
+          />
+        </div>
+      </div>
+    )}
+
+    <div class="wrap case-body">
+      {d.problem && (
+        <section class="block" aria-labelledby="h-problem">
+          <h2 id="h-problem" class="block-title">المشكلة</h2>
+          <p class="block-text" dir="auto" data-reveal>{d.problem}</p>
+        </section>
+      )}
+      {d.role && (
+        <section class="block" aria-labelledby="h-role">
+          <h2 id="h-role" class="block-title">دوري</h2>
+          <p class="block-text" dir="auto" data-reveal>{d.role}</p>
+        </section>
+      )}
+      {hasBody && (
+        <section class="block" aria-labelledby="h-built">
+          <h2 id="h-built" class="block-title">ما بنيته</h2>
+          <div class="prose" data-reveal><Content /></div>
+        </section>
+      )}
+      {d.results.length > 0 && (
+        <section class="block" aria-labelledby="h-results">
+          <h2 id="h-results" class="block-title">النتيجة</h2>
+          <ul class="results">
+            {d.results.map((r: any) => (
+              <li data-reveal><p class="r-val mono" dir="ltr">{r.value}</p><p class="r-label">{r.label}</p></li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {gallery.length > 0 && (
+        <section class="block block--wide" aria-labelledby="h-gallery">
+          <h2 id="h-gallery" class="block-title">معرض الصور</h2>
+          <ul class="gallery">
+            {gallery.map((g: any) => (
+              <li data-reveal>
+                <Picture src={g.img} alt={g.alt} widths={[480, 800, 1200]} sizes="(max-width: 52rem) 100vw, 50vw" formats={['avif', 'webp']} fallbackFormat="jpg" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    {nextCover && (
+      <nav class="wrap next" aria-label="المشروع التالي">
+        <a class="next-link" href={`/projects/${next.id}/`}>
+          <span class="muted small">المشروع التالي</span>
+          <span class="next-title">{next.data.title}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        </a>
+      </nav>
+    )}
+  </article>
+</Base>
+
+<style>
+  .case-head { padding-block: calc(var(--nav-h) + 3.5rem) 3rem; }
+  :global(.sample ~ main) .case-head { padding-block-start: 2.5rem; }
+  .crumbs { display: flex; gap: 0.6rem; align-items: center; font-size: var(--fs-small); color: var(--muted); margin-block-end: 1.75rem; }
+  .crumbs a { color: var(--ink); }
+  .crumbs a, .crumbs span[aria-current] { min-block-size: 2.75rem; display: inline-flex; align-items: center; }
+  h1 { font-size: var(--fs-h1); font-weight: 800; max-inline-size: 22ch; }
+  .lede { margin-block-start: 1.1rem; font-size: 1.2rem; color: var(--muted); max-inline-size: 52ch; }
+  .facts { margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--ink); }
+  .facts div { padding: 1rem 1rem 1rem 0; padding-inline: 0 1rem; }
+  .facts div + div { border-inline-start: 1px solid var(--line); padding-inline-start: 1rem; }
+  .facts dt { font-size: var(--fs-micro); color: var(--muted); }
+  .facts dd { margin: 0.2rem 0 0; font-weight: 500; }
+  .case-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 2rem; }
+  .cover :global(img) { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .case-body { display: grid; gap: clamp(3rem, 2rem + 3vw, 5rem); padding-block: clamp(3.5rem, 2rem + 5vw, 7rem); }
+  .block { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 1.5rem clamp(2rem, 1rem + 4vw, 5rem); }
+  .block-title { font-size: var(--fs-h3); font-weight: 600; position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; }
+  .block-text { font-size: 1.15rem; line-height: 1.9; max-inline-size: 60ch; }
+  .results { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--ink); }
+  .results li { padding: 1.5rem 1rem 0 0; padding-inline: 0 1rem; }
+  .r-val { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1; color: var(--accent); text-align: end; }
+  .r-label { margin-block-start: 0.6rem; color: var(--muted); }
+  .gallery { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .gallery li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .gallery :global(img) { inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--line); }
+  .next { padding-block-end: var(--section-y); }
+  .next-link { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 1rem; padding-block: 2rem; border-block: 1px solid var(--ink); }
+  .next-link .small { font-size: var(--fs-small); grid-column: 1; }
+  .next-title { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; grid-column: 1; transition: color var(--dur-interact) var(--ease-standard); }
+  .next-link svg { grid-row: 1 / span 2; grid-column: 2; inline-size: 2.5rem; block-size: 2.5rem; transition: transform var(--dur-interact) var(--ease-out); }
+  html[dir='ltr'] .next-link svg { transform: scaleX(-1); }
+  @media (hover: hover) {
+    .next-link:hover .next-title { color: var(--accent); }
+    .next-link:hover svg { transform: translateX(calc(8px * var(--dir))); }
+  }
+  @media (max-width: 52rem) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts div:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
+    .facts div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .block { grid-template-columns: 1fr; }
+    .block-title { position: static; }
+    .gallery { grid-template-columns: 1fr; }
+  }
+</style>

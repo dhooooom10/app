@@ -1,0 +1,75 @@
+---
+import { getRoadmap } from '../lib/data';
+import SectionHead from './SectionHead.astro';
+interface Props { title: string }
+const data = await getRoadmap();
+const items = (data.items ?? []).filter((i: any) => i.title);
+const labels: Record<string, string> = { done: 'أنجزته', now: 'أعمل عليه الآن', next: 'أخطط له' };
+---
+{items.length > 0 && (
+  <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+    <div class="wrap">
+      <SectionHead id="roadmap" title={Astro.props.title} intro={data.intro} />
+      <ol class="road" style={`--n:${items.length}`} data-road>
+        {items.map((it: any) => (
+          <li class={`stop stop--${it.status}`} data-reveal>
+            <span class="pin" aria-hidden="true"></span>
+            <p class="status">{labels[it.status]}{it.when && <span class="mono when"> · <bdi>{it.when}</bdi></span>}</p>
+            <h3 dir="auto">{it.title}</h3>
+            {it.description && <p class="muted desc" dir="auto">{it.description}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+<style>
+  .road {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(12rem, 1fr));
+    gap: 1.75rem;
+    position: relative;
+    padding-block-start: 2.25rem;
+  }
+  .stop { position: relative; padding-block-start: 1.5rem; }
+  /* الخط: متصل لما أُنجز، متقطع لما هو قادم */
+  .stop::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0 -1.75rem;
+    block-size: 2px;
+    background: var(--accent);
+  }
+  .stop:last-child::before { inset-inline-end: 0; }
+  .stop--next::before { background: repeating-linear-gradient(to left, var(--muted) 0 6px, transparent 6px 12px); }
+  .stop--now::before { background: linear-gradient(to left, var(--accent) 50%, transparent 50%), repeating-linear-gradient(to left, var(--muted) 0 6px, transparent 6px 12px); }
+  html[dir='ltr'] .stop--now::before { background: linear-gradient(to right, var(--accent) 50%, transparent 50%), repeating-linear-gradient(to right, var(--muted) 0 6px, transparent 6px 12px); }
+  .pin {
+    position: absolute; inset-block-start: -7px; inset-inline-start: 0;
+    inline-size: 16px; block-size: 16px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .stop--now .pin::after {
+    content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--accent);
+    animation: ring 2.2s var(--ease-out) infinite;
+  }
+  @keyframes ring { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .stop--next .pin { background: var(--paper); box-shadow: 0 0 0 1px var(--muted); }
+  .status { font-size: var(--fs-small); font-weight: 500; color: var(--accent); }
+  .stop--next .status { color: var(--muted); }
+  .when { color: var(--muted); font-weight: 400; }
+  h3 { font-size: 1.15rem; font-weight: 600; margin-block-start: 0.35rem; }
+  .desc { margin-block-start: 0.4rem; font-size: 0.95rem; }
+  @media (max-width: 52rem) {
+    .road { grid-template-columns: 1fr; padding-block-start: 0; gap: 0; }
+    .stop { padding-block: 0 2rem; padding-inline-start: 2rem; }
+    .stop::before { inset-block: 0.6rem -0.6rem; inset-inline: 7px auto; inline-size: 2px; block-size: auto; }
+    .stop:last-child::before { display: none; }
+    .stop--next::before { background: repeating-linear-gradient(to bottom, var(--muted) 0 6px, transparent 6px 12px); }
+    .stop--now::before, html[dir='ltr'] .stop--now::before { background: repeating-linear-gradient(to bottom, var(--muted) 0 6px, transparent 6px 12px); }
+    .pin { inset-block-start: 0.35rem; }
+  }
+</style>

@@ -1,0 +1,6 @@
+intro: ما أنجزته، وما أعمل عليه، وما أخطط له. (محتوى تجريبي)
+items:
+  - { title: أطلقت منصتي الأولى, description: منصة خدمات رقمية لجهة حكومية., when: '2022', status: done }
+  - { title: نظام تصميم مفتوح, description: مكتبة مكونات عربية أولاً., when: '2024', status: done }
+  - { title: كتاب عن الواجهات العربية, description: أكتب الآن الفصل الرابع., when: الآن, status: now }
+  - { title: استوديو مستقل, description: فريق صغير لمنتجات عربية متقنة., when: '2027', status: next }

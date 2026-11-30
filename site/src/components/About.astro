@@ -1,0 +1,42 @@
+---
+import { getProfile } from '../lib/data';
+import { paragraphs } from '../lib/format';
+import SectionHead from './SectionHead.astro';
+interface Props { title: string }
+const p = await getProfile();
+const title = Astro.props.title || p.aboutTitle || 'عنّي';
+const paras = paragraphs(p.about || '');
+const facts = (p.aboutFacts ?? []).filter((f: any) => f.label && f.value);
+---
+{(paras.length > 0 || facts.length > 0) && (
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <SectionHead id="about" title={title} eyebrow={p.title} />
+      <div class="about-grid">
+        <div class="about-text">
+          {paras.map((t, i) => <p class={i === 0 ? 'lead' : ''} dir="auto" data-reveal>{t}</p>)}
+        </div>
+        {facts.length > 0 && (
+          <dl class="title-block" data-reveal>
+            {facts.map((f: any) => (
+              <div class="tb-row"><dt>{f.label}</dt><dd><bdi>{f.value}</bdi></dd></div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .about-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: start; }
+  .about-text { display: grid; gap: 1.35rem; max-inline-size: 62ch; }
+  .lead { font-family: var(--font-display); font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem); line-height: 1.7; font-weight: 400; }
+  .about-text p:not(.lead) { color: var(--muted); }
+  /* «جدول العنوان» في زاوية المخطط الهندسي */
+  .title-block { margin: 0; border: 1px solid var(--ink); }
+  .tb-row { display: grid; grid-template-columns: 7.5rem 1fr; }
+  .tb-row + .tb-row { border-top: 1px solid var(--line); }
+  .tb-row dt { padding: 0.75rem 0.9rem; font-size: var(--fs-small); color: var(--muted); border-inline-end: 1px solid var(--line); }
+  .tb-row dd { margin: 0; padding: 0.75rem 0.9rem; font-weight: 500; }
+  @media (max-width: 52rem) { .about-grid { grid-template-columns: 1fr; } }
+</style>

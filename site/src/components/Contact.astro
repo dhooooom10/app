@@ -1,0 +1,156 @@
+---
+import { getContact } from '../lib/data';
+interface Props { title: string }
+const c = await getContact();
+const links = (c.links ?? []).filter((l: any) => l.url && l.label);
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const has = c.email || links.length || c.formEnabled;
+---
+{has && (
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact-grid">
+      <div class="contact-main">
+        <p class="eyebrow">{Astro.props.title}</p>
+        <h2 id="contact-title" data-reveal>{c.heading || 'لنعمل معاً'}</h2>
+        {c.intro && <p class="intro muted" data-reveal>{c.intro}</p>}
+
+        {c.email && (
+          <div class="mail" data-reveal>
+            <a class="mail-addr" href={`mailto:${c.email}`} dir="ltr" data-email>{c.email}</a>
+            <button type="button" class="copy" data-copy={c.email} aria-label="نسخ البريد الإلكتروني">
+              <span class="copy-idle">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="8" width="12" height="12" /><path d="M16 8V4H4v12h4" /></svg>
+                نسخ
+              </span>
+              <span class="copy-done" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="check" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg>
+                نُسخ
+              </span>
+            </button>
+            <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+          </div>
+        )}
+
+        {links.length > 0 && (
+          <ul class="socials" data-reveal>
+            {links.map((l: any) => (
+              <li>
+                <a href={l.url} target="_blank" rel="me noopener" class="social">
+                  <span class="s-label"><bdi>{l.label}</bdi></span>
+                  {l.handle && <span class="s-handle mono" dir="ltr">{l.handle}</span>}
+                  <svg class="s-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 7 7 17M7 8v9h9" /></svg>
+                  <span class="sr-only">(يفتح في نافذة جديدة)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {c.formEnabled && (
+        <form class="form ticks" method="post" action="/api/contact" data-contact-form data-reveal>
+          <h3 class="form-title">أو اكتب رسالتك هنا</h3>
+          <div class="field">
+            <label for="cf-name">الاسم</label>
+            <input id="cf-name" name="name" type="text" required maxlength="80" autocomplete="name" dir="auto" />
+          </div>
+          <div class="field">
+            <label for="cf-email">بريدك الإلكتروني</label>
+            <input id="cf-email" name="email" type="email" required maxlength="120" autocomplete="email" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="cf-msg">الرسالة</label>
+            <textarea id="cf-msg" name="message" required minlength="10" maxlength="3000" rows="5" dir="auto"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="cf-company">اترك هذا الحقل فارغاً</label>
+            <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-language="ar"></div>}
+          <div class="form-foot">
+            <button class="btn btn--accent" type="submit">
+              إرسال
+              <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 4 3 11l7 3 3 7 7-17ZM10 14l4-4" /></svg></span>
+            </button>
+            <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+          </div>
+          {turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+        </form>
+      )}
+    </div>
+  </section>
+)}
+<style>
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2.5rem, 1rem + 5vw, 6rem); align-items: start; }
+  h2 { font-size: var(--fs-h1); font-weight: 800; margin-block-start: 0.75rem; }
+  .intro { margin-block-start: 1rem; max-inline-size: 44ch; font-size: 1.1rem; }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-block-start: 2.5rem; }
+  .mail-addr {
+    font-family: var(--font-mono);
+    font-size: clamp(1.15rem, 0.8rem + 1.5vw, 1.9rem);
+    font-weight: 500;
+    border-bottom: 1px solid var(--accent);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .copy {
+    position: relative;
+    display: inline-grid;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    transition: border-color var(--dur-interact) var(--ease-standard), transform var(--dur-press) var(--ease-press);
+  }
+  .copy:hover { border-color: var(--ink); }
+  .copy:active { transform: scale(0.95); }
+  .copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; transition: opacity var(--dur-interact) var(--ease-standard), transform var(--dur-interact) var(--ease-out); }
+  .copy svg { inline-size: 1rem; block-size: 1rem; }
+  .copy-done { opacity: 0; transform: translateY(6px); color: #1f9d55; }
+  .copy.is-done .copy-idle { opacity: 0; transform: translateY(-6px); }
+  .copy.is-done .copy-done { opacity: 1; transform: none; }
+  .check { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .copy.is-done .check { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur-exit) var(--ease-out) 60ms; }
+  :global(html:not(.js)) .copy { display: none; }
+
+  .socials { list-style: none; margin-block-start: 2.5rem; border-top: 1px solid var(--line); }
+  .socials li { border-bottom: 1px solid var(--line); }
+  .social { display: flex; align-items: center; gap: 1rem; min-block-size: 3.5rem; }
+  .s-label { font-weight: 600; }
+  .s-handle { font-size: var(--fs-small); color: var(--muted); }
+  .s-arrow { inline-size: 1.15rem; block-size: 1.15rem; margin-inline-start: auto; transition: transform var(--dur-interact) var(--ease-out); }
+  html[dir='ltr'] .s-arrow { transform: scaleX(-1); }
+  @media (hover: hover) {
+    .social:hover .s-label { color: var(--accent); }
+    .social:hover .s-arrow { transform: translate(-3px, -3px); }
+    html[dir='ltr'] .social:hover .s-arrow { transform: scaleX(-1) translate(-3px, -3px); }
+  }
+
+  .form { display: grid; gap: 1.1rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); border: 1px solid var(--line); background: var(--surface); }
+  .form-title { font-size: 1.1rem; font-weight: 600; }
+  .field { display: grid; gap: 0.35rem; }
+  .field label { font-size: var(--fs-small); font-weight: 500; }
+  .field input, .field textarea {
+    inline-size: 100%;
+    min-block-size: 2.9rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--paper);
+    font-size: 1rem;
+    transition: border-color var(--dur-interact) var(--ease-standard);
+  }
+  .field textarea { resize: vertical; line-height: 1.7; }
+  .field input:hover, .field textarea:hover { border-color: color-mix(in oklab, var(--ink) 40%, var(--line)); }
+  .field input:focus-visible, .field textarea:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
+  .hp { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .form-status { font-size: var(--fs-small); }
+  .form-status.ok { color: #1f9d55; }
+  .form-status.err { color: #c62828; }
+  :global(:root[data-theme='dark']) .form-status.err { color: #ff8a80; }
+  @media (max-width: 52rem) { .contact-grid { grid-template-columns: 1fr; } }
+</style>

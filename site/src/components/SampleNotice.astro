@@ -1,0 +1,18 @@
+<aside class="sample" aria-label="تنبيه">
+  <p><span class="dot" aria-hidden="true"></span>محتوى تجريبي: هذه بيانات مثال. استبدلها من لوحة التعديل، ثم أوقف هذا التنبيه من «الإعدادات العامة».</p>
+</aside>
+<style>
+  .sample { position: relative; z-index: 1; padding-block-start: calc(var(--nav-h) + 1.5rem); }
+  .sample p {
+    width: fit-content; max-inline-size: calc(100% - 2 * var(--gutter));
+    margin-inline: auto;
+    display: flex; gap: 0.6rem; align-items: baseline;
+    padding: 0.45rem 0.9rem;
+    border: 1px dashed color-mix(in oklab, var(--accent) 60%, transparent);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    background: color-mix(in oklab, var(--accent) 6%, var(--paper));
+  }
+  .dot { flex: none; inline-size: 0.45rem; block-size: 0.45rem; background: var(--accent); transform: rotate(45deg) translateY(-1px); }
+</style>

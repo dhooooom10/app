@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="الصفحة غير موجودة" description="هذه الصفحة خارج المخطط." noindex>
+  <section class="wrap lost">
+    <svg class="lost-art" viewBox="0 0 600 260" aria-hidden="true">
+      <path class="route" d="M20 220 C 120 220, 150 120, 250 130 S 380 210, 430 120" pathLength="1" />
+      <path class="stray" d="M430 120 C 470 50, 540 40, 580 20" pathLength="1" />
+      <circle cx="430" cy="120" r="7" class="here" />
+      <text x="440" y="150" class="tag">؟</text>
+    </svg>
+    <p class="code mono" dir="ltr">404 · <span data-lost-path></span></p>
+    <h1>هذه الصفحة خارج المخطط</h1>
+    <p class="muted">ربما تغيّر الرابط، أو أخذ الخطّ منعطفاً لم نرسمه بعد. لنعد إلى الطريق.</p>
+    <p class="actions">
+      <a class="btn" href="/">العودة للرئيسية<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></span></a>
+      <a class="btn btn--ghost" href="/#projects">المشاريع<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></span></a>
+    </p>
+  </section>
+</Base>
+<style>
+  .lost { padding-block: calc(var(--nav-h) + 3rem) var(--section-y); max-inline-size: 48rem; }
+  :global(.sample ~ main) .lost { padding-block-start: 2rem; }
+  .lost-art { inline-size: 100%; max-inline-size: 34rem; margin-block-end: 2rem; overflow: visible; }
+  .route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw var(--dur-feature) var(--ease-out) forwards; }
+  .stray { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 0.02 0.02; opacity: 0; animation: appear var(--dur-enter) var(--ease-out) var(--dur-feature) forwards; }
+  .here { fill: var(--paper); stroke: var(--accent); stroke-width: 2.5; }
+  .tag { font-family: var(--font-display); font-size: 28px; fill: var(--muted); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes appear { to { opacity: 1; } }
+  .code { font-size: var(--fs-small); color: var(--muted); overflow-wrap: anywhere; }
+  h1 { font-size: var(--fs-h1); font-weight: 800; margin-block: 0.75rem 1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 2rem; }
+  @media (prefers-reduced-motion: reduce) { .route { stroke-dashoffset: 0; } .stray { opacity: 1; } }
+</style>

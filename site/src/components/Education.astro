@@ -1,0 +1,38 @@
+---
+import { getEducation } from '../lib/data';
+import SectionHead from './SectionHead.astro';
+interface Props { title: string }
+const items = ((await getEducation()).items ?? []).filter((i: any) => i.title);
+const kinds: Record<string, string> = { degree: 'درجة علمية', cert: 'شهادة', course: 'دورة' };
+---
+{items.length > 0 && (
+  <section class="section" id="education" aria-labelledby="education-title">
+    <div class="wrap">
+      <SectionHead id="education" title={Astro.props.title} />
+      <ul class="edu">
+        {items.map((it: any) => (
+          <li class="edu-row" data-reveal>
+            <span class="year mono">{it.year}</span>
+            <div>
+              <h3 dir="auto">{it.link ? <a class="link" href={it.link} target="_blank" rel="noopener">{it.title}</a> : it.title}</h3>
+              <p class="muted"><bdi>{it.org}</bdi></p>
+            </div>
+            <span class={`kind kind--${it.kind}`}>{kinds[it.kind]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  .edu { list-style: none; border-top: 1px solid var(--ink); }
+  .edu-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; gap: 1.5rem; align-items: baseline; padding-block: 1.35rem; border-bottom: 1px solid var(--line); }
+  .year { font-size: var(--fs-small); color: var(--muted); }
+  h3 { font-size: 1.15rem; font-weight: 600; }
+  .kind { font-size: var(--fs-micro); padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .kind--degree { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 40rem) {
+    .edu-row { grid-template-columns: 1fr auto; gap: 0.25rem 1rem; }
+    .year { grid-column: 1 / -1; }
+  }
+</style>

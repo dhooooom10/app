@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { cssVars } from '../lib/motion';
+import { getSite, getProfile, ACCENTS } from '../lib/data';
+import { resolveImage } from '../lib/images';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SampleNotice from '../components/SampleNotice.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string | null;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  intro?: boolean;
+  noindex?: boolean;
+}
+
+const site = await getSite();
+const profile = await getProfile();
+const { title, description, image, imageAlt, type = 'website', jsonLd, intro = false, noindex = false } = Astro.props;
+
+const lang = site.lang === 'en' ? 'en' : 'ar';
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+const fullTitle = title ? `${title} | ${profile.nameAr || site.title}` : site.title || profile.nameAr || 'الموقع الشخصي';
+const desc = description || site.description || profile.bio || '';
+const accent = ACCENTS[site.accent as keyof typeof ACCENTS] ?? ACCENTS.indigo;
+
+const ogSrc = resolveImage(image) ?? resolveImage(site.ogImage);
+const og = ogSrc ? await getImage({ src: ogSrc, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : null;
+const siteOrigin = Astro.site?.origin ?? '';
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const ogUrl = og ? new URL(og.src, Astro.site ?? Astro.url).href : null;
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang={lang} dir={dir} style={`${cssVars()};--accent-light:${accent.light};--accent-dark:${accent.dark}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f3f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_SA' : 'en_US'} />
+    <meta property="og:site_name" content={site.title || profile.nameAr} />
+    {ogUrl && <meta property="og:image" content={ogUrl} />}
+    {ogUrl && <meta property="og:image:width" content="1200" />}
+    {ogUrl && <meta property="og:image:height" content="630" />}
+    {ogUrl && <meta property="og:image:alt" content={imageAlt || site.ogImageAlt || fullTitle} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {ogUrl && <meta name="twitter:image" content={ogUrl} />}
+    {ld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script is:inline>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t;}catch(e){}})();</script>
+    {intro && (
+      <script is:inline>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('intro-seen'))return;sessionStorage.setItem('intro-seen','1');document.documentElement.classList.add('intro');}catch(e){}})();</script>
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+    <Nav />
+    {site.sampleNotice && <SampleNotice />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <a class="to-top" href="#main" aria-label="العودة للأعلى" data-to-top>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+    </a>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+  .to-top {
+    position: fixed;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    inset-inline-end: 1rem;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    inline-size: 2.9rem;
+    block-size: 2.9rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+    pointer-events: none;
+    transition: opacity var(--dur-interact) var(--ease-standard), transform var(--dur-interact) var(--ease-out);
+  }
+  .to-top svg { inline-size: 1.2rem; block-size: 1.2rem; }
+  :global(html.show-top) .to-top { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top:active { transform: scale(0.94); }
+  :global(html:not(.js)) .to-top { display: none; }
+</style>

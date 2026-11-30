@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticlesList from '../../components/ArticlesList.astro';
+import { getArticles } from '../../lib/data';
+import { countLabel } from '../../lib/format';
+const all = await getArticles();
+---
+<Base title="المقالات والشروحات" description="كل المقالات والشروحات.">
+  <section class="wrap page">
+    <header class="section-head">
+      <h1>المقالات والشروحات</h1>
+      <p class="measure" aria-hidden="true">{countLabel(all.length, 'مقال واحد', 'مقالان', 'مقالات', 'مقالاً')}</p>
+    </header>
+    {all.length ? <ArticlesList /> : <p class="muted">لا توجد مقالات منشورة بعد.</p>}
+  </section>
+</Base>
+<style>
+  .page { padding-block: calc(var(--nav-h) + 3.5rem) var(--section-y); }
+  :global(.sample ~ main) .page { padding-block-start: 2.5rem; }
+  h1 { font-size: var(--fs-h1); font-weight: 800; }
+</style>
