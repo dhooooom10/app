@@ -1,0 +1,437 @@
+[
+ {
+  "ar": "قوام",
+  "la": "Qiwam",
+  "appstore": [
+   [
+    "قوام Qiwam",
+    "Mazen Abbas",
+    "Health & Fitness",
+    "ae"
+   ],
+   [
+    "قوام Qiwam",
+    "Mazen Abbas",
+    "Health & Fitness",
+    "sa"
+   ],
+   [
+    "قوام Qiwam",
+    "Mazen Abbas",
+    "Health & Fitness",
+    "us"
+   ]
+  ],
+  "play": [
+   "Qawam Diet | قوام دايت",
+   "قوام",
+   "قِوام: القرآن ومواقيت الصلاة"
+  ],
+  "dns": {
+   "qiwam.com": "resolves (likely taken)",
+   "qiwam.app": "resolves (likely taken)",
+   "qiwam.sa": "resolves (likely taken)",
+   "getqiwam.com": "no DNS (possibly free)"
+  }
+ },
+ {
+  "ar": "باقي",
+  "la": "Baaqi",
+  "appstore": [
+   [
+    "رمضان - كم باقي على الافطار",
+    "Hassan Benessafi",
+    "Utilities",
+    "ae"
+   ],
+   [
+    "رمضان - كم باقي على الافطار",
+    "Hassan Benessafi",
+    "Utilities",
+    "sa"
+   ],
+   [
+    "كم باقي - عد تنازلي",
+    "Mohammad Alharbi",
+    "Lifestyle",
+    "ae"
+   ],
+   [
+    "كم باقي - عد تنازلي",
+    "Mohammad Alharbi",
+    "Lifestyle",
+    "sa"
+   ]
+  ],
+  "play": [
+   "Baqi · باقي",
+   "Dayle: Year Progress كم باقي",
+   "كم باقي - عد تنازلي",
+   "معا كل يوم مع القمص يوحنا باقي"
+  ],
+  "dns": {
+   "baaqi.com": "resolves (likely taken)",
+   "baaqi.app": "resolves (likely taken)",
+   "baaqi.sa": "no DNS (possibly free)",
+   "getbaaqi.com": "no DNS (possibly free)"
+  }
+ },
+ {
+  "ar": "يسر",
+  "la": "Yusr",
+  "appstore": [
+   [
+    "YUSR",
+    "YUSR TECH FORFAITING L.L.C S.O.C",
+    "Finance",
+    "ae"
+   ],
+   [
+    "YUSR",
+    "YUSR TECH FORFAITING L.L.C S.O.C",
+    "Finance",
+    "sa"
+   ],
+   [
+    "YUSR",
+    "YUSR TECH FORFAITING L.L.C S.O.C",
+    "Finance",
+    "us"
+   ],
+   [
+    "Yusr",
+    "Mahmoud Belal",
+    "Lifestyle",
+    "ae"
+   ],
+   [
+    "Yusr",
+    "Mahmoud Belal",
+    "Lifestyle",
+    "sa"
+   ],
+   [
+    "Yusr",
+    "Mahmoud Belal",
+    "Lifestyle",
+    "us"
+   ],
+   [
+    "Yusr (يُسر)",
+    "Abdelrahman Ahmed",
+    "Finance",
+    "ae"
+   ],
+   [
+    "Yusr (يُسر)",
+    "Abdelrahman Ahmed",
+    "Finance",
+    "sa"
+   ],
+   [
+    "Yusr (يُسر)",
+    "Abdelrahman Ahmed",
+    "Finance",
+    "us"
+   ],
+   [
+    "Yusr - يسر",
+    "AL YUSR E-COMMERCE COMPANY",
+    "Shopping",
+    "ae"
+   ],
+   [
+    "Yusr - يسر",
+    "AL YUSR E-COMMERCE COMPANY",
+    "Shopping",
+    "sa"
+   ],
+   [
+    "Yusr - يسر",
+    "AL YUSR E-COMMERCE COMPANY",
+    "Shopping",
+    "us"
+   ],
+   [
+    "Yusr AI",
+    "Muhammet Khalifa",
+    "Business",
+    "ae"
+   ],
+   [
+    "Yusr AI",
+    "Muhammet Khalifa",
+    "Business",
+    "sa"
+   ],
+   [
+    "Yusr AI",
+    "Muhammet Khalifa",
+    "Business",
+    "us"
+   ],
+   [
+    "Yusr Captain | يُسر كابتن",
+    "Technolanes",
+    "Lifestyle",
+    "ae"
+   ],
+   [
+    "Yusr Captain | يُسر كابتن",
+    "Technolanes",
+    "Lifestyle",
+    "sa"
+   ],
+   [
+    "Yusr Captain | يُسر كابتن",
+    "Technolanes",
+    "Lifestyle",
+    "us"
+   ],
+   [
+    "Yusr Taxi",
+    "Labat Heisen",
+    "Travel",
+    "ae"
+   ],
+   [
+    "Yusr Taxi",
+    "Labat Heisen",
+    "Travel",
+    "sa"
+   ],
+   [
+    "Yusr Taxi",
+    "Labat Heisen",
+    "Travel",
+    "us"
+   ],
+   [
+    "Yusr: Quran Companion",
+    "Yassine Berrehouma",
+    "Book",
+    "ae"
+   ],
+   [
+    "Yusr: Quran Companion",
+    "Yassine Berrehouma",
+    "Book",
+    "sa"
+   ],
+   [
+    "Yusr: Quran Companion",
+    "Yassine Berrehouma",
+    "Book",
+    "us"
+   ],
+   [
+    "منصة يسر التعليمية",
+    "Ethraa Almaerifa CO., LTD",
+    "Education",
+    "ae"
+   ],
+   [
+    "منصة يسر التعليمية",
+    "Ethraa Almaerifa CO., LTD",
+    "Education",
+    "sa"
+   ],
+   [
+    "منصة يسر التعليمية",
+    "Ethraa Almaerifa CO., LTD",
+    "Education",
+    "us"
+   ],
+   [
+    "يسر",
+    "Bader Al Rushedi",
+    "Utilities",
+    "ae"
+   ],
+   [
+    "يسر",
+    "Bader Al Rushedi",
+    "Utilities",
+    "sa"
+   ],
+   [
+    "يسر",
+    "Bader Al Rushedi",
+    "Utilities",
+    "us"
+   ],
+   [
+    "يسر وسكينة Yusr&sakina",
+    "Kayan and ofook1 for technical information systems",
+    "Travel",
+    "ae"
+   ],
+   [
+    "يسر وسكينة Yusr&sakina",
+    "Kayan and ofook1 for technical information systems",
+    "Travel",
+    "sa"
+   ],
+   [
+    "يسر وسكينة Yusr&sakina",
+    "Kayan and ofook1 for technical information systems",
+    "Travel",
+    "us"
+   ],
+   [
+    "يُسر | Yusr",
+    "Technolanes",
+    "Lifestyle",
+    "ae"
+   ],
+   [
+    "يُسر | Yusr",
+    "Technolanes",
+    "Lifestyle",
+    "sa"
+   ],
+   [
+    "يُسر | Yusr",
+    "Technolanes",
+    "Lifestyle",
+    "us"
+   ],
+   [
+    "يُسر باي",
+    "MASARAT IT & FINANCIAL SERVICE COMPANY",
+    "Finance",
+    "ae"
+   ],
+   [
+    "يُسر باي",
+    "MASARAT IT & FINANCIAL SERVICE COMPANY",
+    "Finance",
+    "sa"
+   ],
+   [
+    "يُسر باي",
+    "MASARAT IT & FINANCIAL SERVICE COMPANY",
+    "Finance",
+    "us"
+   ]
+  ],
+  "play": [
+   "YOSR",
+   "Yosr",
+   "Yosr - Smarter and Safer Rides",
+   "Yusr",
+   "Yusr - يسر",
+   "Yusr Captain | يُسر كابتن",
+   "القرآن الكريم يسر",
+   "تطبيق كابتن يسر",
+   "منصة يسر التعليمية",
+   "يسر",
+   "يسر - أذكار وطاعات يَسيرة",
+   "يسر تيفي - Yusr TV",
+   "يسر وتعلم",
+   "يسر: رفيق المسلم في العبادة",
+   "يُسر | Yusr",
+   "يُسر باي",
+   "يُسر — أعمالك في جيبك"
+  ],
+  "dns": {
+   "yusr.com": "no DNS (possibly free)",
+   "yusr.app": "resolves (likely taken)",
+   "yusr.sa": "resolves (likely taken)",
+   "getyusr.com": "resolves (likely taken)"
+  }
+ },
+ {
+  "ar": "متزن",
+  "la": "Muttazin",
+  "appstore": [],
+  "play": [],
+  "dns": {
+   "muttazin.com": "resolves (likely taken)",
+   "muttazin.app": "no DNS (possibly free)",
+   "muttazin.sa": "no DNS (possibly free)",
+   "getmuttazin.com": "no DNS (possibly free)"
+  }
+ },
+ {
+  "ar": "حصيف",
+  "la": "Haseef",
+  "appstore": [
+   [
+    "Hasif",
+    "NOOKS SOFTWARE TECHNOLOGIES",
+    "Food & Drink",
+    "sa"
+   ],
+   [
+    "حصيف",
+    "Mohammed montasser",
+    "Education",
+    "ae"
+   ],
+   [
+    "حصيف",
+    "Mohammed montasser",
+    "Education",
+    "sa"
+   ],
+   [
+    "حصيف",
+    "Mohammed montasser",
+    "Education",
+    "us"
+   ],
+   [
+    "حصيف Hassef",
+    "Diamond Technology for information Technology",
+    "Business",
+    "ae"
+   ],
+   [
+    "حصيف Hassef",
+    "Diamond Technology for information Technology",
+    "Business",
+    "sa"
+   ],
+   [
+    "حصيف Hassef",
+    "Diamond Technology for information Technology",
+    "Business",
+    "us"
+   ]
+  ],
+  "play": [
+   "حصيف",
+   "حصيف - إدارة مكاتب المحاماة"
+  ],
+  "dns": {
+   "haseef.com": "resolves (likely taken)",
+   "haseef.app": "resolves (likely taken)",
+   "haseef.sa": "no DNS (possibly free)",
+   "gethaseef.com": "no DNS (possibly free)"
+  }
+ },
+ {
+  "ar": "وسط",
+  "la": "Wasat",
+  "appstore": [
+   [
+    "Wasat",
+    "3ata LLC",
+    "Productivity",
+    "us"
+   ]
+  ],
+  "play": [
+   "Wasat",
+   "downtownjo - وسط البلد",
+   "كنائس وسط القاهرة"
+  ],
+  "dns": {
+   "wasat.com": "no DNS (possibly free)",
+   "wasat.app": "no DNS (possibly free)",
+   "wasat.sa": "resolves (likely taken)",
+   "getwasat.com": "resolves (likely taken)"
+  }
+ }
+]
