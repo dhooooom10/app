@@ -153,3 +153,34 @@ def mark_F(R=340, ring=62, inset=40, phase=0.40):
 
 
 MARKS.update({"D": mark_D, "E": mark_E, "F": mark_F})
+
+
+# ================================================================== round 3 — market-aligned
+def mark_H(w=150, lx=470, rx=700, cy=380, r=120, bcx=318, br=185, tip=40):
+    """Heavy «ص» monogram: the flat loop of ṣād (a wide slot counter) with its bowl sweeping under
+    to the left in one confident stroke."""
+    bot = cy + r
+
+    def ring(p):
+        p.moveTo(lx, cy - r)
+        p.lineTo(rx, cy - r)
+        _arc(p, rx, cy, r, -90, 90)
+        p.lineTo(lx, bot)
+        _arc(p, lx, cy, r, 90, 270)
+        p.close()
+
+    def bowl(p):
+        p.moveTo(lx + 20, bot)
+        p.lineTo(bcx + br, bot)
+        _arc(p, bcx, bot, br, 0, 180)
+        p.lineTo(bcx - br, bot - tip)
+
+    return {"main": union(stroked(ring, w), stroked(bowl, w, cap=ROUND)), "accent": pathops.Path()}
+
+
+def mark_I(s=470, off=120, r=120):
+    """Two glass tiles — what comes in and what goes out — overlapping. The overlap is the part
+    you control."""
+    a = _rrect(500 - s / 2 - off, 500 - s / 2 - off, s, s, r)
+    b = _rrect(500 - s / 2 + off, 500 - s / 2 + off, s, s, r)
+    return {"a": a, "b": b, "ov": inter(a, b)}
