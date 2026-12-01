@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://127.0.0.1:4322', trace: 'off', viewport: { width: 1280, height: 900 } },
   webServer: {
-    command: 'npx astro dev --port 4322',
+    command: 'npx astro dev --port 4322 --ignore-lock',
     url: 'http://127.0.0.1:4322',
     reuseExistingServer: true,
     timeout: 120_000,
