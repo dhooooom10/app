@@ -14,6 +14,7 @@ type Env = {
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
   TURNSTILE_SECRET_KEY?: string;
+  CONTACT_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
 };
 
 const json = (status: number, body: Record<string, unknown>) =>
@@ -62,6 +63,12 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   }
 
   const env = await loadEnv();
+
+  if (env.CONTACT_LIMITER) {
+    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+    const { success } = await env.CONTACT_LIMITER.limit({ key: `contact:${ip}` }).catch(() => ({ success: true }));
+    if (!success) return reply(429, false, 'أرسلت رسائل كثيرة خلال وقت قصير. انتظر دقيقة ثم أعد المحاولة.');
+  }
 
   if (env.TURNSTILE_SECRET_KEY) {
     const token = clean(form.get('cf-turnstile-response'), 2048);

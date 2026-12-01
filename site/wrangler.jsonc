@@ -3,7 +3,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "personal-site",
   "compatibility_date": "2026-11-23",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+
+  // حد مجاني لعدد رسائل نموذج التواصل: 5 رسائل في الدقيقة لكل عنوان IP
+  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
 
   // نموذج التواصل (اختياري): بعد تفعيل Email Routing والتحقق من بريدك في Cloudflare،
   // احذف علامات التعليق عن السطور التالية، وضع بريدك المُتحقَّق منه:

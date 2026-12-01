@@ -1,0 +1,25 @@
+# يعمل عند نقل المجلد إلى مستودع مستقل: يبني الموقع ويشغّل الاختبارات عند كل دفع وطلب دمج،
+# ومنها تعديلات لوحة التعديل. النشر نفسه تتولاه Cloudflare (Workers Builds).
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLIC_KEYSTATIC_STORAGE: github
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: test-results/screens, retention-days: 7 }
