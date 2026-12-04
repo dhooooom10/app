@@ -10,6 +10,7 @@ import yaml from 'js-yaml';
 
 /** رابط الموقع يُقرأ من الإعدادات العامة في لوحة التعديل. */
 function siteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
   try {
     const s = /** @type {any} */ (yaml.load(readFileSync(new URL('./src/content/settings/site.yaml', import.meta.url), 'utf8')));
     if (s?.url) return String(s.url).replace(/\/$/, '');
