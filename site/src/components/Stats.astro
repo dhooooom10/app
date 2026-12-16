@@ -1,0 +1,58 @@
+---
+import { getStats } from '../lib/data';
+import { fmtNumber } from '../lib/format';
+import SectionHead from './SectionHead.astro';
+interface Props { title: string }
+const { title } = Astro.props;
+const items = ((await getStats()).items ?? []).filter((i: any) => i.label);
+---
+{items.length > 0 && (
+  <section class="section stats" id="stats" aria-labelledby="stats-title">
+    <div class="wrap">
+      <h2 id="stats-title" class="sr-only">{title}</h2>
+      <ul class="ruler" style={`--n:${items.length}`}>
+        {items.map((it: any) => (
+          <li class="stat" data-reveal>
+            <p class="num mono" dir="ltr">
+              <span class="affix">{it.prefix}</span><span data-count={it.value}>{fmtNumber(it.value)}</span><span class="affix">{it.suffix}</span>
+            </p>
+            <p class="label">{it.label}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  .stats { padding-block: clamp(3.5rem, 2rem + 5vw, 6rem); }
+  /* مسطرة: علامات قياس بين الأرقام */
+  .ruler {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    border-block: 1px solid var(--ink);
+    background-image: repeating-linear-gradient(to left, var(--ink) 0 1px, transparent 1px 1.5rem);
+    background-size: 100% 6px;
+    background-repeat: no-repeat;
+    background-position: right top;
+  }
+  .stat { padding: 2.25rem 1.25rem 1.75rem; border-inline-start: 1px solid var(--line); }
+  .stat:first-child { border-inline-start: 0; padding-inline-start: 0; }
+  .num {
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: end;
+    display: flex;
+    justify-content: flex-end;
+  }
+  html[dir='rtl'] .num { justify-content: flex-end; }
+  .affix { color: var(--accent); }
+  .label { margin-block-start: 0.85rem; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 52rem) {
+    .ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+    .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+</style>

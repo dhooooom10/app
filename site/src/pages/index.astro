@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Stats from '../components/Stats.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Education from '../components/Education.astro';
+import Skills from '../components/Skills.astro';
+import Projects from '../components/Projects.astro';
+import Roadmap from '../components/Roadmap.astro';
+import ArticlesSection from '../components/ArticlesSection.astro';
+import Contact from '../components/Contact.astro';
+import { getHome, getProfile, getSite, getContact, getExperience, SECTION_TITLES } from '../lib/data';
+import { resolveImage } from '../lib/images';
+import { getImage } from 'astro:assets';
+
+const home = await getHome();
+const profile = await getProfile();
+const site = await getSite();
+const contact = await getContact();
+const xp = await getExperience();
+
+const MAP = { stats: Stats, about: About, experience: Experience, education: Education, skills: Skills, projects: Projects, roadmap: Roadmap, articles: ArticlesSection, contact: Contact } as const;
+const seen = new Set<string>();
+const sections = (home.sections ?? []).filter((s: any) => s.visible && MAP[s.section as keyof typeof MAP] && !seen.has(s.section) && seen.add(s.section));
+
+const photo = resolveImage(profile.photo);
+const photoUrl = photo ? new URL((await getImage({ src: photo, width: 600, format: 'jpg' })).src, Astro.site).href : undefined;
+const current = (xp.items ?? []).find((i: any) => !i.end);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.nameAr,
+  alternateName: profile.nameEn || undefined,
+  jobTitle: profile.title,
+  description: profile.bio,
+  url: Astro.site?.href,
+  image: photoUrl,
+  email: contact.email ? `mailto:${contact.email}` : undefined,
+  sameAs: (contact.links ?? []).map((l: any) => l.url).filter(Boolean),
+  worksFor: current ? { '@type': 'Organization', name: current.org } : undefined,
+};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.title, url: Astro.site?.href, inLanguage: site.lang };
+---
+<Base type="profile" jsonLd={[person, website]} intro>
+  <Hero />
+  {sections.map((s: any) => {
+    const C = MAP[s.section as keyof typeof MAP];
+    return <C title={s.title || SECTION_TITLES[s.section]} />;
+  })}
+</Base>

@@ -1,0 +1,16 @@
+items:
+  - title: بكالوريوس علوم الحاسب (مثال)
+    org: جامعة تجريبية
+    year: '2018'
+    kind: degree
+    link: null
+  - title: شهادة احترافية في تجربة المستخدم (مثال)
+    org: جهة مانحة
+    year: '2022'
+    kind: cert
+    link: null
+  - title: دورة متقدمة في الحوسبة السحابية (مثال)
+    org: منصة تعليمية
+    year: '2024'
+    kind: course
+    link: null

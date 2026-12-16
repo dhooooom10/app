@@ -1,0 +1,129 @@
+---
+import { Picture } from 'astro:assets';
+import { getProjects } from '../lib/data';
+import { resolveImage } from '../lib/images';
+import { countLabel, vtName } from '../lib/format';
+import SectionHead from './SectionHead.astro';
+interface Props { title: string }
+const projects = (await getProjects()).map((p) => ({ ...p, img: resolveImage(p.data.cover) }));
+/**
+ * توزيع الشبكة حسب الأهمية:
+ * - «رئيسي» يأخذ 8 أعمدة وصفّين، وبجانبه مشروعان، ويتبادل جهته (يمين/يسار) في كل مرة.
+ * - «متوسط» وزنه 6 و«ثانوي» وزنه 4، ويُملأ كل صف حتى 12 عموداً دون فراغات.
+ */
+type Lay = { col: string; rows: number; w: number };
+const lay: Lay[] = [];
+{
+  const n = projects.length;
+  const weight = (i: number) => (projects[i].data.size === 'medium' ? 6 : 4);
+  let i = 0, block = 0;
+  while (i < n) {
+    if (projects[i].data.size === 'large') {
+      const sides: number[] = [];
+      let j = i + 1;
+      while (j < n && sides.length < 2 && projects[j].data.size !== 'large') sides.push(j++);
+      if (!sides.length) { lay[i] = { col: '1 / -1', rows: 1, w: 12 }; i++; continue; }
+      const atStart = block++ % 2 === 0;
+      lay[i] = { col: atStart ? '1 / span 8' : '5 / span 8', rows: sides.length, w: 8 };
+      for (const s of sides) lay[s] = { col: atStart ? '9 / span 4' : '1 / span 4', rows: 1, w: 4 };
+      i = j;
+    } else {
+      const row: number[] = [];
+      let used = 0, j = i;
+      while (j < n && projects[j].data.size !== 'large' && used + weight(j) <= 12) { used += weight(j); row.push(j++); }
+      // وزّع الأعمدة المتبقية ليمتلئ الصف
+      const widths = row.map((k) => weight(k) * (12 / used));
+      const floors = widths.map(Math.floor);
+      let rest = 12 - floors.reduce((a, b) => a + b, 0);
+      widths.map((w, k) => [w - floors[k], k] as const).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (rest-- > 0) floors[k]++; });
+      row.forEach((k, idx) => (lay[k] = { col: `auto / span ${floors[idx]}`, rows: 1, w: floors[idx] }));
+      i = j;
+    }
+  }
+}
+const sizes = { large: '(max-width: 52rem) 100vw, 60vw', medium: '(max-width: 52rem) 100vw, 40vw', small: '(max-width: 52rem) 100vw, 30vw' };
+---
+{projects.length > 0 && (
+  <section class="section" id="projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <SectionHead id="projects" title={Astro.props.title} measure={countLabel(projects.length, 'مشروع واحد', 'مشروعان', 'مشاريع', 'مشروعاً')} />
+      <ul class="works">
+        {projects.map((p, i) => (
+          <li class={`work work--${p.data.size} work--w${lay[i].w}`} style={`--col:${lay[i].col};--rows:${lay[i].rows}`} data-reveal>
+            <a class="work-link" href={`/projects/${p.id}/`} data-tilt>
+              <div class="work-media ticks">
+                {p.img ? (
+                  <Picture
+                    src={p.img}
+                    alt={p.data.coverAlt || p.data.title}
+                    widths={p.data.size === 'large' ? [480, 800, 1200, 1600] : [400, 640, 960]}
+                    sizes={sizes[p.data.size]}
+                    formats={['avif', 'webp']}
+                    fallbackFormat="jpg"
+                    style={`view-transition-name:${vtName('pimg', p.id)}`}
+                  />
+                ) : (
+                  <div class="work-empty" aria-hidden="true" style={`view-transition-name:${vtName('pimg', p.id)}`} />
+                )}
+              </div>
+              <div class="work-meta">
+                <h3 style={`view-transition-name:${vtName('ptitle', p.id)}`}>{p.data.title}</h3>
+                {p.data.year && <span class="mono year">{p.data.year}</span>}
+              </div>
+              {p.data.summary && <p class="work-sum muted">{p.data.summary}</p>}
+              {p.data.tech.length > 0 && (
+                <ul class="tech" aria-label="التقنيات">
+                  {p.data.tech.slice(0, 4).map((t: string) => <li class="chip"><bdi>{t}</bdi></li>)}
+                </ul>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  /* شبكة غير متطابقة: الحجم حسب أهمية المشروع */
+  .works {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: clamp(2.5rem, 1.5rem + 3vw, 4rem) clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+  }
+  .work { grid-column: var(--col); grid-row: span var(--rows); }
+  .work-link { display: block; perspective: 900px; }
+  .work-media { position: relative; overflow: visible; }
+  .work-media :global(img), .work-empty {
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform var(--dur-exit) var(--ease-out);
+  }
+  .work--large .work-media :global(img), .work--large .work-empty { aspect-ratio: 4 / 3; }
+  .work--w12 .work-media :global(img), .work--w12 .work-empty { aspect-ratio: 21 / 9; }
+  .work-empty { background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
+  .work-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-block-start: 1.1rem; }
+  .work-meta h3 { font-size: var(--fs-h3); font-weight: 600; transition: color var(--dur-interact) var(--ease-standard); }
+  .work--large .work-meta h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); }
+  .year { font-size: var(--fs-small); color: var(--muted); }
+  .work-sum { margin-block-start: 0.4rem; max-inline-size: 52ch; font-size: 0.98rem; }
+  .tech { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.85rem; }
+  .tech .chip { font-size: var(--fs-micro); }
+  @media (hover: hover) {
+    .work-link:hover h3 { color: var(--accent); }
+  }
+  /* الميلان: الحاسب فقط (يُضبط بالسكربت عبر --rx/--ry) */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .work-link[data-tilt] .work-media { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--dur-exit) var(--ease-out); transform-style: preserve-3d; }
+  }
+  @media (max-width: 52rem) {
+    .works { grid-template-columns: 1fr; }
+    .work { grid-column: auto; grid-row: auto; }
+  }
+  @media (min-width: 52.01rem) and (max-width: 70rem) {
+    .work { grid-column: auto / span 6; grid-row: auto; }
+    .work--large, .work--w12 { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,0 +1,8 @@
+heading: لنعمل معاً
+intro: لديك فكرة أو مشروع؟ راسلني مباشرة، وأرد عادة خلال يومين. (محتوى تجريبي)
+email: hello@example.com
+formEnabled: true
+links:
+  - { platform: linkedin, label: LinkedIn, handle: '', url: 'https://www.linkedin.com/' }
+  - { platform: github, label: GitHub, handle: '@username', url: 'https://github.com/' }
+  - { platform: x, label: X, handle: '@username', url: 'https://x.com/' }

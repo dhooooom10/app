@@ -1,0 +1,28 @@
+sections:
+  - section: stats
+    visible: true
+    title: ''
+  - section: about
+    visible: true
+    title: ''
+  - section: experience
+    visible: true
+    title: ''
+  - section: skills
+    visible: true
+    title: ''
+  - section: projects
+    visible: true
+    title: ''
+  - section: education
+    visible: true
+    title: ''
+  - section: roadmap
+    visible: true
+    title: ''
+  - section: articles
+    visible: true
+    title: ''
+  - section: contact
+    visible: true
+    title: ''

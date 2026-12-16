@@ -1,0 +1,5 @@
+items:
+  - { value: 8, prefix: '+', suffix: '', label: سنوات خبرة (مثال) }
+  - { value: 24, prefix: '', suffix: '', label: مشروعاً منجزاً }
+  - { value: 12, prefix: '', suffix: 'k', label: مستخدم شهري }
+  - { value: 97, prefix: '', suffix: '٪', label: رضا العملاء }
