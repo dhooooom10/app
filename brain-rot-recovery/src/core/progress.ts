@@ -1,7 +1,7 @@
 import { computeAchievements, type AchievementState } from './achievements';
 import { replayAdaptive, type AdaptState } from './adaptive';
 import { overallScore, skillScores, type SkillScore } from './analytics';
-import { evaluateDaily, evaluateWeekly } from './challenges';
+import { evaluateDaily, evaluateWeekly, indexResults } from './challenges';
 import { startOfWeek } from './dates';
 import { BONUS_XP, levelFromXp, type LevelInfo } from './levels';
 import { completedPlanDays } from './plan';
@@ -56,10 +56,11 @@ export function derive(input: {
   }
 
   let bonus = planDays.size * BONUS_XP.dailyPlan;
-  for (const day of days) if (evaluateDaily(day, results).done) bonus += BONUS_XP.dailyChallenge;
+  const index = indexResults(results);
+  for (const day of days) if (evaluateDaily(day, results, index).done) bonus += BONUS_XP.dailyChallenge;
   const weeks = new Set([...days, ...focusSessions.map((f) => f.localDate)].map(startOfWeek));
   for (const week of weeks) {
-    for (const c of evaluateWeekly(week, results, focusSessions)) if (c.done) bonus += BONUS_XP.weeklyChallenge;
+    for (const c of evaluateWeekly(week, results, focusSessions, index)) if (c.done) bonus += BONUS_XP.weeklyChallenge;
   }
   const total = base + bonus;
 

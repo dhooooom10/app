@@ -1,5 +1,5 @@
 import { completedPlanDays } from './plan';
-import { addDays, diffDays, startOfWeek } from './dates';
+import { addDays, startOfWeek } from './dates';
 import { createRng, hashSeed } from './rng';
 import { SKILLS, type FocusSessionRecord, type ResultRecord, type Skill } from './types';
 
@@ -52,16 +52,34 @@ export function weeklyChallenges(day: string): Challenge<WeeklyKind>[] {
   }));
 }
 
+/** Results grouped by day, built once so evaluating many days stays linear. */
+export interface ResultIndex {
+  byDay: Map<string, ResultRecord[]>;
+  planDays: Set<string>;
+}
+
+export function indexResults(results: readonly ResultRecord[]): ResultIndex {
+  const byDay = new Map<string, ResultRecord[]>();
+  for (const r of results) {
+    if (r.context === 'assessment') continue;
+    const list = byDay.get(r.localDate);
+    if (list) list.push(r);
+    else byDay.set(r.localDate, [r]);
+  }
+  return { byDay, planDays: completedPlanDays(results) };
+}
+
 export function evaluateDaily(
   day: string,
   results: readonly ResultRecord[],
+  index: ResultIndex = indexResults(results),
 ): ChallengeStatus<DailyKind> {
   const c = dailyChallenge(day);
-  const todays = results.filter((r) => r.localDate === day && r.context !== 'assessment');
+  const todays = index.byDay.get(day) ?? [];
   let current = 0;
   switch (c.kind) {
     case 'complete-plan':
-      current = completedPlanDays(results).has(day) ? 1 : 0;
+      current = index.planDays.has(day) ? 1 : 0;
       break;
     case 'accuracy-skill':
       current = todays.some((r) => r.skill === c.skill && r.accuracy >= 0.8) ? 1 : 0;
@@ -70,10 +88,8 @@ export function evaluateDaily(
       current = todays.some((r) => r.skill === 'deep' && r.accuracy >= 0.7) ? 1 : 0;
       break;
     case 'try-new': {
-      const weekAgo = addDays(day, -7);
-      const recent = new Set(
-        results.filter((r) => r.localDate >= weekAgo && r.localDate < day).map((r) => r.gameId),
-      );
+      const recent = new Set<string>();
+      for (let i = 1; i <= 7; i++) for (const r of index.byDay.get(addDays(day, -i)) ?? []) recent.add(r.gameId);
       current = todays.some((r) => !recent.has(r.gameId)) ? 1 : 0;
       break;
     }
@@ -88,10 +104,14 @@ export function evaluateWeekly(
   day: string,
   results: readonly ResultRecord[],
   focusSessions: readonly FocusSessionRecord[],
+  index: ResultIndex = indexResults(results),
 ): ChallengeStatus<WeeklyKind>[] {
   const week = startOfWeek(day);
-  const inWeek = (d: string) => diffDays(week, d) >= 0 && diffDays(week, d) < 7;
-  const rs = results.filter((r) => inWeek(r.localDate) && r.context !== 'assessment');
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(week, i));
+  const last = weekDays[6];
+  // YYYY-MM-DD strings compare in date order.
+  const inWeek = (d: string) => d >= week && d <= last;
+  const rs = weekDays.flatMap((d) => index.byDay.get(d) ?? []);
   return weeklyChallenges(day).map((c) => {
     let current = 0;
     switch (c.kind) {
@@ -110,7 +130,7 @@ export function evaluateWeekly(
         );
         break;
       case 'plans':
-        current = [...completedPlanDays(results)].filter(inWeek).length;
+        current = weekDays.filter((d) => index.planDays.has(d)).length;
         break;
     }
     return { ...c, current: Math.min(current, c.target), done: current >= c.target };

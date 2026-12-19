@@ -1,6 +1,7 @@
 import { indexOf } from './analytics';
 import { mean } from './scoring';
-import { computeStreak } from './streak';
+import { diffDays } from './dates';
+import { computeStreak, STREAK_GRACE_DAYS } from './streak';
 import { SKILLS, type FocusSessionRecord, type ResultRecord, type Skill } from './types';
 
 export const ACHIEVEMENT_IDS = [
@@ -100,6 +101,8 @@ export function computeAchievements(
   };
   const unlocked = new Map<AchievementId, number>();
   const planSlots = new Map<string, Set<number>>();
+  let lastDay: string | null = null;
+  let run = 0;
 
   for (const e of events) {
     if (e.r) {
@@ -108,8 +111,17 @@ export function computeAchievements(
       s.gameIds.add(r.gameId);
       s.skills.add(r.skill);
       if (!s.days.has(r.localDate)) {
+        // Incremental streak while days arrive in order; full recount otherwise (e.g. timezone travel).
         s.days.add(r.localDate);
-        s.bestStreak = Math.max(s.bestStreak, computeStreak(s.days, r.localDate).current);
+        if (lastDay === null || r.localDate > lastDay) {
+          run = lastDay !== null && diffDays(lastDay, r.localDate) <= STREAK_GRACE_DAYS + 1 ? run + 1 : 1;
+          lastDay = r.localDate;
+          s.bestStreak = Math.max(s.bestStreak, run);
+        } else {
+          const info = computeStreak(s.days, lastDay);
+          run = info.current;
+          s.bestStreak = Math.max(s.bestStreak, info.longest);
+        }
       }
       if (r.accuracy >= 0.9 && r.total >= 5) s.accuracy90 = true;
       if (r.skill === 'deep' && r.context !== 'assessment' && r.accuracy >= 0.7) s.deep = true;
