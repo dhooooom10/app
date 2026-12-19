@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+
+import { useTheme } from '@/theme';
+
+interface Props {
+  children: ReactNode;
+  scroll?: boolean;
+  header?: ReactNode;
+  footer?: ReactNode;
+  edges?: Edge[];
+  contentStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+/** Page container: safe areas, background, optional scroll, sticky header/footer. */
+export function Screen({ children, scroll = true, header, footer, edges = ['top', 'bottom'], contentStyle, testID }: Props) {
+  const { c, space } = useTheme();
+  const padding = { padding: space.lg, gap: space.lg };
+  return (
+    <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: c.bg }]} testID={testID}>
+      {header}
+      {scroll ? (
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={[padding, { paddingBottom: space.xxxl }, contentStyle]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[styles.flex, padding, contentStyle]}>{children}</View>
+      )}
+      {footer ? <View style={{ padding: space.lg, paddingTop: space.sm }}>{footer}</View> : null}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({ flex: { flex: 1 } });

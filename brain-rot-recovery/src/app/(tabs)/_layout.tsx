@@ -1,0 +1,37 @@
+import { Tabs } from 'expo-router/tabs';
+
+import { useT } from '@/i18n';
+import { useTheme } from '@/theme';
+import { Icon, type IconName } from '@/ui';
+
+const TAB_ICONS: Record<string, IconName> = {
+  index: 'home',
+  games: 'games',
+  progress: 'chart',
+  wellness: 'wellness',
+  profile: 'user',
+};
+
+export default function TabsLayout() {
+  const { c, type } = useTheme();
+  const { t } = useT();
+  return (
+    <Tabs
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.textMuted,
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
+        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: 12 },
+        sceneStyle: { backgroundColor: c.bg },
+        tabBarIcon: ({ color, size }) => <Icon name={TAB_ICONS[route.name] ?? 'home'} color={String(color ?? c.textMuted)} size={size - 2} />,
+      })}
+    >
+      <Tabs.Screen name="index" options={{ title: t('tabs.today') }} />
+      <Tabs.Screen name="games" options={{ title: t('tabs.games') }} />
+      <Tabs.Screen name="progress" options={{ title: t('tabs.progress') }} />
+      <Tabs.Screen name="wellness" options={{ title: t('tabs.wellness') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile') }} />
+    </Tabs>
+  );
+}
