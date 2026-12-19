@@ -150,8 +150,11 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
       </View>
 
       <View style={[styles.flex, { padding: space.lg, paddingTop: space.sm }]}>
+        {/* Distinct keys: each phase mounts its own view. react-native-web only starts
+            measuring a view that has onLayout when it mounts, so the play area must
+            not reuse the intro or countdown node. */}
         {phase === 'intro' ? (
-          <View style={[styles.flex, { justifyContent: 'center', gap: space.lg }]}>
+          <View key="intro" style={[styles.flex, { justifyContent: 'center', gap: space.lg }]}>
             <Card style={{ gap: space.md }}>
               {eyebrow ? (
                 <Text variant="caption" muted>
@@ -186,7 +189,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
             <Button label={t('game.start')} onPress={start} icon="play" testID="game-start" />
           </View>
         ) : phase === 'countdown' ? (
-          <View style={[styles.flex, styles.center]}>
+          <View key="countdown" style={[styles.flex, styles.center]}>
             <Text variant="caption" muted>
               {t('game.getReady')}
             </Text>
@@ -195,7 +198,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
             </Text>
           </View>
         ) : (
-          <View style={styles.flex} onLayout={onLayout} testID="play-area">
+          <View key="play" style={styles.flex} onLayout={onLayout} testID="play-area">
             {area ? (
               <Game
                 level={level}

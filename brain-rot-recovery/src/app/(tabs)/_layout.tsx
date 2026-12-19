@@ -23,7 +23,14 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textMuted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border, height: 62 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 6 },
+        tabBarStyle: {
+          backgroundColor: c.surface,
+          borderTopColor: c.border,
+          // 28 icon + 18 label + 10 item padding + 12 bar padding + border.
+          height: 70 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: insets.bottom + 6,
+        },
         tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: 12, lineHeight: 18 },
         sceneStyle: { backgroundColor: c.bg },
         tabBarIcon: ({ color, size }) => <Icon name={TAB_ICONS[route.name] ?? 'home'} color={String(color ?? c.textMuted)} size={size - 2} />,
