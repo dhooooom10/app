@@ -92,6 +92,7 @@ export default function GameScreen() {
       gameId={id}
       level={level}
       context={context}
+      short={context === 'warmup'}
       plan={plan}
       onComplete={(summary, badges) => setDone({ summary, badges })}
       onExit={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}

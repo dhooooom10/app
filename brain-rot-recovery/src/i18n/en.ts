@@ -93,6 +93,7 @@ export const en = {
     goHome: 'Go to today’s plan',
   },
   home: {
+    checkinBody: 'Five short tasks set your starting levels (about 6 minutes).',
     morning: 'Good morning',
     afternoon: 'Good afternoon',
     evening: 'Good evening',
@@ -114,6 +115,8 @@ export const en = {
     playerLevel: 'Level {n}',
   },
   training: {
+    exercise: 'Exercise {n}',
+    noSwap: 'No other games for this skill right now.',
     title: 'Daily training',
     subtitle: 'Varied exercises picked for you. Pause anytime — your progress is saved after each one.',
     swap: 'Swap',
@@ -124,6 +127,7 @@ export const en = {
     allDone: 'All done for today',
   },
   games: {
+    all: 'All',
     title: 'Games',
     subtitle: 'Free play — choose any exercise.',
     plays: { zero: 'Not played yet', one: 'Played once', other: 'Played {count} times' },
@@ -190,6 +194,9 @@ export const en = {
     breakHint: 'You’ve trained a lot today. A screen break would be a great next step.',
   },
   progress: {
+    outOf: 'out of 1000',
+    improvedBy: '+{n}',
+    sessionsCompare: 'Sessions: {now} (previous period: {before})',
     title: 'Progress',
     overall: 'Cognitive Training Score',
     overallHint: 'Average of your skill scores (0–1000), based on your recent results in this app.',
@@ -259,6 +266,8 @@ export const en = {
     plans: 'Complete {target} daily trainings',
   },
   wellness: {
+    earlier: '15 minutes earlier',
+    later: '15 minutes later',
     title: 'Digital wellness',
     intro: 'Small habits that make deep focus easier. Only time spent inside this app is tracked.',
     goal: 'Daily training goal',
@@ -290,7 +299,20 @@ export const en = {
     breakTitle: 'Take a break from fast content',
     breakBody: 'Try 10 minutes without short videos: a walk, a page of a book, or simply looking out of the window.',
   },
+  warmup: {
+    title: 'Focus warm-up',
+    intro: 'Sit comfortably. Follow the circle for three slow breaths.',
+    breathIn: 'Breathe in',
+    breathOut: 'Breathe out',
+    skipBreath: 'Skip breathing',
+    exerciseTitle: 'Now one short exercise',
+    start: 'Start the exercise',
+    doneTitle: 'You’re ready',
+    doneBody: 'Start your task now, while your focus is fresh.',
+  },
   focusSession: {
+    endConfirm: 'The time you have focused so far will be saved.',
+    keepGoing: 'Keep going',
     title: 'Focus session',
     choose: 'How long?',
     running: 'Stay with one task',
@@ -306,6 +328,8 @@ export const en = {
     breathe: 'Breathe in… and out',
   },
   profile: {
+    takeCheckin: 'Take the starting check-in',
+    resumeCheckin: 'Continue the starting check-in',
     title: 'Profile',
     guest: 'On this device',
     nameLabel: 'Name (optional)',

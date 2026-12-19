@@ -32,6 +32,8 @@ export interface Profile {
   assessmentDone: boolean;
   /** Per-skill starting levels from the initial assessment (baseline). */
   baselineLevels: Partial<Record<Skill, number>>;
+  /** Set while a check-in is in progress, so it can resume after the app is closed. */
+  assessmentStartedAt: number | null;
   createdAt: number;
 }
 
@@ -52,5 +54,6 @@ export const DEFAULT_PROFILE: Profile = {
   displayName: '',
   assessmentDone: false,
   baselineLevels: {},
+  assessmentStartedAt: null,
   createdAt: 0,
 };

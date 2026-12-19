@@ -1,0 +1,157 @@
+import { useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+
+import { useT } from '@/i18n';
+import { useTheme } from '@/theme';
+
+import { Text } from './Text';
+
+export interface ChartPoint {
+  label: string;
+  value: number | null;
+  /** Spoken value for screen readers (defaults to the number). */
+  spoken?: string;
+}
+
+/**
+ * Vertical bar chart built from Views, so the time axis follows the layout
+ * direction automatically (oldest on the reading-start side: right in Arabic).
+ * Missing values (no data) are drawn as an empty track, never as zero.
+ */
+export function BarChart({
+  data,
+  height = 120,
+  color,
+  title,
+  max,
+  testID,
+}: {
+  data: ChartPoint[];
+  height?: number;
+  color?: string;
+  title: string;
+  max?: number;
+  testID?: string;
+}) {
+  const { c, space, radius } = useTheme();
+  const top = max ?? Math.max(1, ...data.map((d) => d.value ?? 0));
+  const summary = `${title}: ${data.map((d) => `${d.label} ${d.spoken ?? (d.value === null ? '—' : Math.round(d.value))}`).join('، ')}`;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={summary} testID={testID}>
+      <View style={[styles.row, { height, gap: space.xs }]}>
+        {data.map((d, i) => {
+          const h = d.value === null ? 0 : Math.max(d.value > 0 ? 4 : 0, (d.value / top) * height);
+          return (
+            <View key={i} style={[styles.col, { height }]}>
+              <View style={[styles.track, { backgroundColor: c.surfaceAlt, borderRadius: radius.sm }]}>
+                <View
+                  style={{
+                    height: h,
+                    backgroundColor: i === data.length - 1 ? (color ?? c.primary) : `${color ?? c.primary}99`,
+                    borderRadius: radius.sm,
+                  }}
+                />
+              </View>
+            </View>
+          );
+        })}
+      </View>
+      <View style={[styles.row, { gap: space.xs, marginTop: space.xs }]}>
+        {data.map((d, i) => (
+          <Text key={i} variant="caption" muted center numberOfLines={1} style={styles.col}>
+            {d.label}
+          </Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Line chart (0..maxValue) in SVG. SVG coordinates are physical, so the
+ * x-axis is mirrored by hand in RTL to match the bar chart.
+ */
+export function LineChart({
+  data,
+  height = 120,
+  color,
+  title,
+  maxValue = 1000,
+  testID,
+}: {
+  data: ChartPoint[];
+  height?: number;
+  color?: string;
+  title: string;
+  maxValue?: number;
+  testID?: string;
+}) {
+  const { c, space } = useTheme();
+  const { rtl } = useT();
+  const [width, setWidth] = useState(0);
+  const stroke = color ?? c.primary;
+  const pad = 8;
+  const n = data.length;
+  const xAt = (i: number) => {
+    const slot = (width - pad * 2) / Math.max(1, n);
+    const x = pad + slot * (i + 0.5);
+    return rtl ? width - x : x;
+  };
+  const yAt = (v: number) => pad + (1 - Math.max(0, Math.min(1, v / maxValue))) * (height - pad * 2);
+
+  // Draw segments only between consecutive points that have data.
+  let d = '';
+  let prevHad = false;
+  data.forEach((p, i) => {
+    if (p.value === null) {
+      prevHad = false;
+      return;
+    }
+    d += `${prevHad ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)} `;
+    prevHad = true;
+  });
+  const summary = `${title}: ${data.map((p) => `${p.label} ${p.spoken ?? (p.value === null ? '—' : Math.round(p.value))}`).join('، ')}`;
+
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={summary} testID={testID}>
+      <View style={{ height }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 ? (
+          <Svg width={width} height={height}>
+            {[0.25, 0.5, 0.75].map((f) => (
+              <Line
+                key={f}
+                x1={0}
+                x2={width}
+                y1={yAt(maxValue * f)}
+                y2={yAt(maxValue * f)}
+                stroke={c.border}
+                strokeWidth={1}
+                strokeDasharray="4 4"
+              />
+            ))}
+            {d ? <Path d={d} stroke={stroke} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
+            {data.map((p, i) =>
+              p.value === null ? null : (
+                <Circle key={i} cx={xAt(i)} cy={yAt(p.value)} r={i === n - 1 ? 5 : 3.5} fill={i === n - 1 ? stroke : c.surface} stroke={stroke} strokeWidth={2} />
+              ),
+            )}
+          </Svg>
+        ) : null}
+      </View>
+      <View style={[styles.row, { gap: space.xs, marginTop: space.xs, paddingHorizontal: pad }]}>
+        {data.map((p, i) => (
+          <Text key={i} variant="caption" muted center numberOfLines={1} style={styles.col}>
+            {p.label}
+          </Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'flex-end' },
+  col: { flex: 1 },
+  track: { flex: 1, justifyContent: 'flex-end', overflow: 'hidden' },
+});

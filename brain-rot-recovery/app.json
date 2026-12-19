@@ -63,7 +63,10 @@
         "expo-localization",
         {
           "supportsRTL": true,
-          "supportedLocales": ["en", "ar"]
+          "supportedLocales": [
+            "en",
+            "ar"
+          ]
         }
       ],
       [
@@ -87,7 +90,14 @@
           "enableBackgroundRemoteNotifications": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

@@ -235,6 +235,30 @@ export class Repository {
       .map((r) => ({ key: r.key, value: JSON.parse(r.value) }));
   }
 
+  /** Raw entries with their timestamps (used by sync, last-write-wins). */
+  listKvEntries(prefix = ''): { key: string; value: string; updatedAt: number }[] {
+    return this.db
+      .all<{ key: string; value: string; updated_at: number }>('SELECT key, value, updated_at FROM kv WHERE key LIKE ? ORDER BY key', [`${prefix}%`])
+      .map((r) => ({ key: r.key, value: r.value, updatedAt: r.updated_at }));
+  }
+
+  /** Sets a raw JSON value with a given timestamp (used when pulling from the cloud). */
+  setKvRaw(key: string, json: string, updatedAt: number): void {
+    this.db.run(
+      `INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      [key, json, updatedAt],
+    );
+  }
+
+  /** Marks everything as not yet uploaded (e.g. after signing in to a different account). */
+  resetSyncFlags(): void {
+    this.db.transaction(() => {
+      this.db.run('UPDATE results SET synced = 0');
+      this.db.run('UPDATE focus_sessions SET synced = 0');
+    });
+  }
+
   deleteKv(key: string): void {
     this.db.run('DELETE FROM kv WHERE key = ?', [key]);
   }

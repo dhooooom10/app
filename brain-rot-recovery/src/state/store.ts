@@ -9,6 +9,7 @@ import { generatePlan, slotsForGoal, swapSlot, type DailyPlan } from '@/core/pla
 import { derive, type Derived } from '@/core/progress';
 import { evaluate, xpFor } from '@/core/scoring';
 import type { FocusSessionRecord, GameId, GameOutcome, PlayContext, ResultRecord } from '@/core/types';
+import type { ActiveFocus } from '@/features/focusTimer';
 import type { SqlDriver } from '@/data/driver';
 import { uuid } from '@/data/id';
 import { Repository } from '@/data/repository';
@@ -46,7 +47,12 @@ export function getRepo(): Repository {
   return repo;
 }
 
-const KEY = { settings: 'settings', profile: 'profile', plan: (d: string) => `plan:${d}` } as const;
+const KEY = {
+  settings: 'settings',
+  profile: 'profile',
+  plan: (d: string) => `plan:${d}`,
+  activeFocus: 'focus:active',
+} as const;
 
 /** Opens the database, runs migrations and loads everything into memory. */
 export function initApp(driver: SqlDriver, defaults?: Partial<Settings>): void {
@@ -235,6 +241,16 @@ export function recordFocusSession(input: { startedAt: number; plannedMs: number
   return rec;
 }
 
+/** The running focus session survives the app being closed. */
+export function getActiveFocus(): ActiveFocus | null {
+  return getRepo().getKv<ActiveFocus>(KEY.activeFocus);
+}
+
+export function setActiveFocus(s: ActiveFocus | null): void {
+  if (s) getRepo().setKv(KEY.activeFocus, s);
+  else getRepo().deleteKv(KEY.activeFocus);
+}
+
 /** "Delete my data": wipes the database and returns to first-run state. */
 export function wipeAllData(): void {
   getRepo().wipe();
@@ -249,8 +265,11 @@ export function wipeAllData(): void {
   getRepo().setKv(KEY.settings, { ...DEFAULT_SETTINGS, language });
 }
 
-/** Re-reads results after a sync merge. */
+/** Re-reads everything that sync may have changed. */
 export function reloadFromDb(): void {
   const r = getRepo();
-  useApp.setState({ results: r.listResults(), focusSessions: r.listFocusSessions() });
+  const profile = { ...DEFAULT_PROFILE, ...(r.getKv<Partial<Profile>>(KEY.profile) ?? {}) };
+  const plans: Record<string, DailyPlan> = {};
+  for (const { key, value } of r.listKv('plan:')) plans[key.slice(5)] = value as DailyPlan;
+  useApp.setState({ results: r.listResults(), focusSessions: r.listFocusSessions(), profile, plans });
 }

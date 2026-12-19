@@ -1,0 +1,141 @@
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+
+import { CATALOG } from '@/core/catalog';
+import { availableGames } from '@/core/entitlements';
+import { planProgress, swapOptions } from '@/core/plan';
+import type { GameId } from '@/core/types';
+import { useToday } from '@/features/hooks';
+import { getGame, isRegistered } from '@/games/registry';
+import { useT } from '@/i18n';
+import { ensurePlan, entitlements, replacePlanSlot, useApp } from '@/state/store';
+import { HIT, useTheme } from '@/theme';
+import { Button, Card, Header, Icon, ListItem, Screen, Text } from '@/ui';
+
+/** Daily training: the plan for today, with swap and resume. */
+export default function TrainingScreen() {
+  const { t, pick } = useT();
+  const { c, space, radius } = useTheme();
+  const day = useToday();
+  const plan = useApp((s) => s.plans[day]);
+  const results = useApp((s) => s.results);
+  const [swapIndex, setSwapIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!plan) ensurePlan(day);
+  }, [plan, day]);
+  if (!plan) return null;
+
+  const prog = planProgress(plan, results);
+  const name = (id: GameId) => (isRegistered(id) ? pick(getGame(id).strings).name : id);
+  const open = (i: number) =>
+    router.push({ pathname: '/game/[id]', params: { id: plan.slots[i].gameId, context: 'training', slot: String(i) } });
+  const options = swapIndex === null ? [] : swapOptions(plan, swapIndex, availableGames(entitlements())).filter(isRegistered);
+
+  return (
+    <Screen
+      header={<Header title={t('training.title')} />}
+      footer={
+        prog.next !== null ? (
+          <Button label={t('training.startExercise', { n: prog.next + 1 })} icon="play" onPress={() => open(prog.next as number)} testID="training-start" />
+        ) : (
+          <Button label={t('results.backHome')} variant="secondary" onPress={() => router.replace('/(tabs)')} />
+        )
+      }
+      testID="screen-training"
+    >
+      <Text muted>{t('training.subtitle')}</Text>
+      {prog.next === null ? (
+        <Card tone="primary" style={[styles.row, { gap: space.md }]}>
+          <Icon name="checkCircle" color={c.success} />
+          <Text variant="bodyStrong" style={{ flex: 1 }}>
+            {t('training.allDone')}
+          </Text>
+        </Card>
+      ) : null}
+      <View style={{ gap: space.sm }}>
+        {plan.slots.map((slot, i) => {
+          const done = prog.done[i];
+          const isNext = prog.next === i;
+          const mod = isRegistered(slot.gameId) ? getGame(slot.gameId) : null;
+          return (
+            <Card key={`${i}-${slot.gameId}`} style={{ gap: space.sm, borderColor: isNext ? c.primary : c.border, borderWidth: isNext ? 2 : 1 }} testID={`training-slot-${i}`}>
+              <View style={[styles.row, { gap: space.md }]}>
+                <View style={[styles.num, { backgroundColor: done ? c.successSoft : c.skillSoft[slot.skill], borderRadius: radius.md }]}>
+                  {done ? (
+                    <Icon name="check" color={c.success} />
+                  ) : mod ? (
+                    <Icon name={mod.icon} color={c.skill[slot.skill]} />
+                  ) : (
+                    <Text variant="label">{String(i + 1)}</Text>
+                  )}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="caption" muted>
+                    {isNext ? t('training.upNext') : t('training.exercise', { n: i + 1 })} · {t(`skills.${slot.skill}`)}
+                  </Text>
+                  <Text variant="bodyStrong">{name(slot.gameId)}</Text>
+                  {mod ? (
+                    <Text variant="caption" muted numberOfLines={2}>
+                      {pick(mod.strings).tagline}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+              {!done ? (
+                <View style={[styles.row, { gap: space.sm }]}>
+                  <Button label={t('common.start')} size="md" icon="play" onPress={() => open(i)} style={{ flex: 1 }} variant={isNext ? 'primary' : 'secondary'} testID={`training-play-${i}`} />
+                  <Button label={t('training.swap')} size="md" icon="swap" variant="ghost" onPress={() => setSwapIndex(i)} testID={`training-swap-${i}`} />
+                </View>
+              ) : (
+                <Text variant="caption" color={c.success}>
+                  {t('training.done')}
+                </Text>
+              )}
+            </Card>
+          );
+        })}
+      </View>
+      <Text variant="caption" muted center>
+        {t('common.minutes', { count: Math.round(plan.slots.reduce((a, s) => a + CATALOG[s.gameId].estSeconds, 0) / 60) })}
+      </Text>
+
+      <Modal visible={swapIndex !== null} transparent animationType="fade" onRequestClose={() => setSwapIndex(null)}>
+        <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={() => setSwapIndex(null)} accessibilityLabel={t('common.close')}>
+          <Pressable accessibilityViewIsModal onPress={() => {}} style={[styles.sheet, { backgroundColor: c.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm }]}>
+            <Text variant="heading" accessibilityRole="header">
+              {t('training.swapTitle')}
+            </Text>
+            {options.length === 0 ? (
+              <Text muted>{t('training.noSwap')}</Text>
+            ) : (
+              options.map((id) => (
+                <ListItem
+                  key={id}
+                  icon={getGame(id).icon}
+                  iconColor={c.skill[CATALOG[id].skill]}
+                  title={name(id)}
+                  subtitle={pick(getGame(id).strings).tagline}
+                  testID={`swap-option-${id}`}
+                  onPress={() => {
+                    if (swapIndex !== null) replacePlanSlot(day, swapIndex, id);
+                    setSwapIndex(null);
+                  }}
+                />
+              ))
+            )}
+            <Button label={t('common.cancel')} variant="secondary" size="md" onPress={() => setSwapIndex(null)} />
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  num: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' },
+  backdrop: { flex: 1, justifyContent: 'center', padding: 20 },
+  sheet: { maxHeight: '85%' },
+});

@@ -1,0 +1,105 @@
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { changeLanguage } from '@/features/bootstrap';
+import { cancelAllReminders } from '@/features/notifications';
+import { useT, type Lang } from '@/i18n';
+import type { TextScale, ThemePref } from '@/state/models';
+import { updateSettings, useApp, wipeAllData } from '@/state/store';
+import { useTheme } from '@/theme';
+import { Button, Card, ConfirmDialog, Header, ListItem, Screen, SectionTitle, Segmented, Text, ToggleRow } from '@/ui';
+
+export default function SettingsScreen() {
+  const { t } = useT();
+  const { space } = useTheme();
+  const settings = useApp((s) => s.settings);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const version = Constants.expoConfig?.version ?? '1.0.0';
+
+  return (
+    <Screen header={<Header title={t('settings.title')} />} testID="screen-settings">
+      <SectionTitle>{t('settings.appearance')}</SectionTitle>
+      <Card style={{ gap: space.md }}>
+        <Text variant="label">{t('settings.theme')}</Text>
+        <Segmented<ThemePref>
+          options={[
+            { value: 'system', label: t('settings.themeSystem') },
+            { value: 'light', label: t('settings.themeLight') },
+            { value: 'dark', label: t('settings.themeDark') },
+          ]}
+          value={settings.theme}
+          onChange={(v) => updateSettings({ theme: v })}
+          testID="settings-theme"
+        />
+        <Text variant="label">{t('settings.textSize')}</Text>
+        <Segmented<TextScale>
+          options={[
+            { value: 1, label: t('settings.textNormal') },
+            { value: 1.15, label: t('settings.textLarge') },
+            { value: 1.3, label: t('settings.textXLarge') },
+          ]}
+          value={settings.textScale}
+          onChange={(v) => updateSettings({ textScale: v })}
+          testID="settings-text"
+        />
+        <Text variant="label">{t('settings.language')}</Text>
+        <Segmented<Lang>
+          options={[
+            { value: 'ar', label: 'العربية' },
+            { value: 'en', label: 'English' },
+          ]}
+          value={settings.language}
+          onChange={(v) => changeLanguage(v)}
+          testID="settings-language"
+        />
+        <Text variant="caption" muted>
+          {t('settings.languageRestart')}
+        </Text>
+      </Card>
+
+      <SectionTitle>{t('settings.feedback')}</SectionTitle>
+      <Card style={{ gap: 0 }}>
+        <ToggleRow icon="vibrate" title={t('settings.haptics')} value={settings.haptics} onChange={(v) => updateSettings({ haptics: v })} testID="settings-haptics" />
+        <ToggleRow icon="wind" title={t('settings.reduceMotion')} value={settings.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} testID="settings-motion" />
+        <ListItem icon="bell" title={t('settings.notifications')} onPress={() => router.push('/(tabs)/wellness')} />
+      </Card>
+
+      <SectionTitle>{t('settings.data')}</SectionTitle>
+      <Card style={{ gap: space.md }}>
+        <Text variant="caption" muted>
+          {t('settings.dataBody')}
+        </Text>
+        <Button label={t('settings.deleteData')} variant="danger" icon="trash" onPress={() => setConfirmDelete(true)} testID="settings-delete" />
+      </Card>
+
+      <SectionTitle>{t('settings.about')}</SectionTitle>
+      <Card style={{ gap: 0 }}>
+        <ListItem icon="shield" title={t('settings.privacy')} onPress={() => router.push('/privacy')} />
+        <ListItem icon="info" title={t('common.appName')} subtitle={t('settings.version', { v: version })} />
+      </Card>
+      <View>
+        <Text variant="caption" muted center>
+          {t('common.disclaimer')}
+        </Text>
+      </View>
+
+      <ConfirmDialog
+        visible={confirmDelete}
+        title={t('settings.deleteTitle')}
+        body={t('settings.deleteBody')}
+        confirmLabel={t('settings.deleteConfirm')}
+        cancelLabel={t('common.cancel')}
+        destructive
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => {
+          setConfirmDelete(false);
+          cancelAllReminders().catch(() => {});
+          wipeAllData();
+          router.replace('/onboarding');
+        }}
+      />
+    </Screen>
+  );
+}

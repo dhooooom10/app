@@ -9,3 +9,5 @@ export * from './Screen';
 export * from './Segmented';
 export * from './Text';
 export { haptic } from './haptics';
+export * from './Charts';
+export * from './OptionCard';

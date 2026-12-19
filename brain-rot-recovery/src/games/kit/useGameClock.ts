@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 
@@ -92,7 +92,8 @@ export function useGameClock(paused: boolean): GameClock {
     return s.activeMs + (s.since !== null ? now() - s.since : 0);
   }, []);
 
-  return { after, clear, elapsed };
+  // Stable identity, so it is safe to list in effect dependencies.
+  return useMemo(() => ({ after, clear, elapsed }), [after, clear, elapsed]);
 }
 
 /** Calls `onFinish` once, even if a game accidentally reports twice. */

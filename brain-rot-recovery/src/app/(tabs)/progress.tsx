@@ -1,0 +1,213 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { comparePeriods, mostImproved, SCORE_WINDOW, series, weakPoints, type Period } from '@/core/analytics';
+import { SKILLS } from '@/core/types';
+import { useDerived, useToday } from '@/features/hooks';
+import { bucketLabel } from '@/features/labels';
+import { getGame, isRegistered } from '@/games/registry';
+import { useT } from '@/i18n';
+import { useApp } from '@/state/store';
+import { useTheme } from '@/theme';
+import { BarChart, Button, Card, EmptyState, Icon, LineChart, ProgressBar, Screen, SectionTitle, Segmented, Text } from '@/ui';
+
+const BUCKETS: Record<Period, number> = { day: 7, week: 8, month: 6 };
+
+/** Progress dashboard. Every number comes from stored results; no data → we say so. */
+export default function ProgressScreen() {
+  const { t, pick, lang } = useT();
+  const { c, space } = useTheme();
+  const day = useToday();
+  const d = useDerived(day);
+  const results = useApp((s) => s.results);
+  const [period, setPeriod] = useState<Period>('day');
+
+  const buckets = useMemo(() => series(results, period, BUCKETS[period], day), [results, period, day]);
+  const cmp = useMemo(() => comparePeriods(results, period, day), [results, period, day]);
+  const improved = useMemo(() => mostImproved(results), [results]);
+  const weak = useMemo(() => weakPoints(d.scores, day), [d.scores, day]);
+  // The score uses each skill's most recent results, so that is what we report.
+  const scored = SKILLS.reduce((a, s) => a + Math.min(d.scores[s].samples, SCORE_WINDOW), 0);
+
+  if (results.length === 0) {
+    return (
+      <Screen edges={['top']} testID="screen-progress">
+        <Text variant="title" accessibilityRole="header">
+          {t('progress.title')}
+        </Text>
+        <EmptyState
+          icon="lineChart"
+          title={t('progress.emptyTitle')}
+          body={t('progress.emptyBody')}
+          action={<Button label={t('home.startTraining')} icon="play" onPress={() => router.push('/training')} />}
+        />
+      </Screen>
+    );
+  }
+
+  const deltaText = (n: number | null) => (n === null ? t('progress.compareNone') : n > 0 ? t('progress.up', { n }) : n < 0 ? t('progress.down', { n: -n }) : t('progress.flat'));
+
+  return (
+    <Screen edges={['top']} testID="screen-progress">
+      <Text variant="title" accessibilityRole="header">
+        {t('progress.title')}
+      </Text>
+
+      {/* Overall score */}
+      <Card tone="primary" style={{ gap: space.sm }} testID="progress-overall">
+        <Text variant="label">{t('progress.overall')}</Text>
+        <View style={[styles.row, { gap: space.sm, alignItems: 'flex-end' }]}>
+          <Text variant="display" color={c.primary} style={{ writingDirection: 'ltr' }}>
+            {d.overall === null ? '—' : String(d.overall)}
+          </Text>
+          <Text variant="caption" muted style={{ marginBottom: 8 }}>
+            {t('progress.outOf')}
+          </Text>
+        </View>
+        <Text variant="caption" muted>
+          {t('progress.overallHint')} {t('progress.basedOn', { count: scored })}
+        </Text>
+      </Card>
+
+      {/* Skills */}
+      <SectionTitle>{t('progress.skills')}</SectionTitle>
+      <Card style={{ gap: space.lg }}>
+        {SKILLS.map((s) => {
+          const sc = d.scores[s];
+          const delta = sc.score !== null && sc.baseline !== null ? sc.score - sc.baseline : null;
+          return (
+            <View key={s} style={{ gap: space.xs }} accessible accessibilityLabel={`${t(`skills.${s}`)}: ${sc.score ?? t('common.noData')}`} testID={`skill-${s}`}>
+              <View style={styles.row}>
+                <Text variant="label" style={{ flex: 1 }}>
+                  {t(`skills.${s}`)}
+                </Text>
+                <Text variant="label" color={c.skill[s]} style={{ writingDirection: 'ltr' }}>
+                  {sc.score === null ? '—' : String(sc.score)}
+                </Text>
+              </View>
+              <ProgressBar value={(sc.score ?? 0) / 1000} color={c.skill[s]} />
+              <Text variant="caption" muted>
+                {sc.score === null
+                  ? t('progress.reasonUntrained')
+                  : delta !== null
+                    ? t('progress.vsBaseline', { sign: delta > 0 ? '+' : delta < 0 ? '−' : '', n: Math.abs(delta) })
+                    : t('progress.noBaseline')}
+              </Text>
+            </View>
+          );
+        })}
+      </Card>
+
+      {/* Charts */}
+      <Segmented
+        options={[
+          { value: 'day', label: t('progress.day') },
+          { value: 'week', label: t('progress.week') },
+          { value: 'month', label: t('progress.month') },
+        ]}
+        value={period}
+        onChange={setPeriod}
+        testID="progress-period"
+      />
+      <Card style={{ gap: space.md }}>
+        <Text variant="label">{t('progress.activity')}</Text>
+        <BarChart
+          title={t('progress.activity')}
+          data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.minutes, spoken: t('common.minutesShort', { n: Math.round(b.minutes) }) }))}
+          testID="chart-minutes"
+        />
+      </Card>
+      <Card style={{ gap: space.md }}>
+        <Text variant="label">{t('progress.performance')}</Text>
+        <LineChart
+          title={t('progress.performance')}
+          data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.avgIndex }))}
+          testID="chart-performance"
+        />
+      </Card>
+      <Card style={{ gap: space.sm }} testID="progress-compare">
+        <Text variant="label">{t('progress.compare')}</Text>
+        <View style={[styles.row, { gap: space.sm }]}>
+          <Icon name={cmp.delta === null || cmp.delta === 0 ? 'minus' : cmp.delta > 0 ? 'trendUp' : 'trendDown'} color={cmp.delta && cmp.delta > 0 ? c.success : c.textMuted} />
+          <Text variant="bodyStrong">{deltaText(cmp.delta === null ? null : Math.round(cmp.delta))}</Text>
+        </View>
+        <Text variant="caption" muted>
+          {t('progress.sessionsCompare', { now: cmp.current.sessions, before: cmp.previous.sessions })}
+        </Text>
+      </Card>
+
+      {/* Most improved */}
+      <SectionTitle>{t('progress.mostImproved')}</SectionTitle>
+      <Card style={{ gap: space.md }}>
+        {improved.length === 0 ? (
+          <Text variant="caption" muted>
+            {t('progress.mostImprovedEmpty')}
+          </Text>
+        ) : (
+          improved.map((imp) => (
+            <View key={imp.gameId} style={[styles.row, { gap: space.md }]}>
+              <Icon name="trendUp" color={c.success} />
+              <Text variant="label" style={{ flex: 1 }}>
+                {isRegistered(imp.gameId) ? pick(getGame(imp.gameId).strings).name : imp.gameId}
+              </Text>
+              <Text variant="caption" muted style={{ writingDirection: 'ltr' }}>
+                {`${imp.from} → ${imp.to}`}
+              </Text>
+              <Text variant="label" color={c.success}>
+                {t('progress.improvedBy', { n: imp.delta })}
+              </Text>
+            </View>
+          ))
+        )}
+      </Card>
+
+      {/* Weak points */}
+      {weak.length ? (
+        <>
+          <SectionTitle>{t('progress.weakPoints')}</SectionTitle>
+          <Card style={{ gap: space.md }}>
+            {weak.map((w) => (
+              <View key={w.skill} style={[styles.row, { gap: space.md }]}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.skill[w.skill] }} />
+                <Text variant="label" style={{ flex: 1 }}>
+                  {t(`skills.${w.skill}`)}
+                </Text>
+                <Text variant="caption" muted>
+                  {t(w.reason === 'untrained' ? 'progress.reasonUntrained' : w.reason === 'stale' ? 'progress.reasonStale' : 'progress.reasonLowest')}
+                </Text>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
+      {/* Totals */}
+      <SectionTitle>{t('progress.totals')}</SectionTitle>
+      <View style={[styles.row, { gap: space.sm }]}>
+        <Stat label={t('progress.totalGames')} value={String(d.totalGames)} />
+        <Stat label={t('progress.totalMinutes')} value={String(Math.round(d.totalMinutes))} />
+        <Stat label={t('progress.bestStreak')} value={String(d.streak.longest)} />
+      </View>
+      <Button label={t('progress.achievements')} icon="trophy" variant="secondary" onPress={() => router.push('/achievements')} testID="progress-achievements" />
+    </Screen>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  const { space } = useTheme();
+  return (
+    <Card style={{ flex: 1, gap: space.xs, alignItems: 'center' }} accessibilityLabel={`${label}: ${value}`}>
+      <Text variant="number" style={{ writingDirection: 'ltr' }}>
+        {value}
+      </Text>
+      <Text variant="caption" muted center numberOfLines={2}>
+        {label}
+      </Text>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+});

@@ -103,6 +103,7 @@ export const ar: Widen<Dict> = {
     goHome: 'إلى خطة اليوم',
   },
   home: {
+    checkinBody: 'خمس مهام قصيرة تحدد مستوياتك الأولى (نحو 6 دقائق).',
     morning: 'صباح الخير',
     afternoon: 'مساء الخير',
     evening: 'مساء الخير',
@@ -138,6 +139,8 @@ export const ar: Widen<Dict> = {
     playerLevel: 'المستوى {n}',
   },
   training: {
+    exercise: 'التمرين {n}',
+    noSwap: 'لا توجد ألعاب أخرى لهذه المهارة حالياً.',
     title: 'التدريب اليومي',
     subtitle: 'تمارين متنوعة مختارة لك. توقف متى شئت — يُحفظ تقدمك بعد كل تمرين.',
     swap: 'استبدال',
@@ -148,6 +151,7 @@ export const ar: Widen<Dict> = {
     allDone: 'أنجزت كل تمارين اليوم',
   },
   games: {
+    all: 'الكل',
     title: 'الألعاب',
     subtitle: 'لعب حر — اختر أي تمرين.',
     plays: {
@@ -228,6 +232,9 @@ export const ar: Widen<Dict> = {
     breakHint: 'تدرّبت كثيراً اليوم. استراحة من الشاشة ستكون خطوة رائعة الآن.',
   },
   progress: {
+    outOf: 'من 1000',
+    improvedBy: '+{n}',
+    sessionsCompare: 'الجلسات: {now} (الفترة السابقة: {before})',
     title: 'التقدم',
     overall: 'مؤشر التدريب الذهني',
     overallHint: 'متوسط مؤشرات مهاراتك (0–1000)، محسوب من نتائجك الأخيرة داخل التطبيق.',
@@ -304,6 +311,8 @@ export const ar: Widen<Dict> = {
     plans: 'أكمل {target} تدريبات يومية',
   },
   wellness: {
+    earlier: 'أبكر بربع ساعة',
+    later: 'أبعد بربع ساعة',
     title: 'العافية الرقمية',
     intro: 'عادات صغيرة تجعل التركيز العميق أسهل. نتتبع الوقت داخل هذا التطبيق فقط.',
     goal: 'هدف التدريب اليومي',
@@ -335,7 +344,20 @@ export const ar: Widen<Dict> = {
     breakTitle: 'خذ استراحة من المحتوى السريع',
     breakBody: 'جرّب 10 دقائق بدون مقاطع قصيرة: مشي قصير، أو صفحة من كتاب، أو مجرد النظر من النافذة.',
   },
+  warmup: {
+    title: 'تهيئة للتركيز',
+    intro: 'اجلس براحة، واتبع الدائرة في ثلاثة أنفاس بطيئة.',
+    breathIn: 'شهيق',
+    breathOut: 'زفير',
+    skipBreath: 'تخطَّ التنفّس',
+    exerciseTitle: 'والآن تمرين قصير واحد',
+    start: 'ابدأ التمرين',
+    doneTitle: 'أنت جاهز',
+    doneBody: 'ابدأ مهمتك الآن وتركيزك في أفضل حالاته.',
+  },
   focusSession: {
+    endConfirm: 'سيُحفظ وقت التركيز الذي أنجزته حتى الآن.',
+    keepGoing: 'تابع التركيز',
     title: 'جلسة تركيز',
     choose: 'كم المدة؟',
     running: 'ابقَ مع مهمة واحدة',
@@ -351,6 +373,8 @@ export const ar: Widen<Dict> = {
     breathe: 'شهيق… وزفير',
   },
   profile: {
+    takeCheckin: 'ابدأ تقييم البداية',
+    resumeCheckin: 'أكمل تقييم البداية',
     title: 'حسابي',
     guest: 'على هذا الجهاز',
     nameLabel: 'الاسم (اختياري)',

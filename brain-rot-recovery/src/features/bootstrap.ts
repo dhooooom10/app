@@ -1,11 +1,12 @@
 import { reloadAppAsync } from 'expo';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, AppState } from 'react-native';
 
 import { openExpoDriver } from '@/data/expoDriver';
 import { applyDirection, deviceLanguage, type Lang } from '@/i18n';
 import { initApp, updateSettings, useApp } from '@/state/store';
 import { useSystemPrefs } from '@/theme';
 
+import { loadSession, syncIfDue } from './cloud/account';
 import { configureNotifications } from './notifications';
 
 /** Opens the local database and applies language direction. Runs once at startup. */
@@ -19,6 +20,10 @@ export function bootstrap(): void {
     reloadAppAsync('layout-direction').catch(() => {});
   }
   configureNotifications();
+  // Optional cloud sync: restore the session and sync quietly when due.
+  loadSession()
+    .then(() => syncIfDue())
+    .catch(() => {});
   AccessibilityInfo.isReduceMotionEnabled()
     .then((reduceMotion) => useSystemPrefs.setState({ reduceMotion }))
     .catch(() => {});
@@ -28,7 +33,13 @@ export function subscribeSystemPrefs(): () => void {
   const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', (reduceMotion) =>
     useSystemPrefs.setState({ reduceMotion }),
   );
-  return () => sub.remove();
+  const app = AppState.addEventListener('change', (s) => {
+    if (s === 'active' && useApp.getState().status === 'ready') syncIfDue();
+  });
+  return () => {
+    sub.remove();
+    app.remove();
+  };
 }
 
 /** Switches language; reloads the app when the layout direction must change. */
