@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Brain Rot Recovery",
+    "NSUserNotificationsUsageDescription": "Optional reminders for your daily training and screen breaks."
+  },
+  "android": {
+    "app_name": "Brain Rot Recovery"
+  }
+}

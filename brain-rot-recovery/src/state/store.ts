@@ -1,0 +1,256 @@
+import { create } from 'zustand';
+
+import { alignToPlayed, applyResult, initialState, playLevel, startingLevel } from '@/core/adaptive';
+import { minutesOn } from '@/core/analytics';
+import { AGE_PROFILES, CATALOG } from '@/core/catalog';
+import { toLocalDate } from '@/core/dates';
+import { availableGames, PREMIUM_ENABLED } from '@/core/entitlements';
+import { generatePlan, slotsForGoal, swapSlot, type DailyPlan } from '@/core/plan';
+import { derive, type Derived } from '@/core/progress';
+import { evaluate, xpFor } from '@/core/scoring';
+import type { FocusSessionRecord, GameId, GameOutcome, PlayContext, ResultRecord } from '@/core/types';
+import type { SqlDriver } from '@/data/driver';
+import { uuid } from '@/data/id';
+import { Repository } from '@/data/repository';
+
+import { DEFAULT_PROFILE, DEFAULT_SETTINGS, type Profile, type Settings } from './models';
+
+export interface AppState {
+  status: 'loading' | 'ready' | 'error';
+  error: string | null;
+  settings: Settings;
+  profile: Profile;
+  results: ResultRecord[];
+  focusSessions: FocusSessionRecord[];
+  plans: Record<string, DailyPlan>;
+  premiumActive: boolean;
+}
+
+const initial: AppState = {
+  status: 'loading',
+  error: null,
+  settings: DEFAULT_SETTINGS,
+  profile: DEFAULT_PROFILE,
+  results: [],
+  focusSessions: [],
+  plans: {},
+  premiumActive: false,
+};
+
+export const useApp = create<AppState>(() => initial);
+
+let repo: Repository | null = null;
+
+export function getRepo(): Repository {
+  if (!repo) throw new Error('App store used before initApp()');
+  return repo;
+}
+
+const KEY = { settings: 'settings', profile: 'profile', plan: (d: string) => `plan:${d}` } as const;
+
+/** Opens the database, runs migrations and loads everything into memory. */
+export function initApp(driver: SqlDriver, defaults?: Partial<Settings>): void {
+  try {
+    repo = new Repository(driver);
+    repo.migrate();
+    const settings = { ...DEFAULT_SETTINGS, ...defaults, ...(repo.getKv<Partial<Settings>>(KEY.settings) ?? {}) };
+    const profile = { ...DEFAULT_PROFILE, ...(repo.getKv<Partial<Profile>>(KEY.profile) ?? {}) };
+    const plans: Record<string, DailyPlan> = {};
+    for (const { key, value } of repo.listKv('plan:')) plans[key.slice(5)] = value as DailyPlan;
+    useApp.setState({
+      status: 'ready',
+      error: null,
+      settings,
+      profile,
+      plans,
+      results: repo.listResults(),
+      focusSessions: repo.listFocusSessions(),
+    });
+  } catch (e) {
+    useApp.setState({ status: 'error', error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+/** Drops the in-memory state (used by tests to simulate the app being killed). */
+export function resetStoreForTests(): void {
+  repo = null;
+  useApp.setState(initial, true);
+}
+
+export function updateSettings(patch: Partial<Settings>): void {
+  const settings = { ...useApp.getState().settings, ...patch };
+  getRepo().setKv(KEY.settings, settings);
+  useApp.setState({ settings });
+}
+
+export function updateProfile(patch: Partial<Profile>): void {
+  const profile = { ...useApp.getState().profile, ...patch };
+  getRepo().setKv(KEY.profile, profile);
+  useApp.setState({ profile });
+}
+
+export function ageProfile(state: AppState = useApp.getState()) {
+  return AGE_PROFILES[state.profile.ageGroup ?? 'adult'];
+}
+
+export function entitlements(state: AppState = useApp.getState()) {
+  return { premiumEnabled: PREMIUM_ENABLED, premiumActive: state.premiumActive };
+}
+
+// ── Derived progress (memoised on the inputs that matter) ─────────────────
+let memo: { key: unknown[]; value: Derived } | null = null;
+
+export function selectDerived(state: AppState, today: string): Derived {
+  const key = [state.results, state.focusSessions, state.profile.baselineLevels, state.profile.ageGroup, today];
+  if (memo && memo.key.every((k, i) => k === key[i])) return memo.value;
+  const value = derive({
+    results: state.results,
+    focusSessions: state.focusSessions,
+    baselineLevels: state.profile.baselineLevels,
+    ageStartLevel: ageProfile(state).startLevel,
+    today,
+  });
+  memo = { key, value };
+  return value;
+}
+
+/** Level the player will face next time in this game. */
+export function currentLevel(gameId: GameId, now = Date.now()): number {
+  const state = useApp.getState();
+  const d = selectDerived(state, toLocalDate(now));
+  const s = d.adaptive[gameId];
+  if (s) return playLevel(s);
+  return playLevel(
+    initialState(startingLevel(gameId, d.adaptive, state.profile.baselineLevels, ageProfile(state).startLevel)),
+  );
+}
+
+export interface RecordInput {
+  gameId: GameId;
+  context: PlayContext;
+  level: number;
+  outcome: GameOutcome;
+  plan?: { date: string; slot: number; size: number } | null;
+  now?: number;
+}
+
+export interface RecordSummary {
+  record: ResultRecord;
+  previousBest: number | null;
+  isPersonalBest: boolean;
+  levelBefore: number;
+  levelAfter: number;
+}
+
+/** Scores a finished game and stores it in a single atomic insert. */
+export function recordResult(input: RecordInput): RecordSummary {
+  const state = useApp.getState();
+  const now = input.now ?? Date.now();
+  const day = toLocalDate(now);
+  const meta = CATALOG[input.gameId];
+  const age = ageProfile(state);
+  const ev = evaluate(meta, input.outcome, input.level, age.timeScale);
+  const before = selectDerived(state, day);
+  const xp = xpFor(ev.performance, minutesOn(state.results, day), state.settings.dailyGoalMinutes);
+
+  const record: ResultRecord = {
+    id: uuid(),
+    gameId: input.gameId,
+    skill: meta.skill,
+    context: input.context,
+    level: input.level,
+    correct: Math.max(0, Math.round(input.outcome.correct)),
+    total: Math.max(0, Math.round(input.outcome.total)),
+    attempts: input.outcome.attempts ?? null,
+    accuracy: ev.accuracy,
+    performance: ev.performance,
+    score: ev.score,
+    xp,
+    durationMs: Math.max(0, Math.round(input.outcome.durationMs)),
+    meanRtMs: ev.meanRtMs,
+    playedAt: now,
+    localDate: day,
+    planDate: input.plan?.date ?? null,
+    planSlot: input.plan?.slot ?? null,
+    planSize: input.plan?.size ?? null,
+  };
+  getRepo().insertResult(record);
+  useApp.setState({ results: [...state.results, record] });
+
+  const prevState = before.adaptive[input.gameId] ?? initialState(input.level);
+  const levelBefore = input.level;
+  const levelAfter =
+    input.context === 'assessment'
+      ? input.level
+      : playLevel(applyResult(alignToPlayed(prevState, input.level), ev.performance));
+  const previousBest = before.personalBests[input.gameId] ?? null;
+  return {
+    record,
+    previousBest,
+    isPersonalBest: input.context !== 'assessment' && previousBest !== null && record.score > previousBest,
+    levelBefore,
+    levelAfter,
+  };
+}
+
+// ── Daily plan ─────────────────────────────────────────────────────────
+export function ensurePlan(day: string): DailyPlan {
+  const state = useApp.getState();
+  const existing = state.plans[day];
+  if (existing) return existing;
+  const d = selectDerived(state, day);
+  const yesterdayKey = Object.keys(state.plans).sort().filter((k) => k < day).pop();
+  const plan = generatePlan({
+    date: day,
+    slotCount: slotsForGoal(state.settings.dailyGoalMinutes),
+    scores: d.scores,
+    results: state.results,
+    available: availableGames(entitlements(state)),
+    previousPlan: yesterdayKey ? state.plans[yesterdayKey] : null,
+  });
+  getRepo().setKv(KEY.plan(day), plan);
+  useApp.setState({ plans: { ...state.plans, [day]: plan } });
+  return plan;
+}
+
+export function replacePlanSlot(day: string, index: number, gameId: GameId): DailyPlan {
+  const plan = swapSlot(ensurePlan(day), index, gameId);
+  getRepo().setKv(KEY.plan(day), plan);
+  useApp.setState({ plans: { ...useApp.getState().plans, [day]: plan } });
+  return plan;
+}
+
+// ── Digital wellness ───────────────────────────────────────────────────
+export function recordFocusSession(input: { startedAt: number; plannedMs: number; actualMs: number; completed: boolean }): FocusSessionRecord {
+  const rec: FocusSessionRecord = {
+    id: uuid(),
+    startedAt: input.startedAt,
+    plannedMs: Math.round(input.plannedMs),
+    actualMs: Math.round(input.actualMs),
+    completed: input.completed,
+    localDate: toLocalDate(input.startedAt),
+  };
+  getRepo().insertFocusSession(rec);
+  useApp.setState({ focusSessions: [...useApp.getState().focusSessions, rec] });
+  return rec;
+}
+
+/** "Delete my data": wipes the database and returns to first-run state. */
+export function wipeAllData(): void {
+  getRepo().wipe();
+  const language = useApp.getState().settings.language;
+  useApp.setState({
+    settings: { ...DEFAULT_SETTINGS, language },
+    profile: DEFAULT_PROFILE,
+    results: [],
+    focusSessions: [],
+    plans: {},
+  });
+  getRepo().setKv(KEY.settings, { ...DEFAULT_SETTINGS, language });
+}
+
+/** Re-reads results after a sync merge. */
+export function reloadFromDb(): void {
+  const r = getRepo();
+  useApp.setState({ results: r.listResults(), focusSessions: r.listFocusSessions() });
+}

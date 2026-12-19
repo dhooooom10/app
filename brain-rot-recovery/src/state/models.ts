@@ -1,0 +1,56 @@
+import type { Lang } from '@/i18n/core';
+import type { AgeGroup, Skill } from '@/core/types';
+
+export type { DailyPlan, PlanSlot } from '@/core/plan';
+
+export type ThemePref = 'system' | 'light' | 'dark';
+export type TextScale = 1 | 1.15 | 1.3;
+
+export interface ReminderPref {
+  enabled: boolean;
+  hour: number;
+  minute: number;
+}
+
+export interface Settings {
+  language: Lang;
+  theme: ThemePref;
+  textScale: TextScale;
+  haptics: boolean;
+  reduceMotion: boolean;
+  /** Daily training goal in minutes (the app nudges a break once reached). */
+  dailyGoalMinutes: 10 | 15 | 20;
+  trainingReminder: ReminderPref;
+  screenBreakReminder: ReminderPref;
+}
+
+export interface Profile {
+  onboarded: boolean;
+  ageGroup: AgeGroup | null;
+  /** Optional, stored on device only unless the user signs in. */
+  displayName: string;
+  assessmentDone: boolean;
+  /** Per-skill starting levels from the initial assessment (baseline). */
+  baselineLevels: Partial<Record<Skill, number>>;
+  createdAt: number;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  language: 'ar',
+  theme: 'system',
+  textScale: 1,
+  haptics: true,
+  reduceMotion: false,
+  dailyGoalMinutes: 15,
+  trainingReminder: { enabled: false, hour: 19, minute: 0 },
+  screenBreakReminder: { enabled: false, hour: 21, minute: 30 },
+};
+
+export const DEFAULT_PROFILE: Profile = {
+  onboarded: false,
+  ageGroup: null,
+  displayName: '',
+  assessmentDone: false,
+  baselineLevels: {},
+  createdAt: 0,
+};

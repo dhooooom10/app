@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "استعد تركيزك",
+    "NSUserNotificationsUsageDescription": "تذكيرات اختيارية بالتدريب اليومي وفترات الراحة من الشاشة."
+  },
+  "android": {
+    "app_name": "استعد تركيزك"
+  }
+}
