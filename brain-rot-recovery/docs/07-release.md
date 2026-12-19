@@ -8,6 +8,7 @@
 | حساب Expo وربط المشروع | `npx eas-cli@latest init` (يضيف `extra.eas.projectId`) | غير مربوط |
 | بريد الدعم والتواصل | صفحة المتجر (App Store Connect / Play Console) | غير محدد |
 | الاسم التجاري النهائي | `app.json` → `name` + `locales/*.json` | "Brain Rot Recovery" / "استعد تركيزك" |
+| ملف الترخيص `LICENSE` | جذر المشروع | منسوخ من قالب Expo (حقوق 650 Industries) — استبدله بترخيصك أو احذفه لتطبيق تجاري مغلق |
 | المزامنة السحابية (اختياري) | متغيرات EAS: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` + تنفيذ `supabase/migrations/0001_init.sql` | مُعطلة (التطبيق يعمل محلياً بالكامل) |
 
 > ملاحظة حول الاسم: عبارة "Brain Rot" قد تُعد عامية أو سلبية لدى بعض المراجعين. الاسم العربي المعروض "استعد تركيزك" محايد. القرار تجاري لصاحب المنتج.
