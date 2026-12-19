@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router/tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -15,14 +16,15 @@ const TAB_ICONS: Record<string, IconName> = {
 export default function TabsLayout() {
   const { c, type } = useTheme();
   const { t } = useT();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textMuted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
-        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: 12 },
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border, height: 62 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 6 },
+        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: 12, lineHeight: 18 },
         sceneStyle: { backgroundColor: c.bg },
         tabBarIcon: ({ color, size }) => <Icon name={TAB_ICONS[route.name] ?? 'home'} color={String(color ?? c.textMuted)} size={size - 2} />,
       })}

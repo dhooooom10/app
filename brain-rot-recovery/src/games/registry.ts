@@ -2,14 +2,19 @@ import { CATALOG } from '@/core/catalog';
 import type { GameId, Skill } from '@/core/types';
 
 import { colorFocus } from './color-focus';
+import { criticalThinking } from './critical-thinking';
 import { distraction } from './distraction';
 import { focusTimer } from './focus-timer';
 import { memoryCards } from './memory-cards';
+import { logicPuzzles } from './logic-puzzles';
 import { mentalMath } from './mental-math';
+import { missingPiece } from './missing-piece';
 import { movingTarget } from './moving-target';
 import { numberCompare } from './number-compare';
 import { numberMemory } from './number-memory';
+import { numberSequence } from './number-sequence';
 import { oddOne } from './odd-one';
+import { patternRecognition } from './pattern-recognition';
 import { quickDecisions } from './quick-decisions';
 import { reaction } from './reaction';
 import { selectiveAttention } from './selective-attention';
@@ -45,7 +50,12 @@ const MODULES: Partial<Record<GameId, GameModule<BaseGameStrings>>> = {
   'visual-memory': reg(visualMemory),
   'word-recall': reg(wordRecall),
   // Logic
+  'number-sequence': reg(numberSequence),
   'mental-math': reg(mentalMath),
+  'pattern-recognition': reg(patternRecognition),
+  'logic-puzzles': reg(logicPuzzles),
+  'missing-piece': reg(missingPiece),
+  'critical-thinking': reg(criticalThinking),
   // Processing speed
   reaction: reg(reaction),
   'number-compare': reg(numberCompare),

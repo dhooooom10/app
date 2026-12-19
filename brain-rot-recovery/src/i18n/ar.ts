@@ -16,12 +16,12 @@ export const ar: Widen<Dict> = {
     done: 'تم',
     save: 'حفظ',
     retry: 'حاول مجدداً',
-    skip: 'تخطٍّ',
+    skip: 'تخطَّ',
     on: 'مفعّل',
     off: 'متوقف',
     loading: 'جارٍ التحميل…',
     level: 'المستوى {n}',
-    levelShort: 'م{n}',
+    levelShort: 'مستوى {n}',
     xp: '{n} نقطة خبرة',
     minutes: {
       zero: 'لا دقائق',
@@ -87,7 +87,7 @@ export const ar: Widen<Dict> = {
     assessmentTitle: 'نقطة انطلاق سريعة',
     assessmentBody: 'خمس مهام قصيرة (حوالي 6 دقائق) تحدد نقطة بدايتك في الذاكرة والتركيز والمنطق والسرعة والانتباه المستمر. هي خط أساس داخل التطبيق — وليست اختبار ذكاء أو تقييماً صحياً.',
     startAssessment: 'ابدأ الاختبار',
-    skipAssessment: 'تخطٍّ الآن',
+    skipAssessment: 'تخطَّ الآن',
     skipNote: 'يمكنك إجراؤه لاحقاً من صفحتك. ستتكيف الصعوبة تلقائياً أثناء اللعب.',
   },
   assessment: {
