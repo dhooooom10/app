@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import { CATALOG } from '@/core/catalog';
 import { GAME_IDS } from '@/core/types';
-import { registeredGames } from '@/games/registry';
+import { getGame as g, registeredGames } from '@/games/registry';
 import { ICONS } from '@/ui/iconData';
 import { setupApp, tick } from '@/test-utils/render';
 
@@ -18,9 +18,13 @@ describe('game registry', () => {
   it('registers every game in the catalog, each exactly once', () => {
     const ids = games.map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(GAME_IDS).toContain(id);
-    // At least 15 complete games (acceptance criterion); the full catalog is 28.
-    expect(ids.length).toBeGreaterThanOrEqual(15);
+    for (const id of ids) {
+      expect(GAME_IDS).toContain(id);
+      expect(g(id).id).toBe(id);
+    }
+    // The acceptance bar is 15 complete games; the whole catalog (28) is registered.
+    expect([...ids].sort()).toEqual([...GAME_IDS].sort());
+    expect(ids).toHaveLength(28);
   });
 
   it.each(games.map((g) => [g.id, g] as const))('%s has complete strings in both languages and a known icon', (_id, g) => {

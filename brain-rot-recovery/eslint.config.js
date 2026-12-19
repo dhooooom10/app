@@ -7,4 +7,15 @@ module.exports = defineConfig([
   {
     ignores: ['dist-native/*', 'dist-web/*', 'e2e/*', '.expo/*'],
   },
+  {
+    // TypeScript already checks imported names; eslint-plugin-import cannot follow
+    // `export *` through some packages' build output (e.g. expo-notifications enums).
+    files: ['**/*.ts', '**/*.tsx'],
+    rules: { 'import/namespace': 'off' },
+  },
+  {
+    // jest.mock factories are hoisted above imports, so they must use require().
+    files: ['jest.setup.ts', '**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 ]);

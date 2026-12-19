@@ -24,7 +24,8 @@ export default function GameScreen() {
 
   const id = params.id;
   const valid = typeof id === 'string' && isRegistered(id);
-  const day = toLocalDate(Date.now());
+  // The plan day is fixed when the game opens, even if midnight passes mid-game.
+  const [day] = useState(() => toLocalDate(Date.now()));
   const plan = useMemo(() => {
     if (!valid || context !== 'training') return null;
     const p = ensurePlan(day);

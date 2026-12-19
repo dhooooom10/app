@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
 import { availableGames } from '@/core/entitlements';
@@ -24,7 +24,7 @@ export default function WarmupScreen() {
   const [stage, setStage] = useState<'breath' | 'exercise' | 'ready'>('breath');
   const [step, setStep] = useState(0); // 0..BREATHS*2-1 (even = in, odd = out)
   const { after } = useGameClock(stage !== 'breath');
-  const scale = useRef(new Animated.Value(0.6)).current;
+  const [scale] = useState(() => new Animated.Value(0.6));
 
   // A focus exercise that changes daily.
   const gameId = useMemo(() => {
@@ -34,15 +34,14 @@ export default function WarmupScreen() {
 
   useEffect(() => {
     if (stage !== 'breath') return;
-    if (step >= BREATHS * 2) {
-      setStage('exercise');
-      return;
-    }
     const inhale = step % 2 === 0;
     if (!reduceMotion) {
       Animated.timing(scale, { toValue: inhale ? 1 : 0.6, duration: HALF_MS, easing: Easing.inOut(Easing.sin), useNativeDriver: true }).start();
     }
-    return after(HALF_MS, () => setStep((s) => s + 1));
+    return after(HALF_MS, () => {
+      if (step + 1 >= BREATHS * 2) setStage('exercise');
+      else setStep(step + 1);
+    });
   }, [stage, step, reduceMotion, scale, after]);
 
   if (stage === 'ready') {

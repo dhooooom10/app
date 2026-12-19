@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 
@@ -100,7 +100,11 @@ export function useGameClock(paused: boolean): GameClock {
 export function useOnce<T extends unknown[]>(fn: (...args: T) => void) {
   const done = useRef(false);
   const ref = useRef(fn);
-  ref.current = fn;
+  // Keep the latest callback without re-creating the stable wrapper. Layout effects
+  // run before any timer or press can fire, so the wrapper never calls a stale fn.
+  useLayoutEffect(() => {
+    ref.current = fn;
+  });
   return useCallback((...args: T) => {
     if (done.current) return;
     done.current = true;

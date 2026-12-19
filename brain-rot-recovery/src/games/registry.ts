@@ -8,8 +8,10 @@ import { focusTimer } from './focus-timer';
 import { memoryCards } from './memory-cards';
 import { logicPuzzles } from './logic-puzzles';
 import { mentalMath } from './mental-math';
+import { mentalPatience } from './mental-patience';
 import { missingPiece } from './missing-piece';
 import { movingTarget } from './moving-target';
+import { noRush } from './no-rush';
 import { numberCompare } from './number-compare';
 import { numberMemory } from './number-memory';
 import { numberSequence } from './number-sequence';
@@ -17,11 +19,13 @@ import { oddOne } from './odd-one';
 import { patternRecognition } from './pattern-recognition';
 import { quickDecisions } from './quick-decisions';
 import { reaction } from './reaction';
+import { readRemember } from './read-remember';
 import { selectiveAttention } from './selective-attention';
 import { sequenceMemory } from './sequence-memory';
 import { shapeSort } from './shape-sort';
 import { spatialMemory } from './spatial-memory';
 import { spotDifference } from './spot-difference';
+import { sustainedAttention } from './sustained-attention';
 import { symbolMatch } from './symbol-match';
 import type { BaseGameStrings, GameModule } from './types';
 import { visualMemory } from './visual-memory';
@@ -31,10 +35,10 @@ import { wordRecall } from './word-recall';
 const reg = <S extends BaseGameStrings>(m: GameModule<S>) => m as unknown as GameModule<BaseGameStrings>;
 
 /**
- * Every playable game. A game appears in the app only once it is registered here
- * with a working component, engine and strings in both languages.
+ * Every game in the catalogue, each with a working component, engine and strings
+ * in both languages. Typed as a full Record so a missing game fails typecheck.
  */
-const MODULES: Partial<Record<GameId, GameModule<BaseGameStrings>>> = {
+const MODULES: Record<GameId, GameModule<BaseGameStrings>> = {
   // Focus & attention
   'color-focus': reg(colorFocus),
   'odd-one': reg(oddOne),
@@ -64,20 +68,22 @@ const MODULES: Partial<Record<GameId, GameModule<BaseGameStrings>>> = {
   'quick-decisions': reg(quickDecisions),
   // Deep focus
   'focus-timer': reg(focusTimer),
+  'sustained-attention': reg(sustainedAttention),
+  'read-remember': reg(readRemember),
+  'mental-patience': reg(mentalPatience),
+  'no-rush': reg(noRush),
 };
 
 export function getGame(id: GameId): GameModule<BaseGameStrings> {
-  const m = MODULES[id];
-  if (!m) throw new Error(`Game not registered: ${id}`);
-  return m;
+  return MODULES[id];
 }
 
 export function isRegistered(id: string): id is GameId {
-  return id in MODULES;
+  return Object.prototype.hasOwnProperty.call(MODULES, id);
 }
 
 export function registeredGames(): GameModule<BaseGameStrings>[] {
-  return Object.values(MODULES) as GameModule<BaseGameStrings>[];
+  return Object.values(MODULES);
 }
 
 export function registeredForSkill(skill: Skill): GameModule<BaseGameStrings>[] {

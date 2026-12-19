@@ -65,11 +65,13 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
   const countdownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (phase !== 'countdown') return;
-    if (count <= 0) {
-      setPhase('playing');
-      return;
-    }
-    countdownTimer.current = setTimeout(() => setCount((n) => n - 1), theme.reduceMotion ? 600 : 800);
+    countdownTimer.current = setTimeout(
+      () => {
+        if (count <= 1) setPhase('playing');
+        else setCount(count - 1);
+      },
+      theme.reduceMotion ? 600 : 800,
+    );
     return () => {
       if (countdownTimer.current) clearTimeout(countdownTimer.current);
     };

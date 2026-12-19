@@ -29,7 +29,7 @@ export default function FocusSessionScreen() {
   const { c, space, reduceMotion } = useTheme();
   const [minutes, setMinutes] = useState<number>(25);
   const [session, setSession] = useState<ActiveFocus | null>(() => getActiveFocus());
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const [ended, setEnded] = useState<Ended | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const finishing = useRef(false);
@@ -62,7 +62,7 @@ export default function FocusSessionScreen() {
   }, [session, now, finish]);
 
   // Calm breathing circle (static when motion is reduced).
-  const pulse = useRef(new Animated.Value(0)).current;
+  const [pulse] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!session || session.pausedAt !== null || reduceMotion) return;
     const loop = Animated.loop(
