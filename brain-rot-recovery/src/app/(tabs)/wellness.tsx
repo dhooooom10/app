@@ -142,6 +142,7 @@ export default function WellnessScreen() {
           {t('wellness.remindersBody')}
         </Text>
         <ToggleRow
+          wellness
           icon="bell"
           title={t('wellness.trainingReminder')}
           value={settings.trainingReminder.enabled}
@@ -152,6 +153,7 @@ export default function WellnessScreen() {
           <TimeStepper pref={settings.trainingReminder} onChange={(h, m) => setReminder('trainingReminder', { hour: h, minute: m })} />
         ) : null}
         <ToggleRow
+          wellness
           icon="moon"
           title={t('wellness.breakReminder')}
           subtitle={t('wellness.breakReminderBody')}

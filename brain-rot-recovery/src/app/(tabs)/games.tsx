@@ -202,18 +202,14 @@ const BandChip = memo(function BandChip({ label, active, onPress, testID }: { la
         haptic.tap();
         onPress();
       }}
-      hitSlop={{ top: 6, bottom: 6 }}
-      style={{
-        minHeight: 36,
-        justifyContent: 'center',
-        paddingHorizontal: space.md,
-        borderRadius: radius.sm,
-        backgroundColor: active ? c.surfaceAlt : 'transparent',
-      }}
+      // The pressable is a full 48 dp tall on every platform; the drawn chip inside stays compact.
+      style={{ minHeight: HIT, justifyContent: 'center' }}
     >
-      <Text variant="caption" color={active ? c.text : c.textMuted} style={active ? { fontFamily: 'Plex-SemiBold' } : undefined}>
-        {label}
-      </Text>
+      <View style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.sm, backgroundColor: active ? c.surfaceAlt : 'transparent' }}>
+        <Text variant="caption" color={active ? c.text : c.textMuted} style={active ? { fontFamily: 'Plex-SemiBold' } : undefined}>
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 });

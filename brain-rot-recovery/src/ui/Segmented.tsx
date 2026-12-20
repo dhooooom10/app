@@ -47,6 +47,6 @@ export function Segmented<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', padding: 4, gap: 4 },
-  item: { flex: 1, minHeight: HIT - 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  wrap: { flexDirection: 'row', padding: 3, gap: 3 },
+  item: { flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
 });

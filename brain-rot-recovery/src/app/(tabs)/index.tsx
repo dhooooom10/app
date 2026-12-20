@@ -75,14 +75,11 @@ export default function TodayScreen() {
           }}
           accessibilityRole="button"
           accessibilityLabel={t('home.profile')}
-          hitSlop={6}
-          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' }}
         >
-          {name ? (
-            <Text variant="bodyStrong">{name.trim().charAt(0).toUpperCase()}</Text>
-          ) : (
-            <Icon name="user" size={20} color={c.textMuted} />
-          )}
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+            {name ? <Text variant="bodyStrong">{name.trim().charAt(0).toUpperCase()}</Text> : <Icon name="user" size={20} color={c.textMuted} />}
+          </View>
         </Pressable>
       </View>
 
