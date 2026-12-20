@@ -1,0 +1,23 @@
+appId: com.brainrotrecovery.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "lang-ar"
+- tapOn:
+    id: "onboarding-language-next"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "onboarding-intro-next"
+- tapOn:
+    id: "onboarding-goal-skip"
+- tapOn:
+    id: "age-adult"
+- tapOn:
+    id: "onboarding-age-next"
+- tapOn:
+    id: "onboarding-skip"
+- assertVisible:
+    id: "screen-today"

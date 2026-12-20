@@ -1,0 +1,38 @@
+appId: com.brainrotrecovery.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "lang-en"
+- tapOn:
+    id: "onboarding-language-next"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "onboarding-intro-next"
+# The goal step: Continue waits for a choice.
+- assertVisible:
+    id: "goal-focus"
+- tapOn:
+    id: "goal-memory"
+- tapOn:
+    id: "onboarding-goal-next"
+- tapOn:
+    id: "age-adult"
+- tapOn:
+    id: "onboarding-age-next"
+- takeScreenshot: 01-checkin-offer
+- tapOn:
+    id: "onboarding-skip"
+- assertVisible:
+    id: "today-plan"
+- assertVisible:
+    id: "today-start"
+- scrollUntilVisible:
+    element:
+      id: "today-challenge"
+- scrollUntilVisible:
+    element:
+      id: "today-stats"
+- takeScreenshot: 01-today

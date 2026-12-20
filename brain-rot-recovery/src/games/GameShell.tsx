@@ -57,11 +57,15 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
   const seed = useMemo(() => randomSeed(), []);
   const paused = phase === 'playing' && (manualPause || bgPause || confirmQuit);
 
-  // Auto-pause when the app leaves the foreground.
+  // Auto-pause when the app leaves the foreground. It stays paused on return until the
+  // person taps Resume, so a timed game never restarts before they are looking.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => setBgPause(s !== 'active'));
+    const sub = AppState.addEventListener('change', (s) => {
+      setBgPause(s !== 'active');
+      if (s !== 'active' && phase === 'playing') setManualPause(true);
+    });
     return () => sub.remove();
-  }, []);
+  }, [phase]);
 
   // 3-2-1 countdown for reaction-sensitive games.
   const countdownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

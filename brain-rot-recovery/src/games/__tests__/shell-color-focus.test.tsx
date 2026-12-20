@@ -41,7 +41,7 @@ describe('GameShell + Color Focus (UI)', () => {
     expect(useApp.getState().results).toHaveLength(1);
   });
 
-  it('pauses when the app goes to the background and resumes on demand', async () => {
+  it('pauses when the app goes to the background and stays paused until Resume', async () => {
     const listeners: ((s: string) => void)[] = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_e, fn) => {
       listeners.push(fn as (s: string) => void);
@@ -52,6 +52,9 @@ describe('GameShell + Color Focus (UI)', () => {
     await tick(3000);
     await layoutPlayArea();
     await act(async () => listeners.forEach((l) => l('background')));
+    expect(screen.getByTestId('pause-overlay')).toBeTruthy();
+    // Coming back does not restart the clock by itself.
+    await act(async () => listeners.forEach((l) => l('active')));
     expect(screen.getByTestId('pause-overlay')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('game-resume'));
     expect(screen.queryByTestId('pause-overlay')).toBeNull();

@@ -1,0 +1,12 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- openLink: "brainrotrecovery://achievements"
+- assertVisible:
+    id: "tier-bronze"
+- assertVisible:
+    id: "tier-silver"
+- assertVisible:
+    id: "tier-gold"
+- assertVisible: "How to earn it"
+- takeScreenshot: 06-achievements

@@ -1,0 +1,19 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- openLink: "brainrotrecovery://game/sustained-attention"
+- tapOn:
+    id: "game-start"
+- assertVisible:
+    id: "play-area"
+# Leaving the app pauses the game; coming back shows the pause screen.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible:
+    id: "pause-overlay"
+- takeScreenshot: 05-paused
+- tapOn:
+    id: "game-resume"
+- assertNotVisible:
+    id: "pause-overlay"

@@ -1,0 +1,22 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- tapOn: "Games"
+- assertVisible:
+    id: "screen-games"
+- tapOn:
+    id: "filter-memory"
+- assertVisible:
+    id: "game-row-memory-cards"
+- assertNotVisible:
+    id: "game-row-color-focus"
+- tapOn:
+    id: "filter-speed"
+- tapOn:
+    id: "band-hard"
+- assertVisible:
+    id: "games-empty"
+- takeScreenshot: 02-empty-state
+- tapOn: "Show all games"
+- assertVisible:
+    id: "game-row-reaction"

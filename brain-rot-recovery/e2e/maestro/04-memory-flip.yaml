@@ -1,0 +1,16 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- openLink: "brainrotrecovery://game/memory-cards"
+- tapOn:
+    id: "game-start"
+- assertVisible:
+    id: "play-area"
+# Wait for the preview to close, then turn one card.
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    id: "card-0"
+- takeScreenshot: 04-flip-mid
+- waitForAnimationToEnd
+- takeScreenshot: 04-flip-done

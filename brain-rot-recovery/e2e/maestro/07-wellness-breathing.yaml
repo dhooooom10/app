@@ -1,0 +1,28 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- tapOn: "Wellness"
+- assertVisible:
+    id: "screen-wellness"
+- takeScreenshot: 07-wellness
+- tapOn:
+    id: "wellness-warmup"
+# 4 s in, then 6 s out.
+- assertVisible: "Breathe in"
+- extendedWaitUntil:
+    visible: "Breathe out"
+    timeout: 5000
+- takeScreenshot: 07-breath-out
+- extendedWaitUntil:
+    visible: "Breathe in"
+    timeout: 7000
+- tapOn:
+    id: "warmup-skip"
+- back
+- tapOn:
+    id: "wellness-focus"
+- tapOn:
+    id: "focus-start"
+- assertVisible:
+    id: "focus-clock"
+- takeScreenshot: 07-focus

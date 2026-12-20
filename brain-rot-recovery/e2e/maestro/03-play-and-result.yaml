@@ -1,0 +1,37 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- openLink: "brainrotrecovery://game/number-compare"
+# First visit: the how-to is open and there is no collapsed row.
+- assertVisible:
+    id: "game-start"
+- assertNotVisible:
+    id: "game-howto"
+- takeScreenshot: 03-intro
+- tapOn:
+    id: "game-start"
+- assertVisible:
+    id: "play-area"
+# Answer by tapping the play area until the result appears.
+- repeat:
+    while:
+      notVisible:
+        id: "game-result"
+    commands:
+      - tapOn:
+          point: "30%,55%"
+          optional: true
+      - tapOn:
+          point: "70%,55%"
+          optional: true
+- assertVisible:
+    id: "result-accuracy"
+- assertVisible:
+    id: "result-speed"
+- assertVisible:
+    id: "result-rewards"
+- assertVisible:
+    id: "result-badge-first-session"
+- takeScreenshot: 03-result
+- assertVisible:
+    id: "result-again"

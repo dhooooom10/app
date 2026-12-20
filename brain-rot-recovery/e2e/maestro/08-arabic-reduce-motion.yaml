@@ -1,0 +1,16 @@
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-ar.yaml
+- openLink: "brainrotrecovery://settings"
+- tapOn:
+    id: "settings-motion"
+- tapOn:
+    id: "settings-relaxed"
+- openLink: "brainrotrecovery://"
+- assertVisible:
+    id: "today-plan"
+- takeScreenshot: 08-today-ar-reduce
+- openLink: "brainrotrecovery://game/color-focus"
+- assertVisible:
+    id: "game-start"
+- takeScreenshot: 08-game-intro-ar-relaxed
