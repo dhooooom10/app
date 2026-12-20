@@ -14,7 +14,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'Summary',
       body: [
-        'Brain Rot Recovery works fully offline. Your training data is stored on your device. There are no ads, no advertising or analytics SDKs, and we never sell or share your data.',
+        'MIND RESET works fully offline. Your training data is stored on your device. There are no ads, no advertising or analytics SDKs, and we never sell or share your data.',
         'The app is a training tool. It is not a medical device and does not diagnose or treat any condition.',
       ],
     },
@@ -63,7 +63,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'ملخص',
       body: [
-        'يعمل تطبيق «استعد تركيزك» بالكامل دون اتصال بالإنترنت، وتُحفظ بيانات تدريبك على جهازك. لا توجد إعلانات ولا أدوات تتبّع أو تحليلات إعلانية، ولا نبيع بياناتك أو نشاركها مع أي جهة.',
+        'يعمل تطبيق MIND RESET بالكامل دون اتصال بالإنترنت، وتُحفظ بيانات تدريبك على جهازك. لا توجد إعلانات ولا أدوات تتبّع أو تحليلات إعلانية، ولا نبيع بياناتك أو نشاركها مع أي جهة.',
         'التطبيق أداة تدريب، وليس جهازاً طبياً، ولا يشخّص أي حالة ولا يعالجها.',
       ],
     },

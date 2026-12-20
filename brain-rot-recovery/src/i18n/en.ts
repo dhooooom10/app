@@ -1,8 +1,10 @@
+import { APP_NAME, TAGLINE } from '@/constants/brand';
+
 /** English dictionary — the source of truth for keys. `ar.ts` must match its shape. */
 export const en = {
   common: {
-    appName: 'Brain Rot Recovery',
-    tagline: 'Train your mind. Reclaim your focus.',
+    appName: APP_NAME,
+    tagline: TAGLINE.en,
     start: 'Start',
     continue: 'Continue',
     next: 'Next',

@@ -1,11 +1,13 @@
+import { APP_NAME, TAGLINE } from '@/constants/brand';
+
 import type { Widen } from './core';
 import type { Dict } from './en';
 
 /** القاموس العربي — يجب أن يطابق شكل en.ts تماماً (يتحقق TypeScript من ذلك). */
 export const ar: Widen<Dict> = {
   common: {
-    appName: 'استعد تركيزك',
-    tagline: 'درّب عقلك، استعد تركيزك.',
+    appName: APP_NAME,
+    tagline: TAGLINE.ar,
     start: 'ابدأ',
     continue: 'متابعة',
     next: 'التالي',

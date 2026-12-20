@@ -1,9 +1,9 @@
 {
   "ios": {
-    "CFBundleDisplayName": "استعد تركيزك",
+    "CFBundleDisplayName": "MIND RESET",
     "NSUserNotificationsUsageDescription": "تذكيرات اختيارية بالتدريب اليومي وفترات الراحة من الشاشة."
   },
   "android": {
-    "app_name": "استعد تركيزك"
+    "app_name": "MIND RESET"
   }
 }

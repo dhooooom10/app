@@ -1,9 +1,9 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Brain Rot Recovery",
+    "CFBundleDisplayName": "MIND RESET",
     "NSUserNotificationsUsageDescription": "Optional reminders for your daily training and screen breaks."
   },
   "android": {
-    "app_name": "Brain Rot Recovery"
+    "app_name": "MIND RESET"
   }
 }
