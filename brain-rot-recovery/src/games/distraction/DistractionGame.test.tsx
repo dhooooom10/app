@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { setupApp, tick } from '@/test-utils/render';
+import { flashesPerSecond, isFlashSafe, MAX_FLASHES_PER_SECOND } from '@/theme/flashSafety';
 
-import { DistractionGame } from './DistractionGame';
+import { BLINK, DistractionGame } from './DistractionGame';
 import { makeTrials, paramsFor } from './engine';
 
 const props = { seed: 8, timeScale: 1, short: true, paused: false, reduceMotion: false, area: { width: 360, height: 620 } };
@@ -37,5 +38,13 @@ describe('DistractionGame (UI)', () => {
     const p = paramsFor(1, true, 1);
     await tick(p.trials * (p.gapMs + p.limitMs + 600), 200);
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ correct: 0, total: 12, details: expect.objectContaining({ misses: 12 }) }));
+  });
+});
+
+describe('DistractionGame (photosensitivity)', () => {
+  it('pulses its pop-ups well under 3 flashes a second, without deep fades', () => {
+    const cycle = BLINK.halfCycleMs * 2;
+    expect(flashesPerSecond(cycle)).toBeLessThan(MAX_FLASHES_PER_SECOND);
+    expect(isFlashSafe(cycle, BLINK.dimOpacity)).toBe(true);
   });
 });

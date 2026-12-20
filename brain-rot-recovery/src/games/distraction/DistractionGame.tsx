@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -44,14 +44,22 @@ function Notice({ text, now, bottom, reduceMotion }: { text: string; now: string
   );
 }
 
+/**
+ * A pop-up shape that pulses to pull the eye away from the arrows. It used to blink
+ * every 360 ms (≈2.8 times a second, close to the photosensitivity limit); it now
+ * breathes slowly and never fades below MIN_PULSE_OPACITY. See theme/flashSafety.
+ */
+export const BLINK = { halfCycleMs: 650, dimOpacity: 0.5 } as const;
+
 function Blinker({ corner, color, paused, reduceMotion }: { corner: number; color: string; paused: boolean; reduceMotion: boolean }) {
   const [v] = useState(() => new Animated.Value(1));
   useEffect(() => {
     if (paused || reduceMotion) return;
+    const ease = Easing.inOut(Easing.sin);
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(v, { toValue: 0.15, duration: 180, useNativeDriver: native }),
-        Animated.timing(v, { toValue: 1, duration: 180, useNativeDriver: native }),
+        Animated.timing(v, { toValue: BLINK.dimOpacity, duration: BLINK.halfCycleMs, easing: ease, useNativeDriver: native }),
+        Animated.timing(v, { toValue: 1, duration: BLINK.halfCycleMs, easing: ease, useNativeDriver: native }),
       ]),
     );
     loop.start();
