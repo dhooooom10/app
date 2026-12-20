@@ -1,6 +1,5 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { AchievementId } from '@/core/achievements';
 import { CATALOG, timeScaleFor } from '@/core/catalog';
@@ -10,11 +9,9 @@ import { speedShare } from '@/features/resultView';
 import { useT, type TKey } from '@/i18n';
 import { useApp, type RecordSummary } from '@/state/store';
 import { useTheme } from '@/theme';
-import { Button, CategoryGlyph, Icon, Medal, PressableScale, ProgressBar, ProgressRing, Reveal, StatStrip, Text, type IconName } from '@/ui';
+import { Button, CategoryGlyph, FADE_HEIGHT, Icon, Medal, PressableScale, ProgressBar, ProgressRing, Reveal, ScrollFade, StatStrip, Text, type IconName } from '@/ui';
 
 import { getGame } from './registry';
-
-const FADE = 28;
 
 export interface ResultAction {
   label: string;
@@ -75,7 +72,7 @@ export function GameResultView({
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: c.bg }]} edges={['top', 'bottom']} testID="game-result">
-      <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { padding: space.lg, paddingBottom: space.lg + FADE, gap: space.lg }]}>
+      <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { padding: space.lg, paddingBottom: space.lg + FADE_HEIGHT, gap: space.lg }]}>
         <Reveal>
           <View style={[styles.caption, { gap: space.sm }]}>
             <CategoryGlyph skill={skill} size={18} color={c.skill[skill]} />
@@ -166,17 +163,7 @@ export function GameResultView({
 
       <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md, paddingTop: space.sm, gap: space.sm }}>
         {/* Content scrolling under the fixed actions fades out instead of being cut through a line of text. */}
-        <View pointerEvents="none" style={styles.fade}>
-          <Svg width="100%" height={FADE}>
-            <Defs>
-              <LinearGradient id="resultFade" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={c.bg} stopOpacity={0} />
-                <Stop offset="1" stopColor={c.bg} stopOpacity={1} />
-              </LinearGradient>
-            </Defs>
-            <Rect x="0" y="0" width="100%" height={FADE} fill="url(#resultFade)" />
-          </Svg>
-        </View>
+        <ScrollFade />
         {actions.map((a, i) => {
           const variant = a.variant ?? (i === 0 ? 'primary' : 'secondary');
           return <Button key={a.label} label={a.label} onPress={a.onPress} variant={variant} skill={variant === 'primary' ? skill : undefined} testID={a.testID} />;
@@ -227,7 +214,6 @@ function Line({ icon, text, color }: { icon: IconName; text: string; color: stri
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center' },
-  fade: { position: 'absolute', left: 0, right: 0, top: -FADE, height: FADE },
   caption: { flexDirection: 'row', alignItems: 'center' },
   panel: { alignItems: 'center' },
   speed: { alignSelf: 'stretch' },

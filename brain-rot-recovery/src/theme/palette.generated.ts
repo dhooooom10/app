@@ -217,7 +217,7 @@ export const lightScheme = {
     focus: '#02736E', // oklch(0.5 0.086 190)
     memory: '#7444B4', // oklch(0.5 0.17 300)
     logic: '#1666AA', // oklch(0.5 0.13 250)
-    speed: '#B24133', // oklch(0.53 0.15 30)
+    speed: '#A1523E', // oklch(0.53 0.11 35)
     deep: '#6A5742', // oklch(0.47 0.04 70)
   },
   skillSoft: {

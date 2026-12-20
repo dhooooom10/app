@@ -9,6 +9,7 @@ import { Text } from './Text';
 /** A large single-choice option (radio semantics). */
 export function OptionCard({
   title,
+  meta,
   subtitle,
   note,
   icon,
@@ -18,6 +19,8 @@ export function OptionCard({
   wellness,
 }: {
   title: string;
+  /** Short detail on the title line, e.g. an age range. */
+  meta?: string;
   subtitle?: string;
   note?: string;
   icon?: IconName;
@@ -34,7 +37,7 @@ export function OptionCard({
       testID={testID}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={[title, subtitle, note].filter(Boolean).join('، ')}
+      accessibilityLabel={[title, meta, subtitle, note].filter(Boolean).join('، ')}
       onPress={() => {
         haptic.tap();
         onPress();
@@ -43,7 +46,8 @@ export function OptionCard({
         styles.card,
         {
           borderRadius: radius.lg,
-          padding: space.lg,
+          paddingHorizontal: space.lg,
+          paddingVertical: space.md,
           gap: space.md,
           backgroundColor: selected ? tone.soft : tone.off,
           borderColor: selected ? tone.on : c.border,
@@ -53,7 +57,16 @@ export function OptionCard({
     >
       {icon ? <Icon name={icon} color={selected ? tone.on : c.textMuted} size={26} /> : null}
       <View style={styles.body}>
-        <Text variant="bodyStrong">{title}</Text>
+        {meta ? (
+          <View style={[styles.titleRow, { gap: space.sm }]}>
+            <Text variant="bodyStrong">{title}</Text>
+            <Text variant="caption" muted>
+              {meta}
+            </Text>
+          </View>
+        ) : (
+          <Text variant="bodyStrong">{title}</Text>
+        )}
         {subtitle ? (
           <Text variant="caption" muted>
             {subtitle}
@@ -80,5 +93,6 @@ export function OptionCard({
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, minHeight: HIT + 16 },
   body: { flex: 1, gap: 2 },
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap' },
   radio: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

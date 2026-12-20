@@ -4,6 +4,8 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
 
+import { ScrollFade } from './ScrollFade';
+
 interface Props {
   children: ReactNode;
   scroll?: boolean;
@@ -35,7 +37,12 @@ export function Screen({ children, scroll = true, header, footer, edges = ['top'
       ) : (
         <View style={[styles.flex, padding, contentStyle]}>{children}</View>
       )}
-      {footer ? <View style={{ padding: space.lg, paddingTop: space.sm }}>{footer}</View> : null}
+      {footer ? (
+        <View style={{ padding: space.lg, paddingTop: space.sm }}>
+          {scroll ? <ScrollFade color={bg ?? c.bg} /> : null}
+          {footer}
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }

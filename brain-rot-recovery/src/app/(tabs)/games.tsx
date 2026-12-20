@@ -205,8 +205,19 @@ const BandChip = memo(function BandChip({ label, active, onPress, testID }: { la
       // The pressable is a full 48 dp tall on every platform; the drawn chip inside stays compact.
       style={{ minHeight: HIT, justifyContent: 'center' }}
     >
-      <View style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.sm, backgroundColor: active ? c.surfaceAlt : 'transparent' }}>
-        <Text variant="caption" color={active ? c.text : c.textMuted} style={active ? { fontFamily: 'Plex-SemiBold' } : undefined}>
+      {/* Selected is filled, like the skill chips above: ink on the text colour, never a faint tint. */}
+      <View
+        style={{
+          minHeight: 36,
+          justifyContent: 'center',
+          paddingHorizontal: space.md,
+          borderRadius: radius.pill,
+          borderWidth: 1,
+          borderColor: active ? c.text : c.border,
+          backgroundColor: active ? c.text : 'transparent',
+        }}
+      >
+        <Text variant="caption" color={active ? c.bg : c.textMuted} style={active ? { fontFamily: 'Plex-SemiBold' } : undefined}>
           {label}
         </Text>
       </View>

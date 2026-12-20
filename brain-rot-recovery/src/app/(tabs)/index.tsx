@@ -94,8 +94,9 @@ export default function TodayScreen() {
           {planDone ? (
             <Icon name="check" size={40} color={c.primary} />
           ) : (
-            <Text variant="numberXL" style={{ fontSize: 40, lineHeight: 48 }}>
-              {String(prog?.completed ?? 0)}
+            // Done out of total, so an untouched day reads as "0/5" to start, not as a bare zero.
+            <Text variant="number" style={{ writingDirection: 'ltr' }} importantForAccessibility="no" accessibilityElementsHidden>
+              {`${prog?.completed ?? 0}/${prog?.total ?? 0}`}
             </Text>
           )}
         </SegmentRing>
@@ -108,7 +109,7 @@ export default function TodayScreen() {
           </Text>
           {prog && !planDone ? (
             <Text variant="caption" muted>
-              {t('home.planCount', { done: prog.completed, total: prog.total })} · {t('home.minutesLeft', { count: Math.max(1, Math.round(leftSeconds / 60)) })}
+              {t('home.minutesLeft', { count: Math.max(1, Math.round(leftSeconds / 60)) })}
             </Text>
           ) : null}
         </View>

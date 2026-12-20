@@ -13,7 +13,7 @@ import { HIT, useTheme } from '@/theme';
 import { Card, Icon, ListItem, ProgressBar, Screen, SectionTitle, Segmented, SupportNote, Text } from '@/ui';
 
 export default function ProfileScreen() {
-  const { t } = useT();
+  const { t, rtl } = useT();
   const { c, space, radius, type } = useTheme();
   const day = useToday();
   const d = useDerived(day);
@@ -69,6 +69,8 @@ export default function ProfileScreen() {
               borderRadius: radius.md,
               paddingHorizontal: space.md,
               textAlign: 'auto',
+              // An empty field has no text to guess a direction from, so the placeholder follows the app language.
+              writingDirection: rtl ? 'rtl' : 'ltr',
             },
           ]}
         />

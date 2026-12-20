@@ -64,24 +64,26 @@ export default function IntroStep() {
 
   return (
     <Screen
-      scroll={false}
+      contentStyle={{ flexGrow: 1 }}
       footer={
         <View style={{ gap: space.sm }}>
           <Button label={t('common.next')} onPress={next} iconAfter="arrowRight" testID="onboarding-intro-next" />
-          {!last ? <Button label={t('common.skip')} variant="ghost" onPress={() => router.push('/onboarding/goal')} /> : null}
+          {/* Kept on the last slide but hidden, so the footer and the slide above it keep their size. */}
+          <View
+            style={{ opacity: last ? 0 : 1 }}
+            pointerEvents={last ? 'none' : 'auto'}
+            accessibilityElementsHidden={last}
+            importantForAccessibility={last ? 'no-hide-descendants' : 'auto'}
+          >
+            <Button label={t('common.skip')} variant="ghost" onPress={() => router.push('/onboarding/goal')} />
+          </View>
         </View>
       }
     >
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.xl }}>
+      {/* Art and dots sit in a fixed upper half and the words start at the same line on every slide,
+          so nothing jumps when a slide has a longer body. */}
+      <View style={{ flex: 1, minHeight: 200, justifyContent: 'flex-end', alignItems: 'center', gap: space.xl }}>
         <SlideArt art={slide.art} />
-        <View style={{ gap: space.md }} accessibilityLiveRegion="polite">
-          <Text variant="title" center accessibilityRole="header">
-            {t(slide.title)}
-          </Text>
-          <Text muted center>
-            {t(slide.body)}
-          </Text>
-        </View>
         <View style={{ flexDirection: 'row', gap: space.sm }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {SLIDES.map((_, k) => (
             <View
@@ -90,12 +92,22 @@ export default function IntroStep() {
             />
           ))}
         </View>
-        {/* Said once, on the first slide; the space stays reserved so the slides do not jump. */}
-        <View style={{ opacity: i === 0 ? 1 : 0 }} accessibilityElementsHidden={i !== 0} importantForAccessibility={i === 0 ? 'auto' : 'no-hide-descendants'}>
+      </View>
+      <View style={{ flex: 1.25, gap: space.xl }}>
+        <View style={{ gap: space.md }} accessibilityLiveRegion="polite">
+          <Text variant="title" center accessibilityRole="header">
+            {t(slide.title)}
+          </Text>
+          <Text muted center>
+            {t(slide.body)}
+          </Text>
+        </View>
+        {/* Said once, on the first slide. */}
+        {i === 0 ? (
           <Text variant="caption" muted center>
             {t('common.disclaimer')}
           </Text>
-        </View>
+        ) : null}
       </View>
     </Screen>
   );

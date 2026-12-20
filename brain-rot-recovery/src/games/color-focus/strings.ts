@@ -8,7 +8,7 @@ export interface ColorFocusStrings extends BaseGameStrings {
 
 export const strings: { en: ColorFocusStrings; ar: ColorFocusStrings } = {
   en: {
-    name: 'Color Focus',
+    name: 'Colour Focus',
     tagline: 'Name the ink, not the word',
     rule: 'Tap the colour the word is printed in; ignore what the word says.',
     askInk: 'What colour is the ink?',

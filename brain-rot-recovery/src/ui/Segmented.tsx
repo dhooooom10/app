@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { HIT, useTheme } from '@/theme';
+import { fontFamily, HIT, useTheme } from '@/theme';
 
 import { haptic } from './haptics';
 import { Text } from './Text';
@@ -20,6 +20,9 @@ export function Segmented<T extends string | number>({
   wellness?: boolean;
 }) {
   const { c, radius } = useTheme();
+  // The selected item is marked by more than a fill: a 1.5 px accent outline (at least 3:1 against the
+  // track, WCAG 1.4.11) and a heavier label.
+  const mark = wellness ? c.wellness : c.primary;
   return (
     <View accessibilityRole="tablist" testID={testID} style={[styles.wrap, { backgroundColor: wellness ? c.wellnessSoft : c.surfaceAlt, borderRadius: radius.md }]}>
       {options.map((o) => {
@@ -34,9 +37,9 @@ export function Segmented<T extends string | number>({
               haptic.tap();
               onChange(o.value);
             }}
-            style={[styles.item, { borderRadius: radius.sm, backgroundColor: active ? c.surface : 'transparent' }]}
+            style={[styles.item, { borderRadius: radius.sm, backgroundColor: active ? c.surface : 'transparent', borderColor: active ? mark : 'transparent' }]}
           >
-            <Text variant="label" color={active ? c.text : c.textMuted} center numberOfLines={1}>
+            <Text variant="label" color={active ? c.text : c.textMuted} center numberOfLines={1} style={active ? { fontFamily: fontFamily.semibold } : undefined}>
               {o.label}
             </Text>
           </Pressable>
@@ -48,5 +51,5 @@ export function Segmented<T extends string | number>({
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', padding: 3, gap: 3 },
-  item: { flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  item: { flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, borderWidth: 1.5 },
 });

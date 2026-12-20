@@ -143,12 +143,17 @@ icons do not.
 
 - `ToggleRow`: the whole row (at least 48 dp) is one control with the `switch` role and its checked state.
   The switch is drawn, not native, so it matches the tokens on every platform: off is an outlined track with a
-  muted thumb, on is a filled track with a light thumb, and the thumb travels toward the inline end, so it
-  mirrors in Arabic. `wellness` uses the Digital Wellness colour.
+  muted thumb, on is a filled track with a thumb in the surface colour (light in the light theme, dark in the
+  dark theme, as in Material 3), and the thumb travels toward the inline end, so it mirrors in Arabic. `wellness` uses the Digital Wellness colour.
 - `OptionCard` selects in the primary tone; `wellness` gives the cool tone, used for choices inside Digital
   Wellness (the focus session length).
-- `Segmented` items are 48 dp tall (`wellness` gives the cool track). Library filter chips and the profile
-  button keep their drawn size inside a 48 dp pressable.
+- `Segmented` items are 48 dp tall (`wellness` gives the cool track). The selected item is not only a lighter
+  fill: it has a 1.5 px outline in `primary` (or `wellness`), at least 3:1 against the track (WCAG 1.4.11),
+  and a semibold label. In the Library, selected chips are filled (the level chips in the text colour, the
+  skill chips in their category colour); the drawn chips sit inside a 48 dp pressable, like the profile button.
+- `OptionCard` takes `meta` for a short detail on the title line (the age range on the age step).
+- `ScrollFade`: every scrolling screen with a sticky footer (and the result actions) fades content out over
+  40 px above the footer instead of cutting through a line, which also says there is more to scroll.
 - `EmptyState` takes `art` (a drawn visual) in place of an icon; Progress uses five empty skill columns.
 
 ## Brand

@@ -21,3 +21,4 @@ export * from './StatStrip';
 export * from './Reveal';
 export * from './Medal';
 export * from './Breath';
+export * from './ScrollFade';

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
 
 import { changeLanguage } from '@/features/bootstrap';
 import { makeTranslator, useT, type Lang } from '@/i18n';
@@ -20,6 +20,10 @@ export default function LanguageStep() {
   const dir = { direction: rtl ? 'rtl' : 'ltr' } as const;
   // Icon mirrors arrows by the app's current direction; pick the name that points forward for the preview.
   const forward = rtl === appRtl ? 'arrowRight' : 'arrowLeft';
+  // The page is now in the chosen language, so screen readers on web should read it as such.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = lang;
+  }, [lang]);
 
   const next = () => {
     if (lang !== current) changeLanguage(lang); // may reload the app to switch layout direction

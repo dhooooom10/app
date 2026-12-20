@@ -9,6 +9,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | text on bg | `#F5F2E9` | `#0E1624` | 16.19 | 4.5 | AA |
 | text on surface | `#F5F2E9` | `#182030` | 14.56 | 4.5 | AA |
 | text on surfaceAlt | `#F5F2E9` | `#222B3D` | 12.67 | 4.5 | AA |
+| primary outline on surfaceAlt (selected segment) | `#37D8C9` | `#222B3D` | 7.99 | 3 | AA |
+| bg ink on text (selected chip) | `#0E1624` | `#F5F2E9` | 16.19 | 4.5 | AA |
 | textMuted on bg | `#BCB7A9` | `#0E1624` | 9.05 | 4.5 | AA |
 | textMuted on surface | `#BCB7A9` | `#182030` | 8.14 | 4.5 | AA |
 | onPrimary on primary | `#0E1624` | `#37D8C9` | 10.21 | 4.5 | AA |
@@ -78,6 +80,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | text on bg | `#161F30` | `#F9F7F1` | 15.40 | 4.5 | AA |
 | text on surface | `#161F30` | `#FEFDFB` | 16.23 | 4.5 | AA |
 | text on surfaceAlt | `#161F30` | `#EEEBE4` | 13.86 | 4.5 | AA |
+| primary outline on surfaceAlt (selected segment) | `#02736E` | `#EEEBE4` | 4.79 | 3 | AA |
+| bg ink on text (selected chip) | `#F9F7F1` | `#161F30` | 15.40 | 4.5 | AA |
 | textMuted on bg | `#505866` | `#F9F7F1` | 6.69 | 4.5 | AA |
 | textMuted on surface | `#505866` | `#FEFDFB` | 7.05 | 4.5 | AA |
 | onPrimary on primary | `#FDFCF9` | `#02736E` | 5.56 | 4.5 | AA |
@@ -113,12 +117,12 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | textMuted on skillSoft.logic | `#505866` | `#DBEEFE` | 6.03 | 4.5 | AA |
 | skill.logic glyph on skillSoft.logic | `#1666AA` | `#DBEEFE` | 5.03 | 3 | AA |
 | surface check on skill.logic | `#FEFDFB` | `#1666AA` | 5.88 | 3 | AA |
-| skill.speed text on surface | `#B24133` | `#FEFDFB` | 5.59 | 4.5 | AA |
+| skill.speed text on surface | `#A1523E` | `#FEFDFB` | 5.45 | 4.5 | AA |
 | onSkillBlock on skillBlock.speed | `#0E1624` | `#FA8978` | 7.69 | 4.5 | AA |
 | text on skillSoft.speed | `#161F30` | `#FFE4DF` | 13.68 | 4.5 | AA |
 | textMuted on skillSoft.speed | `#505866` | `#FFE4DF` | 5.95 | 4.5 | AA |
-| skill.speed glyph on skillSoft.speed | `#B24133` | `#FFE4DF` | 4.71 | 3 | AA |
-| surface check on skill.speed | `#FEFDFB` | `#B24133` | 5.59 | 3 | AA |
+| skill.speed glyph on skillSoft.speed | `#A1523E` | `#FFE4DF` | 4.59 | 3 | AA |
+| surface check on skill.speed | `#FEFDFB` | `#A1523E` | 5.45 | 3 | AA |
 | skill.deep text on surface | `#6A5742` | `#FEFDFB` | 6.76 | 4.5 | AA |
 | onSkillBlock on skillBlock.deep | `#0E1624` | `#E2D6BE` | 12.59 | 4.5 | AA |
 | text on skillSoft.deep | `#161F30` | `#F0EBE0` | 13.88 | 4.5 | AA |

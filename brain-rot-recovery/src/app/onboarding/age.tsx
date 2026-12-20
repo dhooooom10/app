@@ -6,9 +6,7 @@ import { AGE_GROUPS, type AgeGroup } from '@/core/types';
 import { useT } from '@/i18n';
 import { updateProfile, updateSettings, useApp } from '@/state/store';
 import { useTheme } from '@/theme';
-import { Button, Header, OptionCard, Screen, Text, type IconName } from '@/ui';
-
-const ICON: Record<AgeGroup, IconName> = { child: 'star', teen: 'zap', adult: 'user', senior: 'sun' };
+import { Button, Header, OptionCard, Screen, Text } from '@/ui';
 
 /** First run, step 3: age group (sets time limits, starting difficulty and account rules). */
 export default function AgeStep() {
@@ -41,9 +39,8 @@ export default function AgeStep() {
         {AGE_GROUPS.map((g) => (
           <OptionCard
             key={g}
-            icon={ICON[g]}
             title={t(`ageGroups.${g}`)}
-            subtitle={t(`ageGroups.${g}Range`)}
+            meta={t(`ageGroups.${g}Range`)}
             note={t(`ageGroups.${g}Note`)}
             selected={age === g}
             onPress={() => setAge(g)}
