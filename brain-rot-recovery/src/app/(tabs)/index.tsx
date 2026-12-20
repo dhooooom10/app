@@ -252,27 +252,26 @@ function ChallengeBlock({
   const level = currentLevel(featured.gameId);
   const meta = `${t(`skills.${featured.skill}`)} · ${t('home.duration', { count: minutes })} · ${t('common.level', { n: level })}`;
   if (status.done) {
-    // Done: the block steps back (soft tint, no button) so "Start training" stays the one main action.
+    // Done: the block steps back (soft tint, no button) so "Start training" stays the one main action. It names the
+    // challenge that was met, not the suggested game: any game can meet it, so naming the suggestion would claim
+    // a play that may not have happened.
+    const rule = challengeText(status, t);
     return (
       <View
         testID="today-challenge"
         accessible
-        accessibilityLabel={`${t('home.dailyChallenge')}: ${name}. ${t('home.challengeDone')}`}
-        style={{ backgroundColor: c.skillSoft[featured.skill], borderRadius: radius.xl, padding: space.lg, gap: space.sm, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' }}
+        accessibilityLabel={`${t('home.dailyChallenge')}: ${rule}. ${t('home.challengeDone')}`}
+        style={{ backgroundColor: c.primarySoft, borderRadius: radius.xl, padding: space.lg, gap: space.md, flexDirection: 'row', alignItems: 'center' }}
       >
-        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.skill[featured.skill], alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" size={22} color={c.surface} />
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={22} color={c.onPrimary} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="caption" muted>
-            {t('home.dailyChallenge')}
+            {t('home.dailyChallenge')} · {t('home.challengeDone')}
           </Text>
-          <Text variant="bodyStrong">{name}</Text>
-          <Text variant="caption" muted>
-            {t('home.challengeDone')}
-          </Text>
+          <Text variant="bodyStrong">{rule}</Text>
         </View>
-        <CategoryGlyph skill={featured.skill} size={40} color={c.skill[featured.skill]} stroke={1.6} />
       </View>
     );
   }

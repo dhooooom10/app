@@ -14,6 +14,9 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | textMuted on bg | `#BCB7A9` | `#0E1624` | 9.05 | 4.5 | AA |
 | textMuted on surface | `#BCB7A9` | `#182030` | 8.14 | 4.5 | AA |
 | onPrimary on primary | `#0E1624` | `#37D8C9` | 10.21 | 4.5 | AA |
+| text on primarySoft (challenge done) | `#F5F2E9` | `#063836` | 11.53 | 4.5 | AA |
+| textMuted on primarySoft (challenge done) | `#BCB7A9` | `#063836` | 6.45 | 4.5 | AA |
+| primary on primarySoft (done mark) | `#37D8C9` | `#063836` | 7.27 | 3 | AA |
 | primary text on bg | `#37D8C9` | `#0E1624` | 10.21 | 4.5 | AA |
 | primary text on surface | `#37D8C9` | `#182030` | 9.18 | 4.5 | AA |
 | accent (reward) text on surface | `#FCBE54` | `#182030` | 9.81 | 4.5 | AA |
@@ -85,6 +88,9 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | textMuted on bg | `#505866` | `#F9F7F1` | 6.69 | 4.5 | AA |
 | textMuted on surface | `#505866` | `#FEFDFB` | 7.05 | 4.5 | AA |
 | onPrimary on primary | `#FDFCF9` | `#02736E` | 5.56 | 4.5 | AA |
+| text on primarySoft (challenge done) | `#161F30` | `#CEF0ED` | 13.60 | 4.5 | AA |
+| textMuted on primarySoft (challenge done) | `#505866` | `#CEF0ED` | 5.91 | 4.5 | AA |
+| primary on primarySoft (done mark) | `#02736E` | `#CEF0ED` | 4.70 | 3 | AA |
 | primary text on bg | `#02736E` | `#F9F7F1` | 5.33 | 4.5 | AA |
 | primary text on surface | `#02736E` | `#FEFDFB` | 5.61 | 4.5 | AA |
 | accent (reward) text on surface | `#995B03` | `#FEFDFB` | 5.36 | 4.5 | AA |
