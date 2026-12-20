@@ -59,7 +59,7 @@ export function BarChart({
       </View>
       <View style={[styles.row, { gap: space.xs, marginTop: space.xs }]}>
         {data.map((d, i) => (
-          <Text key={i} variant="caption" muted center numberOfLines={1} style={styles.col}>
+          <Text key={i} variant="axis" muted center numberOfLines={1} style={styles.col}>
             {d.label}
           </Text>
         ))}
@@ -141,7 +141,7 @@ export function LineChart({
       </View>
       <View style={[styles.row, { gap: space.xs, marginTop: space.xs, paddingHorizontal: pad }]}>
         {data.map((p, i) => (
-          <Text key={i} variant="caption" muted center numberOfLines={1} style={styles.col}>
+          <Text key={i} variant="axis" muted center numberOfLines={1} style={styles.col}>
             {p.label}
           </Text>
         ))}

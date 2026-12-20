@@ -81,6 +81,7 @@ smaller than Latin at the same size.
 | body, bodyStrong | 16 / 26 | regular, semibold |
 | label | 15 / 22 | medium |
 | caption | 13 / 20 (Arabic 14 / 22) | regular |
+| axis (chart labels, mostly digits) | 13 / 20 in both languages | regular, tabular |
 | number, numberXL | 28 / 36, 48 / 58 | bold, tabular |
 
 ## Spacing, radius, elevation

@@ -99,7 +99,7 @@ export const fontFamily = {
   bold: 'Plex-Bold',
 } as const;
 
-export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'label' | 'caption' | 'number' | 'numberXL';
+export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'label' | 'caption' | 'axis' | 'number' | 'numberXL';
 
 /**
  * Fixed type scale (≈1.25 steps). Arabic needs tall lines: 1.5–1.6× for text,
@@ -113,6 +113,8 @@ export const typeScale: Record<TextVariant, { size: number; line: number; family
   bodyStrong: { size: 16, line: 26, family: 'semibold' },
   label: { size: 15, line: 22, family: 'medium' },
   caption: { size: 13, line: 20, family: 'regular' },
+  /** Chart axis labels: mostly digits, so they keep the Latin caption size in both languages. */
+  axis: { size: 13, line: 20, family: 'regular', tabular: true },
   number: { size: 28, line: 36, family: 'bold', tabular: true },
   numberXL: { size: 48, line: 58, family: 'bold', tabular: true },
 };
