@@ -107,7 +107,7 @@ export default function FocusSessionScreen() {
         </Text>
         <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
           {FOCUS_DURATIONS_MIN.map((m) => (
-            <OptionCard key={m} title={t('common.minutes', { count: m })} selected={minutes === m} onPress={() => setMinutes(m)} icon="timer" testID={`focus-${m}`} />
+            <OptionCard wellness key={m} title={t('common.minutes', { count: m })} selected={minutes === m} onPress={() => setMinutes(m)} icon="timer" testID={`focus-${m}`} />
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>

@@ -117,6 +117,11 @@ export const typeScale: Record<TextVariant, { size: number; line: number; family
   numberXL: { size: 48, line: 58, family: 'bold', tabular: true },
 };
 
+/** Arabic script reads small at the Latin caption size: captions are one step larger in Arabic. */
+export const arabicType: Partial<Record<TextVariant, { size: number; line: number }>> = {
+  caption: { size: 14, line: 22 },
+};
+
 /** @deprecated Use `duration` from theme/motion. Kept for existing call sites. */
 export const motion = { fast: 150, base: 250, slow: 320 } as const;
 

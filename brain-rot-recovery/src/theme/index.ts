@@ -4,7 +4,7 @@ import { create } from 'zustand';
 
 import { useApp } from '@/state/store';
 
-import { fontFamily, motion, palettes, radius, space, typeScale, type ColorScheme, type Palette, type TextVariant } from './tokens';
+import { arabicType, fontFamily, motion, palettes, radius, space, typeScale, type ColorScheme, type Palette, type TextVariant } from './tokens';
 
 export * from './tokens';
 export * from './motion';
@@ -30,6 +30,7 @@ export interface Theme {
 export function useTheme(): Theme {
   const pref = useApp((s) => s.settings.theme);
   const textScale = useApp((s) => s.settings.textScale);
+  const arabic = useApp((s) => s.settings.language === 'ar');
   const appReduce = useApp((s) => s.settings.reduceMotion);
   const sysReduce = useSystemPrefs((s) => s.reduceMotion);
   const system = useColorScheme();
@@ -49,7 +50,7 @@ export function useTheme(): Theme {
       type: (variant) => {
         const hit = cache.get(variant);
         if (hit) return hit;
-        const t = typeScale[variant];
+        const t = { ...typeScale[variant], ...(arabic ? arabicType[variant] : null) };
         const style: TextStyle = {
           fontFamily: fontFamily[t.family],
           fontSize: Math.round(t.size * textScale),
@@ -61,5 +62,5 @@ export function useTheme(): Theme {
       },
       dur: (ms) => (reduceMotion ? 0 : ms),
     };
-  }, [scheme, textScale, reduceMotion]);
+  }, [scheme, textScale, reduceMotion, arabic]);
 }

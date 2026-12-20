@@ -3,7 +3,11 @@ import { APP_NAME, TAGLINE } from '@/constants/brand';
 import type { Widen } from './core';
 import type { Dict } from './en';
 
-/** القاموس العربي — يجب أن يطابق شكل en.ts تماماً (يتحقق TypeScript من ذلك). */
+/**
+ * القاموس العربي — يجب أن يطابق شكل en.ts تماماً (يتحقق TypeScript من ذلك).
+ * المدى الرقمي أو الرقم ذو الإشارة بعد حرف عربي يُحاط بـ \u2066…\u2069 (LRI…PDI) حتى لا تعكسه
+ * خوارزمية الاتجاه (مثلاً "4-6" كانت تظهر "6-4").
+ */
 export const ar: Widen<Dict> = {
   common: {
     appName: APP_NAME,
@@ -207,9 +211,9 @@ export const ar: Widen<Dict> = {
     bySkill: 'المهارة',
     byLevel: 'مستواك',
     levelAny: 'كل المستويات',
-    levelEasy: 'سهل · 1-3',
-    levelMedium: 'متوسط · 4-6',
-    levelHard: 'صعب · 7-10',
+    levelEasy: 'سهل · \u20661-3\u2069',
+    levelMedium: 'متوسط · \u20664-6\u2069',
+    levelHard: 'صعب · \u20667-10\u2069',
     minutes: { zero: 'أقل من دقيقة', one: 'نحو دقيقة', two: 'نحو دقيقتين', few: 'نحو {count} دقائق', many: 'نحو {count} دقيقة', other: 'نحو {count} دقيقة' },
     emptyTitle: 'لا شيء هنا بعد',
     emptyBody: 'لا توجد لعبة في هذه المهارة بهذا المستوى لك بعد. ترتفع المستويات كلما لعبت.',
@@ -263,7 +267,7 @@ export const ar: Widen<Dict> = {
     levelDown: 'المرة القادمة: المستوى {n}، أسهل قليلاً',
     levelSame: 'المرة القادمة: المستوى {n}',
     newBest: 'رقم شخصي جديد!',
-    xpEarned: '+{n} نقطة خبرة',
+    xpEarned: '\u2066+{n}\u2069 نقطة خبرة',
     nextExercise: 'التمرين التالي',
     playAgain: 'العب مجدداً',
     backToGames: 'كل الألعاب',
@@ -283,11 +287,11 @@ export const ar: Widen<Dict> = {
   },
   progress: {
     outOf: 'من 1000',
-    improvedBy: '+{n}',
+    improvedBy: '\u2066+{n}\u2069',
     sessionsCompare: 'الجلسات: {now} (الفترة السابقة: {before})',
     title: 'التقدم',
     overall: 'مؤشر التدريب الذهني',
-    overallHint: 'متوسط مؤشرات مهاراتك (0-1000)، محسوب من نتائجك الأخيرة داخل التطبيق.',
+    overallHint: 'متوسط مؤشرات مهاراتك (\u20660-1000\u2069)، محسوب من نتائجك الأخيرة داخل التطبيق.',
     basedOn: {
       zero: 'لا توجد نتائج',
       one: 'بناءً على نتيجة واحدة',
@@ -297,7 +301,9 @@ export const ar: Widen<Dict> = {
       other: 'بناءً على {count} نتيجة',
     },
     skills: 'المهارات',
-    vsBaseline: '{sign}{n} مقارنة بالبداية',
+    aboveBaseline: 'أعلى من نقطة بدايتك بـ {n}',
+    atBaseline: 'مثل نقطة بدايتك',
+    belowBaseline: 'نقطة بدايتك: {start}. النتائج تتغير من يوم لآخر.',
     noBaseline: 'لا يوجد اختبار بداية',
     day: 'يومي',
     week: 'أسبوعي',
@@ -351,7 +357,7 @@ export const ar: Widen<Dict> = {
     },
   },
   challenges: {
-    reward: '+{n} نقطة خبرة',
+    reward: '\u2066+{n}\u2069 نقطة خبرة',
     completed: 'مكتمل',
     'complete-plan': 'أنهِ تدريب اليوم',
     'accuracy-skill': 'حقق دقة 80% في لعبة {skill}',
@@ -495,7 +501,7 @@ export const ar: Widen<Dict> = {
     deleteAccount: 'حذف الحساب والبيانات السحابية',
     deleteAccountTitle: 'حذف حسابك؟',
     deleteAccountBody: 'سيُحذف حسابك السحابي وكل البيانات المتزامنة نهائياً. تبقى البيانات على هذا الجهاز ما لم تحذفها من الإعدادات.',
-    notConfigured: 'المزامنة السحابية غير متاحة في هذه النسخة. تقدمك محفوظ على هذا الجهاز.',
+    notConfigured: 'تقدمك محفوظ على هذا الجهاز. النسخ الاحتياطي عبر حساب غير متاح في هذا الإصدار من التطبيق.',
     childNotAllowed: 'لا نوفر حسابات على الإنترنت لفئة الأطفال. يبقى التقدم محفوظاً بأمان على هذا الجهاز.',
     errorGeneric: 'تعذّر إتمام الطلب. تحقق من الاتصال وحاول مجدداً.',
     codeSent: 'أرسلنا رمزاً إلى {email}.',

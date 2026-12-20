@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useT, type TKey } from '@/i18n';
 import { useTheme } from '@/theme';
 import { SKILLS } from '@/core/types';
-import { BreathOrb, Button, CategoryGlyph, CategoryPattern, Screen, Text } from '@/ui';
+import { BreathOrb, Button, CategoryGlyph, CategoryPattern, Screen, Text, WellnessMark } from '@/ui';
 
 const SLIDES: { art: 'skills' | 'deep' | 'calm'; title: TKey; body: TKey }[] = [
   { art: 'skills', title: 'onboarding.slide1Title', body: 'onboarding.slide1Body' },
@@ -17,7 +17,13 @@ const SLIDES: { art: 'skills' | 'deep' | 'calm'; title: TKey; body: TKey }[] = [
 function SlideArt({ art }: { art: 'skills' | 'deep' | 'calm' }) {
   const { c, radius } = useTheme();
   // One slow in-breath, then still: no idle loop.
-  if (art === 'calm') return <BreathOrb size={150} phase="in" />;
+  if (art === 'calm') {
+    return (
+      <BreathOrb size={150} phase="in">
+        <WellnessMark kind="rest" size={44} color={c.wellness} />
+      </BreathOrb>
+    );
+  }
   if (art === 'deep') {
     return (
       <View style={{ width: 150, height: 150, borderRadius: radius.xl, backgroundColor: c.skillBlock.deep, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -84,9 +90,12 @@ export default function IntroStep() {
             />
           ))}
         </View>
-        <Text variant="caption" muted center>
-          {t('common.disclaimer')}
-        </Text>
+        {/* Said once, on the first slide; the space stays reserved so the slides do not jump. */}
+        <View style={{ opacity: i === 0 ? 1 : 0 }} accessibilityElementsHidden={i !== 0} importantForAccessibility={i === 0 ? 'auto' : 'no-hide-descendants'}>
+          <Text variant="caption" muted center>
+            {t('common.disclaimer')}
+          </Text>
+        </View>
       </View>
     </Screen>
   );

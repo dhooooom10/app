@@ -15,6 +15,7 @@ export function OptionCard({
   selected,
   onPress,
   testID,
+  wellness,
 }: {
   title: string;
   subtitle?: string;
@@ -23,8 +24,11 @@ export function OptionCard({
   selected: boolean;
   onPress: () => void;
   testID?: string;
+  /** Digital Wellness colours for the selected state. */
+  wellness?: boolean;
 }) {
   const { c, radius, space } = useTheme();
+  const tone = wellness ? { on: c.wellness, soft: c.wellnessSoft, ink: c.onWellness, off: 'transparent' } : { on: c.primary, soft: c.primarySoft, ink: c.onPrimary, off: c.surface };
   return (
     <Pressable
       testID={testID}
@@ -41,13 +45,13 @@ export function OptionCard({
           borderRadius: radius.lg,
           padding: space.lg,
           gap: space.md,
-          backgroundColor: selected ? c.primarySoft : c.surface,
-          borderColor: selected ? c.primary : c.border,
+          backgroundColor: selected ? tone.soft : tone.off,
+          borderColor: selected ? tone.on : c.border,
           opacity: pressed ? 0.9 : 1,
         },
       ]}
     >
-      {icon ? <Icon name={icon} color={selected ? c.primary : c.textMuted} size={26} /> : null}
+      {icon ? <Icon name={icon} color={selected ? tone.on : c.textMuted} size={26} /> : null}
       <View style={styles.body}>
         <Text variant="bodyStrong">{title}</Text>
         {subtitle ? (
@@ -64,10 +68,10 @@ export function OptionCard({
       <View
         style={[
           styles.radio,
-          { borderColor: selected ? c.primary : c.border, backgroundColor: selected ? c.primary : 'transparent' },
+          { borderColor: selected ? tone.on : c.border, backgroundColor: selected ? tone.on : 'transparent' },
         ]}
       >
-        {selected ? <Icon name="check" size={16} color={c.onPrimary} strokeWidth={3} /> : null}
+        {selected ? <Icon name="check" size={16} color={tone.ink} strokeWidth={3} /> : null}
       </View>
     </Pressable>
   );

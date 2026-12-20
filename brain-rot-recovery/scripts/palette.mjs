@@ -205,6 +205,11 @@ function pairs(s) {
   for (const k of Object.keys(h.skill)) {
     out.push([`skill.${k} text on surface`, h.skill[k], h.surface, TEXT]);
     out.push([`onSkillBlock on skillBlock.${k}`, h.onSkillBlock, h.skillBlock[k], TEXT]);
+    // Soft category tints carry text (finished challenge, selected filters) and the category glyph.
+    out.push([`text on skillSoft.${k}`, h.text, h.skillSoft[k], TEXT]);
+    out.push([`textMuted on skillSoft.${k}`, h.textMuted, h.skillSoft[k], TEXT]);
+    out.push([`skill.${k} glyph on skillSoft.${k}`, h.skill[k], h.skillSoft[k], UI]);
+    out.push([`surface check on skill.${k}`, h.surface, h.skill[k], UI]);
   }
   for (const k of Object.keys(h.tier)) {
     out.push([`tier.${k} text on surface`, h.tier[k], h.surface, TEXT]);

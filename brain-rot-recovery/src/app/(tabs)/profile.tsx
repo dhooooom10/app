@@ -5,6 +5,7 @@ import { TextInput, View } from 'react-native';
 import { PREMIUM_ENABLED } from '@/core/entitlements';
 import { mentionsCrisis } from '@/core/safety';
 import { AGE_GROUPS, type AgeGroup } from '@/core/types';
+import { cloudConfig } from '@/features/cloud/supabase';
 import { useDerived, useToday } from '@/features/hooks';
 import { useT } from '@/i18n';
 import { updateProfile, useApp } from '@/state/store';
@@ -40,7 +41,8 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
-        <ProgressBar value={d.level.progress} />
+        {/* XP is a reward: amber, as everywhere else. */}
+        <ProgressBar value={d.level.progress} color={c.accent} />
         <Text variant="caption" muted>
           {t('profile.xpToNext', { n: d.level.levelSpan - d.level.intoLevel })}
         </Text>
@@ -93,7 +95,7 @@ export default function ProfileScreen() {
         />
         <ListItem icon="trophy" title={t('profile.achievements')} subtitle={t('achievements.unlocked', { n: d.achievements.filter((a) => a.unlockedAt).length, total: d.achievements.length })} onPress={() => router.push('/achievements')} />
         <ListItem icon="settings" title={t('profile.settings')} onPress={() => router.push('/settings')} testID="profile-settings" />
-        <ListItem icon="cloud" title={t('profile.account')} onPress={() => router.push('/account')} />
+        {cloudConfig() ? <ListItem icon="cloud" title={t('profile.account')} onPress={() => router.push('/account')} /> : null}
         {PREMIUM_ENABLED ? <ListItem icon="crown" title={t('profile.premium')} onPress={() => router.push('/premium')} /> : null}
         <ListItem icon="shield" title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
       </Card>

@@ -28,14 +28,34 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | border vs bg (decorative, informative only) | `#353D4D` | `#0E1624` | 1.66 | 1 | AA |
 | skill.focus text on surface | `#37D8C9` | `#182030` | 9.18 | 4.5 | AA |
 | onSkillBlock on skillBlock.focus | `#0E1624` | `#37D8C9` | 10.21 | 4.5 | AA |
+| text on skillSoft.focus | `#F5F2E9` | `#063836` | 11.53 | 4.5 | AA |
+| textMuted on skillSoft.focus | `#BCB7A9` | `#063836` | 6.45 | 4.5 | AA |
+| skill.focus glyph on skillSoft.focus | `#37D8C9` | `#063836` | 7.27 | 3 | AA |
+| surface check on skill.focus | `#182030` | `#37D8C9` | 9.18 | 3 | AA |
 | skill.memory text on surface | `#BF9BFE` | `#182030` | 7.25 | 4.5 | AA |
 | onSkillBlock on skillBlock.memory | `#0E1624` | `#B688FE` | 6.85 | 4.5 | AA |
+| text on skillSoft.memory | `#F5F2E9` | `#332647` | 12.43 | 4.5 | AA |
+| textMuted on skillSoft.memory | `#BCB7A9` | `#332647` | 6.95 | 4.5 | AA |
+| skill.memory glyph on skillSoft.memory | `#BF9BFE` | `#332647` | 6.19 | 3 | AA |
+| surface check on skill.memory | `#182030` | `#BF9BFE` | 7.25 | 3 | AA |
 | skill.logic text on surface | `#71BFFF` | `#182030` | 8.23 | 4.5 | AA |
 | onSkillBlock on skillBlock.logic | `#0E1624` | `#6BB9F8` | 8.56 | 4.5 | AA |
+| text on skillSoft.logic | `#F5F2E9` | `#163045` | 12.16 | 4.5 | AA |
+| textMuted on skillSoft.logic | `#BCB7A9` | `#163045` | 6.80 | 4.5 | AA |
+| skill.logic glyph on skillSoft.logic | `#71BFFF` | `#163045` | 6.87 | 3 | AA |
+| surface check on skill.logic | `#182030` | `#71BFFF` | 8.23 | 3 | AA |
 | skill.speed text on surface | `#FC9382` | `#182030` | 7.48 | 4.5 | AA |
 | onSkillBlock on skillBlock.speed | `#0E1624` | `#FA8978` | 7.69 | 4.5 | AA |
+| text on skillSoft.speed | `#F5F2E9` | `#44241F` | 12.36 | 4.5 | AA |
+| textMuted on skillSoft.speed | `#BCB7A9` | `#44241F` | 6.91 | 4.5 | AA |
+| skill.speed glyph on skillSoft.speed | `#FC9382` | `#44241F` | 6.35 | 3 | AA |
+| surface check on skill.speed | `#182030` | `#FC9382` | 7.48 | 3 | AA |
 | skill.deep text on surface | `#E7DDC8` | `#182030` | 12.09 | 4.5 | AA |
 | onSkillBlock on skillBlock.deep | `#0E1624` | `#E7DDC8` | 13.44 | 4.5 | AA |
+| text on skillSoft.deep | `#F5F2E9` | `#322D22` | 12.23 | 4.5 | AA |
+| textMuted on skillSoft.deep | `#BCB7A9` | `#322D22` | 6.83 | 4.5 | AA |
+| skill.deep glyph on skillSoft.deep | `#E7DDC8` | `#322D22` | 10.15 | 3 | AA |
+| surface check on skill.deep | `#182030` | `#E7DDC8` | 12.09 | 3 | AA |
 | tier.bronze text on surface | `#E59E77` | `#182030` | 7.37 | 4.5 | AA |
 | tier.bronze medal on tierSoft.bronze | `#E59E77` | `#412A1E` | 6.03 | 3 | AA |
 | tier.silver text on surface | `#C7D2DE` | `#182030` | 10.64 | 4.5 | AA |
@@ -77,14 +97,34 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | border vs bg (decorative, informative only) | `#DAD7CF` | `#F9F7F1` | 1.34 | 1 | AA |
 | skill.focus text on surface | `#02736E` | `#FEFDFB` | 5.61 | 4.5 | AA |
 | onSkillBlock on skillBlock.focus | `#0E1624` | `#37D8C9` | 10.21 | 4.5 | AA |
+| text on skillSoft.focus | `#161F30` | `#CEF0ED` | 13.60 | 4.5 | AA |
+| textMuted on skillSoft.focus | `#505866` | `#CEF0ED` | 5.91 | 4.5 | AA |
+| skill.focus glyph on skillSoft.focus | `#02736E` | `#CEF0ED` | 4.70 | 3 | AA |
+| surface check on skill.focus | `#FEFDFB` | `#02736E` | 5.61 | 3 | AA |
 | skill.memory text on surface | `#7444B4` | `#FEFDFB` | 6.40 | 4.5 | AA |
 | onSkillBlock on skillBlock.memory | `#0E1624` | `#B688FE` | 6.85 | 4.5 | AA |
+| text on skillSoft.memory | `#161F30` | `#EEE7FF` | 13.76 | 4.5 | AA |
+| textMuted on skillSoft.memory | `#505866` | `#EEE7FF` | 5.98 | 4.5 | AA |
+| skill.memory glyph on skillSoft.memory | `#7444B4` | `#EEE7FF` | 5.42 | 3 | AA |
+| surface check on skill.memory | `#FEFDFB` | `#7444B4` | 6.40 | 3 | AA |
 | skill.logic text on surface | `#1666AA` | `#FEFDFB` | 5.88 | 4.5 | AA |
 | onSkillBlock on skillBlock.logic | `#0E1624` | `#6BB9F8` | 8.56 | 4.5 | AA |
+| text on skillSoft.logic | `#161F30` | `#DBEEFE` | 13.89 | 4.5 | AA |
+| textMuted on skillSoft.logic | `#505866` | `#DBEEFE` | 6.03 | 4.5 | AA |
+| skill.logic glyph on skillSoft.logic | `#1666AA` | `#DBEEFE` | 5.03 | 3 | AA |
+| surface check on skill.logic | `#FEFDFB` | `#1666AA` | 5.88 | 3 | AA |
 | skill.speed text on surface | `#B24133` | `#FEFDFB` | 5.59 | 4.5 | AA |
 | onSkillBlock on skillBlock.speed | `#0E1624` | `#FA8978` | 7.69 | 4.5 | AA |
+| text on skillSoft.speed | `#161F30` | `#FFE4DF` | 13.68 | 4.5 | AA |
+| textMuted on skillSoft.speed | `#505866` | `#FFE4DF` | 5.95 | 4.5 | AA |
+| skill.speed glyph on skillSoft.speed | `#B24133` | `#FFE4DF` | 4.71 | 3 | AA |
+| surface check on skill.speed | `#FEFDFB` | `#B24133` | 5.59 | 3 | AA |
 | skill.deep text on surface | `#6A5742` | `#FEFDFB` | 6.76 | 4.5 | AA |
 | onSkillBlock on skillBlock.deep | `#0E1624` | `#E2D6BE` | 12.59 | 4.5 | AA |
+| text on skillSoft.deep | `#161F30` | `#F0EBE0` | 13.88 | 4.5 | AA |
+| textMuted on skillSoft.deep | `#505866` | `#F0EBE0` | 6.03 | 4.5 | AA |
+| skill.deep glyph on skillSoft.deep | `#6A5742` | `#F0EBE0` | 5.78 | 3 | AA |
+| surface check on skill.deep | `#FEFDFB` | `#6A5742` | 6.76 | 3 | AA |
 | tier.bronze text on surface | `#985535` | `#FEFDFB` | 5.60 | 4.5 | AA |
 | tier.bronze medal on tierSoft.bronze | `#985535` | `#FDE6DA` | 4.75 | 3 | AA |
 | tier.silver text on surface | `#5D646F` | `#FEFDFB` | 5.87 | 4.5 | AA |

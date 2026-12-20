@@ -116,7 +116,12 @@ export default function ProgressScreen() {
                 {sc.score === null
                   ? t('progress.reasonUntrained')
                   : delta !== null
-                    ? t('progress.vsBaseline', { sign: delta > 0 ? '+' : delta < 0 ? '−' : '', n: Math.abs(delta) })
+                    ? // A drop is stated as a neutral fact (the starting point), never as a minus.
+                      delta > 0
+                      ? t('progress.aboveBaseline', { n: delta })
+                      : delta === 0
+                        ? t('progress.atBaseline')
+                        : t('progress.belowBaseline', { start: sc.baseline ?? 0 })
                     : t('progress.noBaseline')}
               </Text>
             </View>

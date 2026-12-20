@@ -126,7 +126,8 @@ export default function AccountScreen() {
 
   return (
     <Screen header={<Header title={t('account.title')} />} testID="screen-account">
-      <Text muted>{t('account.intro')}</Text>
+      {/* The intro offers sign-in; without cloud in this build only the calm notice is shown. */}
+      {cloudConfig() ? <Text muted>{t('account.intro')}</Text> : null}
       {body}
       <ConfirmDialog
         visible={confirmDelete}

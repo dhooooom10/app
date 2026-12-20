@@ -249,6 +249,31 @@ function ChallengeBlock({
   const minutes = Math.max(1, Math.round(CATALOG[featured.gameId].estSeconds / 60));
   const level = currentLevel(featured.gameId);
   const meta = `${t(`skills.${featured.skill}`)} · ${t('home.duration', { count: minutes })} · ${t('common.level', { n: level })}`;
+  if (status.done) {
+    // Done: the block steps back (soft tint, no button) so "Start training" stays the one main action.
+    return (
+      <View
+        testID="today-challenge"
+        accessible
+        accessibilityLabel={`${t('home.dailyChallenge')}: ${name}. ${t('home.challengeDone')}`}
+        style={{ backgroundColor: c.skillSoft[featured.skill], borderRadius: radius.xl, padding: space.lg, gap: space.sm, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' }}
+      >
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.skill[featured.skill], alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={22} color={c.surface} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="caption" muted>
+            {t('home.dailyChallenge')}
+          </Text>
+          <Text variant="bodyStrong">{name}</Text>
+          <Text variant="caption" muted>
+            {t('home.challengeDone')}
+          </Text>
+        </View>
+        <CategoryGlyph skill={featured.skill} size={40} color={c.skill[featured.skill]} stroke={1.6} />
+      </View>
+    );
+  }
   return (
     <View
       testID="today-challenge"
@@ -273,7 +298,7 @@ function ChallengeBlock({
       <View style={[styles.row, { gap: space.md, marginTop: space.sm }]}>
         <Button label={t('common.start')} icon="play" variant="onBlock" size="md" onPress={onStart} testID="today-challenge-start" />
         <Text variant="label" color={ink}>
-          {status.done ? t('home.challengeDone') : t('challenges.reward', { n: BONUS_XP.dailyChallenge })}
+          {t('challenges.reward', { n: BONUS_XP.dailyChallenge })}
         </Text>
       </View>
     </View>

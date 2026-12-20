@@ -11,7 +11,7 @@ import { getGame, isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { ensurePlan, entitlements, replacePlanSlot, useApp } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
-import { Button, Card, Header, Icon, ListItem, Screen, Text } from '@/ui';
+import { Button, Card, CategoryGlyph, Header, Icon, ListItem, Screen, Text } from '@/ui';
 
 /** Daily training: the plan for today, with swap and resume. */
 export default function TrainingScreen() {
@@ -59,41 +59,73 @@ export default function TrainingScreen() {
           const done = prog.done[i];
           const isNext = prog.next === i;
           const mod = isRegistered(slot.gameId) ? getGame(slot.gameId) : null;
+          const label = `${isNext ? t('training.upNext') : t('training.exercise', { n: i + 1 })} · ${t(`skills.${slot.skill}`)}`;
+          const swap = (
+            <Pressable
+              onPress={() => setSwapIndex(i)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('training.swap')}: ${name(slot.gameId)}`}
+              testID={`training-swap-${i}`}
+              style={[styles.iconBtn, { borderRadius: radius.md }]}
+            >
+              <Icon name="swap" size={20} color={c.textMuted} />
+            </Pressable>
+          );
+          if (isNext) {
+            // The one exercise with weight on this screen; the fixed button below starts it.
+            return (
+              <Card key={`${i}-${slot.gameId}`} style={{ gap: space.sm, borderColor: c.skill[slot.skill], borderWidth: 2 }} testID={`training-slot-${i}`}>
+                <View style={[styles.row, { gap: space.md }]}>
+                  <View style={[styles.num, { backgroundColor: c.skillSoft[slot.skill], borderRadius: radius.md }]}>
+                    <CategoryGlyph skill={slot.skill} size={28} color={c.skill[slot.skill]} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="caption" muted>
+                      {label}
+                    </Text>
+                    <Text variant="heading">{name(slot.gameId)}</Text>
+                  </View>
+                  {swap}
+                </View>
+                {mod ? (
+                  <Text variant="caption" muted numberOfLines={2}>
+                    {pick(mod.strings).tagline}
+                  </Text>
+                ) : null}
+              </Card>
+            );
+          }
           return (
-            <Card key={`${i}-${slot.gameId}`} style={{ gap: space.sm, borderColor: isNext ? c.primary : c.border, borderWidth: isNext ? 2 : 1 }} testID={`training-slot-${i}`}>
-              <View style={[styles.row, { gap: space.md }]}>
+            <View key={`${i}-${slot.gameId}`} style={[styles.row, { gap: space.md, paddingVertical: space.xs }]} testID={`training-slot-${i}`}>
+              <Pressable
+                onPress={() => open(i)}
+                disabled={done}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: done }}
+                accessibilityLabel={`${label}: ${name(slot.gameId)}${done ? `, ${t('training.done')}` : ''}`}
+                testID={`training-play-${i}`}
+                style={({ pressed }) => [styles.row, { flex: 1, gap: space.md, minHeight: HIT, opacity: pressed ? 0.7 : 1 }]}
+              >
                 <View style={[styles.num, { backgroundColor: done ? c.successSoft : c.skillSoft[slot.skill], borderRadius: radius.md }]}>
-                  {done ? (
-                    <Icon name="check" color={c.success} />
-                  ) : mod ? (
-                    <Icon name={mod.icon} color={c.skill[slot.skill]} />
-                  ) : (
-                    <Text variant="label">{String(i + 1)}</Text>
-                  )}
+                  {done ? <Icon name="check" color={c.success} /> : <CategoryGlyph skill={slot.skill} size={24} color={c.skill[slot.skill]} />}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text variant="caption" muted>
-                    {isNext ? t('training.upNext') : t('training.exercise', { n: i + 1 })} · {t(`skills.${slot.skill}`)}
+                    {label}
                   </Text>
-                  <Text variant="bodyStrong">{name(slot.gameId)}</Text>
-                  {mod ? (
-                    <Text variant="caption" muted numberOfLines={2}>
-                      {pick(mod.strings).tagline}
-                    </Text>
-                  ) : null}
+                  <Text variant="label" color={done ? c.textMuted : c.text}>
+                    {name(slot.gameId)}
+                  </Text>
                 </View>
-              </View>
-              {!done ? (
-                <View style={[styles.row, { gap: space.sm }]}>
-                  <Button label={t('common.start')} size="md" icon="play" onPress={() => open(i)} style={{ flex: 1 }} variant={isNext ? 'primary' : 'secondary'} testID={`training-play-${i}`} />
-                  <Button label={t('training.swap')} size="md" icon="swap" variant="ghost" onPress={() => setSwapIndex(i)} testID={`training-swap-${i}`} />
-                </View>
-              ) : (
+              </Pressable>
+              {done ? (
                 <Text variant="caption" color={c.success}>
                   {t('training.done')}
                 </Text>
+              ) : (
+                swap
               )}
-            </Card>
+            </View>
           );
         })}
       </View>
@@ -136,6 +168,7 @@ export default function TrainingScreen() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   num: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, justifyContent: 'center', padding: 20 },
   sheet: { maxHeight: '85%' },
 });

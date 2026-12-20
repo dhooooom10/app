@@ -11,7 +11,7 @@ import { answerFor, makeTrials, paramsFor } from './engine';
 import { strings } from './strings';
 
 export function NumberCompareGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
-  const { c, radius, space } = useTheme();
+  const { c, space } = useTheme();
   const accent = useGameAccent();
   const { pick, t } = useT();
   const s = pick(strings);
@@ -82,7 +82,8 @@ export function NumberCompareGame({ level, seed, timeScale, short, paused, area,
     <Stage
       prompt={
         <View
-          style={[styles.cue, { backgroundColor: larger ? accent.soft : c.surfaceAlt, borderRadius: radius.md, padding: space.md, gap: space.sm }]}
+          // The rule is shown as text with an icon, not a filled pill, so it never reads as a button.
+          style={[styles.cue, { padding: space.sm, gap: space.sm }]}
           testID={`cue-${trial.ask}`}
         >
           <Icon name={larger ? 'trendUp' : 'trendDown'} color={larger ? accent.color : c.text} />
