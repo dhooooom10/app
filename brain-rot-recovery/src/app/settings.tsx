@@ -63,6 +63,14 @@ export default function SettingsScreen() {
       <Card style={{ gap: 0 }}>
         <ToggleRow icon="vibrate" title={t('settings.haptics')} value={settings.haptics} onChange={(v) => updateSettings({ haptics: v })} testID="settings-haptics" />
         <ToggleRow icon="wind" title={t('settings.reduceMotion')} value={settings.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} testID="settings-motion" />
+        <ToggleRow
+          icon="clock"
+          title={t('settings.relaxed')}
+          subtitle={t('settings.relaxedHint')}
+          value={settings.relaxedTimers}
+          onChange={(v) => updateSettings({ relaxedTimers: v })}
+          testID="settings-relaxed"
+        />
         <ListItem icon="bell" title={t('settings.notifications')} onPress={() => router.push('/(tabs)/wellness')} />
       </Card>
 

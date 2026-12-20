@@ -89,3 +89,16 @@ export const AGE_PROFILES: Record<AgeGroup, AgeProfile> = {
   adult: { timeScale: 1, startLevel: 2, cloudAllowed: true, textScale: 1 },
   senior: { timeScale: 1.6, startLevel: 1, cloudAllowed: true, textScale: 1.15 },
 };
+
+/**
+ * Relaxed mode (a user setting) gives every time limit 50% more room, on top of
+ * the age-group scale. It reuses the same `timeScale` the scoring already applies
+ * per age group, so the scoring formula itself is unchanged: a response is judged
+ * against a longer window. Off by default.
+ */
+export const RELAXED_TIME_FACTOR = 1.5;
+
+export function timeScaleFor(ageGroup: AgeGroup | null, relaxed: boolean): number {
+  const base = AGE_PROFILES[ageGroup ?? 'adult'].timeScale;
+  return relaxed ? base * RELAXED_TIME_FACTOR : base;
+}

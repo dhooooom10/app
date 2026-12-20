@@ -3,7 +3,7 @@ import { AppState, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AchievementId } from '@/core/achievements';
-import { AGE_PROFILES, CATALOG } from '@/core/catalog';
+import { CATALOG, timeScaleFor } from '@/core/catalog';
 import { toLocalDate } from '@/core/dates';
 import { randomSeed } from '@/core/rng';
 import type { GameId, GameOutcome, PlayContext } from '@/core/types';
@@ -43,7 +43,8 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
   const meta = CATALOG[gameId];
   const strings = pick(mod.strings);
   const ageGroup = useApp((s) => s.profile.ageGroup);
-  const timeScale = AGE_PROFILES[ageGroup ?? 'adult'].timeScale;
+  const relaxed = useApp((s) => s.settings.relaxedTimers);
+  const timeScale = timeScaleFor(ageGroup, relaxed);
 
   const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);

@@ -363,6 +363,8 @@ export const en = {
     feedback: 'Feedback',
     haptics: 'Vibration feedback',
     reduceMotion: 'Reduce motion',
+    relaxed: 'Relaxed mode',
+    relaxedHint: 'More time in every game. Take it at your own pace.',
     notifications: 'Notifications',
     data: 'Your data',
     dataBody: 'Your progress is stored on this device. Nothing is shared with advertisers.',

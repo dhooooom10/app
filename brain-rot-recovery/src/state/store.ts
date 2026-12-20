@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { alignToPlayed, applyResult, initialState, playLevel, startingLevel } from '@/core/adaptive';
 import { minutesOn } from '@/core/analytics';
-import { AGE_PROFILES, CATALOG } from '@/core/catalog';
+import { AGE_PROFILES, CATALOG, timeScaleFor } from '@/core/catalog';
 import { toLocalDate } from '@/core/dates';
 import { availableGames, PREMIUM_ENABLED } from '@/core/entitlements';
 import { generatePlan, slotsForGoal, swapSlot, type DailyPlan } from '@/core/plan';
@@ -154,8 +154,7 @@ export function recordResult(input: RecordInput): RecordSummary {
   const now = input.now ?? Date.now();
   const day = toLocalDate(now);
   const meta = CATALOG[input.gameId];
-  const age = ageProfile(state);
-  const ev = evaluate(meta, input.outcome, input.level, age.timeScale);
+  const ev = evaluate(meta, input.outcome, input.level, timeScaleFor(state.profile.ageGroup, state.settings.relaxedTimers));
   const before = selectDerived(state, day);
   const xp = xpFor(ev.performance, minutesOn(state.results, day), state.settings.dailyGoalMinutes);
 

@@ -18,6 +18,8 @@ export interface Settings {
   textScale: TextScale;
   haptics: boolean;
   reduceMotion: boolean;
+  /** Relaxed mode: every time limit and display time is 1.5× longer (see core/catalog timeScaleFor). */
+  relaxedTimers: boolean;
   /** Daily training goal in minutes (the app nudges a break once reached). */
   dailyGoalMinutes: 10 | 15 | 20;
   trainingReminder: ReminderPref;
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textScale: 1,
   haptics: true,
   reduceMotion: false,
+  relaxedTimers: false,
   dailyGoalMinutes: 15,
   trainingReminder: { enabled: false, hour: 19, minute: 0 },
   screenBreakReminder: { enabled: false, hour: 21, minute: 30 },

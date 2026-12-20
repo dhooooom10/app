@@ -408,6 +408,8 @@ export const ar: Widen<Dict> = {
     feedback: 'التفاعل',
     haptics: 'الاهتزاز عند التفاعل',
     reduceMotion: 'تقليل الحركة',
+    relaxed: 'الوضع المريح',
+    relaxedHint: 'وقت أطول في كل لعبة، بإيقاعك أنت.',
     notifications: 'الإشعارات',
     data: 'بياناتك',
     dataBody: 'يُحفظ تقدمك على هذا الجهاز. لا نشارك أي شيء مع المعلنين.',
