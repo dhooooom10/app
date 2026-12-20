@@ -127,6 +127,14 @@ export default function ProgressScreen() {
             </View>
           );
         })}
+        {SKILLS.some((s) => {
+          const { score, baseline } = d.scores[s];
+          return score !== null && baseline !== null && score < baseline;
+        }) ? (
+          <Text variant="caption" muted>
+            {t('progress.dayToDay')}
+          </Text>
+        ) : null}
       </Card>
 
       {/* Charts */}

@@ -70,6 +70,8 @@ IBM Plex Sans Arabic is the only family, for Arabic and Latin (SIL Open Font Lic
 about 1.25. Arabic lines are tall (1.5-1.6×). Numbers use `number` / `numberXL` or
 `fontVariant: ['tabular-nums']`, so scores and timers do not jitter. Never letter-spacing, uppercase or
 italics on Arabic. Text scales with the system font size and the in-app size, and layouts are checked at 130%.
+Arabic captions are one step larger (14 / 22, `arabicType` in `src/theme/tokens.ts`): Arabic letterforms read
+smaller than Latin at the same size.
 
 | Variant | Size / line | Weight |
 |---|---|---|
@@ -78,7 +80,7 @@ italics on Arabic. Text scales with the system font size and the in-app size, an
 | heading | 20 / 30 | semibold |
 | body, bodyStrong | 16 / 26 | regular, semibold |
 | label | 15 / 22 | medium |
-| caption | 13 / 20 | regular |
+| caption | 13 / 20 (Arabic 14 / 22) | regular |
 | number, numberXL | 28 / 36, 48 / 58 | bold, tabular |
 
 ## Spacing, radius, elevation
@@ -142,6 +144,8 @@ icons do not.
   The switch is drawn, not native, so it matches the tokens on every platform: off is an outlined track with a
   muted thumb, on is a filled track with a light thumb, and the thumb travels toward the inline end, so it
   mirrors in Arabic. `wellness` uses the Digital Wellness colour.
+- `OptionCard` selects in the primary tone; `wellness` gives the cool tone, used for choices inside Digital
+  Wellness (the focus session length).
 - `Segmented` items are 48 dp tall (`wellness` gives the cool track). Library filter chips and the profile
   button keep their drawn size inside a 48 dp pressable.
 - `EmptyState` takes `art` (a drawn visual) in place of an icon; Progress uses five empty skill columns.
@@ -191,7 +195,9 @@ pausing it. Haptics can be turned off too. Neither ever plays in Digital Wellnes
 - The root view carries `dir` and `lang` on web, so logical start/end styles resolve correctly; native uses
   React Native's RTL with `swapLeftAndRightInRTL`.
 - Areas that use physical coordinates (the moving-target arena) set `direction: 'ltr'` so nothing drifts out.
-- Number ranges in Arabic use an ASCII hyphen ("1-3"); an en dash renders reversed between digits.
+- Number ranges and signed numbers inside Arabic copy are wrapped in an isolate (U+2066 … U+2069), for
+  example `'سهل · \u20661-3\u2069'` and `'\u2066+{n}\u2069 نقطة خبرة'`. Without it the bidi algorithm reorders
+  "4-6" to "6-4" and moves the plus sign. Use an ASCII hyphen, never an en dash.
 - A sentence must not end on a Latin run in Arabic copy (it lands on the wrong side).
 
 ## Accessibility
@@ -200,7 +206,8 @@ pausing it. Haptics can be turned off too. Neither ever plays in Digital Wellnes
 - 48 dp minimum touch targets, and every pressable has a role and a label.
 - Never colour alone: correct and not quite carry icons, locked badges a lock, progress a number.
 - Text scaling to 130% without clipping; the results screen scrolls with fixed actions.
-- Cognitive load: one primary action per screen, a short how-to the first time (one tap away after), a
+- Cognitive load: one primary action per screen (training shows one up-next card; the other exercises are
+  compact rows, and the footer button starts the next one), a short how-to the first time (one tap away after), a
   relaxed timer mode, and no countdown pressure in Digital Wellness.
 
 ## Dependencies added for the redesign
