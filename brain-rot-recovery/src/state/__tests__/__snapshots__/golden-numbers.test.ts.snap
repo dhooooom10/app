@@ -1,0 +1,543 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`golden numbers (must not change with the redesign) a three-week history produces the same scores, levels, XP, streaks and badges: daily 1`] = `
+"2026-11-02: xp=93+50 level=2 streak=1/1 overall=143 games=5 min=7.083333333333333 focusMin=20
+2026-11-03: xp=214+80 level=2 streak=2/2 overall=103 games=11 min=15.283333333333333 focusMin=20
+2026-11-04: xp=274+80 level=3 streak=3/3 overall=89 games=14 min=18.283333333333335 focusMin=20
+2026-11-05: xp=374+210 level=3 streak=4/4 overall=79 games=19 min=26.433333333333334 focusMin=20
+2026-11-06: xp=374+210 level=3 streak=4/4 overall=79 games=19 min=26.433333333333334 focusMin=20
+2026-11-07: xp=465+210 level=4 streak=5/5 overall=74 games=23 min=32.016666666666666 focusMin=45
+2026-11-08: xp=570+260 level=4 streak=6/6 overall=61 games=28 min=40.28333333333333 focusMin=45
+2026-11-09: xp=683+310 level=4 streak=7/7 overall=63 games=33 min=48.36666666666667 focusMin=45
+2026-11-10: xp=756+310 level=5 streak=8/8 overall=65 games=36 min=53.983333333333334 focusMin=45
+2026-11-11: xp=756+310 level=5 streak=8/8 overall=65 games=36 min=53.983333333333334 focusMin=45
+2026-11-12: xp=756+310 level=5 streak=8/8 overall=65 games=36 min=53.983333333333334 focusMin=45
+2026-11-13: xp=828+310 level=5 streak=1/8 overall=67 games=39 min=57.46666666666667 focusMin=45
+2026-11-14: xp=947+410 level=5 streak=2/8 overall=65 games=44 min=64.95 focusMin=45
+2026-11-15: xp=1097+510 level=6 streak=3/8 overall=79 games=50 min=74.5 focusMin=45
+2026-11-16: xp=1170+530 level=6 streak=4/8 overall=75 games=53 min=77.16666666666667 focusMin=45
+2026-11-17: xp=1303+630 level=6 streak=5/8 overall=84 games=58 min=84.66666666666667 focusMin=80
+2026-11-18: xp=1303+630 level=6 streak=5/8 overall=84 games=58 min=84.66666666666667 focusMin=80
+2026-11-19: xp=1413+650 level=6 streak=6/8 overall=87 games=62 min=91.45 focusMin=80
+2026-11-20: xp=1552+700 level=7 streak=7/8 overall=92 games=67 min=98.33333333333333 focusMin=80
+2026-11-21: xp=1688+800 level=7 streak=8/8 overall=91 games=72 min=103.76666666666667 focusMin=80
+2026-11-22: xp=1772+800 level=7 streak=9/9 overall=97 games=75 min=108.68333333333334 focusMin=120"
+`;
+
+exports[`golden numbers (must not change with the redesign) a three-week history produces the same scores, levels, XP, streaks and badges: final 1`] = `
+{
+  "achievements": [
+    "first-session: 2026-11-02",
+    "games-10: 2026-11-03",
+    "games-50: 2026-11-15",
+    "games-100: locked 75/100",
+    "streak-3: 2026-11-04",
+    "streak-7: 2026-11-09",
+    "streak-30: locked 9/30",
+    "accuracy-90: 2026-11-03",
+    "deep-focus: 2026-11-09",
+    "daily-plan: 2026-11-02",
+    "all-skills: 2026-11-02",
+    "explorer: 2026-11-03",
+    "level-5: locked 3/5",
+    "improved-baseline: locked 0/1",
+    "focus-hour: 2026-11-17",
+  ],
+  "level": {
+    "intoLevel": 472,
+    "level": 7,
+    "levelSpan": 700,
+    "progress": 0.6742857142857143,
+    "xp": 2572,
+  },
+  "levels": {
+    "color-focus": 1,
+    "critical-thinking": 2,
+    "distraction": 2,
+    "focus-timer": 2,
+    "logic-puzzles": 1,
+    "memory-cards": 1,
+    "mental-math": 2,
+    "mental-patience": 1,
+    "missing-piece": 1,
+    "moving-target": 1,
+    "no-rush": 1,
+    "number-compare": 1,
+    "number-memory": 1,
+    "number-sequence": 1,
+    "odd-one": 1,
+    "pattern-recognition": 1,
+    "quick-decisions": 1,
+    "reaction": 1,
+    "read-remember": 1,
+    "selective-attention": 1,
+    "sequence-memory": 1,
+    "shape-sort": 1,
+    "spatial-memory": 2,
+    "spot-difference": 1,
+    "sustained-attention": 1,
+    "symbol-match": 1,
+    "visual-memory": 3,
+    "word-recall": 2,
+  },
+  "overall": 97,
+  "personalBests": {
+    "color-focus": 84,
+    "critical-thinking": 94,
+    "distraction": 103,
+    "focus-timer": 96,
+    "logic-puzzles": 100,
+    "memory-cards": 74,
+    "mental-math": 91,
+    "mental-patience": 92,
+    "missing-piece": 94,
+    "moving-target": 100,
+    "no-rush": 88,
+    "number-compare": 61,
+    "number-memory": 89,
+    "number-sequence": 86,
+    "odd-one": 90,
+    "pattern-recognition": 66,
+    "quick-decisions": 77,
+    "reaction": 65,
+    "read-remember": 100,
+    "selective-attention": 86,
+    "sequence-memory": 85,
+    "shape-sort": 70,
+    "spatial-memory": 90,
+    "spot-difference": 87,
+    "sustained-attention": 75,
+    "symbol-match": 72,
+    "visual-memory": 111,
+    "word-recall": 83,
+  },
+  "planDays": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-05",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-17",
+    "2026-11-20",
+    "2026-11-21",
+  ],
+  "playsByGame": {
+    "color-focus": 3,
+    "critical-thinking": 4,
+    "distraction": 4,
+    "focus-timer": 2,
+    "logic-puzzles": 3,
+    "memory-cards": 2,
+    "mental-math": 4,
+    "mental-patience": 2,
+    "missing-piece": 3,
+    "moving-target": 3,
+    "no-rush": 2,
+    "number-compare": 2,
+    "number-memory": 3,
+    "number-sequence": 3,
+    "odd-one": 3,
+    "pattern-recognition": 2,
+    "quick-decisions": 2,
+    "reaction": 2,
+    "read-remember": 2,
+    "selective-attention": 3,
+    "sequence-memory": 3,
+    "shape-sort": 2,
+    "spatial-memory": 3,
+    "spot-difference": 3,
+    "sustained-attention": 2,
+    "symbol-match": 2,
+    "visual-memory": 3,
+    "word-recall": 3,
+  },
+  "scores": {
+    "deep": {
+      "baseline": null,
+      "lastPlayed": "2026-11-21",
+      "samples": 10,
+      "score": 107,
+      "skill": "deep",
+    },
+    "focus": {
+      "baseline": null,
+      "lastPlayed": "2026-11-22",
+      "samples": 19,
+      "score": 108,
+      "skill": "focus",
+    },
+    "logic": {
+      "baseline": null,
+      "lastPlayed": "2026-11-22",
+      "samples": 19,
+      "score": 93,
+      "skill": "logic",
+    },
+    "memory": {
+      "baseline": null,
+      "lastPlayed": "2026-11-22",
+      "samples": 17,
+      "score": 108,
+      "skill": "memory",
+    },
+    "speed": {
+      "baseline": null,
+      "lastPlayed": "2026-11-21",
+      "samples": 10,
+      "score": 69,
+      "skill": "speed",
+    },
+  },
+  "streak": {
+    "atRisk": false,
+    "current": 9,
+    "longest": 9,
+  },
+  "xp": {
+    "base": 1772,
+    "bonus": 800,
+    "total": 2572,
+  },
+}
+`;
+
+exports[`golden numbers (must not change with the redesign) a three-week history produces the same scores, levels, XP, streaks and badges: plays 1`] = `
+"2026-11-02 distraction L2: score=50 perf=0.4133 xp=18 next=1 pb=false
+2026-11-02 visual-memory L3: score=53 perf=0.3750 xp=18 next=2 pb=false
+2026-11-02 critical-thinking L2: score=46 perf=0.3846 xp=18 next=1 pb=false
+2026-11-02 quick-decisions L1: score=37 perf=0.3675 xp=17 next=1 pb=false
+2026-11-02 focus-timer L2: score=72 perf=0.6000 xp=22 next=2 pb=false
+2026-11-03 color-focus L1: score=41 perf=0.4089 xp=18 next=1 pb=false
+2026-11-03 word-recall L2: score=40 perf=0.3333 xp=17 next=1 pb=false
+2026-11-03 number-sequence L1: score=52 perf=0.5220 xp=20 next=1 pb=false
+2026-11-03 number-compare L1: score=34 perf=0.3370 xp=17 next=1 pb=false
+2026-11-03 sustained-attention L1: score=56 perf=0.5556 xp=21 next=1 pb=false
+2026-11-03 free odd-one L1: score=90 xp=28 next=1
+2026-11-04 spot-difference L1: score=49 perf=0.4895 xp=20 next=1 pb=false
+2026-11-04 number-memory L1: score=65 perf=0.6500 xp=23 next=1 pb=false
+2026-11-04 mental-math L1: score=35 perf=0.3530 xp=17 next=1 pb=false
+2026-11-05 moving-target L1: score=64 perf=0.6429 xp=23 next=1 pb=false
+2026-11-05 sequence-memory L1: score=50 perf=0.5000 xp=20 next=1 pb=false
+2026-11-05 logic-puzzles L1: score=47 perf=0.4737 xp=19 next=1 pb=false
+2026-11-05 symbol-match L1: score=39 perf=0.3940 xp=18 next=1 pb=false
+2026-11-05 read-remember L1: score=50 perf=0.5000 xp=20 next=1 pb=false
+2026-11-07 selective-attention L1: score=64 perf=0.6379 xp=23 next=1 pb=false
+2026-11-07 spatial-memory L1: score=50 perf=0.5000 xp=20 next=1 pb=false
+2026-11-07 missing-piece L1: score=53 perf=0.5271 xp=21 next=1 pb=false
+2026-11-07 free distraction L1: score=86 xp=27 next=2
+2026-11-08 color-focus L1: score=46 perf=0.4589 xp=19 next=1 pb=true
+2026-11-08 memory-cards L1: score=74 perf=0.7368 xp=25 next=1 pb=false
+2026-11-08 pattern-recognition L1: score=50 perf=0.5003 xp=20 next=1 pb=false
+2026-11-08 shape-sort L1: score=49 perf=0.4918 xp=20 next=1 pb=false
+2026-11-08 no-rush L1: score=54 perf=0.5385 xp=21 next=1 pb=false
+2026-11-09 odd-one L1: score=58 perf=0.5784 xp=22 next=1 pb=false
+2026-11-09 visual-memory L2: score=76 perf=0.6316 xp=23 next=2 pb=true
+2026-11-09 critical-thinking L1: score=67 perf=0.6667 xp=23 next=1 pb=true
+2026-11-09 reaction L1: score=52 perf=0.5224 xp=20 next=1 pb=false
+2026-11-09 mental-patience L1: score=76 perf=0.7647 xp=25 next=1 pb=false
+2026-11-10 spot-difference L1: score=68 perf=0.6840 xp=24 next=1 pb=true
+2026-11-10 word-recall L1: score=75 perf=0.7500 xp=25 next=1 pb=true
+2026-11-10 number-sequence L1: score=71 perf=0.7127 xp=24 next=1 pb=true
+2026-11-13 moving-target L1: score=73 perf=0.7273 xp=25 next=1 pb=true
+2026-11-13 number-memory L1: score=64 perf=0.6429 xp=23 next=1 pb=false
+2026-11-13 mental-math L1: score=72 perf=0.7165 xp=24 next=1 pb=true
+2026-11-14 selective-attention L1: score=63 perf=0.6278 xp=23 next=1 pb=false
+2026-11-14 sequence-memory L1: score=73 perf=0.7333 xp=25 next=1 pb=true
+2026-11-14 logic-puzzles L1: score=72 perf=0.7222 xp=24 next=1 pb=true
+2026-11-14 number-compare L1: score=61 perf=0.6134 xp=22 next=1 pb=true
+2026-11-14 sustained-attention L1: score=75 perf=0.7500 xp=25 next=1 pb=true
+2026-11-15 distraction L2: score=74 perf=0.6168 xp=22 next=2 pb=false
+2026-11-15 spatial-memory L1: score=88 perf=0.8824 xp=28 next=1 pb=true
+2026-11-15 missing-piece L1: score=67 perf=0.6665 xp=23 next=1 pb=true
+2026-11-15 quick-decisions L1: score=77 perf=0.7700 xp=25 next=1 pb=true
+2026-11-15 focus-timer L2: score=96 perf=0.8000 xp=26 next=2 pb=true
+2026-11-15 free mental-math L1: score=79 xp=26 next=1
+2026-11-16 color-focus L1: score=84 perf=0.8438 xp=27 next=1 pb=true
+2026-11-16 memory-cards L1: score=67 perf=0.6667 xp=23 next=1 pb=false
+2026-11-16 pattern-recognition L1: score=66 perf=0.6595 xp=23 next=1 pb=true
+2026-11-17 odd-one L1: score=80 perf=0.7992 xp=26 next=1 pb=false
+2026-11-17 visual-memory L2: score=111 perf=0.9286 xp=29 next=3 pb=true
+2026-11-17 critical-thinking L1: score=82 perf=0.8235 xp=26 next=1 pb=true
+2026-11-17 shape-sort L1: score=70 perf=0.6951 xp=24 next=1 pb=true
+2026-11-17 no-rush L1: score=88 perf=0.8750 xp=28 next=1 pb=true
+2026-11-19 spot-difference L1: score=87 perf=0.8670 xp=27 next=1 pb=true
+2026-11-19 word-recall L1: score=83 perf=0.8333 xp=27 next=2 pb=true
+2026-11-19 number-sequence L1: score=86 perf=0.8600 xp=27 next=1 pb=true
+2026-11-19 free critical-thinking L1: score=94 xp=29 next=2
+2026-11-20 moving-target L1: score=100 perf=1.0000 xp=30 next=1 pb=true
+2026-11-20 number-memory L1: score=89 perf=0.8889 xp=28 next=1 pb=true
+2026-11-20 logic-puzzles L1: score=100 perf=1.0000 xp=30 next=1 pb=true
+2026-11-20 reaction L1: score=65 perf=0.6535 xp=23 next=1 pb=true
+2026-11-20 mental-patience L1: score=92 perf=0.9231 xp=28 next=1 pb=true
+2026-11-21 selective-attention L1: score=86 perf=0.8573 xp=27 next=1 pb=true
+2026-11-21 sequence-memory L1: score=85 perf=0.8462 xp=27 next=1 pb=true
+2026-11-21 mental-math L1: score=91 perf=0.9077 xp=28 next=2 pb=true
+2026-11-21 symbol-match L1: score=72 perf=0.7225 xp=24 next=1 pb=true
+2026-11-21 read-remember L1: score=100 perf=1.0000 xp=30 next=1 pb=true
+2026-11-22 distraction L2: score=103 perf=0.8610 xp=27 next=2 pb=true
+2026-11-22 spatial-memory L1: score=90 perf=0.9000 xp=28 next=2 pb=true
+2026-11-22 missing-piece L1: score=94 perf=0.9385 xp=29 next=1 pb=true"
+`;
+
+exports[`golden numbers (must not change with the redesign) scoring primitives are unchanged 1`] = `
+"color-focus L1 t1: acc=0.7000 perf=0.6300 pts=63 idx=63
+color-focus L1 t1.5: acc=0.7000 perf=0.6751 pts=68 idx=68
+color-focus L4 t1: acc=0.7000 perf=0.6300 pts=101 idx=363
+color-focus L4 t1.5: acc=0.7000 perf=0.6751 pts=108 idx=368
+color-focus L7 t1: acc=0.7000 perf=0.6300 pts=139 idx=663
+color-focus L7 t1.5: acc=0.7000 perf=0.6751 pts=149 idx=668
+color-focus L10 t1: acc=0.7000 perf=0.6300 pts=176 idx=963
+color-focus L10 t1.5: acc=0.7000 perf=0.6751 pts=189 idx=968
+odd-one L1 t1: acc=0.7000 perf=0.6300 pts=63 idx=63
+odd-one L1 t1.5: acc=0.7000 perf=0.6681 pts=67 idx=67
+odd-one L4 t1: acc=0.7000 perf=0.6300 pts=101 idx=363
+odd-one L4 t1.5: acc=0.7000 perf=0.6681 pts=107 idx=367
+odd-one L7 t1: acc=0.7000 perf=0.6300 pts=139 idx=663
+odd-one L7 t1.5: acc=0.7000 perf=0.6681 pts=147 idx=667
+odd-one L10 t1: acc=0.7000 perf=0.6300 pts=176 idx=963
+odd-one L10 t1.5: acc=0.7000 perf=0.6681 pts=187 idx=967
+selective-attention L1 t1: acc=0.7000 perf=0.6475 pts=65 idx=65
+selective-attention L1 t1.5: acc=0.7000 perf=0.6800 pts=68 idx=68
+selective-attention L4 t1: acc=0.7000 perf=0.6475 pts=104 idx=365
+selective-attention L4 t1.5: acc=0.7000 perf=0.6800 pts=109 idx=368
+selective-attention L7 t1: acc=0.7000 perf=0.6475 pts=142 idx=665
+selective-attention L7 t1.5: acc=0.7000 perf=0.6800 pts=150 idx=668
+selective-attention L10 t1: acc=0.7000 perf=0.6475 pts=181 idx=965
+selective-attention L10 t1.5: acc=0.7000 perf=0.6800 pts=190 idx=968
+spot-difference L1 t1: acc=0.7000 perf=0.6475 pts=65 idx=65
+spot-difference L1 t1.5: acc=0.7000 perf=0.6777 pts=68 idx=68
+spot-difference L4 t1: acc=0.7000 perf=0.6475 pts=104 idx=365
+spot-difference L4 t1.5: acc=0.7000 perf=0.6777 pts=108 idx=368
+spot-difference L7 t1: acc=0.7000 perf=0.6475 pts=142 idx=665
+spot-difference L7 t1.5: acc=0.7000 perf=0.6777 pts=149 idx=668
+spot-difference L10 t1: acc=0.7000 perf=0.6475 pts=181 idx=965
+spot-difference L10 t1.5: acc=0.7000 perf=0.6777 pts=190 idx=968
+moving-target L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+moving-target L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+moving-target L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+moving-target L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+moving-target L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+moving-target L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+moving-target L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+moving-target L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+distraction L1 t1: acc=0.7000 perf=0.6300 pts=63 idx=63
+distraction L1 t1.5: acc=0.7000 perf=0.6745 pts=67 idx=67
+distraction L4 t1: acc=0.7000 perf=0.6300 pts=101 idx=363
+distraction L4 t1.5: acc=0.7000 perf=0.6745 pts=108 idx=367
+distraction L7 t1: acc=0.7000 perf=0.6300 pts=139 idx=663
+distraction L7 t1.5: acc=0.7000 perf=0.6745 pts=148 idx=667
+distraction L10 t1: acc=0.7000 perf=0.6300 pts=176 idx=963
+distraction L10 t1.5: acc=0.7000 perf=0.6745 pts=189 idx=967
+memory-cards L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+memory-cards L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+memory-cards L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+memory-cards L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+memory-cards L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+memory-cards L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+memory-cards L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+memory-cards L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+number-memory L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+number-memory L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+number-memory L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+number-memory L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+number-memory L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+number-memory L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+number-memory L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+number-memory L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+spatial-memory L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+spatial-memory L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+spatial-memory L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+spatial-memory L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+spatial-memory L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+spatial-memory L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+spatial-memory L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+spatial-memory L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+sequence-memory L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+sequence-memory L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+sequence-memory L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+sequence-memory L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+sequence-memory L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+sequence-memory L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+sequence-memory L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+sequence-memory L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+visual-memory L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+visual-memory L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+visual-memory L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+visual-memory L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+visual-memory L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+visual-memory L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+visual-memory L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+visual-memory L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+word-recall L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+word-recall L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+word-recall L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+word-recall L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+word-recall L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+word-recall L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+word-recall L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+word-recall L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+number-sequence L1 t1: acc=0.7000 perf=0.6650 pts=67 idx=67
+number-sequence L1 t1.5: acc=0.7000 perf=0.6813 pts=68 idx=68
+number-sequence L4 t1: acc=0.7000 perf=0.6650 pts=106 idx=367
+number-sequence L4 t1.5: acc=0.7000 perf=0.6813 pts=109 idx=368
+number-sequence L7 t1: acc=0.7000 perf=0.6650 pts=146 idx=667
+number-sequence L7 t1.5: acc=0.7000 perf=0.6813 pts=150 idx=668
+number-sequence L10 t1: acc=0.7000 perf=0.6650 pts=186 idx=966
+number-sequence L10 t1.5: acc=0.7000 perf=0.6813 pts=191 idx=968
+mental-math L1 t1: acc=0.7000 perf=0.6475 pts=65 idx=65
+mental-math L1 t1.5: acc=0.7000 perf=0.6737 pts=67 idx=67
+mental-math L4 t1: acc=0.7000 perf=0.6475 pts=104 idx=365
+mental-math L4 t1.5: acc=0.7000 perf=0.6737 pts=108 idx=367
+mental-math L7 t1: acc=0.7000 perf=0.6475 pts=142 idx=665
+mental-math L7 t1.5: acc=0.7000 perf=0.6737 pts=148 idx=667
+mental-math L10 t1: acc=0.7000 perf=0.6475 pts=181 idx=965
+mental-math L10 t1.5: acc=0.7000 perf=0.6737 pts=189 idx=967
+pattern-recognition L1 t1: acc=0.7000 perf=0.6650 pts=67 idx=67
+pattern-recognition L1 t1.5: acc=0.7000 perf=0.6813 pts=68 idx=68
+pattern-recognition L4 t1: acc=0.7000 perf=0.6650 pts=106 idx=367
+pattern-recognition L4 t1.5: acc=0.7000 perf=0.6813 pts=109 idx=368
+pattern-recognition L7 t1: acc=0.7000 perf=0.6650 pts=146 idx=667
+pattern-recognition L7 t1.5: acc=0.7000 perf=0.6813 pts=150 idx=668
+pattern-recognition L10 t1: acc=0.7000 perf=0.6650 pts=186 idx=966
+pattern-recognition L10 t1.5: acc=0.7000 perf=0.6813 pts=191 idx=968
+logic-puzzles L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+logic-puzzles L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+logic-puzzles L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+logic-puzzles L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+logic-puzzles L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+logic-puzzles L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+logic-puzzles L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+logic-puzzles L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+missing-piece L1 t1: acc=0.7000 perf=0.6650 pts=67 idx=67
+missing-piece L1 t1.5: acc=0.7000 perf=0.6813 pts=68 idx=68
+missing-piece L4 t1: acc=0.7000 perf=0.6650 pts=106 idx=367
+missing-piece L4 t1.5: acc=0.7000 perf=0.6813 pts=109 idx=368
+missing-piece L7 t1: acc=0.7000 perf=0.6650 pts=146 idx=667
+missing-piece L7 t1.5: acc=0.7000 perf=0.6813 pts=150 idx=668
+missing-piece L10 t1: acc=0.7000 perf=0.6650 pts=186 idx=966
+missing-piece L10 t1.5: acc=0.7000 perf=0.6813 pts=191 idx=968
+critical-thinking L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+critical-thinking L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+critical-thinking L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+critical-thinking L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+critical-thinking L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+critical-thinking L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+critical-thinking L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+critical-thinking L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+reaction L1 t1: acc=0.7000 perf=0.5600 pts=56 idx=56
+reaction L1 t1.5: acc=0.7000 perf=0.6689 pts=67 idx=67
+reaction L4 t1: acc=0.7000 perf=0.5600 pts=90 idx=356
+reaction L4 t1.5: acc=0.7000 perf=0.6689 pts=107 idx=367
+reaction L7 t1: acc=0.7000 perf=0.5600 pts=123 idx=656
+reaction L7 t1.5: acc=0.7000 perf=0.6689 pts=147 idx=667
+reaction L10 t1: acc=0.7000 perf=0.5600 pts=157 idx=956
+reaction L10 t1.5: acc=0.7000 perf=0.6689 pts=187 idx=967
+number-compare L1 t1: acc=0.7000 perf=0.5950 pts=60 idx=60
+number-compare L1 t1.5: acc=0.7000 perf=0.6563 pts=66 idx=66
+number-compare L4 t1: acc=0.7000 perf=0.5950 pts=95 idx=360
+number-compare L4 t1.5: acc=0.7000 perf=0.6563 pts=105 idx=366
+number-compare L7 t1: acc=0.7000 perf=0.5950 pts=131 idx=660
+number-compare L7 t1.5: acc=0.7000 perf=0.6563 pts=144 idx=666
+number-compare L10 t1: acc=0.7000 perf=0.5950 pts=167 idx=960
+number-compare L10 t1.5: acc=0.7000 perf=0.6563 pts=184 idx=966
+quick-decisions L1 t1: acc=0.7000 perf=0.5950 pts=60 idx=60
+quick-decisions L1 t1.5: acc=0.7000 perf=0.6580 pts=66 idx=66
+quick-decisions L4 t1: acc=0.7000 perf=0.5950 pts=95 idx=360
+quick-decisions L4 t1.5: acc=0.7000 perf=0.6580 pts=105 idx=366
+quick-decisions L7 t1: acc=0.7000 perf=0.5950 pts=131 idx=660
+quick-decisions L7 t1.5: acc=0.7000 perf=0.6580 pts=145 idx=666
+quick-decisions L10 t1: acc=0.7000 perf=0.5950 pts=167 idx=960
+quick-decisions L10 t1.5: acc=0.7000 perf=0.6580 pts=184 idx=966
+shape-sort L1 t1: acc=0.7000 perf=0.5950 pts=60 idx=60
+shape-sort L1 t1.5: acc=0.7000 perf=0.6563 pts=66 idx=66
+shape-sort L4 t1: acc=0.7000 perf=0.5950 pts=95 idx=360
+shape-sort L4 t1.5: acc=0.7000 perf=0.6563 pts=105 idx=366
+shape-sort L7 t1: acc=0.7000 perf=0.5950 pts=131 idx=660
+shape-sort L7 t1.5: acc=0.7000 perf=0.6563 pts=144 idx=666
+shape-sort L10 t1: acc=0.7000 perf=0.5950 pts=167 idx=960
+shape-sort L10 t1.5: acc=0.7000 perf=0.6563 pts=184 idx=966
+symbol-match L1 t1: acc=0.7000 perf=0.5950 pts=60 idx=60
+symbol-match L1 t1.5: acc=0.7000 perf=0.6542 pts=65 idx=65
+symbol-match L4 t1: acc=0.7000 perf=0.5950 pts=95 idx=360
+symbol-match L4 t1.5: acc=0.7000 perf=0.6542 pts=105 idx=365
+symbol-match L7 t1: acc=0.7000 perf=0.5950 pts=131 idx=660
+symbol-match L7 t1.5: acc=0.7000 perf=0.6542 pts=144 idx=665
+symbol-match L10 t1: acc=0.7000 perf=0.5950 pts=167 idx=960
+symbol-match L10 t1.5: acc=0.7000 perf=0.6542 pts=183 idx=965
+sustained-attention L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+sustained-attention L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+sustained-attention L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+sustained-attention L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+sustained-attention L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+sustained-attention L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+sustained-attention L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+sustained-attention L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+focus-timer L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+focus-timer L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+focus-timer L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+focus-timer L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+focus-timer L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+focus-timer L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+focus-timer L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+focus-timer L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+read-remember L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+read-remember L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+read-remember L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+read-remember L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+read-remember L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+read-remember L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+read-remember L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+read-remember L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+mental-patience L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+mental-patience L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+mental-patience L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+mental-patience L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+mental-patience L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+mental-patience L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+mental-patience L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+mental-patience L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+no-rush L1 t1: acc=0.7000 perf=0.7000 pts=70 idx=70
+no-rush L1 t1.5: acc=0.7000 perf=0.7000 pts=70 idx=70
+no-rush L4 t1: acc=0.7000 perf=0.7000 pts=112 idx=370
+no-rush L4 t1.5: acc=0.7000 perf=0.7000 pts=112 idx=370
+no-rush L7 t1: acc=0.7000 perf=0.7000 pts=154 idx=670
+no-rush L7 t1.5: acc=0.7000 perf=0.7000 pts=154 idx=670
+no-rush L10 t1: acc=0.7000 perf=0.7000 pts=196 idx=970
+no-rush L10 t1.5: acc=0.7000 perf=0.7000 pts=196 idx=970
+xp perf=0 before=0: 10
+xp perf=0 before=10: 10
+xp perf=0 before=30: 5
+xp perf=0.3 before=0: 16
+xp perf=0.3 before=10: 16
+xp perf=0.3 before=30: 8
+xp perf=0.6 before=0: 22
+xp perf=0.6 before=10: 22
+xp perf=0.6 before=30: 11
+xp perf=0.9 before=0: 28
+xp perf=0.9 before=10: 28
+xp perf=0.9 before=30: 14
+xp perf=1 before=0: 30
+xp perf=1 before=10: 30
+xp perf=1 before=30: 15
+xpForLevel(1) = 0
+xpForLevel(2) = 100
+xpForLevel(3) = 300
+xpForLevel(4) = 600
+xpForLevel(5) = 1000
+xpForLevel(6) = 1500
+xpForLevel(7) = 2100
+xpForLevel(8) = 2800
+xpForLevel(9) = 3600
+xpForLevel(10) = 4500
+xpForLevel(11) = 5500
+xpForLevel(12) = 6600
+levelFromXp(0) = {"level":1,"xp":0,"intoLevel":0,"levelSpan":100,"progress":0}
+levelFromXp(49) = {"level":1,"xp":49,"intoLevel":49,"levelSpan":100,"progress":0.49}
+levelFromXp(100) = {"level":2,"xp":100,"intoLevel":0,"levelSpan":200,"progress":0}
+levelFromXp(299) = {"level":2,"xp":299,"intoLevel":199,"levelSpan":200,"progress":0.995}
+levelFromXp(300) = {"level":3,"xp":300,"intoLevel":0,"levelSpan":300,"progress":0}
+levelFromXp(1234) = {"level":5,"xp":1234,"intoLevel":234,"levelSpan":500,"progress":0.468}
+levelFromXp(5000) = {"level":10,"xp":5000,"intoLevel":500,"levelSpan":1000,"progress":0.5}"
+`;

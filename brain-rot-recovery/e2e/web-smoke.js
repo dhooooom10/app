@@ -10,32 +10,15 @@
  *
  * Games are played with random taps, so scores are low; that is expected.
  */
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { serve } = require('./serve');
 
 const [LANG = 'ar', SCHEME = 'light', SHOTS] = process.argv.slice(2);
-const ROOT = path.resolve(__dirname, '..', 'dist-web');
-const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.css': 'text/css' };
-
-function serve() {
-  if (!fs.existsSync(path.join(ROOT, 'index.html'))) throw new Error('Run `npx expo export --platform web --output-dir dist-web` first.');
-  const server = http.createServer((req, res) => {
-    let file = path.resolve(ROOT, '.' + decodeURIComponent(req.url.split('?')[0]));
-    if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(ROOT, 'index.html');
-    // expo-sqlite on web needs cross-origin isolation (SharedArrayBuffer).
-    res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');
-    fs.createReadStream(file).pipe(res);
-  });
-  return new Promise((resolve) => server.listen(0, () => resolve(server)));
-}
 
 (async () => {
-  const server = await serve();
-  const BASE = `http://localhost:${server.address().port}`;
+  const { server, base: BASE } = await serve();
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: SCHEME, locale: LANG === 'ar' ? 'ar-SA' : 'en-US' });
   const page = await ctx.newPage();
