@@ -57,7 +57,7 @@
     "route": "/",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 16,
+    "interactive": 15,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -65,7 +65,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 13
+    "medianFont": 14
   },
   {
     "lang": "ar",
@@ -82,7 +82,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 13
+    "medianFont": 14
   },
   {
     "lang": "ar",
@@ -99,7 +99,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 13
+    "medianFont": 14
   },
   {
     "lang": "ar",
@@ -125,7 +125,7 @@
     "route": "/profile",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 15,
+    "interactive": 14,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -167,7 +167,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 13
+    "medianFont": 14
   },
   {
     "lang": "ar",
@@ -244,7 +244,7 @@
     "route": "/",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 16,
+    "interactive": 15,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -252,7 +252,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 17
+    "medianFont": 18
   },
   {
     "lang": "ar",
@@ -269,7 +269,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 17
+    "medianFont": 18
   },
   {
     "lang": "ar",
@@ -286,7 +286,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 17
+    "medianFont": 18
   },
   {
     "lang": "ar",
@@ -312,7 +312,7 @@
     "route": "/profile",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 15,
+    "interactive": 14,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -354,7 +354,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 17
+    "medianFont": 18
   },
   {
     "lang": "ar",
@@ -482,7 +482,7 @@
     "route": "/",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 16,
+    "interactive": 15,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -550,7 +550,7 @@
     "route": "/profile",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 15,
+    "interactive": 14,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -669,7 +669,7 @@
     "route": "/",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 16,
+    "interactive": 15,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -737,7 +737,7 @@
     "route": "/profile",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 15,
+    "interactive": 14,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
