@@ -10,7 +10,7 @@ import { setupApp, tick } from '@/test-utils/render';
 jest.setTimeout(30_000);
 
 describe('app flows', () => {
-  it('first run: language → intro → age → skip check-in → Today', async () => {
+  it('first run: language → intro → goal → age → skip check-in → Today', async () => {
     setupApp({ lang: 'en', onboarded: false });
     useApp.setState((s) => ({ profile: { ...s.profile, ageGroup: null } }));
     await renderRouter('./src/app', { initialUrl: '/' });
@@ -19,6 +19,12 @@ describe('app flows', () => {
     expect(screen).toHavePathname('/onboarding');
     await fireEvent.press(screen.getByTestId('onboarding-language-next'));
     for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('onboarding-intro-next'));
+    expect(screen).toHavePathname('/onboarding/goal');
+
+    // The goal only shapes suggestions; Continue waits for a choice.
+    await fireEvent.press(screen.getByTestId('goal-memory'));
+    await fireEvent.press(screen.getByTestId('onboarding-goal-next'));
+    expect(useApp.getState().profile.goal).toBe('memory');
     expect(screen).toHavePathname('/onboarding/age');
 
     // Continue is disabled until an age group is chosen.
@@ -78,6 +84,36 @@ describe('app flows', () => {
     await tick(200);
     expect(screen).toHavePathname('/about');
     expect(screen.getByText(/لا يغني عن الطبيب/)).toBeTruthy();
+  });
+
+  it('Today shows the daily challenge, skill tiles and real stats; a tile opens that skill in the library', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await tick(300);
+    expect(screen.getByTestId('today-challenge')).toBeTruthy();
+    expect(screen.getByTestId('today-stats')).toBeTruthy();
+    // A new player has no badge yet and says so instead of inventing one.
+    expect(screen.getByText('None yet')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('today-skill-memory'));
+    await tick(300);
+    expect(screen).toHavePathname('/games');
+    expect(screen.getByTestId('game-row-memory-cards')).toBeTruthy();
+    expect(screen.queryByTestId('game-row-color-focus')).toBeNull();
+  });
+
+  it('library filters by skill and by the player\'s own level, with a designed empty state', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/games' });
+    await tick(300);
+    expect(screen.getByTestId('game-row-color-focus')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('filter-speed'));
+    expect(screen.getByTestId('game-row-reaction')).toBeTruthy();
+    expect(screen.queryByTestId('game-row-color-focus')).toBeNull();
+    // A new player is not at level 7+ anywhere yet.
+    await fireEvent.press(screen.getByTestId('band-hard'));
+    expect(screen.getByTestId('games-empty')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Show all games'));
+    expect(screen.getByTestId('game-row-color-focus')).toBeTruthy();
   });
 
   it('renders every tab in Arabic', async () => {

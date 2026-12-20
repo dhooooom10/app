@@ -19,7 +19,7 @@ export default function IntroStep() {
   const [i, setI] = useState(0);
   const slide = SLIDES[i];
   const last = i === SLIDES.length - 1;
-  const next = () => (last ? router.push('/onboarding/age') : setI(i + 1));
+  const next = () => (last ? router.push('/onboarding/goal') : setI(i + 1));
 
   return (
     <Screen
@@ -27,7 +27,7 @@ export default function IntroStep() {
       footer={
         <View style={{ gap: space.sm }}>
           <Button label={t('common.next')} onPress={next} iconAfter="arrowRight" testID="onboarding-intro-next" />
-          {!last ? <Button label={t('common.skip')} variant="ghost" onPress={() => router.push('/onboarding/age')} /> : null}
+          {!last ? <Button label={t('common.skip')} variant="ghost" onPress={() => router.push('/onboarding/goal')} /> : null}
         </View>
       }
     >

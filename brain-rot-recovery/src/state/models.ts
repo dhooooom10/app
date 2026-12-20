@@ -28,8 +28,12 @@ export interface Settings {
   screenBreakReminder: ReminderPref;
 }
 
+/** What the person chose to work on at first run. Only changes suggestions and copy, never scoring. */
+export type TrainingGoal = 'focus' | 'memory' | 'calm';
+
 export interface Profile {
   onboarded: boolean;
+  goal: TrainingGoal | null;
   ageGroup: AgeGroup | null;
   /** Optional, stored on device only unless the user signs in. */
   displayName: string;
@@ -56,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const DEFAULT_PROFILE: Profile = {
   onboarded: false,
+  goal: null,
   ageGroup: null,
   displayName: '',
   assessmentDone: false,

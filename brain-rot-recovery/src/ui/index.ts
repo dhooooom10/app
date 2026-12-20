@@ -16,3 +16,5 @@ export { cue } from './feedback';
 export { playSound, releaseSounds, type SoundCue } from './sound';
 export * from './CategoryArt';
 export * from './PressableScale';
+export * from './Brand';
+export * from './StatStrip';

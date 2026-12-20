@@ -5,6 +5,10 @@ import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 import type { Skill } from '@/core/types';
 import { useTheme } from '@/theme';
 
+import { haptic } from './haptics';
+import { PressableScale } from './PressableScale';
+import { Text } from './Text';
+
 /**
  * Category identity, drawn in code (no image assets):
  *   focus  → concentric target   / rings pattern
@@ -100,7 +104,8 @@ export function SegmentRing({
   children,
   accessibilityLabel,
 }: {
-  segments: { color: string; done: boolean }[];
+  /** One segment per exercise: `color` when done, `pending` (or the track) until then. */
+  segments: { color: string; done: boolean; pending?: string }[];
   size?: number;
   stroke?: number;
   gapDeg?: number;
@@ -113,19 +118,21 @@ export function SegmentRing({
   const cx = size / 2;
   const n = Math.max(1, segments.length);
   const span = 360 / n;
+  // Round caps reach stroke/2 past each end of the arc; widen the cut so the visible gap stays gapDeg.
+  const cut = gapDeg + ((stroke / r) * 180) / Math.PI;
   const arc = (i: number) => {
-    const a0 = ((-90 + i * span + gapDeg / 2) * Math.PI) / 180;
-    const a1 = ((-90 + (i + 1) * span - gapDeg / 2) * Math.PI) / 180;
-    const large = span - gapDeg > 180 ? 1 : 0;
+    const a0 = ((-90 + i * span + cut / 2) * Math.PI) / 180;
+    const a1 = ((-90 + (i + 1) * span - cut / 2) * Math.PI) / 180;
+    const large = span - cut > 180 ? 1 : 0;
     return `M${cx + r * Math.cos(a0)} ${cx + r * Math.sin(a0)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a1)} ${cx + r * Math.sin(a1)}`;
   };
   return (
     <View style={{ width: size, height: size }} accessible={!!accessibilityLabel} accessibilityRole={accessibilityLabel ? 'progressbar' : undefined} accessibilityLabel={accessibilityLabel}>
       <Svg width={size} height={size}>
         {n === 1 ? (
-          <Circle cx={cx} cy={cx} r={r} stroke={segments[0]?.done ? segments[0].color : (track ?? c.surfaceAlt)} strokeWidth={stroke} fill="none" />
+          <Circle cx={cx} cy={cx} r={r} stroke={segments[0]?.done ? segments[0].color : (segments[0]?.pending ?? track ?? c.surfaceAlt)} strokeWidth={stroke} fill="none" />
         ) : (
-          segments.map((s, i) => <Path key={i} d={arc(i)} stroke={s.done ? s.color : (track ?? c.surfaceAlt)} strokeWidth={stroke} strokeLinecap="round" fill="none" />)
+          segments.map((s, i) => <Path key={i} d={arc(i)} stroke={s.done ? s.color : (s.pending ?? track ?? c.surfaceAlt)} strokeWidth={stroke} strokeLinecap="round" fill="none" />)
         )}
       </Svg>
       <View style={[StyleSheet.absoluteFill, styles.center]}>{children}</View>
@@ -134,3 +141,29 @@ export function SegmentRing({
 }
 
 const styles = StyleSheet.create({ center: { alignItems: 'center', justifyContent: 'center' } });
+
+/**
+ * Flat saturated category tile: colour, pattern, glyph and name. Ink on colour,
+ * so it reads in both themes. The shape carries the meaning, not only the colour.
+ */
+export function CategoryTile({ skill, label, onPress, width = 112, height = 124, testID }: { skill: Skill; label: string; onPress: () => void; width?: number; height?: number; testID?: string }) {
+  const { c, radius, space } = useTheme();
+  return (
+    <PressableScale
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        haptic.tap();
+        onPress();
+      }}
+      style={{ width, height, borderRadius: radius.lg, backgroundColor: c.skillBlock[skill], padding: space.md, justifyContent: 'space-between', overflow: 'hidden' }}
+    >
+      <CategoryPattern skill={skill} color={c.onSkillBlock} opacity={0.16} />
+      <CategoryGlyph skill={skill} size={32} color={c.onSkillBlock} />
+      <Text variant="label" color={c.onSkillBlock} numberOfLines={2} style={{ fontFamily: 'Plex-SemiBold' }}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}

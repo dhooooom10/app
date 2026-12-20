@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View, type ViewProps } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { bootstrap, subscribeSystemPrefs } from '@/features/bootstrap';
@@ -42,9 +42,12 @@ export default function RootLayout() {
 
 function AppStack() {
   const { c, scheme } = useTheme();
-  const { lang } = useT();
+  const { lang, rtl } = useT();
+  // react-native-web resolves start/end styles from the nearest `dir`, not from <html dir>;
+  // without this, logical insets and margins come out left-to-right in Arabic on web.
+  const webDir = (Platform.OS === 'web' ? { dir: rtl ? 'rtl' : 'ltr', lang } : {}) as ViewProps;
   return (
-    <>
+    <View style={{ flex: 1 }} {...webDir}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         key={lang}
@@ -58,7 +61,7 @@ function AppStack() {
         <Stack.Screen name="assessment" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="focus-session" options={{ gestureEnabled: false }} />
       </Stack>
-    </>
+    </View>
   );
 }
 

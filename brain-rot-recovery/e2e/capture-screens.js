@@ -73,6 +73,7 @@ const ROUTES = [
     await shot('02-onboarding-intro');
     for (let i = 0; i < 3; i++) await tid('onboarding-intro-next').click();
     // Optional steps of a redesigned onboarding are captured when present.
+    await page.locator('[data-testid="goal-focus"], [data-testid="age-adult"]').first().waitFor();
     if (await tid('goal-focus').count()) {
       await shot('03a-onboarding-goal');
       await tid('goal-focus').click();
@@ -104,6 +105,7 @@ const ROUTES = [
   await tid('lang-ar').click({ timeout: 20_000 });
   await tid('onboarding-language-next').click();
   for (let i = 0; i < 3; i++) await tid('onboarding-intro-next').click();
+  await page.locator('[data-testid="goal-focus"], [data-testid="age-adult"]').first().waitFor();
   if (await tid('goal-focus').count()) {
     await tid('goal-focus').click();
     await tid('onboarding-goal-next').click();

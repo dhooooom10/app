@@ -1,22 +1,27 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
+import { headlineFor } from '@/content/messages';
 import { minutesOn } from '@/core/analytics';
 import { CATALOG } from '@/core/catalog';
 import { evaluateDaily, evaluateWeekly, type ChallengeStatus } from '@/core/challenges';
+import { isUnlocked } from '@/core/entitlements';
 import { BONUS_XP } from '@/core/levels';
 import { planProgress } from '@/core/plan';
+import { GAME_IDS, SKILLS } from '@/core/types';
+import { featuredGame, type Featured } from '@/features/featured';
 import { useDerived, useToday } from '@/features/hooks';
-import { getGame, isRegistered } from '@/games/registry';
 import { challengeText } from '@/features/labels';
+import { getGame, isRegistered } from '@/games/registry';
 import { useT, type Translator } from '@/i18n';
-import { ensurePlan, useApp } from '@/state/store';
-import { useTheme } from '@/theme';
-import { Button, Card, Icon, Pill, ProgressBar, ProgressRing, Screen, SectionTitle, Text } from '@/ui';
+import { currentLevel, ensurePlan, entitlements, useApp } from '@/state/store';
+import { HIT, useTheme } from '@/theme';
+import { BrandWordmark, Button, CategoryGlyph, CategoryPattern, CategoryTile, haptic, Icon, ProgressBar, Screen, SectionTitle, SegmentRing, StatStrip, Text } from '@/ui';
 
 export default function TodayScreen() {
-  const { t, pick } = useT();
+  const { t, pick, lang } = useT();
   const { c, space, radius } = useTheme();
   const day = useToday();
   const d = useDerived(day);
@@ -24,8 +29,10 @@ export default function TodayScreen() {
   const results = useApp((s) => s.results);
   const focusSessions = useApp((s) => s.focusSessions);
   const name = useApp((s) => s.profile.displayName);
-  const goal = useApp((s) => s.settings.dailyGoalMinutes);
+  const goal = useApp((s) => s.profile.goal);
+  const goalMinutes = useApp((s) => s.settings.dailyGoalMinutes);
   const assessmentPending = useApp((s) => !s.profile.assessmentDone);
+  const premiumActive = useApp((s) => s.premiumActive);
 
   useEffect(() => {
     if (!plan) ensurePlan(day);
@@ -37,6 +44,17 @@ export default function TodayScreen() {
   const weekly = evaluateWeekly(day, results, focusSessions);
   const hour = new Date().getHours();
   const greeting = t(hour < 12 ? 'home.morning' : hour < 18 ? 'home.afternoon' : 'home.evening');
+  const planDone = !!prog && prog.next === null;
+  const headline = headlineFor(day, planDone ? 'done' : prog && prog.completed > 0 ? 'going' : 'start', lang);
+  const leftSeconds = plan && prog ? plan.slots.reduce((a, s, i) => (prog.done[i] ? a : a + CATALOG[s.gameId].estSeconds), 0) : 0;
+
+  const available = useMemo(() => {
+    const ent = entitlements({ ...useApp.getState(), premiumActive });
+    return GAME_IDS.filter((id) => isRegistered(id) && isUnlocked(id, ent));
+  }, [premiumActive]);
+  const featured = featuredGame(day, daily, plan, prog, results, goal, available);
+
+  const lastBadge = d.achievements.filter((a) => a.unlockedAt !== null).sort((a, b) => (b.unlockedAt ?? 0) - (a.unlockedAt ?? 0))[0];
 
   const openSlot = (i: number) => {
     if (!plan) return;
@@ -45,105 +63,98 @@ export default function TodayScreen() {
 
   return (
     <Screen edges={['top']} testID="screen-today">
-      {/* Greeting */}
+      {/* Top bar: wordmark and profile. */}
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text variant="caption" muted>
-            {greeting}
-          </Text>
-          <Text variant="title" numberOfLines={1}>
-            {name || t('common.appName')}
-          </Text>
+          <BrandWordmark />
         </View>
-        <View style={[styles.row, { gap: space.sm }]}>
-          <Pill icon="flame" label={t('home.streak', { count: d.streak.current })} color={d.streak.current ? c.accent : c.textMuted} bg={d.streak.current ? c.accentSoft : c.surfaceAlt} />
+        <Pressable
+          onPress={() => {
+            haptic.tap();
+            router.push('/profile');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('home.profile')}
+          hitSlop={6}
+          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}
+        >
+          {name ? (
+            <Text variant="bodyStrong">{name.trim().charAt(0).toUpperCase()}</Text>
+          ) : (
+            <Icon name="user" size={20} color={c.textMuted} />
+          )}
+        </Pressable>
+      </View>
+
+      {/* Hero: the ring closes as today's exercises are done, one segment per exercise in its category colour. */}
+      <View style={[styles.row, { gap: space.xl, marginTop: space.sm }]} testID="today-plan">
+        <SegmentRing
+          size={124}
+          stroke={13}
+          segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.skillSoft[s.skill], done: prog?.done[i] ?? false }))}
+          accessibilityLabel={prog ? t('home.ringLabel', { done: prog.completed, total: prog.total }) : undefined}
+        >
+          {planDone ? (
+            <Icon name="check" size={40} color={c.primary} />
+          ) : (
+            <Text variant="numberXL" style={{ fontSize: 40, lineHeight: 48 }}>
+              {String(prog?.completed ?? 0)}
+            </Text>
+          )}
+        </SegmentRing>
+        <View style={{ flex: 1, gap: space.xs }}>
+          <Text variant="caption" muted numberOfLines={1}>
+            {name ? `${greeting}، ${name}` : greeting}
+          </Text>
+          <Text variant="title" accessibilityRole="header">
+            {headline}
+          </Text>
+          {prog && !planDone ? (
+            <Text variant="caption" muted>
+              {t('home.planCount', { done: prog.completed, total: prog.total })} · {t('home.minutesLeft', { count: Math.max(1, Math.round(leftSeconds / 60)) })}
+            </Text>
+          ) : null}
         </View>
       </View>
 
-      {/* Player level */}
-      <Card onPress={() => router.push('/achievements')} accessibilityLabel={`${t('home.playerLevel', { n: d.level.level })}, ${t('profile.xpToNext', { n: d.level.levelSpan - d.level.intoLevel })}`} style={{ gap: space.sm }}>
-        <View style={styles.row}>
-          <Icon name="award" color={c.primary} />
-          <Text variant="bodyStrong" style={{ flex: 1, marginHorizontal: space.sm }}>
-            {t('home.playerLevel', { n: d.level.level })}
-          </Text>
-          <Text variant="caption" muted>
-            {t('profile.xpToNext', { n: d.level.levelSpan - d.level.intoLevel })}
-          </Text>
+      {prog && !planDone ? (
+        <View style={[styles.row, { gap: space.sm }]}>
+          <Button
+            label={prog.completed === 0 ? t('home.startTraining') : t('home.continueTraining')}
+            icon="play"
+            onPress={() => openSlot(prog.next as number)}
+            style={{ flex: 1 }}
+            testID="today-start"
+          />
+          <Button label={t('home.viewPlan')} variant="secondary" onPress={() => router.push('/training')} testID="today-view-plan" />
         </View>
-        <ProgressBar value={d.level.progress} />
-      </Card>
-
-      {/* Daily plan */}
-      <Card tone="primary" style={{ gap: space.md }} testID="today-plan">
-        <View style={styles.row}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading" accessibilityRole="header">
-              {t('home.todayPlan')}
-            </Text>
-            <Text variant="caption" muted>
-              {prog && prog.next === null
-                ? t('home.planDoneTitle')
-                : t('home.planMinutes', { n: plan ? Math.round(plan.slots.reduce((a, s) => a + CATALOG[s.gameId].estSeconds, 0) / 60) : goal })}
-            </Text>
-          </View>
-          <ProgressRing value={prog ? prog.completed / prog.total : 0} size={60} stroke={7}>
-            <Text variant="label" style={{ writingDirection: 'ltr' }}>{prog ? `${prog.completed}/${prog.total}` : '–'}</Text>
-          </ProgressRing>
-        </View>
-
-        {plan ? (
-          <View style={{ gap: space.xs }}>
-            {plan.slots.map((slot, i) => {
-              const done = prog?.done[i] ?? false;
-              const registered = isRegistered(slot.gameId);
-              const label = registered ? pick(getGame(slot.gameId).strings).name : slot.gameId;
-              return (
-                <View key={i} style={[styles.row, { gap: space.sm, minHeight: 32 }]}>
-                  <Icon name={done ? 'checkCircle' : 'circleDot'} size={20} color={done ? c.success : c.skill[slot.skill]} />
-                  <Text variant="label" style={{ flex: 1, textDecorationLine: done ? 'line-through' : 'none' }} muted={done}>
-                    {label}
-                  </Text>
-                  <Text variant="caption" color={c.skill[slot.skill]}>
-                    {t(`skills.${slot.skill}`)}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        ) : null}
-
-        {prog && prog.next !== null ? (
-          <View style={{ gap: space.sm }}>
-            <Button
-              label={prog.completed === 0 ? t('home.startTraining') : t('home.continueTraining')}
-              icon="play"
-              onPress={() => openSlot(prog.next as number)}
-              testID="today-start"
-            />
-            <Button label={t('home.viewPlan')} variant="ghost" size="md" onPress={() => router.push('/training')} testID="today-view-plan" />
-          </View>
-        ) : prog ? (
-          <View style={[styles.row, { gap: space.sm, backgroundColor: c.surface, borderRadius: radius.md, padding: space.md }]}>
-            <Icon name="coffee" color={c.primary} />
-            <Text variant="caption" style={{ flex: 1 }}>
-              {t('home.planDoneBody')}
-            </Text>
-          </View>
-        ) : null}
-      </Card>
-
-      {minutesToday >= goal ? (
-        <Card tone="accent" style={[styles.row, { gap: space.md }]}>
-          <Icon name="coffee" color={c.accent} />
+      ) : planDone ? (
+        <View style={[styles.row, { gap: space.md, backgroundColor: c.primarySoft, borderRadius: radius.lg, padding: space.lg }]} accessibilityLiveRegion="polite">
+          <Icon name="coffee" color={c.primary} />
           <Text variant="label" style={{ flex: 1 }}>
+            {t('home.planDoneBody')}
+          </Text>
+          <Button label={t('home.viewPlan')} variant="ghost" size="md" onPress={() => router.push('/training')} testID="today-view-plan" />
+        </View>
+      ) : null}
+
+      {minutesToday >= goalMinutes && !planDone ? (
+        <View style={[styles.row, { gap: space.sm }]}>
+          <Icon name="coffee" size={18} color={c.textMuted} />
+          <Text variant="caption" muted style={{ flex: 1 }}>
             {t('home.goalReached')}
           </Text>
-        </Card>
+        </View>
       ) : null}
 
       {assessmentPending ? (
-        <Card onPress={() => router.push('/assessment')} style={[styles.row, { gap: space.md }]} accessibilityLabel={t('profile.takeCheckin')} testID="today-checkin">
+        <Pressable
+          onPress={() => router.push('/assessment')}
+          accessibilityRole="button"
+          accessibilityLabel={t('profile.takeCheckin')}
+          testID="today-checkin"
+          style={[styles.row, { gap: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: space.md, minHeight: HIT }]}
+        >
           <Icon name="gauge" color={c.primary} />
           <View style={{ flex: 1 }}>
             <Text variant="label">{t('profile.takeCheckin')}</Text>
@@ -152,32 +163,63 @@ export default function TodayScreen() {
             </Text>
           </View>
           <Icon name="chevronRight" color={c.textMuted} />
-        </Card>
+        </Pressable>
       ) : null}
 
-      {/* Challenges */}
-      <SectionTitle>{t('home.dailyChallenge')}</SectionTitle>
-      <ChallengeCard status={daily} reward={BONUS_XP.dailyChallenge} t={t} />
+      {/* Today's challenge: one game, prominent, in its category identity. */}
+      {featured ? <ChallengeBlock featured={featured} status={daily} t={t} pick={pick} onStart={() => (featured.slot !== null ? openSlot(featured.slot) : router.push({ pathname: '/game/[id]', params: { id: featured.gameId, context: 'free' } }))} /> : null}
+
+      {/* Train by skill. */}
+      <SectionTitle>{t('home.trainBySkill')}</SectionTitle>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.lg }} style={{ marginHorizontal: -space.lg }}>
+        {SKILLS.map((s) => (
+          <CategoryTile key={s} skill={s} label={t(`skills.${s}`)} onPress={() => router.push({ pathname: '/games', params: { skill: s } })} testID={`today-skill-${s}`} />
+        ))}
+      </ScrollView>
+
+      {/* Compact progress. */}
+      <StatStrip
+        testID="today-stats"
+        stats={[
+          { value: String(d.level.level), label: t('home.statLevel') },
+          { value: String(d.streak.current), label: t('home.statStreak', { count: d.streak.current }) },
+          { value: d.xp.total.toLocaleString('en-US'), label: t('home.statXp') },
+          {
+            value: lastBadge ? t(`achievements.items.${lastBadge.id}.title`) : t('home.noBadge'),
+            label: t('home.lastBadge'),
+            lead: <BadgeDot earned={!!lastBadge} />,
+          },
+        ]}
+      />
+
+      {/* This week. */}
       <SectionTitle>{t('home.weeklyChallenges')}</SectionTitle>
-      <View style={{ gap: space.sm }}>
+      <View style={{ gap: space.lg }}>
         {weekly.map((w) => (
-          <ChallengeCard key={w.id} status={w} reward={BONUS_XP.weeklyChallenge} t={t} />
+          <WeeklyRow key={w.id} status={w} reward={BONUS_XP.weeklyChallenge} t={t} />
         ))}
       </View>
 
-      {/* Warm-up */}
-      <Card onPress={() => router.push('/warmup')} style={[styles.row, { gap: space.md }]} accessibilityLabel={t('home.warmupTitle')} testID="today-warmup">
-        <View style={{ backgroundColor: c.skillSoft.deep, borderRadius: radius.md, padding: space.sm }}>
-          <Icon name="wind" color={c.skill.deep} />
-        </View>
+      {/* A calm way out of the game area. */}
+      <Pressable
+        onPress={() => router.push('/warmup')}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('home.wellnessTitle')}. ${t('home.wellnessBody')}`}
+        testID="today-warmup"
+        style={[styles.row, { gap: space.md, backgroundColor: c.wellnessSoft, borderRadius: radius.lg, padding: space.lg, marginTop: space.sm }]}
+      >
+        <Svg width={40} height={40} accessible={false}>
+          <Circle cx={20} cy={20} r={18} fill="none" stroke={c.wellness} strokeWidth={1.5} opacity={0.5} />
+          <Circle cx={20} cy={20} r={11} fill={c.wellness} opacity={0.35} />
+        </Svg>
         <View style={{ flex: 1 }}>
-          <Text variant="label">{t('home.warmupTitle')}</Text>
+          <Text variant="bodyStrong">{t('home.wellnessTitle')}</Text>
           <Text variant="caption" muted>
-            {t('home.warmupBody')}
+            {t('home.wellnessBody')}
           </Text>
         </View>
         <Icon name="chevronRight" color={c.textMuted} />
-      </Card>
+      </Pressable>
 
       {d.streak.atRisk ? (
         <Text variant="caption" muted center>
@@ -191,14 +233,73 @@ export default function TodayScreen() {
   );
 }
 
-function ChallengeCard({ status, reward, t }: { status: ChallengeStatus; reward: number; t: Translator['t'] }) {
+function ChallengeBlock({
+  featured,
+  status,
+  t,
+  pick,
+  onStart,
+}: {
+  featured: Featured;
+  status: ChallengeStatus;
+  t: Translator['t'];
+  pick: Translator['pick'];
+  onStart: () => void;
+}) {
+  const { c, space, radius } = useTheme();
+  const ink = c.onSkillBlock;
+  const name = pick(getGame(featured.gameId).strings).name;
+  const minutes = Math.max(1, Math.round(CATALOG[featured.gameId].estSeconds / 60));
+  const level = currentLevel(featured.gameId);
+  const meta = `${t(`skills.${featured.skill}`)} · ${t('home.duration', { count: minutes })} · ${t('common.level', { n: level })}`;
+  return (
+    <View
+      testID="today-challenge"
+      style={{ backgroundColor: c.skillBlock[featured.skill], borderRadius: radius.xl, padding: space.lg, gap: space.xs, overflow: 'hidden', minHeight: 168 }}
+    >
+      <CategoryPattern skill={featured.skill} color={ink} opacity={0.12} />
+      <View style={[styles.corner]} accessible={false}>
+        <CategoryGlyph skill={featured.skill} size={84} color={ink} stroke={1.6} />
+      </View>
+      <Text variant="caption" color={ink} style={{ fontFamily: 'Plex-SemiBold', marginEnd: 96 }}>
+        {t('home.dailyChallenge')}
+      </Text>
+      <Text variant="title" color={ink} accessibilityRole="header" style={{ marginEnd: 96 }}>
+        {name}
+      </Text>
+      <Text variant="caption" color={ink} style={{ marginEnd: 96 }}>
+        {challengeText(status, t)}
+      </Text>
+      <Text variant="caption" color={ink}>
+        {meta}
+      </Text>
+      <View style={[styles.row, { gap: space.md, marginTop: space.sm }]}>
+        <Button label={t('common.start')} icon="play" variant="onBlock" size="md" onPress={onStart} testID="today-challenge-start" />
+        <Text variant="label" color={ink}>
+          {status.done ? t('home.challengeDone') : t('challenges.reward', { n: BONUS_XP.dailyChallenge })}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function BadgeDot({ earned }: { earned: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: earned ? c.accent : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={earned ? 'check' : 'award'} size={16} color={earned ? c.onSkillBlock : c.textMuted} />
+    </View>
+  );
+}
+
+function WeeklyRow({ status, reward, t }: { status: ChallengeStatus; reward: number; t: Translator['t'] }) {
   const { c, space } = useTheme();
   const text = challengeText(status, t);
   return (
-    <Card style={{ gap: space.sm }} accessibilityLabel={text}>
-      <View style={styles.row}>
-        <Icon name={status.done ? 'checkCircle' : 'target'} color={status.done ? c.success : c.accent} />
-        <Text variant="label" style={{ flex: 1, marginHorizontal: space.sm }}>
+    <View style={{ gap: space.sm }} accessible accessibilityLabel={`${text}, ${Math.min(status.current, status.target)}/${status.target}`}>
+      <View style={[styles.row, { gap: space.sm }]}>
+        <Icon name={status.done ? 'checkCircle' : 'target'} size={20} color={status.done ? c.success : c.accent} />
+        <Text variant="label" style={{ flex: 1 }}>
           {text}
         </Text>
         <Text variant="caption" color={status.done ? c.success : c.textMuted}>
@@ -210,13 +311,14 @@ function ChallengeCard({ status, reward, t }: { status: ChallengeStatus; reward:
           <View style={{ flex: 1 }}>
             <ProgressBar value={status.current / status.target} color={status.done ? c.success : c.accent} height={6} />
           </View>
-          <Text variant="caption" muted style={{ writingDirection: 'ltr' }}>{`${Math.min(status.current, status.target)}/${status.target}`}</Text>
+          <Text variant="caption" muted style={{ writingDirection: 'ltr', fontVariant: ['tabular-nums'] }}>{`${Math.min(status.current, status.target)}/${status.target}`}</Text>
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  corner: { position: 'absolute', end: 14, top: 14, opacity: 0.32 },
 });
