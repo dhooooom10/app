@@ -41,8 +41,11 @@ export default function RootLayout() {
 }
 
 function AppStack() {
-  const { c, scheme } = useTheme();
+  const { c, scheme, reduceMotion } = useTheme();
   const { lang, rtl } = useT();
+  // New screens enter from the reading end (from the left in Arabic); no slide when motion is reduced.
+  const push = reduceMotion ? 'none' : rtl ? 'slide_from_left' : 'slide_from_right';
+  const fade = reduceMotion ? 'none' : 'fade';
   // react-native-web resolves start/end styles from the nearest `dir`, not from <html dir>;
   // without this, logical insets and margins come out left-to-right in Arabic on web.
   const webDir = (Platform.OS === 'web' ? { dir: rtl ? 'rtl' : 'ltr', lang } : {}) as ViewProps;
@@ -54,11 +57,11 @@ function AppStack() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: c.bg },
-          animation: 'slide_from_right',
+          animation: push,
         }}
       >
-        <Stack.Screen name="game/[id]" options={{ gestureEnabled: false, animation: 'fade' }} />
-        <Stack.Screen name="assessment" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen name="game/[id]" options={{ gestureEnabled: false, animation: fade }} />
+        <Stack.Screen name="assessment" options={{ gestureEnabled: false, animation: fade }} />
         <Stack.Screen name="focus-session" options={{ gestureEnabled: false }} />
       </Stack>
     </View>

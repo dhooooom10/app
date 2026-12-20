@@ -14,14 +14,16 @@ const TAB_ICONS: Record<string, IconName> = {
 };
 
 export default function TabsLayout() {
-  const { c, type } = useTheme();
+  const { c, type, reduceMotion } = useTheme();
   const { t } = useT();
   const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: c.primary,
+        // A short cross-fade between tabs; none when motion is reduced.
+        animation: reduceMotion ? 'none' : 'fade',
+        tabBarActiveTintColor: route.name === 'wellness' ? c.wellness : c.primary,
         tabBarInactiveTintColor: c.textMuted,
         tabBarStyle: {
           backgroundColor: c.surface,
