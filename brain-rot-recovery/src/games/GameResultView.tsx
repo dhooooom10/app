@@ -9,7 +9,7 @@ import { speedShare } from '@/features/resultView';
 import { useT, type TKey } from '@/i18n';
 import { useApp, type RecordSummary } from '@/state/store';
 import { useTheme } from '@/theme';
-import { Button, CategoryGlyph, FADE_HEIGHT, Icon, Medal, PressableScale, ProgressBar, ProgressRing, Reveal, ScrollFade, StatStrip, Text, type IconName } from '@/ui';
+import { Button, CategoryGlyph, FADE_HEIGHT, Icon, Medal, PressableScale, ProgressRing, Reveal, ScrollFade, StatStrip, Text, type IconName } from '@/ui';
 
 import { getGame } from './registry';
 
@@ -62,7 +62,6 @@ export function GameResultView({
   const speed = speedShare(r.gameId, r.meanRtMs, timeScaleFor(ageGroup, relaxed));
   const avg = r.meanRtMs ? t('common.seconds', { n: (r.meanRtMs / 1000).toFixed(2) }) : null;
   const showPrevBest = r.context !== 'assessment' && !summary.isPersonalBest && summary.previousBest !== null;
-  const rewarded = summary.isPersonalBest || badges.length > 0;
 
   const stats = [
     { label: t('results.score'), value: String(r.score) },
@@ -100,17 +99,16 @@ export function GameResultView({
                 {t('results.accuracy')}
               </Text>
             </ProgressRing>
-            {speed !== null ? (
+            {speed !== null && avg ? (
+              // Speed is shown as the measured time only. A bar here filled fastest for quick tapping, even when accuracy was low,
+              // which is the habit the app helps undo. The scoring itself is unchanged.
               <View style={[styles.speed, { gap: space.xs }]} testID="result-speed">
                 <View style={styles.between}>
-                  <Text variant="label">{t('results.speed')}</Text>
-                  {avg ? (
-                    <Text variant="label" muted style={styles.nums}>
-                      {t('results.avgResponse')} {avg}
-                    </Text>
-                  ) : null}
+                  <Text variant="label">{t('results.avgResponse')}</Text>
+                  <Text variant="label" style={styles.nums}>
+                    {avg}
+                  </Text>
                 </View>
-                <ProgressBar value={speed} color={c.skill[skill]} track={c.skillSoft[skill]} />
                 <Text variant="caption" muted>
                   {t('results.speedNote')}
                 </Text>
@@ -119,19 +117,8 @@ export function GameResultView({
           </View>
         </Reveal>
 
+        {/* Rewards come straight after accuracy, so a new badge is seen without scrolling under the actions. */}
         <Reveal delay={STAGE * 2}>
-          <StatStrip stats={stats} testID="result-stats" />
-        </Reveal>
-
-        <Reveal delay={STAGE * 3}>
-          <View style={{ gap: space.sm }}>
-            {r.context !== 'assessment' ? <Line icon="gauge" text={levelText} color={c.text} /> : null}
-            {showPrevBest ? <Line icon="trophy" text={t('results.prevBest', { n: summary.previousBest ?? 0 })} color={c.textMuted} /> : null}
-            {breakHint ? <Line icon="coffee" text={t('results.breakHint')} color={c.primary} /> : null}
-          </View>
-        </Reveal>
-
-        <Reveal delay={STAGE * 4}>
           <View style={{ gap: space.sm }} testID="result-rewards">
             <Line icon="sparkles" text={t('results.xpEarned', { n: r.xp })} color={c.accent} />
             {summary.isPersonalBest ? <Line icon="trophy" text={t('results.newBest')} color={c.accent} /> : null}
@@ -142,7 +129,7 @@ export function GameResultView({
                 accessibilityLiveRegion="polite"
                 testID={`result-badge-${b}`}
               >
-                <Medal tier={BADGE_TIER[b]} icon={BADGE_ICON[b]} earned size={48} unlock delay={STAGE * 4 + 120 + i * 160} />
+                <Medal tier={BADGE_TIER[b]} icon={BADGE_ICON[b]} earned size={48} unlock delay={STAGE * 2 + 120 + i * 160} />
                 <View style={styles.flex}>
                   <Text variant="caption" color={c.tier[BADGE_TIER[b]]}>
                     {t('results.unlocked')} · {t(`achievements.tiers.${BADGE_TIER[b]}` as TKey)}
@@ -154,8 +141,20 @@ export function GameResultView({
           </View>
         </Reveal>
 
+        <Reveal delay={STAGE * 3}>
+          <StatStrip stats={stats} testID="result-stats" />
+        </Reveal>
+
+        <Reveal delay={STAGE * 4}>
+          <View style={{ gap: space.sm }}>
+            {r.context !== 'assessment' ? <Line icon="gauge" text={levelText} color={c.text} /> : null}
+            {showPrevBest ? <Line icon="trophy" text={t('results.prevBest', { n: summary.previousBest ?? 0 })} color={c.textMuted} /> : null}
+            {breakHint ? <Line icon="coffee" text={t('results.breakHint')} color={c.primary} /> : null}
+          </View>
+        </Reveal>
+
         {suggestion ? (
-          <Reveal delay={STAGE * (rewarded ? 5 : 4)}>
+          <Reveal delay={STAGE * 5}>
             <Suggestion gameId={suggestion.gameId} onPress={suggestion.onPress} />
           </Reveal>
         ) : null}
@@ -166,7 +165,9 @@ export function GameResultView({
         <ScrollFade />
         {actions.map((a, i) => {
           const variant = a.variant ?? (i === 0 ? 'primary' : 'secondary');
-          return <Button key={a.label} label={a.label} onPress={a.onPress} variant={variant} skill={variant === 'primary' ? skill : undefined} testID={a.testID} />;
+          return (
+            <Button key={a.label} label={a.label} onPress={a.onPress} variant={variant} skill={variant === 'primary' ? skill : undefined} testID={a.testID} />
+          );
         })}
       </View>
     </SafeAreaView>

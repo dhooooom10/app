@@ -33,6 +33,10 @@ export function ChoiceButton({ onPress, label, children, state = 'idle', disable
     wrong: { bg: c.missSoft, border: c.miss },
     dim: { bg: c.surface, border: c.border },
   }[state];
+  const mark =
+    state === 'correct' || state === 'wrong' ? (
+      <Icon name={state === 'correct' ? 'checkCircle' : 'xCircle'} size={18} color={state === 'correct' ? c.success : c.miss} />
+    ) : null;
   return (
     <Pressable
       testID={testID}
@@ -55,16 +59,21 @@ export function ChoiceButton({ onPress, label, children, state = 'idle', disable
         style,
       ]}
     >
-      {children ?? (
-        <Text variant="heading" center>
-          {label}
-        </Text>
-      )}
-      {state === 'correct' || state === 'wrong' ? (
-        <View style={styles.badge}>
-          <Icon name={state === 'correct' ? 'checkCircle' : 'xCircle'} size={18} color={state === 'correct' ? c.success : c.miss} />
-        </View>
-      ) : null}
+      {children ??
+        (mark ? (
+          // A text answer carries its mark inline, so the icon never touches the label in a narrow button.
+          <View style={styles.row}>
+            {mark}
+            <Text variant="heading" center style={styles.shrink}>
+              {label}
+            </Text>
+          </View>
+        ) : (
+          <Text variant="heading" center>
+            {label}
+          </Text>
+        ))}
+      {children && mark ? <View style={styles.badge}>{mark}</View> : null}
     </Pressable>
   );
 }
@@ -72,4 +81,6 @@ export function ChoiceButton({ onPress, label, children, state = 'idle', disable
 const styles = StyleSheet.create({
   base: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', padding: 8 },
   badge: { position: 'absolute', top: 6, end: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shrink: { flexShrink: 1 },
 });

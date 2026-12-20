@@ -20,8 +20,9 @@ function hexPath(size: number, inset: number) {
 }
 
 /**
- * Badge medal: a hexagon in the tier colour with the badge icon. Locked medals are an outline
- * with a lock, so earned and locked differ by shape and icon as well as colour.
+ * Badge medal: a hexagon in the tier colour with the badge icon. A locked medal keeps its own icon,
+ * muted, inside a dashed outline, with a small lock at the corner: each badge stays recognisable, and earned
+ * and locked differ by outline and the lock as well as by colour.
  * `unlock` plays a one-time arrival (scale and fade, ease-out, no bounce; static with reduce motion).
  */
 export function Medal({
@@ -52,12 +53,38 @@ export function Medal({
   return (
     <Animated.View style={[{ width: size, height: size }, anim]} accessible={false}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Path d={hexPath(size, 2)} fill={fill} stroke={stroke} strokeWidth={earned ? 2.5 : 1.5} strokeLinejoin="round" strokeDasharray={earned ? undefined : '4 4'} />
+        <Path
+          d={hexPath(size, 2)}
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={earned ? 2.5 : 1.5}
+          strokeLinejoin="round"
+          strokeDasharray={earned ? undefined : '4 4'}
+        />
         {earned ? <Path d={hexPath(size, 7)} fill="none" stroke={c.tier[tier]} strokeOpacity={0.35} strokeWidth={1} strokeLinejoin="round" /> : null}
       </Svg>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={earned ? icon : 'lock'} size={size * 0.42} color={earned ? c.tier[tier] : c.textMuted} />
+        <Icon name={icon} size={size * 0.42} color={earned ? c.tier[tier] : c.textMuted} />
       </View>
+      {earned ? null : (
+        <View
+          style={{
+            position: 'absolute',
+            bottom: -2,
+            end: -2,
+            width: size * 0.4,
+            height: size * 0.4,
+            borderRadius: size * 0.2,
+            backgroundColor: c.surfaceAlt,
+            borderWidth: 1,
+            borderColor: c.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name="lock" size={size * 0.22} color={c.textMuted} />
+        </View>
+      )}
     </Animated.View>
   );
 }

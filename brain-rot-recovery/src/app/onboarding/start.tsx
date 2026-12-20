@@ -18,6 +18,7 @@ export default function StartStep() {
   return (
     <Screen
       header={<Header />}
+      contentStyle={{ flexGrow: 1, justifyContent: 'center' }}
       footer={
         <View style={{ gap: space.sm }}>
           <Button

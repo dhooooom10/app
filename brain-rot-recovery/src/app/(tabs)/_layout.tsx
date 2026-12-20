@@ -15,7 +15,9 @@ const TAB_ICONS: Record<string, TabIconName> = {
 
 export default function TabsLayout() {
   const { c, type, reduceMotion } = useTheme();
-  const { t } = useT();
+  const { t, lang } = useT();
+  // Arabic labels take the Arabic caption size (14), as everywhere else; the bar grows by 2 px to fit.
+  const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
   return (
     <Tabs
@@ -29,11 +31,11 @@ export default function TabsLayout() {
           backgroundColor: c.surface,
           borderTopColor: c.border,
           // 28 icon + 18 label + 10 item padding + 12 bar padding + border.
-          height: 70 + insets.bottom,
+          height: (ar ? 72 : 70) + insets.bottom,
           paddingTop: 6,
           paddingBottom: insets.bottom + 6,
         },
-        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: 12, lineHeight: 18 },
+        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: ar ? 14 : 12, lineHeight: ar ? 20 : 18 },
         sceneStyle: { backgroundColor: c.bg },
         tabBarIcon: ({ color, focused }) => <TabIcon name={TAB_ICONS[route.name] ?? 'today'} color={String(color ?? c.textMuted)} focused={focused} />,
       })}

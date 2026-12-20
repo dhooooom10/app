@@ -187,6 +187,7 @@ export default function TodayScreen() {
             value: lastBadge ? t(`achievements.items.${lastBadge.id}.title`) : t('home.noBadge'),
             label: t('home.lastBadge'),
             lead: <BadgeDot earned={!!lastBadge} />,
+            wide: true,
           },
         ]}
       />

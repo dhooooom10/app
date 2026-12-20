@@ -11,31 +11,58 @@ export interface Stat {
   /** Optional leading visual (badge glyph, flame). */
   lead?: ReactNode;
   accessibilityLabel?: string;
+  /** A word value (a badge name) rather than a figure: it gets its own full-width row under the figures. */
+  wide?: boolean;
 }
 
 /**
- * Compact row of numbers between two hairlines. No cards, no big-number template:
- * the numbers are equal in weight and sit on the page.
+ * Figures in equal columns between two hairlines, with a hairline between columns. No cards, no
+ * big-number template: the numbers are equal in weight and sit on the page. Word values sit on their own row,
+ * so a long badge name never squeezes the figures at 360 px.
  */
 export function StatStrip({ stats, testID }: { stats: Stat[]; testID?: string }) {
   const { c, space } = useTheme();
+  const figures = stats.filter((s) => !s.wide);
+  const words = stats.filter((s) => s.wide);
   return (
-    <View testID={testID} style={[styles.row, { borderColor: c.border, paddingVertical: space.md, gap: space.sm }]}>
-      {stats.map((s, i) => (
+    <View testID={testID} style={[styles.strip, { borderColor: c.border }]}>
+      <View style={[styles.row, { paddingVertical: space.md }]}>
+        {figures.map((s, i) => (
+          <View
+            key={i}
+            style={[
+              styles.cell,
+              { gap: space.sm, paddingHorizontal: space.md },
+              i === 0 ? { paddingStart: 0 } : { borderStartWidth: StyleSheet.hairlineWidth, borderColor: c.border },
+            ]}
+            accessible
+            accessibilityLabel={s.accessibilityLabel ?? `${s.value} ${s.label}`}
+          >
+            {s.lead}
+            <View style={styles.shrink}>
+              <Text variant="heading" numberOfLines={1} style={styles.nums}>
+                {s.value}
+              </Text>
+              <Text variant="caption" muted numberOfLines={2}>
+                {s.label}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+      {words.map((s, i) => (
         <View
           key={i}
-          style={[styles.item, { gap: space.sm }]}
+          style={[styles.wide, { gap: space.md, paddingVertical: space.md, borderColor: c.border }]}
           accessible
-          accessibilityLabel={s.accessibilityLabel ?? `${s.value} ${s.label}`}
+          accessibilityLabel={s.accessibilityLabel ?? `${s.label}: ${s.value}`}
         >
           {s.lead}
-          <View style={{ flexShrink: 1 }}>
-            <Text variant="heading" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>
-              {s.value}
-            </Text>
-            <Text variant="caption" muted numberOfLines={2}>
+          <View style={styles.shrink}>
+            <Text variant="caption" muted>
               {s.label}
             </Text>
+            <Text variant="bodyStrong">{s.value}</Text>
           </View>
         </View>
       ))}
@@ -44,6 +71,10 @@ export function StatStrip({ stats, testID }: { stats: Stat[]; testID?: string })
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
-  item: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  strip: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: { flexDirection: 'row' },
+  cell: { flex: 1, flexBasis: 0, flexDirection: 'row', alignItems: 'center' },
+  wide: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
+  shrink: { flexShrink: 1 },
+  nums: { fontVariant: ['tabular-nums'] },
 });

@@ -225,7 +225,6 @@ export const en = {
     finishTraining: 'Finish training',
     trainingComplete: 'Today’s training is done',
     dayDone: 'That’s it for today. See you tomorrow.',
-    speed: 'Speed',
     speedNote: 'Accuracy and speed are measured separately. Speed only adds a little to the points.',
     prevBest: 'Your best here: {n} points',
     suggestNext: 'Next in today’s plan',

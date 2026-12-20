@@ -36,6 +36,8 @@ export default function LanguageStep() {
 
   return (
     <Screen
+      // On tall phones the brand and the choice sit in the middle instead of leaving a gap above the button.
+      contentStyle={{ flexGrow: 1, justifyContent: 'center' }}
       footer={
         <View style={dir}>
           <Button label={t('common.continue')} onPress={next} testID="onboarding-language-next" iconAfter={forward} />

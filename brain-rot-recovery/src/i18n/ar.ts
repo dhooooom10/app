@@ -274,7 +274,6 @@ export const ar: Widen<Dict> = {
     finishTraining: 'إنهاء التدريب',
     trainingComplete: 'أنجزت تدريب اليوم',
     dayDone: 'هذا كل شيء لليوم. نراك غداً.',
-    speed: 'السرعة',
     speedNote: 'الدقة والسرعة تُقاسان كلٌّ على حدة، والسرعة تضيف قليلاً إلى النقاط فقط.',
     prevBest: 'أفضل نتيجة لك هنا: {n} نقطة',
     suggestNext: 'التالي في خطة اليوم',

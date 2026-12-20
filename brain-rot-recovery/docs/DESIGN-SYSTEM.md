@@ -106,14 +106,14 @@ only dims. Labels are verbs. The play icon is not mirrored in Arabic.
 
 `SegmentRing` (one segment per exercise of today's plan; the cut is widened by the cap angle so gaps stay
 visible), `ProgressRing`, `ProgressBar` (fills from the reading start, so from the right in Arabic) and
-`StatStrip` (a hairline-separated row of figures; no hero-metric cards).
+`StatStrip` (figures in equal columns between hairlines, with a hairline between columns; a word value such as the latest badge sits on its own row under the figures, so nothing is squeezed at 360 px; no hero-metric cards).
 
 ## Badge tiers
 
 ![Medals](design/components/ar-dark-medals.jpg) ![Medals](design/components/en-light-medals.jpg)
 
-`Medal` (`src/ui/Medal.tsx`): a hexagon in the tier colour when earned, a dashed outline with a lock when
-not. On the result screen a new badge scales in once (600 ms, ease-out expo), and with reduce motion it
+`Medal` (`src/ui/Medal.tsx`): a hexagon in the tier colour when earned. When not, a dashed outline with the
+badge's own icon muted and a small lock at the corner, so each locked badge is still recognisable. On the result screen a new badge scales in once (600 ms, ease-out expo), and with reduce motion it
 simply appears. Tiers are in `src/features/badges.ts`; they only group badges and change no rule.
 
 ## Game kit
@@ -180,7 +180,7 @@ icons do not.
 
 - Curves: ease-out quart by default, ease-out expo for decisive arrivals, ease-in-out only for A-to-B moves.
   No bounce, no elastic; springs are near critically damped.
-- Staged results reveal in 130 ms steps (`Reveal`).
+- Staged results reveal in 130 ms steps (`Reveal`): title, accuracy, rewards (XP, a new best, a new badge), figures, level, next game. Rewards come second so a new badge is seen above the actions without scrolling. Speed is shown as the average response time only, never as a bar: a bar filled fastest for quick tapping even when accuracy was low.
 - Screen transitions: pushed screens enter from the reading end (from the left in Arabic); games and the
   check-in cross-fade; tabs cross-fade.
 - Reduce motion (device setting or the in-app switch): no slides, scales or flips, no screen transitions;
