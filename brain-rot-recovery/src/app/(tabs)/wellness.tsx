@@ -9,7 +9,7 @@ import { useT, type TKey } from '@/i18n';
 import type { ReminderPref, Settings } from '@/state/models';
 import { updateSettings, useApp } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
-import { Button, Card, haptic, Icon, ProgressBar, Screen, SectionTitle, Segmented, Text, ToggleRow, type IconName } from '@/ui';
+import { Button, Card, haptic, Icon, ProgressBar, Screen, SectionTitle, Segmented, Text, ToggleRow, WellnessMark, type IconName } from '@/ui';
 
 const TIPS: { key: TKey; icon: IconName }[] = [
   { key: 'wellness.tips.notifications', icon: 'bellOff' },
@@ -47,15 +47,47 @@ export default function WellnessScreen() {
   };
 
   return (
-    <Screen edges={['top']} testID="screen-wellness">
-      <Text variant="title" accessibilityRole="header">
-        {t('wellness.title')}
-      </Text>
-      <Text muted>{t('wellness.intro')}</Text>
+    <Screen edges={['top']} bg={c.wellnessBg} testID="screen-wellness">
+      <View style={{ gap: space.xs }}>
+        <Text variant="title" accessibilityRole="header">
+          {t('wellness.title')}
+        </Text>
+        <Text muted>{t('wellness.intro')}</Text>
+      </View>
 
-      {/* Daily goal */}
-      <Card style={{ gap: space.md }}>
-        <Text variant="label">{t('wellness.goal')}</Text>
+      {/* Breathing warm-up: the calm centre of this tab. */}
+      <View style={[styles.panel, { backgroundColor: c.wellnessSoft, borderRadius: radius.lg, padding: space.lg, gap: space.md }]}>
+        <View style={[styles.row, { gap: space.md }]}>
+          <WellnessMark kind="breath" size={52} color={c.wellness} />
+          <View style={styles.flex}>
+            <Text variant="heading">{t('wellness.warmupTitle')}</Text>
+            <Text variant="caption" muted>
+              {t('warmup.rhythm')}
+            </Text>
+          </View>
+        </View>
+        <Text>{t('wellness.warmupBody')}</Text>
+        <Button label={t('wellness.warmupStart')} wellness onPress={() => router.push('/warmup')} testID="wellness-warmup" />
+      </View>
+
+      {/* Focus session for real-world work. */}
+      <View style={[styles.panel, { backgroundColor: c.wellnessSoft, borderRadius: radius.lg, padding: space.lg, gap: space.md }]}>
+        <View style={[styles.row, { gap: space.md }]}>
+          <WellnessMark kind="focus" size={52} color={c.wellness} />
+          <View style={styles.flex}>
+            <Text variant="heading">{t('wellness.focusTitle')}</Text>
+            <Text variant="caption" muted style={styles.nums}>
+              {t('wellness.focusToday', { n: focusToday })}
+            </Text>
+          </View>
+        </View>
+        <Text>{t('wellness.focusBody')}</Text>
+        <Button label={t('wellness.focusStart')} variant="ghost" wellness icon="timer" onPress={() => router.push('/focus-session')} testID="wellness-focus" />
+      </View>
+
+      {/* Daily goal: time inside this app only. */}
+      <View style={{ gap: space.sm }}>
+        <SectionTitle>{t('wellness.goal')}</SectionTitle>
         <Segmented
           options={[10, 15, 20].map((n) => ({ value: n as 10 | 15 | 20, label: t('common.minutesShort', { n }) }))}
           value={settings.dailyGoalMinutes}
@@ -65,65 +97,46 @@ export default function WellnessScreen() {
           }}
           testID="wellness-goal"
         />
-        <ProgressBar value={minutes / settings.dailyGoalMinutes} color={minutes >= settings.dailyGoalMinutes ? c.success : c.primary} />
-        <Text variant="caption" muted>
+        <ProgressBar value={minutes / settings.dailyGoalMinutes} color={c.wellness} track={c.wellnessSoft} />
+        <Text variant="caption" muted style={styles.nums}>
           {t('wellness.goalUsage', { min: Math.round(minutes), goal: settings.dailyGoalMinutes })}
         </Text>
         {minutes >= settings.dailyGoalMinutes ? (
-          <Text variant="caption" color={c.success}>
+          <Text variant="caption" color={c.wellness}>
             {t('wellness.goalDone')}
           </Text>
         ) : null}
-      </Card>
+      </View>
 
-      {/* Focus session */}
-      <Card tone="primary" style={{ gap: space.sm }}>
-        <View style={[styles.row, { gap: space.md }]}>
-          <Icon name="timer" color={c.primary} size={28} />
-          <View style={{ flex: 1 }}>
-            <Text variant="heading">{t('wellness.focusTitle')}</Text>
-            <Text variant="caption" muted>
-              {t('wellness.focusToday', { n: focusToday })}
-            </Text>
-          </View>
+      {/* A screen break, offered without pressure. */}
+      <View style={[styles.row, { gap: space.md, paddingVertical: space.sm }]}>
+        <WellnessMark kind="rest" size={40} color={c.wellness} />
+        <View style={[styles.flex, { gap: 2 }]}>
+          <Text variant="bodyStrong">{t('wellness.breakTitle')}</Text>
+          <Text muted>{t('wellness.breakBody')}</Text>
         </View>
-        <Text>{t('wellness.focusBody')}</Text>
-        <Button label={t('wellness.focusStart')} icon="play" onPress={() => router.push('/focus-session')} testID="wellness-focus" />
-      </Card>
-
-      {/* Warm-up */}
-      <Card style={{ gap: space.sm }}>
-        <View style={[styles.row, { gap: space.md }]}>
-          <Icon name="wind" color={c.skill.deep} size={28} />
-          <Text variant="heading" style={{ flex: 1 }}>
-            {t('wellness.warmupTitle')}
-          </Text>
-        </View>
-        <Text muted>{t('wellness.warmupBody')}</Text>
-        <Button label={t('wellness.warmupStart')} variant="secondary" icon="wind" onPress={() => router.push('/warmup')} testID="wellness-warmup" />
-      </Card>
+      </View>
 
       {/* Tips */}
-      <SectionTitle>{t('wellness.tipsTitle')}</SectionTitle>
-      <Card style={{ gap: space.md }}>
-        {TIPS.map((tip) => (
-          <View key={tip.key} style={[styles.row, { gap: space.md }]}>
-            <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.sm, padding: 6 }}>
-              <Icon name={tip.icon} size={18} color={c.primary} physical />
-            </View>
-            <Text style={{ flex: 1 }}>{t(tip.key)}</Text>
+      <View>
+        <SectionTitle>{t('wellness.tipsTitle')}</SectionTitle>
+        {TIPS.map((tip, i) => (
+          <View
+            key={tip.key}
+            style={[
+              styles.row,
+              { gap: space.md, paddingVertical: space.md, borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth, borderTopColor: c.border },
+            ]}
+          >
+            <Icon name={tip.icon} size={20} color={c.wellness} physical />
+            <Text style={styles.flex}>{t(tip.key)}</Text>
           </View>
         ))}
-      </Card>
-
-      <Card tone="accent" style={{ gap: space.xs }}>
-        <Text variant="bodyStrong">{t('wellness.breakTitle')}</Text>
-        <Text>{t('wellness.breakBody')}</Text>
-      </Card>
+      </View>
 
       {/* Reminders */}
       <SectionTitle>{t('wellness.remindersTitle')}</SectionTitle>
-      <Card style={{ gap: space.xs }}>
+      <Card tone="wellness" style={{ gap: space.xs }}>
         <Text variant="caption" muted>
           {t('wellness.remindersBody')}
         </Text>
@@ -150,9 +163,12 @@ export default function WellnessScreen() {
         ) : null}
         {blocked ? (
           <View style={{ gap: space.sm, paddingTop: space.sm }}>
-            <Text variant="caption" color={c.danger}>
-              {t('wellness.permissionDenied')}
-            </Text>
+            <View style={[styles.row, { gap: space.sm }]}>
+              <Icon name="info" size={18} color={c.textMuted} />
+              <Text variant="caption" style={styles.flex}>
+                {t('wellness.permissionDenied')}
+              </Text>
+            </View>
             <Button label={t('wellness.openSettings')} size="md" variant="secondary" onPress={openSystemSettings} />
           </View>
         ) : null}
@@ -199,6 +215,9 @@ function TimeStepper({ pref, onChange }: { pref: ReminderPref; onChange: (hour: 
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  panel: { alignSelf: 'stretch' },
+  nums: { fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center' },
   stepBtn: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' },
 });

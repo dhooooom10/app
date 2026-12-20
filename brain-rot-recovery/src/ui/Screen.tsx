@@ -12,14 +12,16 @@ interface Props {
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Background override, e.g. the cooler Digital Wellness surface. */
+  bg?: string;
 }
 
 /** Page container: safe areas, background, optional scroll, sticky header/footer. */
-export function Screen({ children, scroll = true, header, footer, edges = ['top', 'bottom'], contentStyle, testID }: Props) {
+export function Screen({ children, scroll = true, header, footer, edges = ['top', 'bottom'], contentStyle, bg, testID }: Props) {
   const { c, space } = useTheme();
   const padding = { padding: space.lg, gap: space.lg };
   return (
-    <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: c.bg }]} testID={testID}>
+    <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: bg ?? c.bg }]} testID={testID}>
       {header}
       {scroll ? (
         <ScrollView

@@ -144,6 +144,7 @@ export const darkScheme = {
   wellness: '#91D4E0', // oklch(0.83 0.07 210)
   wellnessSoft: '#153036', // oklch(0.29 0.035 215)
   wellnessBg: '#081A21', // oklch(0.205 0.028 228)
+  onWellness: '#0E1624', // oklch(0.2 0.03 262)
   skill: {
     focus: '#37D8C9', // oklch(0.8 0.13 185)
     memory: '#BF9BFE', // oklch(0.76 0.144 300)
@@ -211,6 +212,7 @@ export const lightScheme = {
   wellness: '#246876', // oklch(0.48 0.07 215)
   wellnessSoft: '#D6EDF2', // oklch(0.93 0.025 215)
   wellnessBg: '#EBF6F8', // oklch(0.965 0.012 215)
+  onWellness: '#FDFCF9', // oklch(0.99 0.004 90)
   skill: {
     focus: '#02736E', // oklch(0.5 0.086 190)
     memory: '#7444B4', // oklch(0.5 0.17 300)

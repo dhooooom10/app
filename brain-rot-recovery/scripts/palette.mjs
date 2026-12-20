@@ -106,6 +106,7 @@ const spec = {
     wellness: [0.83, 0.07, 210],
     wellnessSoft: [0.29, 0.035, 215],
     wellnessBg: [0.205, 0.028, 228],
+    onWellness: INK,
     // Category foreground on surfaces (labels, icons, progress).
     skill: { focus: [0.8, 0.13, 185], memory: [0.76, 0.15, 300], logic: [0.78, 0.12, 245], speed: [0.77, 0.13, 30], deep: [0.9, 0.03, 85] },
     // Category tint behind small badges.
@@ -150,6 +151,7 @@ const spec = {
     wellness: [0.48, 0.07, 215],
     wellnessSoft: [0.93, 0.025, 215],
     wellnessBg: [0.965, 0.012, 215],
+    onWellness: [0.99, 0.004, 90],
     skill: { focus: [0.5, 0.1, 190], memory: [0.5, 0.17, 300], logic: [0.5, 0.13, 250], speed: [0.53, 0.15, 30], deep: [0.47, 0.04, 70] },
     skillSoft: { focus: [0.93, 0.035, 190], memory: [0.94, 0.035, 300], logic: [0.94, 0.03, 245], speed: [0.94, 0.03, 30], deep: [0.94, 0.015, 85] },
     skillBlock: { focus: [0.8, 0.13, 185], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.75, 0.14, 30], deep: [0.88, 0.035, 85] },
@@ -193,6 +195,11 @@ function pairs(s) {
     ['miss on surface (icon + text)', h.miss, h.surface, TEXT],
     ['wellness on wellnessBg', h.wellness, h.wellnessBg, TEXT],
     ['text on wellnessBg', h.text, h.wellnessBg, TEXT],
+    ['textMuted on wellnessBg', h.textMuted, h.wellnessBg, TEXT],
+    ['text on wellnessSoft', h.text, h.wellnessSoft, TEXT],
+    ['textMuted on wellnessSoft', h.textMuted, h.wellnessSoft, TEXT],
+    ['wellness on wellnessSoft (icons, rings)', h.wellness, h.wellnessSoft, UI],
+    ['onWellness on wellness (button)', h.onWellness, h.wellness, TEXT],
     ['border vs bg (decorative, informative only)', h.border, h.bg, 1],
   ];
   for (const k of Object.keys(h.skill)) {

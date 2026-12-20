@@ -351,6 +351,8 @@ export const en = {
     intro: 'Sit comfortably. Follow the circle for three slow breaths.',
     breathIn: 'Breathe in',
     breathOut: 'Breathe out',
+    rhythm: 'In for 4 seconds, out for 6.',
+    breathCount: 'Breath {n} of {total}',
     skipBreath: 'Skip breathing',
     exerciseTitle: 'Now one short exercise',
     start: 'Start the exercise',

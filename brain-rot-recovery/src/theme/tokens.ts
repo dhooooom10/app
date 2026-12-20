@@ -45,6 +45,8 @@ export interface Palette {
   wellness: string;
   wellnessSoft: string;
   wellnessBg: string;
+  /** Text and icons on a filled wellness button. */
+  onWellness: string;
   /** Category foreground on surfaces (labels, icons, progress). */
   skill: Record<Skill, string>;
   /** Category tint behind small badges and chips. */

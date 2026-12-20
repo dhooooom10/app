@@ -20,6 +20,11 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | miss on surface (icon + text) | `#DEA9C1` | `#182030` | 8.19 | 4.5 | AA |
 | wellness on wellnessBg | `#91D4E0` | `#081A21` | 10.76 | 4.5 | AA |
 | text on wellnessBg | `#F5F2E9` | `#081A21` | 15.90 | 4.5 | AA |
+| textMuted on wellnessBg | `#BCB7A9` | `#081A21` | 8.88 | 4.5 | AA |
+| text on wellnessSoft | `#F5F2E9` | `#153036` | 12.44 | 4.5 | AA |
+| textMuted on wellnessSoft | `#BCB7A9` | `#153036` | 6.95 | 4.5 | AA |
+| wellness on wellnessSoft (icons, rings) | `#91D4E0` | `#153036` | 8.42 | 3 | AA |
+| onWellness on wellness (button) | `#0E1624` | `#91D4E0` | 10.96 | 4.5 | AA |
 | border vs bg (decorative, informative only) | `#353D4D` | `#0E1624` | 1.66 | 1 | AA |
 | skill.focus text on surface | `#37D8C9` | `#182030` | 9.18 | 4.5 | AA |
 | onSkillBlock on skillBlock.focus | `#0E1624` | `#37D8C9` | 10.21 | 4.5 | AA |
@@ -64,6 +69,11 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | miss on surface (icon + text) | `#8F5270` | `#FEFDFB` | 5.72 | 4.5 | AA |
 | wellness on wellnessBg | `#246876` | `#EBF6F8` | 5.75 | 4.5 | AA |
 | text on wellnessBg | `#161F30` | `#EBF6F8` | 14.98 | 4.5 | AA |
+| textMuted on wellnessBg | `#505866` | `#EBF6F8` | 6.51 | 4.5 | AA |
+| text on wellnessSoft | `#161F30` | `#D6EDF2` | 13.56 | 4.5 | AA |
+| textMuted on wellnessSoft | `#505866` | `#D6EDF2` | 5.89 | 4.5 | AA |
+| wellness on wellnessSoft (icons, rings) | `#246876` | `#D6EDF2` | 5.20 | 3 | AA |
+| onWellness on wellness (button) | `#FDFCF9` | `#246876` | 6.17 | 4.5 | AA |
 | border vs bg (decorative, informative only) | `#DAD7CF` | `#F9F7F1` | 1.34 | 1 | AA |
 | skill.focus text on surface | `#02736E` | `#FEFDFB` | 5.61 | 4.5 | AA |
 | onSkillBlock on skillBlock.focus | `#0E1624` | `#37D8C9` | 10.21 | 4.5 | AA |

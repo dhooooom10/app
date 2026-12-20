@@ -403,6 +403,8 @@ export const ar: Widen<Dict> = {
     intro: 'اجلس براحة، واتبع الدائرة في ثلاثة أنفاس بطيئة.',
     breathIn: 'شهيق',
     breathOut: 'زفير',
+    rhythm: 'شهيق 4 ثوانٍ، وزفير 6 ثوانٍ.',
+    breathCount: 'النفَس {n} من {total}',
     skipBreath: 'تخطَّ التنفّس',
     exerciseTitle: 'والآن تمرين قصير واحد',
     start: 'ابدأ التمرين',

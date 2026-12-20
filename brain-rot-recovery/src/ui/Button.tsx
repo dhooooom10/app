@@ -16,6 +16,8 @@ export interface ButtonProps {
   size?: 'md' | 'lg';
   /** A primary button inside a game or category screen takes that category's colour (one accent per screen). */
   skill?: Skill;
+  /** Digital Wellness: the calm wellness colour instead of the brand primary. */
+  wellness?: boolean;
   icon?: IconName;
   iconAfter?: IconName;
   disabled?: boolean;
@@ -32,6 +34,7 @@ export function Button({
   variant = 'primary',
   size = 'lg',
   skill,
+  wellness,
   icon,
   iconAfter,
   disabled,
@@ -43,9 +46,15 @@ export function Button({
 }: ButtonProps) {
   const { c, radius, scheme } = useTheme();
   const palette = {
-    primary: skill ? { bg: c.skillBlock[skill], fg: c.onSkillBlock, border: c.skillBlock[skill] } : { bg: c.primary, fg: c.onPrimary, border: c.primary },
-    secondary: { bg: c.surfaceAlt, fg: c.text, border: scheme === 'light' ? c.border : c.surfaceAlt },
-    ghost: { bg: 'transparent', fg: c.primary, border: 'transparent' },
+    primary: skill
+      ? { bg: c.skillBlock[skill], fg: c.onSkillBlock, border: c.skillBlock[skill] }
+      : wellness
+        ? { bg: c.wellness, fg: c.onWellness, border: c.wellness }
+        : { bg: c.primary, fg: c.onPrimary, border: c.primary },
+    secondary: wellness
+      ? { bg: c.wellnessSoft, fg: c.text, border: c.wellnessSoft }
+      : { bg: c.surfaceAlt, fg: c.text, border: scheme === 'light' ? c.border : c.surfaceAlt },
+    ghost: { bg: 'transparent', fg: wellness ? c.wellness : c.primary, border: 'transparent' },
     danger: { bg: c.dangerSoft, fg: c.danger, border: c.dangerSoft },
     onBlock: { bg: c.onSkillBlock, fg: palettes.dark.text, border: c.onSkillBlock },
   }[variant];

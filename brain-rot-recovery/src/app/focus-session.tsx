@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, AppState, Easing, View } from 'react-native';
+import { AppState, View } from 'react-native';
 
 import {
   FOCUS_DURATIONS_MIN,
@@ -16,7 +16,7 @@ import {
 import { useT } from '@/i18n';
 import { getActiveFocus, recordFocusSession, setActiveFocus } from '@/state/store';
 import { useTheme } from '@/theme';
-import { Button, Card, ConfirmDialog, Header, Icon, OptionCard, ProgressRing, Screen, Text } from '@/ui';
+import { BreathOrb, Button, ConfirmDialog, Header, Icon, OptionCard, ProgressRing, Screen, Text, WellnessMark } from '@/ui';
 
 type Ended = { minutes: number; completed: boolean };
 
@@ -26,7 +26,7 @@ type Ended = { minutes: number; completed: boolean };
  */
 export default function FocusSessionScreen() {
   const { t } = useT();
-  const { c, space, reduceMotion } = useTheme();
+  const { c, space } = useTheme();
   const [minutes, setMinutes] = useState<number>(25);
   const [session, setSession] = useState<ActiveFocus | null>(() => getActiveFocus());
   const [now, setNow] = useState(() => Date.now());
@@ -61,25 +61,15 @@ export default function FocusSessionScreen() {
     if (session && isFocusComplete(session, now)) finish(session, true, now);
   }, [session, now, finish]);
 
-  // Calm breathing circle (static when motion is reduced).
-  const [pulse] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!session || session.pausedAt !== null || reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 4000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 4000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [session, reduceMotion, pulse]);
-
   if (ended) {
     return (
-      <Screen header={<Header title={t('focusSession.title')} />} footer={<Button label={t('common.done')} onPress={() => router.back()} testID="focus-done" />}>
+      <Screen
+        bg={c.wellnessBg}
+        header={<Header title={t('focusSession.title')} />}
+        footer={<Button label={t('common.done')} wellness onPress={() => router.back()} testID="focus-done" />}
+      >
         <View style={{ alignItems: 'center', gap: space.lg, paddingTop: space.xxl }}>
-          <Icon name={ended.completed ? 'checkCircle' : 'clock'} size={56} color={c.primary} />
+          {ended.completed ? <WellnessMark kind="focus" size={72} color={c.wellness} /> : <Icon name="clock" size={56} color={c.wellness} />}
           <Text variant="title" center accessibilityRole="header">
             {t(ended.completed ? 'focusSession.doneTitle' : 'focusSession.endedTitle')}
           </Text>
@@ -94,9 +84,11 @@ export default function FocusSessionScreen() {
   if (!session) {
     return (
       <Screen
+        bg={c.wellnessBg}
         header={<Header title={t('focusSession.title')} />}
         footer={
           <Button
+            wellness
             label={t('common.start')}
             icon="play"
             testID="focus-start"
@@ -118,23 +110,23 @@ export default function FocusSessionScreen() {
             <OptionCard key={m} title={t('common.minutes', { count: m })} selected={minutes === m} onPress={() => setMinutes(m)} icon="timer" testID={`focus-${m}`} />
           ))}
         </View>
-        <Card tone="alt" style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-          <Icon name="bellOff" color={c.primary} />
+        <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+          <Icon name="bellOff" color={c.wellness} />
           <Text variant="caption" style={{ flex: 1 }}>
             {t('focusSession.dndTip')}
           </Text>
-        </Card>
+        </View>
       </Screen>
     );
   }
 
   const remaining = focusRemaining(session, now);
   const paused = session.pausedAt !== null;
-  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] });
 
   return (
     <Screen
       scroll={false}
+      bg={c.wellnessBg}
       header={<Header title={t('focusSession.title')} showBack={false} />}
       footer={
         <View style={{ gap: space.sm }}>
@@ -142,6 +134,7 @@ export default function FocusSessionScreen() {
             label={paused ? t('focusSession.resume') : t('focusSession.pause')}
             icon={paused ? 'play' : 'pause'}
             variant="secondary"
+            wellness
             testID="focus-toggle"
             onPress={() => {
               const at = Date.now();
@@ -151,7 +144,7 @@ export default function FocusSessionScreen() {
               setNow(at);
             }}
           />
-          <Button label={t('focusSession.endEarly')} variant="ghost" onPress={() => setConfirmEnd(true)} testID="focus-end" />
+          <Button label={t('focusSession.endEarly')} variant="ghost" wellness onPress={() => setConfirmEnd(true)} testID="focus-end" />
         </View>
       }
     >
@@ -159,10 +152,10 @@ export default function FocusSessionScreen() {
         <Text variant="heading" center>
           {paused ? t('game.paused') : t('focusSession.running')}
         </Text>
-        <ProgressRing value={1 - remaining / session.plannedMs} size={240} stroke={12}>
-          <Animated.View
-            style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundColor: c.primarySoft, transform: [{ scale }] }}
-          />
+        <ProgressRing value={1 - remaining / session.plannedMs} size={240} stroke={10} color={c.wellness} track={c.wellnessSoft}>
+          <View style={{ position: 'absolute' }}>
+            <BreathOrb size={184} loop={!paused} />
+          </View>
           <Text variant="display" style={{ writingDirection: 'ltr' }} accessibilityLabel={`${formatClock(remaining)} ${t('focusSession.remaining')}`} testID="focus-clock">
             {formatClock(remaining)}
           </Text>

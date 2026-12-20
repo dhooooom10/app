@@ -58,7 +58,7 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'شكر وتقدير',
-      body: ['الخطوط مرخّصة برخصة SIL Open Font License. الأيقونات من Lucide برخصة ISC.'],
+      body: ['الخطوط مرخّصة برخصة SIL Open Font License المفتوحة، والأيقونات من مكتبة Lucide برخصة ISC المفتوحة.'],
     },
   ],
 };

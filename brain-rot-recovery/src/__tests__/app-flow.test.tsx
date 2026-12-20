@@ -140,4 +140,21 @@ describe('app flows', () => {
     expect(screen.getAllByText('2/10').length).toBeGreaterThan(0);
     expect(screen.getAllByText('How to earn it').length).toBeGreaterThan(0);
   });
+
+  it('breathing warm-up follows a 4 s in, 6 s out rhythm', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/warmup' });
+    await tick(100);
+    const phase = () => screen.getByTestId('warmup-phase');
+    expect(phase()).toHaveTextContent('Breathe in');
+    await tick(3800);
+    expect(phase()).toHaveTextContent('Breathe in');
+    await tick(300);
+    expect(phase()).toHaveTextContent('Breathe out');
+    await tick(5700);
+    expect(phase()).toHaveTextContent('Breathe out');
+    await tick(300);
+    expect(phase()).toHaveTextContent('Breathe in');
+    expect(screen.getByText('Breath 2 of 3')).toBeTruthy();
+  });
 });

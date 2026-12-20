@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { View } from 'react-native';
 
 import { availableGames } from '@/core/entitlements';
 import { CATALOG } from '@/core/catalog';
@@ -10,21 +10,19 @@ import { useGameClock } from '@/games/kit/useGameClock';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { entitlements } from '@/state/store';
-import { useTheme } from '@/theme';
-import { Button, Card, Header, Icon, Screen, Text } from '@/ui';
+import { duration, useTheme } from '@/theme';
+import { BreathOrb, Button, Card, CategoryGlyph, Header, Icon, Screen, Text, WellnessMark } from '@/ui';
 
 const BREATHS = 3;
-const HALF_MS = 4000;
 
-/** Before work or study: three slow breaths, then one short focus exercise. */
+/** Before work or study: three slow breaths (4 s in, 6 s out), then one short focus exercise. No sounds here. */
 export default function WarmupScreen() {
   const { t, pick } = useT();
-  const { c, space, reduceMotion } = useTheme();
+  const { c, space } = useTheme();
   const day = useToday();
   const [stage, setStage] = useState<'breath' | 'exercise' | 'ready'>('breath');
   const [step, setStep] = useState(0); // 0..BREATHS*2-1 (even = in, odd = out)
   const { after } = useGameClock(stage !== 'breath');
-  const [scale] = useState(() => new Animated.Value(0.6));
 
   // A focus exercise that changes daily.
   const gameId = useMemo(() => {
@@ -35,20 +33,21 @@ export default function WarmupScreen() {
   useEffect(() => {
     if (stage !== 'breath') return;
     const inhale = step % 2 === 0;
-    if (!reduceMotion) {
-      Animated.timing(scale, { toValue: inhale ? 1 : 0.6, duration: HALF_MS, easing: Easing.inOut(Easing.sin), useNativeDriver: true }).start();
-    }
-    return after(HALF_MS, () => {
+    return after(inhale ? duration.breatheIn : duration.breatheOut, () => {
       if (step + 1 >= BREATHS * 2) setStage('exercise');
       else setStep(step + 1);
     });
-  }, [stage, step, reduceMotion, scale, after]);
+  }, [stage, step, after]);
 
   if (stage === 'ready') {
     return (
-      <Screen header={<Header title={t('warmup.title')} />} footer={<Button label={t('common.done')} onPress={() => router.back()} testID="warmup-done" />}>
+      <Screen
+        bg={c.wellnessBg}
+        header={<Header title={t('warmup.title')} />}
+        footer={<Button label={t('common.done')} wellness onPress={() => router.back()} testID="warmup-done" />}
+      >
         <View style={{ alignItems: 'center', gap: space.lg, paddingTop: space.xxl }}>
-          <Icon name="checkCircle" size={56} color={c.primary} />
+          <WellnessMark kind="breath" size={72} color={c.wellness} />
           <Text variant="title" center accessibilityRole="header">
             {t('warmup.doneTitle')}
           </Text>
@@ -64,11 +63,13 @@ export default function WarmupScreen() {
     const mod = gameId ? getGame(gameId) : null;
     return (
       <Screen
+        bg={c.wellnessBg}
         header={<Header title={t('warmup.title')} />}
         footer={
           <View style={{ gap: space.sm }}>
             {gameId ? (
               <Button
+                wellness
                 label={t('warmup.start')}
                 icon="play"
                 testID="warmup-start"
@@ -78,7 +79,7 @@ export default function WarmupScreen() {
                 }}
               />
             ) : null}
-            <Button label={t('common.skip')} variant="ghost" onPress={() => setStage('ready')} />
+            <Button label={t('common.skip')} variant="ghost" wellness onPress={() => setStage('ready')} />
           </View>
         }
       >
@@ -86,8 +87,8 @@ export default function WarmupScreen() {
           {t('warmup.exerciseTitle')}
         </Text>
         {mod ? (
-          <Card style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-            <Icon name={mod.icon} color={c.skill[CATALOG[mod.id].skill]} size={28} />
+          <Card tone="wellness" style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+            <CategoryGlyph skill={CATALOG[mod.id].skill} color={c.wellness} size={28} />
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">{pick(mod.strings).name}</Text>
               <Text variant="caption" muted>
@@ -96,44 +97,41 @@ export default function WarmupScreen() {
             </View>
           </Card>
         ) : null}
-        <Card tone="alt" style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-          <Icon name="bellOff" color={c.primary} />
+        <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+          <Icon name="bellOff" color={c.wellness} />
           <Text variant="caption" style={{ flex: 1 }}>
             {t('wellness.tips.notifications')}
           </Text>
-        </Card>
+        </View>
       </Screen>
     );
   }
 
   const inhale = step % 2 === 0;
+  const breath = Math.min(BREATHS, Math.floor(step / 2) + 1);
   return (
     <Screen
       scroll={false}
+      bg={c.wellnessBg}
       header={<Header title={t('warmup.title')} />}
-      footer={<Button label={t('warmup.skipBreath')} variant="ghost" onPress={() => setStage('exercise')} testID="warmup-skip" />}
+      footer={<Button label={t('warmup.skipBreath')} variant="ghost" wellness onPress={() => setStage('exercise')} testID="warmup-skip" />}
     >
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
-        <Text muted center>
-          {t('warmup.intro')}
-        </Text>
-        <View style={{ width: 240, height: 240, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View
-            style={{
-              position: 'absolute',
-              width: 240,
-              height: 240,
-              borderRadius: 120,
-              backgroundColor: c.primarySoft,
-              transform: [{ scale: reduceMotion ? 1 : scale }],
-            }}
-          />
-          <Text variant="title" color={c.primary} accessibilityLiveRegion="polite" testID="warmup-phase">
-            {inhale ? t('warmup.breathIn') : t('warmup.breathOut')}
+        <View style={{ gap: space.xs }}>
+          <Text muted center>
+            {t('warmup.intro')}
+          </Text>
+          <Text variant="caption" muted center>
+            {t('warmup.rhythm')}
           </Text>
         </View>
-        <Text variant="caption" muted style={{ writingDirection: 'ltr' }}>
-          {`${Math.min(BREATHS, Math.floor(step / 2) + 1)}/${BREATHS}`}
+        <BreathOrb size={240} phase={inhale ? 'in' : 'out'}>
+          <Text variant="title" color={c.text} accessibilityLiveRegion="polite" testID="warmup-phase">
+            {inhale ? t('warmup.breathIn') : t('warmup.breathOut')}
+          </Text>
+        </BreathOrb>
+        <Text variant="caption" muted style={{ fontVariant: ['tabular-nums'] }}>
+          {t('warmup.breathCount', { n: breath, total: BREATHS })}
         </Text>
       </View>
     </Screen>
