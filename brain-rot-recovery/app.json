@@ -7,9 +7,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F6F5F1",
+    "backgroundColor": "#F9F7F1",
     "description": "Short, varied mind-training games and a daily plan to rebuild focus and deep thinking. Not a medical product.",
-    "primaryColor": "#0E7C6B",
+    "primaryColor": "#02736E",
     "ios": {
       "bundleIdentifier": "com.brainrotrecovery.app",
       "supportsTablet": true,
@@ -28,7 +28,7 @@
     "android": {
       "package": "com.brainrotrecovery.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0E7C6B",
+        "backgroundColor": "#0E1624",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -75,10 +75,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#F6F5F1",
+          "backgroundColor": "#F9F7F1",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
-            "backgroundColor": "#0F1214"
+            "backgroundColor": "#0E1624"
           }
         }
       ],
@@ -86,7 +86,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#0E7C6B",
+          "color": "#02736E",
           "enableBackgroundRemoteNotifications": false
         }
       ],

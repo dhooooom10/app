@@ -16,7 +16,8 @@ export function BrandRing({ size = 22, stroke = 3.4 }: { size?: number; stroke?:
   const r = (size - stroke) / 2;
   const cx = size / 2;
   const span = 72;
-  const gap = 14;
+  // Visible gap of 12° plus the angle the two round caps add, so segments never touch.
+  const gap = 12 + (stroke / r) * (180 / Math.PI);
   return (
     <Svg width={size} height={size} accessible={false}>
       {SKILLS.map((s, i) => {
