@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { haptic, Icon, Text } from '@/ui';
+import { cue, Icon, Text } from '@/ui';
 
 import { Hint, Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
@@ -56,8 +56,8 @@ export function SpatialMemoryGame({ level, seed, timeScale, short, paused, area,
     const st = stats.current;
     st.hits += hits;
     st.falseAlarms += falseAlarms;
-    if (falseAlarms) haptic.error();
-    else haptic.success();
+    if (falseAlarms) cue.wrong();
+    else cue.correct();
     setPhase('feedback');
     onProgress?.(index + 1, rounds.length);
     clock.after(1300, () => {

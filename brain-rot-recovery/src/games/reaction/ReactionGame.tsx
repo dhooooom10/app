@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, Text, type IconName } from '@/ui';
-import { haptic } from '@/ui/haptics';
+import { cue } from '@/ui/feedback';
 
 import { useGameClock } from '../kit';
 import type { GameProps } from '../types';
@@ -58,8 +58,8 @@ export function ReactionGame({ level, seed, timeScale, short, paused, onFinish, 
     const ok = kind === 'ok' || kind === 'held';
     if (ok) {
       stats.current.correct++;
-      haptic.success();
-    } else haptic.error();
+      cue.correct();
+    } else cue.wrong();
     clock.after(ok ? 700 : 1000, advance);
   };
 

@@ -408,6 +408,7 @@ export const ar: Widen<Dict> = {
     languageRestart: 'سيُعاد تشغيل التطبيق لتغيير اتجاه الواجهة.',
     feedback: 'التفاعل',
     haptics: 'الاهتزاز عند التفاعل',
+    sound: 'الأصوات',
     reduceMotion: 'تقليل الحركة',
     relaxed: 'الوضع المريح',
     relaxedHint: 'وقت أطول في كل لعبة، بإيقاعك أنت.',

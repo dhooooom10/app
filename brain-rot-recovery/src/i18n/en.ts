@@ -363,6 +363,7 @@ export const en = {
     languageRestart: 'The app will restart to switch layout direction.',
     feedback: 'Feedback',
     haptics: 'Vibration feedback',
+    sound: 'Sounds',
     reduceMotion: 'Reduce motion',
     relaxed: 'Relaxed mode',
     relaxedHint: 'More time in every game. Take it at your own pace.',

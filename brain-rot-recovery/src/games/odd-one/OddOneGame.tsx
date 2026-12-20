@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon } from '@/ui';
-import { haptic } from '@/ui/haptics';
+import { cue } from '@/ui/feedback';
 
 import { Hint, Shape, Stage, useGameClock } from '../kit';
 import type { GameProps } from '../types';
@@ -64,8 +64,8 @@ export function OddOneGame({ level, seed, timeScale, short, paused, area, onFini
     if (ok) {
       stats.current.correct++;
       stats.current.rts.push(clock.elapsed() - shownAt.current);
-      haptic.success();
-    } else haptic.error();
+      cue.correct();
+    } else cue.wrong();
     setFeedback({ tapped: i });
     clock.after(ok ? 300 : 700, advance);
   };

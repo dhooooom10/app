@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { haptic, Icon, Text } from '@/ui';
+import { cue, Icon, Text } from '@/ui';
 
 import { Hint, Shape, Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
@@ -39,7 +39,7 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, o
     if (result === 'ignored') return;
     setBoard(next);
     if (result === 'match') {
-      haptic.success();
+      cue.correct();
       const found = pairsFound(next);
       onProgress?.(found, params.pairs);
       if (found === params.pairs) {

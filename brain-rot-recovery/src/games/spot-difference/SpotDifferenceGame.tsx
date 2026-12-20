@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Button, Icon } from '@/ui';
-import { haptic } from '@/ui/haptics';
+import { cue } from '@/ui/feedback';
 
 import { Hint, Shape, useGameClock } from '../kit';
 import type { GameProps } from '../types';
@@ -71,7 +71,7 @@ export function SpotDifferenceGame({ level, seed, timeScale, short, paused, area
   const tap = (i: number) => {
     if (reveal || foundRef.current.includes(i)) return;
     if (round.diffs.includes(i)) {
-      haptic.success();
+      cue.correct();
       const now = clock.elapsed();
       stats.current.rts.push(now - lastFind.current);
       lastFind.current = now;
@@ -80,7 +80,7 @@ export function SpotDifferenceGame({ level, seed, timeScale, short, paused, area
       setFound(foundRef.current);
       if (foundRef.current.length === round.diffs.length) endRound();
     } else {
-      haptic.error();
+      cue.wrong();
       stats.current.wrongTaps++;
       setFlash(i);
       clock.after(450, () => setFlash((f) => (f === i ? null : f)));

@@ -4,6 +4,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-n
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon } from '@/ui';
+import { cue } from '@/ui/feedback';
 import { haptic } from '@/ui/haptics';
 
 import { Hint, useGameClock } from '../kit';
@@ -115,8 +116,8 @@ export function MovingTargetGame({ level, seed, timeScale, short, paused, reduce
       const ok = nextSel.filter((x) => round.targets.includes(x)).length;
       stats.current.correct += ok;
       stats.current.total += round.targets.length;
-      if (ok === round.targets.length) haptic.success();
-      else haptic.error();
+      if (ok === round.targets.length) cue.correct();
+      else cue.wrong();
       setPhase('reveal');
       clock.after(1500, next);
     }

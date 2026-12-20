@@ -12,3 +12,5 @@ export { haptic } from './haptics';
 export * from './Charts';
 export * from './OptionCard';
 export * from './SupportNote';
+export { cue } from './feedback';
+export { playSound, releaseSounds, type SoundCue } from './sound';

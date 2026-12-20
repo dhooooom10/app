@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Button, Icon, Text } from '@/ui';
+import { cue } from '@/ui/feedback';
 import { haptic } from '@/ui/haptics';
 
 import { Shape, Stage, useGameClock } from '../kit';
@@ -84,7 +85,7 @@ export function SelectiveAttentionGame({ level, seed, timeScale, short, paused, 
       setMarks((m) => ({ ...m, [i]: 'hit' }));
       if (roundHits.current >= targetCount) endRound(true);
     } else {
-      haptic.error();
+      cue.wrong();
       stats.current.falseAlarms++;
       setMarks((m) => ({ ...m, [i]: 'fa' }));
     }

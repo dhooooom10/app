@@ -17,6 +17,8 @@ export interface Settings {
   theme: ThemePref;
   textScale: TextScale;
   haptics: boolean;
+  /** Short sound cues in games (respects the silent switch). */
+  sound: boolean;
   reduceMotion: boolean;
   /** Relaxed mode: every time limit and display time is 1.5× longer (see core/catalog timeScaleFor). */
   relaxedTimers: boolean;
@@ -44,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   textScale: 1,
   haptics: true,
+  sound: true,
   reduceMotion: false,
   relaxedTimers: false,
   dailyGoalMinutes: 15,

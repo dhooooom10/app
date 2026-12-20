@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { haptic, Text } from '@/ui';
+import { cue, Text } from '@/ui';
 
 import { Hint, Numpad, Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
@@ -43,9 +43,9 @@ export function MentalMathGame({ level, seed, timeScale, short, paused, onFinish
     if (ok) {
       stats.current.correct++;
       stats.current.rts.push(clock.elapsed() - shownAt.current);
-      haptic.success();
+      cue.correct();
     } else {
-      haptic.error();
+      cue.wrong();
     }
     setFeedback(ok);
     clock.after(ok ? 450 : params.revealMs, () => {

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { haptic, Icon, Text } from '@/ui';
+import { cue, Icon, Text } from '@/ui';
 
 import { Hint, Shape, Stage, useGameClock, useOnce } from '../kit';
 import { describeItem, shapeName } from '../kit/items';
@@ -93,7 +93,7 @@ export function SequenceMemoryGame({ level, seed, timeScale, short, paused, area
     unflash.current = clock.after(180, () => setLit(null));
     const expected = round.sequence[pos];
     if (pad !== expected) {
-      haptic.error();
+      cue.wrong();
       setMiss({ tapped: pad, expected });
       endRound(pos);
       return;
@@ -101,7 +101,7 @@ export function SequenceMemoryGame({ level, seed, timeScale, short, paused, area
     const nextPos = pos + 1;
     setPos(nextPos);
     if (nextPos === length) {
-      haptic.success();
+      cue.correct();
       endRound(length);
     }
   };

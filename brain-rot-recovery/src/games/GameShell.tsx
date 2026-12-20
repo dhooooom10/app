@@ -10,7 +10,7 @@ import type { GameId, GameOutcome, PlayContext } from '@/core/types';
 import { useT } from '@/i18n';
 import { recordResult, selectDerived, useApp, type RecordSummary } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
-import { Button, Card, ConfirmDialog, Icon, Pill, Text } from '@/ui';
+import { Button, Card, ConfirmDialog, cue, Icon, Pill, Text } from '@/ui';
 import { haptic } from '@/ui/haptics';
 
 import { useOnce } from './kit/useGameClock';
@@ -80,6 +80,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
 
   const start = () => {
     haptic.tap();
+    cue.category(meta.skill);
     if (mod.countdown) {
       setCount(3);
       setPhase('countdown');
@@ -97,7 +98,13 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
     const summary = recordResult({ gameId, context, level, outcome, plan });
     const after = selectDerived(useApp.getState(), day).achievements;
     const newBadges = after.filter((a) => a.unlockedAt !== null && !before.has(a.id)).map((a) => a.id);
-    if (summary.record.accuracy >= 0.6) haptic.success();
+    // The reward is proportional: a badge or a personal best gets the strongest cue,
+    // any finished round gets a soft completion chime.
+    if (newBadges.length > 0 || summary.isPersonalBest) cue.achievement();
+    else {
+      if (summary.record.accuracy >= 0.6) haptic.success();
+      cue.complete();
+    }
     onComplete(summary, newBadges);
   });
 

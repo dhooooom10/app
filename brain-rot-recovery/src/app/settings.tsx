@@ -61,6 +61,7 @@ export default function SettingsScreen() {
 
       <SectionTitle>{t('settings.feedback')}</SectionTitle>
       <Card style={{ gap: 0 }}>
+        <ToggleRow icon="bell" title={t('settings.sound')} value={settings.sound} onChange={(v) => updateSettings({ sound: v })} testID="settings-sound" />
         <ToggleRow icon="vibrate" title={t('settings.haptics')} value={settings.haptics} onChange={(v) => updateSettings({ haptics: v })} testID="settings-haptics" />
         <ToggleRow icon="wind" title={t('settings.reduceMotion')} value={settings.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} testID="settings-motion" />
         <ToggleRow
