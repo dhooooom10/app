@@ -46,7 +46,8 @@ export function BreathOrb({ size = 240, phase, loop = false, children }: { size?
           orb,
         ]}
       />
-      {children}
+      {/* A View keeps children above the orb on web, where an unpositioned svg would paint under it. */}
+      {children ? <View pointerEvents="box-none">{children}</View> : null}
     </View>
   );
 }
