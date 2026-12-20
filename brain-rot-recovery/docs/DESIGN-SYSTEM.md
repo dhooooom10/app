@@ -155,6 +155,11 @@ icons do not.
 - `ScrollFade`: every scrolling screen with a sticky footer (and the result actions) fades content out over
   40 px above the footer instead of cutting through a line, which also says there is more to scroll.
 - `EmptyState` takes `art` (a drawn visual) in place of an icon; Progress uses five empty skill columns.
+- `TabIcon`: the tab bar does not use the stock icon set. Its five icons are drawn in the app's geometry
+  (Today is the five-arc plan ring, Games the category shapes, Progress a rising line with nodes, Wellness a
+  sprout, Profile a figure). The selected tab fills its inner shapes as well as taking the accent colour, so the
+  selection is not shown by colour alone. Stock line icons (Lucide, ISC) remain for small utility glyphs in rows
+  and buttons, at one stroke width.
 
 ## Brand
 

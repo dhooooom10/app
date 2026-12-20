@@ -3,14 +3,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { Icon, type IconName } from '@/ui';
+import { TabIcon, type TabIconName } from '@/ui';
 
-const TAB_ICONS: Record<string, IconName> = {
-  index: 'home',
+const TAB_ICONS: Record<string, TabIconName> = {
+  index: 'today',
   games: 'games',
-  progress: 'chart',
+  progress: 'progress',
   wellness: 'wellness',
-  profile: 'user',
+  profile: 'profile',
 };
 
 export default function TabsLayout() {
@@ -35,7 +35,7 @@ export default function TabsLayout() {
         },
         tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: 12, lineHeight: 18 },
         sceneStyle: { backgroundColor: c.bg },
-        tabBarIcon: ({ color, size }) => <Icon name={TAB_ICONS[route.name] ?? 'home'} color={String(color ?? c.textMuted)} size={size - 2} />,
+        tabBarIcon: ({ color, focused }) => <TabIcon name={TAB_ICONS[route.name] ?? 'today'} color={String(color ?? c.textMuted)} focused={focused} />,
       })}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.today') }} />

@@ -17,6 +17,7 @@ import {
   CategoryTile,
   EmptyState,
   Icon,
+  TabIcon,
   Medal,
   OptionCard,
   Pill,
@@ -224,6 +225,14 @@ function ShowcaseBody() {
           ))}
           <Text variant="caption" muted style={{ flex: 1 }}>
             chevron / arrow mirror in RTL; play / clock do not
+          </Text>
+        </View>
+        <View style={[styles.row, { gap: space.md }]}>
+          {(['today', 'games', 'progress', 'wellness', 'profile'] as const).map((n, i) => (
+            <TabIcon key={n} name={n} color={i === 0 ? c.primary : c.textMuted} focused={i === 0} />
+          ))}
+          <Text variant="caption" muted style={{ flex: 1 }}>
+            tab icons, the selected one filled
           </Text>
         </View>
       </Section>

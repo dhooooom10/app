@@ -2,6 +2,7 @@ export * from './Button';
 export * from './Card';
 export * from './Header';
 export * from './Icon';
+export * from './TabIcon';
 export * from './ListItem';
 export * from './Misc';
 export * from './Progress';
