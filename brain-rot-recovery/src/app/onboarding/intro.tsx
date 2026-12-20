@@ -4,13 +4,48 @@ import { View } from 'react-native';
 
 import { useT, type TKey } from '@/i18n';
 import { useTheme } from '@/theme';
-import { Button, Icon, Screen, Text, type IconName } from '@/ui';
+import { SKILLS } from '@/core/types';
+import { BreathOrb, Button, CategoryGlyph, CategoryPattern, Screen, Text } from '@/ui';
 
-const SLIDES: { icon: IconName; title: TKey; body: TKey }[] = [
-  { icon: 'sparkles', title: 'onboarding.slide1Title', body: 'onboarding.slide1Body' },
-  { icon: 'mountain', title: 'onboarding.slide2Title', body: 'onboarding.slide2Body' },
-  { icon: 'shield', title: 'onboarding.slide3Title', body: 'onboarding.slide3Body' },
+const SLIDES: { art: 'skills' | 'deep' | 'calm'; title: TKey; body: TKey }[] = [
+  { art: 'skills', title: 'onboarding.slide1Title', body: 'onboarding.slide1Body' },
+  { art: 'deep', title: 'onboarding.slide2Title', body: 'onboarding.slide2Body' },
+  { art: 'calm', title: 'onboarding.slide3Title', body: 'onboarding.slide3Body' },
 ];
+
+/** Drawn art per slide: the five skill blocks, the deep-focus block, the calm breathing orb. */
+function SlideArt({ art }: { art: 'skills' | 'deep' | 'calm' }) {
+  const { c, radius } = useTheme();
+  // One slow in-breath, then still: no idle loop.
+  if (art === 'calm') return <BreathOrb size={150} phase="in" />;
+  if (art === 'deep') {
+    return (
+      <View style={{ width: 150, height: 150, borderRadius: radius.xl, backgroundColor: c.skillBlock.deep, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <CategoryPattern skill="deep" color={c.onSkillBlock} opacity={0.14} />
+        <CategoryGlyph skill="deep" size={64} color={c.onSkillBlock} />
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, height: 150, alignItems: 'center', direction: 'ltr' }}>
+      {SKILLS.map((s, i) => (
+        <View
+          key={s}
+          style={{
+            width: 52,
+            height: 52 + (2 - Math.abs(i - 2)) * 22,
+            borderRadius: radius.md,
+            backgroundColor: c.skillBlock[s],
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CategoryGlyph skill={s} size={24} color={c.onSkillBlock} />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 /** First run, step 2: what the app is (and isn't). */
 export default function IntroStep() {
@@ -32,9 +67,7 @@ export default function IntroStep() {
       }
     >
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.xl }}>
-        <View style={{ width: 132, height: 132, borderRadius: 66, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={slide.icon} size={60} color={c.primary} />
-        </View>
+        <SlideArt art={slide.art} />
         <View style={{ gap: space.md }} accessibilityLiveRegion="polite">
           <Text variant="title" center accessibilityRole="header">
             {t(slide.title)}

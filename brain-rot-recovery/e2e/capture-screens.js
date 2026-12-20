@@ -87,6 +87,8 @@ const ROUTES = [
     await page.waitForTimeout(800);
     await shot('05-today-empty');
     await page.goto(base + '/progress');
+    // A full reload re-hydrates the store first; wait for the screen, not a fixed delay.
+    await tid('screen-progress').waitFor({ timeout: 10_000 });
     await shot('06-progress-empty');
     await page.goto(base + '/game/memory-cards');
     await tid('game-start').waitFor({ timeout: 10_000 });

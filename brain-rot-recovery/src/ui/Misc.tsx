@@ -30,11 +30,18 @@ export function SectionTitle({ children, action }: { children: string; action?: 
   );
 }
 
-export function EmptyState({ icon, title, body, action }: { icon: IconName; title: string; body?: string; action?: ReactNode }) {
+/** `art` (a drawn, decorative visual) replaces the icon when a screen has one. */
+export function EmptyState({ icon, art, title, body, action }: { icon?: IconName; art?: ReactNode; title: string; body?: string; action?: ReactNode }) {
   const { c, space } = useTheme();
   return (
     <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.xl }}>
-      <Icon name={icon} size={36} color={c.textMuted} />
+      {art ? (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ marginBottom: space.sm }}>
+          {art}
+        </View>
+      ) : icon ? (
+        <Icon name={icon} size={36} color={c.textMuted} />
+      ) : null}
       <Text variant="bodyStrong" center>
         {title}
       </Text>

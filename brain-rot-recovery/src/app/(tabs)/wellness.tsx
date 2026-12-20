@@ -89,6 +89,7 @@ export default function WellnessScreen() {
       <View style={{ gap: space.sm }}>
         <SectionTitle>{t('wellness.goal')}</SectionTitle>
         <Segmented
+          wellness
           options={[10, 15, 20].map((n) => ({ value: n as 10 | 15 | 20, label: t('common.minutesShort', { n }) }))}
           value={settings.dailyGoalMinutes}
           onChange={(v) => {

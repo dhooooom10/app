@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { G, Rect } from 'react-native-svg';
 
 import { comparePeriods, mostImproved, SCORE_WINDOW, series, weakPoints, type Period } from '@/core/analytics';
 import { SKILLS } from '@/core/types';
@@ -13,6 +14,30 @@ import { useTheme } from '@/theme';
 import { BarChart, Button, Card, EmptyState, Icon, LineChart, ProgressBar, Screen, SectionTitle, Segmented, Text } from '@/ui';
 
 const BUCKETS: Record<Period, number> = { day: 7, week: 8, month: 6 };
+
+/** Five empty skill columns, one per skill: each fills from real results once there are some. */
+function EmptySkillsArt() {
+  const { c } = useTheme();
+  const { rtl } = useT();
+  const W = 30;
+  const GAP = 12;
+  const H = 64;
+  // SVG coordinates are physical: list the skills in reading order.
+  const order = rtl ? [...SKILLS].reverse() : SKILLS;
+  return (
+    <Svg width={SKILLS.length * W + (SKILLS.length - 1) * GAP} height={H}>
+      {order.map((s, i) => {
+        const x = i * (W + GAP);
+        return (
+          <G key={s}>
+            <Rect x={x + 1} y={1} width={W - 2} height={H - 2} rx={8} fill="none" stroke={c.skill[s]} strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="4 4" />
+            <Rect x={x + 5} y={H - 13} width={W - 10} height={8} rx={4} fill={c.skill[s]} />
+          </G>
+        );
+      })}
+    </Svg>
+  );
+}
 
 /** Progress dashboard. Every number comes from stored results; no data → we say so. */
 export default function ProgressScreen() {
@@ -37,7 +62,7 @@ export default function ProgressScreen() {
           {t('progress.title')}
         </Text>
         <EmptyState
-          icon="lineChart"
+          art={<EmptySkillsArt />}
           title={t('progress.emptyTitle')}
           body={t('progress.emptyBody')}
           action={<Button label={t('home.startTraining')} icon="play" onPress={() => router.push('/training')} />}

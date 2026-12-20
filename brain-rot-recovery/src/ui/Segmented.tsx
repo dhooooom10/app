@@ -10,15 +10,18 @@ export function Segmented<T extends string | number>({
   value,
   onChange,
   testID,
+  wellness,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
   testID?: string;
+  /** Cool track for the Digital Wellness surfaces. */
+  wellness?: boolean;
 }) {
   const { c, radius } = useTheme();
   return (
-    <View accessibilityRole="tablist" testID={testID} style={[styles.wrap, { backgroundColor: c.surfaceAlt, borderRadius: radius.md }]}>
+    <View accessibilityRole="tablist" testID={testID} style={[styles.wrap, { backgroundColor: wellness ? c.wellnessSoft : c.surfaceAlt, borderRadius: radius.md }]}>
       {options.map((o) => {
         const active = o.value === value;
         return (

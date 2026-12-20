@@ -5,7 +5,7 @@ import { ASSESSMENT_TASKS } from '@/core/assessment';
 import { useT } from '@/i18n';
 import { updateProfile, useApp } from '@/state/store';
 import { useTheme } from '@/theme';
-import { Button, Card, Header, Icon, Screen, Text } from '@/ui';
+import { Button, Card, Header, SegmentRing, Screen, Text } from '@/ui';
 
 /** First run, step 4: offer the starting check-in (optional). */
 export default function StartStep() {
@@ -42,9 +42,12 @@ export default function StartStep() {
       }
     >
       <View style={{ alignItems: 'center', paddingTop: space.xl }}>
-        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="gauge" size={44} color={c.primary} />
-        </View>
+        {/* One segment per check-in task, in its skill colour. */}
+        <SegmentRing size={104} stroke={11} segments={ASSESSMENT_TASKS.map((task) => ({ color: c.skill[task.skill], done: true }))}>
+          <Text variant="number" style={{ fontVariant: ['tabular-nums'] }}>
+            {String(ASSESSMENT_TASKS.length)}
+          </Text>
+        </SegmentRing>
       </View>
       <Text variant="title" center accessibilityRole="header">
         {t('onboarding.assessmentTitle')}
