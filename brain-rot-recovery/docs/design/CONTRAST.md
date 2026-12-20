@@ -31,6 +31,12 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | onSkillBlock on skillBlock.speed | `#0E1624` | `#FA8978` | 7.69 | 4.5 | AA |
 | skill.deep text on surface | `#E7DDC8` | `#182030` | 12.09 | 4.5 | AA |
 | onSkillBlock on skillBlock.deep | `#0E1624` | `#E7DDC8` | 13.44 | 4.5 | AA |
+| tier.bronze text on surface | `#E59E77` | `#182030` | 7.37 | 4.5 | AA |
+| tier.bronze medal on tierSoft.bronze | `#E59E77` | `#412A1E` | 6.03 | 3 | AA |
+| tier.silver text on surface | `#C7D2DE` | `#182030` | 10.64 | 4.5 | AA |
+| tier.silver medal on tierSoft.silver | `#C7D2DE` | `#2C3136` | 8.57 | 3 | AA |
+| tier.gold text on surface | `#FCBE54` | `#182030` | 9.81 | 4.5 | AA |
+| tier.gold medal on tierSoft.gold | `#FCBE54` | `#412F13` | 7.70 | 3 | AA |
 | game.red shape on surface | `#F75D59` | `#182030` | 5.17 | 3 | AA |
 | game.blue shape on surface | `#4C99F8` | `#182030` | 5.60 | 3 | AA |
 | game.green shape on surface | `#4BCB71` | `#182030` | 7.83 | 3 | AA |
@@ -69,6 +75,12 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | onSkillBlock on skillBlock.speed | `#0E1624` | `#FA8978` | 7.69 | 4.5 | AA |
 | skill.deep text on surface | `#6A5742` | `#FEFDFB` | 6.76 | 4.5 | AA |
 | onSkillBlock on skillBlock.deep | `#0E1624` | `#E2D6BE` | 12.59 | 4.5 | AA |
+| tier.bronze text on surface | `#985535` | `#FEFDFB` | 5.60 | 4.5 | AA |
+| tier.bronze medal on tierSoft.bronze | `#985535` | `#FDE6DA` | 4.75 | 3 | AA |
+| tier.silver text on surface | `#5D646F` | `#FEFDFB` | 5.87 | 4.5 | AA |
+| tier.silver medal on tierSoft.silver | `#5D646F` | `#E8EBF1` | 5.00 | 3 | AA |
+| tier.gold text on surface | `#995B03` | `#FEFDFB` | 5.36 | 4.5 | AA |
+| tier.gold medal on tierSoft.gold | `#995B03` | `#FBE9CA` | 4.57 | 3 | AA |
 | game.red shape on surface | `#DE3B3D` | `#FEFDFB` | 4.30 | 3 | AA |
 | game.blue shape on surface | `#1570D1` | `#FEFDFB` | 4.84 | 3 | AA |
 | game.green shape on surface | `#139948` | `#FEFDFB` | 3.64 | 3 | AA |

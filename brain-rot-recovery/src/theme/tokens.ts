@@ -14,6 +14,8 @@ export { ramps };
 
 export type ColorScheme = 'light' | 'dark';
 
+export type BadgeTier = 'bronze' | 'silver' | 'gold';
+
 export interface Palette {
   bg: string;
   surface: string;
@@ -51,6 +53,9 @@ export interface Palette {
   skillBlock: Record<Skill, string>;
   /** Ink that sits on any skillBlock. */
   onSkillBlock: string;
+  /** Achievement tiers (badges only); gold is the reward amber. */
+  tier: Record<BadgeTier, string>;
+  tierSoft: Record<BadgeTier, string>;
   /** Game stimulus colours: real, nameable hues (Stroop needs "red" to look red). */
   game: {
     red: string;

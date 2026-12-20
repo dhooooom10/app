@@ -1,6 +1,7 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { useApp } from '@/state/store';
+import { makeResult } from '@/test-utils/factories';
 import { setupApp, tick } from '@/test-utils/render';
 
 /**
@@ -124,5 +125,19 @@ describe('app flows', () => {
       expect(screen.toJSON()).toBeTruthy();
     }
     expect(screen.getAllByText('حسابي').length).toBeGreaterThan(0);
+  });
+
+  it('groups badges by tier, explains locked ones and shows real progress', async () => {
+    setupApp({ lang: 'en' });
+    useApp.setState((s) => ({ results: [...s.results, makeResult({ gameId: 'color-focus' }), makeResult({ gameId: 'reaction' })] }));
+    await renderRouter('./src/app', { initialUrl: '/achievements' });
+    await tick(300);
+    expect(screen.getByTestId('screen-achievements')).toBeTruthy();
+    expect(screen.getByTestId('tier-bronze')).toBeTruthy();
+    expect(screen.getByTestId('tier-gold')).toBeTruthy();
+    // Two real games: the first badge is earned, "10 games" is the closest one and shows 2/10.
+    expect(screen.getByText('Closest to unlocking')).toBeTruthy();
+    expect(screen.getAllByText('2/10').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('How to earn it').length).toBeGreaterThan(0);
   });
 });

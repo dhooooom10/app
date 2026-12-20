@@ -166,6 +166,16 @@ export const darkScheme = {
     deep: '#E7DDC8', // oklch(0.9 0.03 85)
   },
   onSkillBlock: '#0E1624', // oklch(0.2 0.03 262)
+  tier: {
+    bronze: '#E59E77', // oklch(0.76 0.1 50)
+    silver: '#C7D2DE', // oklch(0.86 0.02 250)
+    gold: '#FCBE54', // oklch(0.84 0.14 78)
+  },
+  tierSoft: {
+    bronze: '#412A1E', // oklch(0.31 0.04 50)
+    silver: '#2C3136', // oklch(0.31 0.012 250)
+    gold: '#412F13', // oklch(0.32 0.05 78)
+  },
   game: {
     red: '#F75D59', // oklch(0.68 0.19 25)
     blue: '#4C99F8', // oklch(0.68 0.16 255)
@@ -223,6 +233,16 @@ export const lightScheme = {
     deep: '#E2D6BE', // oklch(0.88 0.035 85)
   },
   onSkillBlock: '#0E1624', // oklch(0.2 0.03 262)
+  tier: {
+    bronze: '#985535', // oklch(0.52 0.1 45)
+    silver: '#5D646F', // oklch(0.5 0.02 262)
+    gold: '#995B03', // oklch(0.53 0.118 65)
+  },
+  tierSoft: {
+    bronze: '#FDE6DA', // oklch(0.94 0.03 50)
+    silver: '#E8EBF1', // oklch(0.94 0.008 262)
+    gold: '#FBE9CA', // oklch(0.94 0.045 80)
+  },
   game: {
     red: '#DE3B3D', // oklch(0.6 0.2 25)
     blue: '#1570D1', // oklch(0.55 0.17 255)

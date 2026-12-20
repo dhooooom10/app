@@ -19,3 +19,4 @@ export * from './PressableScale';
 export * from './Brand';
 export * from './StatStrip';
 export * from './Reveal';
+export * from './Medal';

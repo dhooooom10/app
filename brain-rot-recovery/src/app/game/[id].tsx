@@ -5,7 +5,7 @@ import type { AchievementId } from '@/core/achievements';
 import { minutesOn } from '@/core/analytics';
 import { toLocalDate } from '@/core/dates';
 import { planProgress } from '@/core/plan';
-import type { PlayContext } from '@/core/types';
+import type { GameId, PlayContext } from '@/core/types';
 import { GameResultView, type ResultAction } from '@/games/GameResultView';
 import { GameShell } from '@/games/GameShell';
 import { isRegistered } from '@/games/registry';
@@ -48,6 +48,8 @@ export default function GameScreen() {
     const minutesToday = minutesOn(state.results, day);
     const actions: ResultAction[] = [];
     let heading: string | undefined;
+    let note: string | undefined;
+    let suggestion: { gameId: GameId; onPress: () => void } | undefined;
     if (context === 'training' && plan) {
       const p = ensurePlan(day);
       const prog = planProgress(p, state.results);
@@ -61,6 +63,7 @@ export default function GameScreen() {
         actions.push({ label: t('results.backHome'), variant: 'secondary', onPress: () => router.replace('/(tabs)') });
       } else {
         heading = t('results.trainingComplete');
+        note = t('results.dayDone');
         actions.push({ label: t('results.finishTraining'), testID: 'result-finish', onPress: () => router.replace('/(tabs)') });
       }
     } else if (context === 'warmup') {
@@ -75,6 +78,15 @@ export default function GameScreen() {
         },
       });
       actions.push({ label: t('results.backToGames'), variant: 'secondary', onPress: () => router.back() });
+      // Free play: if today's plan still has a game left, offer it, without pushing.
+      const p = state.plans[day];
+      const next = p ? planProgress(p, state.results).next : null;
+      if (p && next !== null && p.slots[next].gameId !== id) {
+        suggestion = {
+          gameId: p.slots[next].gameId,
+          onPress: () => router.replace({ pathname: '/game/[id]', params: { id: p.slots[next].gameId, context: 'training', slot: String(next) } }),
+        };
+      }
     }
     return (
       <GameResultView
@@ -82,6 +94,8 @@ export default function GameScreen() {
         badges={done.badges}
         actions={actions}
         heading={heading}
+        note={note}
+        suggestion={suggestion}
         breakHint={minutesToday >= state.settings.dailyGoalMinutes * 2}
       />
     );

@@ -113,6 +113,9 @@ const spec = {
     // Flat saturated blocks (tiles, challenge card, game header) with ink on top.
     skillBlock: { focus: [0.8, 0.13, 185], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.75, 0.14, 30], deep: [0.9, 0.03, 85] },
     onSkillBlock: INK,
+    // Badge tiers (achievements only): gold is the reward amber.
+    tier: { bronze: [0.76, 0.1, 50], silver: [0.86, 0.02, 250], gold: [0.84, 0.14, 78] },
+    tierSoft: { bronze: [0.31, 0.04, 50], silver: [0.31, 0.012, 250], gold: [0.32, 0.05, 78] },
     game: {
       red: [0.68, 0.19, 25],
       blue: [0.68, 0.16, 255],
@@ -151,6 +154,8 @@ const spec = {
     skillSoft: { focus: [0.93, 0.035, 190], memory: [0.94, 0.035, 300], logic: [0.94, 0.03, 245], speed: [0.94, 0.03, 30], deep: [0.94, 0.015, 85] },
     skillBlock: { focus: [0.8, 0.13, 185], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.75, 0.14, 30], deep: [0.88, 0.035, 85] },
     onSkillBlock: INK,
+    tier: { bronze: [0.52, 0.1, 45], silver: [0.5, 0.02, 262], gold: [0.53, 0.12, 65] },
+    tierSoft: { bronze: [0.94, 0.03, 50], silver: [0.94, 0.008, 262], gold: [0.94, 0.045, 80] },
     game: {
       red: [0.6, 0.2, 25],
       blue: [0.55, 0.17, 255],
@@ -193,6 +198,10 @@ function pairs(s) {
   for (const k of Object.keys(h.skill)) {
     out.push([`skill.${k} text on surface`, h.skill[k], h.surface, TEXT]);
     out.push([`onSkillBlock on skillBlock.${k}`, h.onSkillBlock, h.skillBlock[k], TEXT]);
+  }
+  for (const k of Object.keys(h.tier)) {
+    out.push([`tier.${k} text on surface`, h.tier[k], h.surface, TEXT]);
+    out.push([`tier.${k} medal on tierSoft.${k}`, h.tier[k], h.tierSoft[k], UI]);
   }
   for (const k of Object.keys(h.game)) out.push([`game.${k} shape on surface`, h.game[k], h.surface, UI]);
   return out.map(([name, fg, bg, min]) => ({ name, fg, bg, min, ratio: contrast(fg, bg) }));
