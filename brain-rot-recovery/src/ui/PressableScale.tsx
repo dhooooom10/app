@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { duration, pressScale, springs, useTheme } from '@/theme';
@@ -19,8 +19,11 @@ type Props = Omit<ComponentProps<typeof Pressable>, 'style'> & {
 export function PressableScale({ scaleTo = pressScale, style, onPressIn, onPressOut, disabled, ...rest }: Props) {
   const { reduceMotion } = useTheme();
   const pressed = useSharedValue(0);
+  // The dim multiplies the element's own opacity (e.g. a disabled button at 0.45) instead of replacing it.
+  const base = StyleSheet.flatten(style)?.opacity;
+  const baseOpacity = typeof base === 'number' ? base : 1;
   const anim = useAnimatedStyle(() => {
-    if (reduceMotion) return { opacity: 1 - pressed.value * 0.15 };
+    if (reduceMotion) return { opacity: baseOpacity * (1 - pressed.value * 0.15) };
     return { transform: [{ scale: 1 - pressed.value * (1 - scaleTo) }] };
   });
   return (
