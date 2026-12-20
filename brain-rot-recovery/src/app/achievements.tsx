@@ -55,14 +55,18 @@ export default function AchievementsScreen() {
         </View>
       ) : null}
 
-      {groups.map(({ tier, items }) => (
-        <View key={tier} style={{ gap: space.xs }}>
-          <SectionTitle>{t(`achievements.tiers.${tier}`)}</SectionTitle>
-          {items.map((a, i) => (
-            <BadgeRow key={a.id} a={a} index={i} />
-          ))}
-        </View>
-      ))}
+      {/* The badge shown under "next up" is not repeated in its tier list. */}
+      {groups.map(({ tier, items }) => {
+        const rest = items.filter((a) => a.id !== next?.id);
+        return rest.length ? (
+          <View key={tier} style={{ gap: space.xs }}>
+            <SectionTitle>{t(`achievements.tiers.${tier}`)}</SectionTitle>
+            {rest.map((a, i) => (
+              <BadgeRow key={a.id} a={a} index={i} />
+            ))}
+          </View>
+        ) : null;
+      })}
     </Screen>
   );
 }

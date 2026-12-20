@@ -17,6 +17,7 @@ export function OptionCard({
   onPress,
   testID,
   wellness,
+  dir,
 }: {
   title: string;
   /** Short detail on the title line, e.g. an age range. */
@@ -29,8 +30,12 @@ export function OptionCard({
   testID?: string;
   /** Digital Wellness colours for the selected state. */
   wellness?: boolean;
+  /** Text direction for a card shown outside the app's own direction (the language step's preview):
+   *  every line then starts on the same edge, even a line in the other script. */
+  dir?: 'rtl' | 'ltr';
 }) {
   const { c, radius, space } = useTheme();
+  const line = dir ? { writingDirection: dir } : undefined;
   const tone = wellness ? { on: c.wellness, soft: c.wellnessSoft, ink: c.onWellness, off: 'transparent' } : { on: c.primary, soft: c.primarySoft, ink: c.onPrimary, off: c.surface };
   return (
     <Pressable
@@ -59,21 +64,25 @@ export function OptionCard({
       <View style={styles.body}>
         {meta ? (
           <View style={[styles.titleRow, { gap: space.sm }]}>
-            <Text variant="bodyStrong">{title}</Text>
-            <Text variant="caption" muted>
+            <Text variant="bodyStrong" style={line}>
+              {title}
+            </Text>
+            <Text variant="caption" muted style={line}>
               {meta}
             </Text>
           </View>
         ) : (
-          <Text variant="bodyStrong">{title}</Text>
+          <Text variant="bodyStrong" style={line}>
+            {title}
+          </Text>
         )}
         {subtitle ? (
-          <Text variant="caption" muted>
+          <Text variant="caption" muted style={line}>
             {subtitle}
           </Text>
         ) : null}
         {note ? (
-          <Text variant="caption" muted>
+          <Text variant="caption" muted style={line}>
             {note}
           </Text>
         ) : null}

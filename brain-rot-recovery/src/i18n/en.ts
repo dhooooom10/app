@@ -254,6 +254,7 @@ export const en = {
     month: 'Monthly',
     activity: 'Training minutes',
     performance: 'Average score',
+    lineNeedsMore: 'A line needs at least two points. It will appear here as you keep playing.',
     compare: 'Compared with the previous period',
     compareNone: 'Not enough data to compare yet.',
     up: 'Up {n}',

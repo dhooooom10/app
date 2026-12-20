@@ -180,7 +180,8 @@ export default function TodayScreen() {
         testID="today-stats"
         stats={[
           { value: String(d.level.level), label: t('home.statLevel') },
-          { value: String(d.streak.current), label: t('home.statStreak', { count: d.streak.current }) },
+          // No "0 days in a row": the streak only appears once there is one.
+          ...(d.streak.current > 0 ? [{ value: String(d.streak.current), label: t('home.statStreak', { count: d.streak.current }) }] : []),
           { value: d.xp.total.toLocaleString('en-US'), label: t('home.statXp') },
           {
             value: lastBadge ? t(`achievements.items.${lastBadge.id}.title`) : t('home.noBadge'),
@@ -245,7 +246,6 @@ function ChallengeBlock({
   onStart: () => void;
 }) {
   const { c, space, radius } = useTheme();
-  const ink = c.onSkillBlock;
   const name = pick(getGame(featured.gameId).strings).name;
   const minutes = Math.max(1, Math.round(CATALOG[featured.gameId].estSeconds / 60));
   const level = currentLevel(featured.gameId);
@@ -275,30 +275,41 @@ function ChallengeBlock({
       </View>
     );
   }
+  // Not done: a quiet surface card (category colour only in the glyph, pattern and caption) with a secondary
+  // button, so it never outweighs "Start training" above it.
   return (
     <View
       testID="today-challenge"
-      style={{ backgroundColor: c.skillBlock[featured.skill], borderRadius: radius.xl, padding: space.lg, gap: space.xs, overflow: 'hidden', minHeight: 168 }}
+      style={{
+        backgroundColor: c.surface,
+        borderColor: c.border,
+        borderWidth: 1,
+        borderRadius: radius.xl,
+        padding: space.lg,
+        gap: space.xs,
+        overflow: 'hidden',
+        minHeight: 168,
+      }}
     >
-      <CategoryPattern skill={featured.skill} color={ink} opacity={0.12} />
+      <CategoryPattern skill={featured.skill} color={c.skill[featured.skill]} opacity={0.07} />
       <View style={[styles.corner]} accessible={false}>
-        <CategoryGlyph skill={featured.skill} size={84} color={ink} stroke={1.6} />
+        <CategoryGlyph skill={featured.skill} size={72} color={c.skill[featured.skill]} stroke={1.6} />
       </View>
-      <Text variant="caption" color={ink} style={{ fontFamily: 'Plex-SemiBold', marginEnd: 96 }}>
+      <Text variant="caption" color={c.skill[featured.skill]} style={{ fontFamily: 'Plex-SemiBold', marginEnd: 96 }}>
         {t('home.dailyChallenge')}
       </Text>
-      <Text variant="title" color={ink} accessibilityRole="header" style={{ marginEnd: 96 }}>
+      <Text variant="heading" accessibilityRole="header" style={{ marginEnd: 96 }}>
         {name}
       </Text>
-      <Text variant="caption" color={ink} style={{ marginEnd: 96 }}>
+      <Text variant="caption" muted style={{ marginEnd: 96 }}>
         {challengeText(status, t)}
       </Text>
-      <Text variant="caption" color={ink}>
+      <Text variant="caption" muted>
         {meta}
       </Text>
       <View style={[styles.row, { gap: space.md, marginTop: space.sm }]}>
-        <Button label={t('common.start')} icon="play" variant="onBlock" size="md" onPress={onStart} testID="today-challenge-start" />
-        <Text variant="label" color={ink}>
+        <Button label={t('common.start')} icon="play" variant="secondary" size="md" onPress={onStart} testID="today-challenge-start" />
+        <Text variant="label" color={c.accent}>
           {t('challenges.reward', { n: BONUS_XP.dailyChallenge })}
         </Text>
       </View>

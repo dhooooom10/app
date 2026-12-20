@@ -310,6 +310,7 @@ export const ar: Widen<Dict> = {
     month: 'شهري',
     activity: 'دقائق التدريب',
     performance: 'متوسط المؤشر',
+    lineNeedsMore: 'يحتاج الخط إلى نقطتين على الأقل، وسيظهر هنا مع استمرار اللعب.',
     compare: 'مقارنة بالفترة السابقة',
     compareNone: 'لا توجد بيانات كافية للمقارنة بعد.',
     up: 'ارتفاع {n}',

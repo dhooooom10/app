@@ -17,7 +17,8 @@ export interface ChartPoint {
 /**
  * Vertical bar chart built from Views, so the time axis follows the layout
  * direction automatically (oldest on the reading-start side: right in Arabic).
- * Missing values (no data) are drawn as an empty track, never as zero.
+ * Bars stand on one baseline with their value on top; a day with no data (or
+ * zero) is only the baseline, never a full-height track that reads as "maximum".
  */
 export function BarChart({
   data,
@@ -25,6 +26,7 @@ export function BarChart({
   color,
   title,
   max,
+  format = (v) => String(Math.round(v)),
   testID,
 }: {
   data: ChartPoint[];
@@ -32,27 +34,36 @@ export function BarChart({
   color?: string;
   title: string;
   max?: number;
+  /** Text on top of a bar. */
+  format?: (value: number) => string;
   testID?: string;
 }) {
   const { c, space, radius } = useTheme();
   const top = max ?? Math.max(1, ...data.map((d) => d.value ?? 0));
+  const room = height - LABEL;
   const summary = `${title}: ${data.map((d) => `${d.label} ${d.spoken ?? (d.value === null ? '—' : Math.round(d.value))}`).join('، ')}`;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={summary} testID={testID}>
-      <View style={[styles.row, { height, gap: space.xs }]}>
+      <View style={[styles.row, { height, gap: space.xs, borderBottomWidth: 1, borderColor: c.border }]}>
         {data.map((d, i) => {
-          const h = d.value === null ? 0 : Math.max(d.value > 0 ? 4 : 0, (d.value / top) * height);
+          const v = d.value ?? 0;
+          const h = v > 0 ? Math.max(4, (v / top) * room) : 0;
           return (
-            <View key={i} style={[styles.col, { height }]}>
-              <View style={[styles.track, { backgroundColor: c.surfaceAlt, borderRadius: radius.sm }]}>
-                <View
-                  style={{
-                    height: h,
-                    backgroundColor: i === data.length - 1 ? (color ?? c.primary) : `${color ?? c.primary}99`,
-                    borderRadius: radius.sm,
-                  }}
-                />
-              </View>
+            <View key={i} style={[styles.col, styles.bar, { height }]}>
+              {v > 0 ? (
+                <Text variant="axis" muted center numberOfLines={1} style={{ marginBottom: 2 }}>
+                  {format(v)}
+                </Text>
+              ) : null}
+              <View
+                style={{
+                  alignSelf: 'stretch',
+                  height: h,
+                  backgroundColor: i === data.length - 1 ? (color ?? c.primary) : `${color ?? c.primary}99`,
+                  borderTopLeftRadius: radius.sm,
+                  borderTopRightRadius: radius.sm,
+                }}
+              />
             </View>
           );
         })}
@@ -67,6 +78,8 @@ export function BarChart({
     </View>
   );
 }
+
+const LABEL = 20;
 
 /**
  * Line chart (0..maxValue) in SVG. SVG coordinates are physical, so the
@@ -153,5 +166,5 @@ export function LineChart({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end' },
   col: { flex: 1 },
-  track: { flex: 1, justifyContent: 'flex-end', overflow: 'hidden' },
+  bar: { justifyContent: 'flex-end', alignItems: 'center' },
 });

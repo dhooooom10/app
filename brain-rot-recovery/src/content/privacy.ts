@@ -7,6 +7,10 @@ export const PRIVACY_UPDATED = '2026-12-19';
 export interface PolicySection {
   heading: string;
   body: string[];
+  /** Shown only in builds where account sync is configured, so the page never describes a feature the app does not offer. */
+  cloud?: boolean;
+  /** Extra paragraphs, shown only when account sync is configured. */
+  cloudBody?: string[];
 }
 
 export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
@@ -34,6 +38,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'Optional account and sync',
+      cloud: true,
       body: [
         'If the build offers it and you choose to sign in, your email address and the data listed above (except device preferences such as language and theme) are stored in our cloud database (Supabase) so you can restore and sync your progress. Data is sent over encrypted connections and each account can only access its own data.',
         'Accounts are not offered in the Kids age group. Nothing leaves the device for that age group.',
@@ -43,8 +48,8 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       heading: 'Deleting your data',
       body: [
         'Settings → “Delete all my data” erases everything stored on this device.',
-        'Profile → Account & sync → “Delete account and cloud data” permanently deletes your cloud account and all synced data.',
       ],
+      cloudBody: ['Profile → Account & sync → “Delete account and cloud data” permanently deletes your cloud account and all synced data.'],
     },
     {
       heading: 'Children',
@@ -83,6 +88,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'الحساب والمزامنة (اختياري)',
+      cloud: true,
       body: [
         'إذا أتاح الإصدار ذلك واخترت تسجيل الدخول، يُحفظ بريدك الإلكتروني والبيانات المذكورة أعلاه (عدا تفضيلات الجهاز مثل اللغة والمظهر) في قاعدة بياناتنا السحابية (Supabase) لتتمكن من استعادة تقدمك ومزامنته. تُنقل البيانات عبر اتصالات مشفّرة، ولا يصل كل حساب إلا إلى بياناته.',
         'لا تتوفر الحسابات لفئة الأطفال، ولا تغادر أي بيانات الجهاز لهذه الفئة.',
@@ -92,8 +98,8 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       heading: 'حذف بياناتك',
       body: [
         'الإعدادات ← «حذف جميع بياناتي» يمسح كل ما هو محفوظ على هذا الجهاز.',
-        'الملف الشخصي ← الحساب والمزامنة ← «حذف الحساب والبيانات السحابية» يحذف حسابك السحابي وكل البيانات المتزامنة نهائياً.',
       ],
+      cloudBody: ['الملف الشخصي ← الحساب والمزامنة ← «حذف الحساب والبيانات السحابية» يحذف حسابك السحابي وكل البيانات المتزامنة نهائياً.'],
     },
     {
       heading: 'الأطفال',

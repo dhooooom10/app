@@ -21,9 +21,13 @@ export default function LanguageStep() {
   // Icon mirrors arrows by the app's current direction; pick the name that points forward for the preview.
   const forward = rtl === appRtl ? 'arrowRight' : 'arrowLeft';
   // The page is now in the chosen language, so screen readers on web should read it as such.
+  // (The app's own layout direction switches on Continue; this screen previews it below.)
   useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = lang;
-  }, [lang]);
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    }
+  }, [lang, rtl]);
 
   const next = () => {
     if (lang !== current) changeLanguage(lang); // may reload the app to switch layout direction
@@ -57,8 +61,8 @@ export default function LanguageStep() {
           </Text>
         </View>
         <View style={{ gap: space.md }} accessibilityRole="radiogroup">
-          <OptionCard title="العربية" subtitle="Arabic" icon="globe" selected={lang === 'ar'} onPress={() => setLang('ar')} testID="lang-ar" />
-          <OptionCard title="English" subtitle="الإنجليزية" icon="globe" selected={lang === 'en'} onPress={() => setLang('en')} testID="lang-en" />
+          <OptionCard title="العربية" subtitle="Arabic" icon="globe" selected={lang === 'ar'} onPress={() => setLang('ar')} testID="lang-ar" dir={rtl ? 'rtl' : 'ltr'} />
+          <OptionCard title="English" subtitle="الإنجليزية" icon="globe" selected={lang === 'en'} onPress={() => setLang('en')} testID="lang-en" dir={rtl ? 'rtl' : 'ltr'} />
         </View>
       </View>
     </Screen>

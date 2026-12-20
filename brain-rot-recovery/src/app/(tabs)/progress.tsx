@@ -153,16 +153,24 @@ export default function ProgressScreen() {
         <BarChart
           title={t('progress.activity')}
           data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.minutes, spoken: t('common.minutesShort', { n: Math.round(b.minutes) }) }))}
+          format={(m) => (m < 1 ? '<1' : String(Math.round(m)))}
           testID="chart-minutes"
         />
       </Card>
       <Card style={{ gap: space.md }}>
         <Text variant="label">{t('progress.performance')}</Text>
-        <LineChart
-          title={t('progress.performance')}
-          data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.avgIndex }))}
-          testID="chart-performance"
-        />
+        {/* One dot over empty gridlines says nothing; the line appears once there are two points. */}
+        {buckets.filter((b) => b.avgIndex !== null).length >= 2 ? (
+          <LineChart
+            title={t('progress.performance')}
+            data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.avgIndex }))}
+            testID="chart-performance"
+          />
+        ) : (
+          <Text variant="caption" muted testID="chart-performance-waiting">
+            {t('progress.lineNeedsMore')}
+          </Text>
+        )}
       </Card>
       <Card style={{ gap: space.sm }} testID="progress-compare">
         <Text variant="label">{t('progress.compare')}</Text>
