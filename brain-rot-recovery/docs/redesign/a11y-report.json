@@ -5,7 +5,7 @@
     "scale": 1,
     "route": "/onboarding",
     "htmlLang": "ar",
-    "dir": "ltr",
+    "dir": "rtl",
     "interactive": 3,
     "lowContrast": [],
     "under24": [],
