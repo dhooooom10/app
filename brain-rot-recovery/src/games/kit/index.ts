@@ -5,3 +5,5 @@ export * from './Stage';
 export * from './useGameClock';
 export * from './items';
 export * from './useChoiceRounds';
+export * from './FlipCard';
+export * from './accent';

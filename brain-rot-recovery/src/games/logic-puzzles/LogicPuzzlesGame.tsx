@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
-import { Text } from '@/ui';
+import { duration, useTheme } from '@/theme';
+import { Reveal, Text } from '@/ui';
 
 import { ChoiceButton } from '../kit';
 import { useChoiceRounds } from '../kit/useChoiceRounds';
@@ -39,22 +39,24 @@ export function LogicPuzzlesGame({ level, seed, timeScale, short, paused, onFini
   return (
     <View style={[styles.flex, { gap: space.md }]}>
       <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { gap: space.md }]}>
-        <View style={{ backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.sm }}>
-          <Text variant="label" muted>
-            {s.clues}
+        <Reveal trigger={round.index} rise={6} duration={duration.normal} style={{ gap: space.md }}>
+          <View style={{ backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.sm }}>
+            <Text variant="label" muted>
+              {s.clues}
+            </Text>
+            {puzzle.clues.map((_, i) => (
+              <View key={`${round.index}-${i}`} style={styles.clueRow}>
+                <View style={[styles.dot, { backgroundColor: c.skill.logic }]} />
+                <Text variant="bodyStrong" style={styles.flex}>
+                  {clueText(s, puzzle, i)}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <Text variant="heading" center testID="logic-question" accessibilityRole="header">
+            {questionText(s, puzzle)}
           </Text>
-          {puzzle.clues.map((_, i) => (
-            <View key={`${round.index}-${i}`} style={styles.clueRow}>
-              <View style={[styles.dot, { backgroundColor: c.skill.logic }]} />
-              <Text variant="bodyStrong" style={styles.flex}>
-                {clueText(s, puzzle, i)}
-              </Text>
-            </View>
-          ))}
-        </View>
-        <Text variant="heading" center testID="logic-question" accessibilityRole="header">
-          {questionText(s, puzzle)}
-        </Text>
+        </Reveal>
       </ScrollView>
       <View style={[isCompare ? styles.column : styles.grid, { gap: space.sm }]}>
         {puzzle.options.map((o, i) => (

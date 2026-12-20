@@ -6,6 +6,8 @@ import { Icon } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
 import { haptic } from '@/ui/haptics';
 
+import { useGameAccent } from './accent';
+
 export type ChoiceState = 'idle' | 'selected' | 'correct' | 'wrong' | 'dim';
 
 interface Props {
@@ -23,9 +25,10 @@ interface Props {
 /** Large answer button used by most games. Correct/wrong are shown with colour AND an icon. */
 export function ChoiceButton({ onPress, label, children, state = 'idle', disabled, accessibilityLabel, style, minHeight = 64, testID }: Props) {
   const { c, radius } = useTheme();
+  const accent = useGameAccent();
   const look = {
     idle: { bg: c.surface, border: c.border },
-    selected: { bg: c.primarySoft, border: c.primary },
+    selected: { bg: accent.soft, border: accent.color },
     correct: { bg: c.successSoft, border: c.success },
     wrong: { bg: c.missSoft, border: c.miss },
     dim: { bg: c.surface, border: c.border },

@@ -4,6 +4,8 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
+import { useGameAccent } from '../kit/accent';
+
 import type { GameModule } from '../types';
 import { NumberSequenceGame } from './NumberSequenceGame';
 import { strings, type NumberSequenceStrings } from './strings';
@@ -11,6 +13,7 @@ import { strings, type NumberSequenceStrings } from './strings';
 /** 2 4 6 8 ? → 10 */
 function Example() {
   const { c, radius } = useTheme();
+  const accent = useGameAccent();
   const { rtl } = useT();
   const cell = (v: string, gap = false) => (
     <View
@@ -21,12 +24,12 @@ function Example() {
         paddingVertical: 4,
         borderRadius: radius.sm,
         borderWidth: 1.5,
-        borderColor: gap ? c.accent : c.border,
-        backgroundColor: gap ? c.accentSoft : c.surface,
+        borderColor: gap ? accent.color : c.border,
+        backgroundColor: gap ? accent.soft : c.surface,
         alignItems: 'center',
       }}
     >
-      <Text variant="bodyStrong" color={gap ? c.accent : c.text} style={{ writingDirection: 'ltr' }}>
+      <Text variant="bodyStrong" color={gap ? accent.color : c.text} style={{ writingDirection: 'ltr' }}>
         {v}
       </Text>
     </View>

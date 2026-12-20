@@ -62,6 +62,7 @@ export function MentalMathGame({ level, seed, timeScale, short, paused, onFinish
 
   return (
     <Stage
+      roundKey={index}
       prompt={
         <Text variant="bodyStrong" center muted>
           {s.solve}

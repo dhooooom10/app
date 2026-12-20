@@ -5,7 +5,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Text } from '@/ui';
 
-import { ChoiceButton, Stage } from '../kit';
+import { ChoiceButton, Stage, useGameAccent } from '../kit';
 import { useChoiceRounds } from '../kit/useChoiceRounds';
 import type { GameProps } from '../types';
 import { makeItems, paramsFor } from './engine';
@@ -14,6 +14,7 @@ import { describeFigure, strings } from './strings';
 
 export function PatternRecognitionGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, space, radius } = useTheme();
+  const accent = useGameAccent();
   const { pick } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -31,6 +32,7 @@ export function PatternRecognitionGame({ level, seed, timeScale, short, paused, 
 
   return (
     <Stage
+      roundKey={round.index}
       prompt={s.prompt}
       answers={
         <View style={[styles.grid, { gap: space.sm }]}>
@@ -64,8 +66,8 @@ export function PatternRecognitionGame({ level, seed, timeScale, short, paused, 
                 width: cell,
                 height: cell,
                 borderRadius: radius.sm,
-                backgroundColor: f ? c.surface : c.accentSoft,
-                borderColor: f ? c.border : c.accent,
+                backgroundColor: f ? c.surface : accent.soft,
+                borderColor: f ? c.border : accent.color,
                 borderStyle: f || round.answered ? 'solid' : 'dashed',
               },
             ]}
@@ -75,7 +77,7 @@ export function PatternRecognitionGame({ level, seed, timeScale, short, paused, 
             ) : round.answered ? (
               <FigurePanel figure={item.answer} size={panel} />
             ) : (
-              <Text variant="title" color={c.accent} testID="pattern-gap">
+              <Text variant="title" color={accent.color} testID="pattern-gap">
                 ?
               </Text>
             )}

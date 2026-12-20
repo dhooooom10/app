@@ -6,7 +6,7 @@ import { useTheme } from '@/theme';
 import { Button, Icon } from '@/ui';
 import { cue } from '@/ui/feedback';
 
-import { Hint, Shape, useGameClock } from '../kit';
+import { Hint, Shape, useGameClock, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { accuracyOf, makeRounds, paramsFor, type Cell } from './engine';
 import { strings } from './strings';
@@ -15,6 +15,7 @@ const RESERVED = 110; // status line + button + gaps
 
 export function SpotDifferenceGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
+  const accent = useGameAccent();
   const { pick, t } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -102,7 +103,7 @@ export function SpotDifferenceGame({ level, seed, timeScale, short, paused, area
         const isFound = found.includes(i);
         const missed = reveal && !isFound && round.diffs.includes(i);
         const wrong = interactive && flash === i;
-        const ring = isFound ? c.success : missed ? c.accent : wrong ? c.miss : 'transparent';
+        const ring = isFound ? c.success : missed ? accent.color : wrong ? c.miss : 'transparent';
         const content = (
           <View style={[styles.cell, { width: cell, height: cell, borderColor: ring, borderRadius: cell / 2 }]}>
             {item ? <Shape kind={item.kind} color={c.game[item.color]} size={cell - 14} rotation={item.rotation} scale={0.72} /> : null}

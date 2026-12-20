@@ -5,13 +5,14 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
-import { ChoiceButton, Hint, Stage, useGameClock, type ChoiceState } from '../kit';
+import { ChoiceButton, Hint, Stage, useGameAccent, useGameClock, type ChoiceState } from '../kit';
 import type { GameProps } from '../types';
 import { answerFor, makeTrials, paramsFor } from './engine';
 import { strings } from './strings';
 
 export function NumberCompareGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
+  const accent = useGameAccent();
   const { pick, t } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -81,11 +82,11 @@ export function NumberCompareGame({ level, seed, timeScale, short, paused, area,
     <Stage
       prompt={
         <View
-          style={[styles.cue, { backgroundColor: larger ? c.primarySoft : c.accentSoft, borderRadius: radius.md, padding: space.md, gap: space.sm }]}
+          style={[styles.cue, { backgroundColor: larger ? accent.soft : c.surfaceAlt, borderRadius: radius.md, padding: space.md, gap: space.sm }]}
           testID={`cue-${trial.ask}`}
         >
-          <Icon name={larger ? 'trendUp' : 'trendDown'} color={larger ? c.primary : c.accent} />
-          <Text variant="heading" color={larger ? c.primary : c.accent}>
+          <Icon name={larger ? 'trendUp' : 'trendDown'} color={larger ? accent.color : c.text} />
+          <Text variant="heading" color={larger ? accent.color : c.text}>
             {larger ? s.larger : s.smaller}
           </Text>
         </View>

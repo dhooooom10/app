@@ -5,7 +5,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, Text, type IconName } from '@/ui';
 
-import { ChoiceButton, Hint, Shape, useGameClock, type ChoiceState } from '../kit';
+import { ChoiceButton, Hint, Shape, useGameClock, type ChoiceState, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { answerFor, makeSession, paramsFor, type Category, type Dim, type Side } from './engine';
 import { strings } from './strings';
@@ -31,6 +31,7 @@ function CategoryIcon({ cat }: { cat: Category }) {
 
 export function ShapeSortGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
+  const accent = useGameAccent();
   const { pick, t, rtl } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -115,18 +116,18 @@ export function ShapeSortGame({ level, seed, timeScale, short, paused, area, onF
   return (
     <View style={[styles.flex, { gap: space.md }]}>
       <View
-        style={[styles.rule, { backgroundColor: banner ? c.accentSoft : c.surfaceAlt, borderRadius: radius.md, padding: space.sm, gap: space.sm }]}
+        style={[styles.rule, { backgroundColor: banner ? accent.soft : c.surfaceAlt, borderRadius: radius.md, padding: space.sm, gap: space.sm }]}
         accessibilityLiveRegion="polite"
         testID={`rule-${trial.rule}`}
       >
-        <Icon name={DIM_ICON[trial.rule]} color={banner ? c.accent : c.text} />
-        <Text variant="bodyStrong" color={banner ? c.accent : c.text}>
+        <Icon name={DIM_ICON[trial.rule]} color={banner ? accent.color : c.text} />
+        <Text variant="bodyStrong" color={banner ? accent.color : c.text}>
           {banner ? `${s.newRule}: ${s.dims[trial.rule]}` : s.sortBy(s.dims[trial.rule])}
         </Text>
       </View>
       <View style={[styles.flex, styles.center]}>
         {banner ? (
-          <Icon name="refreshCw" size={48} color={c.accent} />
+          <Icon name="refreshCw" size={48} color={accent.color} />
         ) : (
           <View testID="sort-stimulus">
             <Shape kind={trial.stim.kind} color={c.game[trial.stim.color]} size={size} outline={trial.stim.outline} strokeWidth={9} />

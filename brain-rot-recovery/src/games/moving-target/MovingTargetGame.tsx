@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-n
 
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { Icon } from '@/ui';
+import { CategoryPattern, Icon } from '@/ui';
 import { cue } from '@/ui/feedback';
 import { haptic } from '@/ui/haptics';
 
@@ -132,7 +132,10 @@ export function MovingTargetGame({ level, seed, timeScale, short, paused, reduce
       <View style={{ height: PROMPT_SPACE, justifyContent: 'center' }}>
         <Hint tone={phase === 'show' ? 'primary' : phase === 'reveal' ? (correctNow === round.targets.length ? 'success' : 'miss') : 'muted'}>{prompt}</Hint>
       </View>
-      <View style={{ width: arenaW, height: arenaH, borderRadius: radius.md, backgroundColor: c.surfaceAlt }} testID="mt-arena">
+      {/* Ball positions are physical coordinates: the arena is always laid out left-to-right,
+          otherwise native RTL turns `left: 0` into the right edge and balls drift outside. */}
+      <View style={{ width: arenaW, height: arenaH, borderRadius: radius.md, backgroundColor: c.surfaceAlt, direction: 'ltr', overflow: 'hidden' }} testID="mt-arena">
+        <CategoryPattern skill="focus" color={c.skill.focus} opacity={0.07} />
         {xy.map((v, b) => {
           const isTarget = round.targets.includes(b);
           const isSel = selected.includes(b);

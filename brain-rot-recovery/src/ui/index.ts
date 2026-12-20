@@ -18,3 +18,4 @@ export * from './CategoryArt';
 export * from './PressableScale';
 export * from './Brand';
 export * from './StatStrip';
+export * from './Reveal';

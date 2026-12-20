@@ -18,7 +18,7 @@ export interface ReactionStrings extends BaseGameStrings {
 export const strings: { en: ReactionStrings; ar: ReactionStrings } = {
   en: {
     name: 'Reaction Test',
-    tagline: 'React fast — but only when it’s time',
+    tagline: 'React fast, but only when it’s time',
     rule: 'Wait for green, then tap as fast as you can; never tap on red.',
     wait: 'Wait…',
     tap: 'Tap!',
@@ -35,7 +35,7 @@ export const strings: { en: ReactionStrings; ar: ReactionStrings } = {
   },
   ar: {
     name: 'اختبار رد الفعل',
-    tagline: 'تفاعل بسرعة — لكن في الوقت المناسب فقط',
+    tagline: 'تفاعل بسرعة، لكن في الوقت المناسب فقط',
     rule: 'انتظر اللون الأخضر ثم اضغط بأسرع ما يمكن، ولا تضغط أبدًا على الأحمر.',
     wait: 'انتظر…',
     tap: 'اضغط!',

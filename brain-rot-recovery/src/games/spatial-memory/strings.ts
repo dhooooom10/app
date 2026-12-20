@@ -15,7 +15,7 @@ export const strings: { en: SpatialMemoryStrings; ar: SpatialMemoryStrings } = {
   en: {
     name: 'Spatial Memory',
     tagline: 'Remember where the squares lit up',
-    rule: 'Some squares light up for a moment — tap the same squares from memory.',
+    rule: 'Some squares light up for a moment. Tap the same squares from memory.',
     remember: 'Remember the lit squares',
     tapCells: 'Tap the squares that lit up',
     picked: '{n} / {total}',
@@ -26,7 +26,7 @@ export const strings: { en: SpatialMemoryStrings; ar: SpatialMemoryStrings } = {
   ar: {
     name: 'الذاكرة المكانية',
     tagline: 'تذكر أماكن المربعات المضيئة',
-    rule: 'تضيء بعض المربعات للحظة — اضغط المربعات نفسها من ذاكرتك.',
+    rule: 'تضيء بعض المربعات للحظة. اضغط المربعات نفسها من ذاكرتك.',
     remember: 'تذكر المربعات المضيئة',
     tapCells: 'اضغط المربعات التي أضاءت',
     picked: '{n} / {total}',

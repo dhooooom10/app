@@ -5,7 +5,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Text } from '@/ui';
 
-import { ChoiceButton, Stage } from '../kit';
+import { ChoiceButton, Stage, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { makeItems, paramsFor } from './engine';
 import { strings } from './strings';
@@ -13,6 +13,7 @@ import { useChoiceRounds } from '../kit/useChoiceRounds';
 
 export function NumberSequenceGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, space, radius } = useTheme();
+  const accent = useGameAccent();
   const { pick, rtl } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -30,6 +31,7 @@ export function NumberSequenceGame({ level, seed, timeScale, short, paused, area
 
   return (
     <Stage
+      roundKey={round.index}
       prompt={s.prompt}
       answers={
         <View style={[styles.grid, { gap: space.sm }]}>
@@ -67,14 +69,14 @@ export function NumberSequenceGame({ level, seed, timeScale, short, paused, area
                 {
                   width: slotW,
                   borderRadius: radius.sm,
-                  backgroundColor: isGap ? c.accentSoft : c.surface,
-                  borderColor: isGap ? c.accent : c.border,
+                  backgroundColor: isGap ? accent.soft : c.surface,
+                  borderColor: isGap ? accent.color : c.border,
                 },
               ]}
             >
               <Text
                 testID={isGap ? 'sequence-gap' : undefined}
-                style={[styles.ltr, { fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: 'Plex-Bold', color: isGap ? c.accent : c.text }]}
+                style={[styles.ltr, { fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: 'Plex-Bold', color: isGap ? accent.color : c.text }]}
               >
                 {show}
               </Text>

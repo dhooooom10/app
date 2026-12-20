@@ -11,7 +11,7 @@ export interface ShapeSortStrings extends BaseGameStrings {
 export const strings: { en: ShapeSortStrings; ar: ShapeSortStrings } = {
   en: {
     name: 'Shape Classification',
-    tagline: 'Sort fast — and switch rules',
+    tagline: 'Sort fast and switch rules',
     rule: 'Put each shape in the bin that matches the current rule; watch for rule changes.',
     sortBy: (dim) => `Sort by ${dim}`,
     newRule: 'New rule',

@@ -4,9 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
-import { cue, Icon, Text } from '@/ui';
+import { CategoryGlyph, CategoryPattern, cue, Icon, Text } from '@/ui';
 
-import { Hint, Shape, Stage, useGameClock, useOnce } from '../kit';
+import { FlipCard, Hint, Shape, Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
 import { accuracyFor, closeOpen, flip, makeDeck, newBoard, pairsFound, paramsFor } from './engine';
 import { describeItem } from '../kit/items';
@@ -14,7 +14,7 @@ import { strings } from './strings';
 
 const PROMPT_SPACE = 64;
 
-export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
+export function MemoryCardsGame({ level, seed, timeScale, short, paused, reduceMotion, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
   const { pick, t, lang } = useT();
   const s = pick(strings);
@@ -88,7 +88,7 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, o
           const matched = board.matched[i];
           const up = preview || matched || board.open.includes(i);
           const wrong = missing && board.open.includes(i);
-          const border = matched ? c.success : wrong ? c.miss : up ? c.border : c.primary;
+          const faceRadius = { borderRadius: radius.md, borderWidth: 2 };
           return (
             <Pressable
               key={i}
@@ -99,28 +99,35 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, o
               }
               accessibilityState={{ disabled: matched || preview || locked }}
               onPress={() => tap(i)}
-              style={({ pressed }) => [
-                styles.card,
-                {
-                  width: size,
-                  height: size,
-                  borderRadius: radius.md,
-                  borderColor: border,
-                  backgroundColor: matched ? c.successSoft : up ? c.surface : c.primarySoft,
-                  transform: [{ scale: pressed && !up ? 0.96 : 1 }],
-                },
-              ]}
+              style={({ pressed }) => ({ width: size, height: size, transform: [{ scale: pressed && !up ? 0.96 : 1 }] })}
             >
-              {up ? (
-                <Shape kind={card.item.shape} color={c.game[card.item.color]} size={size * 0.62} />
-              ) : (
-                <Icon name="sparkle" size={size * 0.3} color={c.primary} />
-              )}
-              {matched || wrong ? (
-                <View style={styles.badge}>
-                  <Icon name={matched ? 'checkCircle' : 'xCircle'} size={16} color={matched ? c.success : c.miss} />
-                </View>
-              ) : null}
+              <FlipCard
+                up={up}
+                reduceMotion={reduceMotion}
+                style={styles.fill}
+                // Face down: the memory identity (purple block, dot grid, four squares).
+                backStyle={[faceRadius, { backgroundColor: c.skillBlock.memory, borderColor: c.skillBlock.memory }]}
+                back={
+                  <>
+                    <CategoryPattern skill="memory" color={c.onSkillBlock} opacity={0.16} />
+                    <CategoryGlyph skill="memory" size={size * 0.3} color={c.onSkillBlock} />
+                  </>
+                }
+                frontStyle={[
+                  faceRadius,
+                  { backgroundColor: matched ? c.successSoft : wrong ? c.missSoft : c.surface, borderColor: matched ? c.success : wrong ? c.miss : c.border },
+                ]}
+                front={
+                  <>
+                    <Shape kind={card.item.shape} color={c.game[card.item.color]} size={size * 0.62} />
+                    {matched || wrong ? (
+                      <View style={styles.badge}>
+                        <Icon name={matched ? 'checkCircle' : 'xCircle'} size={16} color={matched ? c.success : c.miss} />
+                      </View>
+                    ) : null}
+                  </>
+                }
+              />
             </Pressable>
           );
         })}
@@ -131,6 +138,6 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, o
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  card: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  fill: { flex: 1 },
   badge: { position: 'absolute', top: 4, end: 4 },
 });

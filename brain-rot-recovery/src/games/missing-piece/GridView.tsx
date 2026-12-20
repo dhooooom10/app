@@ -3,6 +3,8 @@ import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-nati
 
 import { useTheme } from '@/theme';
 
+import { useGameAccent } from '../kit/accent';
+
 import type { Grid } from './engine';
 
 interface Props {
@@ -20,6 +22,7 @@ interface Props {
  */
 function GridViewBase({ grid, cell, hole, reveal }: Props) {
   const { c } = useTheme();
+  const accent = useGameAccent();
   const palette = [c.game.blue, c.game.orange, c.game.gray, c.game.pink];
   const n = grid.length;
   const size = n * cell;
@@ -72,9 +75,9 @@ function GridViewBase({ grid, cell, hole, reveal }: Props) {
       <G>
         {!reveal ? <Rect x={x0} y={y0} width={s} height={s} rx={cell * 0.12} fill={c.surfaceAlt} /> : null}
         {hatch}
-        <Rect x={x0} y={y0} width={s} height={s} rx={cell * 0.12} fill="none" stroke={c.accent} strokeWidth={2.5} strokeDasharray={reveal ? undefined : '6 4'} />
+        <Rect x={x0} y={y0} width={s} height={s} rx={cell * 0.12} fill="none" stroke={accent.color} strokeWidth={2.5} strokeDasharray={reveal ? undefined : '6 4'} />
         {!reveal ? (
-          <SvgText x={x0 + s / 2} y={y0 + s / 2 + cell * 0.32} fontSize={cell * 0.9} fontWeight="bold" fill={c.accent} textAnchor="middle">
+          <SvgText x={x0 + s / 2} y={y0 + s / 2 + cell * 0.32} fontSize={cell * 0.9} fontWeight="bold" fill={accent.color} textAnchor="middle">
             ?
           </SvgText>
         ) : null}

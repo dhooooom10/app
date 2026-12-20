@@ -7,7 +7,7 @@ import { Button, Icon, Text } from '@/ui';
 import { cue } from '@/ui/feedback';
 import { haptic } from '@/ui/haptics';
 
-import { Shape, Stage, useGameClock } from '../kit';
+import { Shape, Stage, useGameClock, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { accuracyOf, makeRounds, matches, paramsFor, type Rule } from './engine';
 import { strings } from './strings';
@@ -23,6 +23,7 @@ function RuleBadge({ rule }: { rule: Rule }) {
 
 export function SelectiveAttentionGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
+  const accent = useGameAccent();
   const { pick } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -128,8 +129,8 @@ export function SelectiveAttentionGame({ level, seed, timeScale, short, paused, 
                   styles.tile,
                   {
                     borderRadius: radius.sm,
-                    borderColor: mark === 'hit' ? c.success : mark === 'fa' ? c.miss : missed ? c.accent : 'transparent',
-                    backgroundColor: mark === 'hit' ? c.successSoft : mark === 'fa' ? c.missSoft : missed ? c.accentSoft : 'transparent',
+                    borderColor: mark === 'hit' ? c.success : mark === 'fa' ? c.miss : missed ? accent.color : 'transparent',
+                    backgroundColor: mark === 'hit' ? c.successSoft : mark === 'fa' ? c.missSoft : missed ? accent.soft : 'transparent',
                   },
                 ]}
               >

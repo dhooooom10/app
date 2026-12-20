@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
-import { Text } from '@/ui';
+import { duration, useTheme } from '@/theme';
+import { Reveal, Text } from '@/ui';
 
 import { ChoiceButton } from '../kit';
 import { useChoiceRounds } from '../kit/useChoiceRounds';
@@ -31,23 +31,25 @@ export function CriticalThinkingGame({ level, seed, timeScale, short, paused, on
   return (
     <View style={[styles.flex, { gap: space.md }]}>
       <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { gap: space.md }]}>
-        <DataTable title={cx.title} rowNames={cx.names} colNames={cx.cols.slice(0, cols)} table={item.table} />
-        {isStatement ? (
-          <View style={{ gap: space.xs }}>
-            <Text variant="label" muted center>
-              {s.statementPrompt}
-            </Text>
-            <View style={{ backgroundColor: c.accentSoft, borderRadius: radius.md, padding: space.md }}>
-              <Text variant="bodyStrong" center testID="ct-question">
-                {itemText(s, item)}
+        <Reveal trigger={round.index} rise={6} duration={duration.normal} style={{ gap: space.md }}>
+          <DataTable title={cx.title} rowNames={cx.names} colNames={cx.cols.slice(0, cols)} table={item.table} />
+          {isStatement ? (
+            <View style={{ gap: space.xs }}>
+              <Text variant="label" muted center>
+                {s.statementPrompt}
               </Text>
+              <View style={{ backgroundColor: c.skillSoft.logic, borderRadius: radius.md, padding: space.md }}>
+                <Text variant="bodyStrong" center testID="ct-question">
+                  {itemText(s, item)}
+                </Text>
+              </View>
             </View>
-          </View>
-        ) : (
-          <Text variant="heading" center testID="ct-question" accessibilityRole="header">
-            {itemText(s, item)}
-          </Text>
-        )}
+          ) : (
+            <Text variant="heading" center testID="ct-question" accessibilityRole="header">
+              {itemText(s, item)}
+            </Text>
+          )}
+        </Reveal>
       </ScrollView>
       <View style={[wide ? styles.grid : styles.row, { gap: space.sm }]}>
         {item.options.map((o, i) => {

@@ -31,7 +31,7 @@ describe('NoRushGame (UI)', () => {
     const props = base();
     const items = makeItems(paramsFor(7, false, 1), 2024);
     await render(<NoRushGame {...props} />);
-    expect(screen.getByText('No timer — take your time.')).toBeTruthy();
+    expect(screen.getByText('No timer. Take your time.')).toBeTruthy();
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       expect(screen.getAllByTestId(/^nr-scale-/)).toHaveLength(it.equations.length);

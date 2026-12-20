@@ -28,7 +28,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'Permissions',
       body: [
-        'Notifications — only if you turn on a reminder. Reminders are scheduled on your device; no push server is used.',
+        'Notifications: only if you turn on a reminder. Reminders are scheduled on your device; no push server is used.',
         'The app does not request camera, microphone, location, contacts or tracking permissions.',
       ],
     },
@@ -77,7 +77,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'الأذونات',
       body: [
-        'الإشعارات — فقط إذا فعّلت تذكيراً. تُجدول التذكيرات على جهازك دون أي خادم إشعارات.',
+        'الإشعارات: فقط إذا فعّلت تذكيراً. تُجدول التذكيرات على جهازك دون أي خادم إشعارات.',
         'لا يطلب التطبيق أذونات الكاميرا أو الميكروفون أو الموقع أو جهات الاتصال أو التتبّع.',
       ],
     },

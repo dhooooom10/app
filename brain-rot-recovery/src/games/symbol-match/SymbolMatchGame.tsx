@@ -5,13 +5,14 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
-import { ChoiceButton, Hint, Shape, Stage, useGameClock, type ChoiceState } from '../kit';
+import { ChoiceButton, Hint, Shape, Stage, useGameClock, type ChoiceState, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { makeTrials, paramsFor, type Sym } from './engine';
 import { strings } from './strings';
 
 export function SymbolMatchGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
+  const accent = useGameAccent();
   const { pick, t } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -85,7 +86,7 @@ export function SymbolMatchGame({ level, seed, timeScale, short, paused, area, o
       style={[styles.row, { backgroundColor: c.surface, borderColor: c.border, borderRadius: radius.md, padding: space.sm, gap: 6 }]}
     >
       {syms.map((sym, i) => (
-        <View key={i} style={[styles.sym, { borderColor: showDiff && trial.changed.includes(i) ? c.accent : 'transparent', borderRadius: radius.sm }]}>
+        <View key={i} style={[styles.sym, { borderColor: showDiff && trial.changed.includes(i) ? accent.color : 'transparent', borderRadius: radius.sm }]}>
           <Shape kind={sym.kind} color={c.game[sym.color]} size={size} rotation={sym.rotation} scale={sym.kind === 'ring' ? 0.72 : 0.8} />
         </View>
       ))}

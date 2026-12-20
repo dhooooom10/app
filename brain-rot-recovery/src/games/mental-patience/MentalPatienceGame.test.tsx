@@ -38,7 +38,7 @@ describe('MentalPatienceGame (UI)', () => {
     await render(<MentalPatienceGame {...props} />);
     const empties = pz.cells.map((v, i) => (v === 0 ? i : -1)).filter((i) => i >= 0);
     for (const i of empties) await fill(i, pz.solution[i], 6);
-    expect(screen.getByText('Solved — well done.')).toBeTruthy();
+    expect(screen.getByText('Solved. Well done.')).toBeTruthy();
     expect(props.onFinish).not.toHaveBeenCalled();
     await tick(1000);
     expect(props.onFinish).toHaveBeenCalledTimes(1);

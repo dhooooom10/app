@@ -30,6 +30,7 @@ export function MissingPieceGame({ level, seed, timeScale, short, paused, area, 
 
   return (
     <Stage
+      roundKey={round.index}
       prompt={s.prompt}
       answers={
         <View style={[styles.grid, { gap: space.sm }]}>

@@ -76,4 +76,21 @@ describe('GameShell + Color Focus (UI)', () => {
     expect(screen.getAllByText('تركيز الألوان').length).toBeGreaterThan(0);
     expect(screen.getByText('طريقة اللعب')).toBeTruthy();
   });
+
+  it('shows the full how-to the first time, then keeps it one tap away', async () => {
+    jest.useRealTimers();
+    const onComplete = jest.fn();
+    const first = await renderUI(<GameShell gameId="color-focus" level={1} context="free" onComplete={onComplete} onExit={jest.fn()} />);
+    expect(screen.getByText(/Tap the colour the word is printed in/)).toBeTruthy();
+    expect(screen.queryByTestId('game-howto')).toBeNull();
+    first.unmount();
+
+    // A returning player sees the game's identity and Start; the rule is behind one tap.
+    useApp.setState((st) => ({ results: [...st.results, { gameId: 'color-focus' } as (typeof st.results)[number]] }));
+    await renderUI(<GameShell gameId="color-focus" level={1} context="free" onComplete={onComplete} onExit={jest.fn()} />);
+    expect(screen.queryByText(/Tap the colour the word is printed in/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('game-howto'));
+    expect(await screen.findByText(/Tap the colour the word is printed in/)).toBeTruthy();
+    expect(screen.getByTestId('game-howto-hide')).toBeTruthy();
+  });
 });

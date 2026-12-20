@@ -35,7 +35,7 @@ export const strings: { en: SelectiveAttentionStrings; ar: SelectiveAttentionStr
   en: {
     name: 'Selective Attention',
     tagline: 'Pick out only what matters',
-    rule: 'Read the rule, then tap every item that matches it — and nothing else.',
+    rule: 'Read the rule, then tap every item that matches it, and nothing else.',
     ask: ({ color, shape }) =>
       color && shape ? `Tap every ${EN_COLORS[color]} ${EN_SHAPES[shape][0]}` : color ? `Tap every ${EN_COLORS[color]} shape` : `Tap every ${EN_SHAPES[shape!][0]}`,
     found: 'Found',
@@ -45,7 +45,7 @@ export const strings: { en: SelectiveAttentionStrings; ar: SelectiveAttentionStr
   ar: {
     name: 'الانتباه الانتقائي',
     tagline: 'التقط المهم فقط',
-    rule: 'اقرأ القاعدة ثم اضغط على كل عنصر يطابقها — ولا شيء غيره.',
+    rule: 'اقرأ القاعدة ثم اضغط على كل عنصر يطابقها، ولا شيء غيره.',
     ask: ({ color, shape }) =>
       color && shape
         ? `اضغط على كل ${AR_SHAPES[shape].noun} ${AR_COLORS[color][AR_SHAPES[shape].g]}`

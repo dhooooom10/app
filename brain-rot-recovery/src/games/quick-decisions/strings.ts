@@ -18,7 +18,7 @@ export interface QuickDecisionsStrings extends BaseGameStrings {
 export const strings: { en: QuickDecisionsStrings; ar: QuickDecisionsStrings } = {
   en: {
     name: 'Quick Decisions',
-    tagline: 'True or false — decide fast',
+    tagline: 'True or false? Decide fast',
     rule: 'Read each statement and tap True or False before time runs out.',
     question: 'True or false?',
     isEven: '{n} is an even number',

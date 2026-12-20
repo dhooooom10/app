@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import type { Skill } from '@/core/types';
 import { HIT, palettes, useTheme } from '@/theme';
 
 import { haptic } from './haptics';
@@ -13,6 +14,8 @@ export interface ButtonProps {
   /** `onBlock`: ink pill for use on top of a saturated category block. */
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'onBlock';
   size?: 'md' | 'lg';
+  /** A primary button inside a game or category screen takes that category's colour (one accent per screen). */
+  skill?: Skill;
   icon?: IconName;
   iconAfter?: IconName;
   disabled?: boolean;
@@ -28,6 +31,7 @@ export function Button({
   onPress,
   variant = 'primary',
   size = 'lg',
+  skill,
   icon,
   iconAfter,
   disabled,
@@ -39,7 +43,7 @@ export function Button({
 }: ButtonProps) {
   const { c, radius, scheme } = useTheme();
   const palette = {
-    primary: { bg: c.primary, fg: c.onPrimary, border: c.primary },
+    primary: skill ? { bg: c.skillBlock[skill], fg: c.onSkillBlock, border: c.skillBlock[skill] } : { bg: c.primary, fg: c.onPrimary, border: c.primary },
     secondary: { bg: c.surfaceAlt, fg: c.text, border: scheme === 'light' ? c.border : c.surfaceAlt },
     ghost: { bg: 'transparent', fg: c.primary, border: 'transparent' },
     danger: { bg: c.dangerSoft, fg: c.danger, border: c.dangerSoft },

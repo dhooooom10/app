@@ -5,13 +5,14 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Text } from '@/ui';
 
-import { ChoiceButton, Hint, Stage, useGameClock, type ChoiceState } from '../kit';
+import { ChoiceButton, Hint, Stage, useGameClock, type ChoiceState, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { answerFor, makeTrials, paramsFor, type ColorKey } from './engine';
 import { strings } from './strings';
 
 export function ColorFocusGame({ level, seed, timeScale, short, paused, onFinish, onProgress }: GameProps) {
   const { c, space } = useTheme();
+  const accent = useGameAccent();
   const { pick, t } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -78,7 +79,7 @@ export function ColorFocusGame({ level, seed, timeScale, short, paused, onFinish
   return (
     <Stage
       prompt={
-        <Text variant="bodyStrong" center color={trial.ask === 'word' ? c.accent : c.text}>
+        <Text variant="bodyStrong" center color={trial.ask === 'word' ? accent.color : c.text}>
           {trial.ask === 'ink' ? s.askInk : s.askWord}
         </Text>
       }

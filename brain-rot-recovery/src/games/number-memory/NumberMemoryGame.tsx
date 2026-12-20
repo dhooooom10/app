@@ -6,7 +6,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
-import { Hint, Numpad, Stage, useGameClock, useOnce } from '../kit';
+import { Hint, Numpad, Stage, useGameClock, useOnce, useGameAccent } from '../kit';
 import type { GameProps } from '../types';
 import { creditFor, directionPlan, expectedAnswer, makeDigits, nextSpan, paramsFor, showDuration } from './engine';
 import { strings } from './strings';
@@ -22,6 +22,7 @@ type Phase = 'show' | 'input' | 'feedback';
 
 export function NumberMemoryGame({ level, seed, timeScale, short, paused, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
+  const accent = useGameAccent();
   const { pick, t, rtl } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
@@ -101,9 +102,9 @@ export function NumberMemoryGame({ level, seed, timeScale, short, paused, onFini
         {lastOk ? t('game.correct') : interpolate(s.answerWas, { x: expected.join(' ') })}
       </Hint>
     ) : trial.backwards ? (
-      <View style={[styles.banner, { backgroundColor: c.accentSoft, borderRadius: radius.md, gap: space.sm }]}>
-        <Icon name="swap" size={20} color={c.accent} physical />
-        <Text variant="bodyStrong" color={c.accent} center style={styles.shrink}>
+      <View style={[styles.banner, { backgroundColor: accent.soft, borderRadius: radius.md, gap: space.sm }]}>
+        <Icon name="swap" size={20} color={accent.color} physical />
+        <Text variant="bodyStrong" color={accent.color} center style={styles.shrink}>
           {phase === 'show' ? s.backwards : s.typeBackwards}
         </Text>
       </View>
