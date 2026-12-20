@@ -3,7 +3,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', 'dist-web');
+// WEB_ROOT serves another export (e.g. a showcase build) without touching dist-web.
+const ROOT = path.resolve(process.env.WEB_ROOT || path.join(__dirname, '..', 'dist-web'));
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
 
 function serve() {

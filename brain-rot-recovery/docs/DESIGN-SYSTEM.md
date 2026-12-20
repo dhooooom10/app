@@ -138,6 +138,14 @@ draws breath, focus and rest. This section plays no sounds and uses no haptics.
 `EmptyState`. The last row shows the mirroring rule: chevrons and arrows mirror in Arabic; play and clock
 icons do not.
 
+- `ToggleRow`: the whole row (at least 48 dp) is one control with the `switch` role and its checked state.
+  The switch is drawn, not native, so it matches the tokens on every platform: off is an outlined track with a
+  muted thumb, on is a filled track with a light thumb, and the thumb travels toward the inline end, so it
+  mirrors in Arabic. `wellness` uses the Digital Wellness colour.
+- `Segmented` items are 48 dp tall (`wellness` gives the cool track). Library filter chips and the profile
+  button keep their drawn size inside a 48 dp pressable.
+- `EmptyState` takes `art` (a drawn visual) in place of an icon; Progress uses five empty skill columns.
+
 ## Brand
 
 ![Brand](design/components/ar-dark-brand.jpg) ![Brand](design/components/en-light-brand.jpg)
