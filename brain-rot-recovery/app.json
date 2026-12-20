@@ -95,7 +95,8 @@
           "faceIDPermission": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true
