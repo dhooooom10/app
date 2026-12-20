@@ -38,7 +38,8 @@ export const ar: Widen<Dict> = {
     percent: '{n}%',
     noData: 'لا توجد بيانات بعد',
     today: 'اليوم',
-    disclaimer: 'تمارين للتدريب والممارسة — ليست أداة طبية أو تشخيصية أو علاجية.',
+    disclaimer: 'ألعاب للتدريب اليومي على التركيز. ليست أداة طبية أو تشخيصية أو علاجية، ولا تغني عن المختص.',
+    supportNote: 'إن كنت تمرّ بوقت صعب، فالحديث مع مختص أو مع شخص تثق به قد يساعدك. وإن كنت في خطر الآن، فاتصل برقم الطوارئ في بلدك.',
     errorTitle: 'حدث خطأ غير متوقع',
     errorBody: 'تقدمك المحفوظ بأمان. يُرجى إعادة تشغيل التطبيق.',
   },
@@ -418,6 +419,7 @@ export const ar: Widen<Dict> = {
     deleteBody: 'سيؤدي هذا إلى حذف نتائجك وخططك وإعداداتك من هذا الجهاز نهائياً.',
     deleteConfirm: 'حذف',
     about: 'حول التطبيق',
+    aboutApp: 'عن MIND RESET',
     version: 'الإصدار {v}',
     privacy: 'سياسة الخصوصية',
   },
@@ -455,6 +457,9 @@ export const ar: Widen<Dict> = {
   },
   privacy: {
     title: 'سياسة الخصوصية',
+  },
+  about: {
+    title: 'عن MIND RESET',
   },
   notifications: {
     trainingTitle: 'حان وقت تدريب اليوم',

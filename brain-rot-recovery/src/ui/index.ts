@@ -11,3 +11,4 @@ export * from './Text';
 export { haptic } from './haptics';
 export * from './Charts';
 export * from './OptionCard';
+export * from './SupportNote';

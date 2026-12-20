@@ -28,7 +28,8 @@ export const en = {
     percent: '{n}%',
     noData: 'No data yet',
     today: 'Today',
-    disclaimer: 'Training exercises for practice — not a medical, diagnostic or treatment tool.',
+    disclaimer: 'Practice games for everyday focus. Not a medical, diagnostic or treatment tool, and not a substitute for a professional.',
+    supportNote: 'If you are going through a hard time, talking with a professional or someone you trust can help. If you are in danger right now, call your local emergency number.',
     errorTitle: 'Something went wrong',
     errorBody: 'Your saved progress is safe. Please restart the app.',
   },
@@ -373,6 +374,7 @@ export const en = {
     deleteBody: 'This permanently removes your results, plans and settings from this device.',
     deleteConfirm: 'Delete',
     about: 'About',
+    aboutApp: 'About MIND RESET',
     version: 'Version {v}',
     privacy: 'Privacy policy',
   },
@@ -410,6 +412,9 @@ export const en = {
   },
   privacy: {
     title: 'Privacy policy',
+  },
+  about: {
+    title: 'About MIND RESET',
   },
   notifications: {
     trainingTitle: 'Time for today’s training',

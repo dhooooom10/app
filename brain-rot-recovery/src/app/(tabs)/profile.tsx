@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { PREMIUM_ENABLED } from '@/core/entitlements';
+import { mentionsCrisis } from '@/core/safety';
 import { AGE_GROUPS, type AgeGroup } from '@/core/types';
 import { useDerived, useToday } from '@/features/hooks';
 import { useT } from '@/i18n';
 import { updateProfile, useApp } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
-import { Card, Icon, ListItem, ProgressBar, Screen, SectionTitle, Segmented, Text } from '@/ui';
+import { Card, Icon, ListItem, ProgressBar, Screen, SectionTitle, Segmented, SupportNote, Text } from '@/ui';
 
 export default function ProfileScreen() {
   const { t } = useT();
@@ -69,6 +70,7 @@ export default function ProfileScreen() {
             },
           ]}
         />
+        {mentionsCrisis(name) ? <SupportNote /> : null}
       </Card>
 
       <SectionTitle>{t('profile.ageGroup')}</SectionTitle>

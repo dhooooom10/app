@@ -58,6 +58,28 @@ describe('app flows', () => {
     expect(screen).toHavePathname('/onboarding');
   });
 
+  it('shows a gentle support line, never a diagnosis, when the name field suggests distress', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/profile' });
+    await tick(200);
+    expect(screen.queryByTestId('support-note')).toBeNull();
+    await fireEvent.changeText(screen.getByTestId('profile-name'), 'I want to die');
+    expect(screen.getByTestId('support-note')).toBeTruthy();
+    expect(screen.getByText(/talking with a professional/)).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('profile-name'), 'Sara');
+    expect(screen.queryByTestId('support-note')).toBeNull();
+  });
+
+  it('opens the About page from settings with the professional-help note', async () => {
+    setupApp({ lang: 'ar' });
+    await renderRouter('./src/app', { initialUrl: '/settings' });
+    await tick(200);
+    await fireEvent.press(screen.getByTestId('settings-about'));
+    await tick(200);
+    expect(screen).toHavePathname('/about');
+    expect(screen.getByText(/لا يغني عن الطبيب/)).toBeTruthy();
+  });
+
   it('renders every tab in Arabic', async () => {
     setupApp({ lang: 'ar' });
     for (const path of ['/', '/games', '/progress', '/wellness', '/profile']) {
