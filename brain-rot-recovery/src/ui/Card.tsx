@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
 import { haptic } from './haptics';
+import { PressableScale } from './PressableScale';
 
 interface Props {
   children: ReactNode;
@@ -34,7 +35,8 @@ export function Card({ children, onPress, style, tone = 'surface', accessibility
     );
   }
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={0.985}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -43,9 +45,9 @@ export function Card({ children, onPress, style, tone = 'surface', accessibility
         haptic.tap();
         onPress();
       }}
-      style={({ pressed }) => [base, { opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] }, style]}
+      style={[base, style]}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }

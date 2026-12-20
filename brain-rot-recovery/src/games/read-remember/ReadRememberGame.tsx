@@ -100,7 +100,7 @@ export function ReadRememberGame({ level, seed, timeScale, short, paused, onFini
       answers={
         choice !== null ? (
           <View style={{ gap: space.sm }}>
-            <Hint tone={choice === q.answer ? 'success' : 'danger'}>{choice === q.answer ? t('game.correct') : t('game.wrong')}</Hint>
+            <Hint tone={choice === q.answer ? 'success' : 'miss'}>{choice === q.answer ? t('game.correct') : t('game.wrong')}</Hint>
             <Button testID="rr-next" label={index + 1 >= total ? t('common.done') : t('common.next')} onPress={next} size="md" />
           </View>
         ) : undefined

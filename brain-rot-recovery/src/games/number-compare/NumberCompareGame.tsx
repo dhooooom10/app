@@ -106,7 +106,7 @@ export function NumberCompareGame({ level, seed, timeScale, short, paused, area,
           </ChoiceButton>
         ))}
       </View>
-      {feedback && feedback.choice === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : <View style={{ height: 22 }} />}
+      {feedback && feedback.choice === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : <View style={{ height: 22 }} />}
     </Stage>
   );
 }

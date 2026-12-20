@@ -132,7 +132,7 @@ export function ShapeSortGame({ level, seed, timeScale, short, paused, area, onF
             <Shape kind={trial.stim.kind} color={c.game[trial.stim.color]} size={size} outline={trial.stim.outline} strokeWidth={9} />
           </View>
         )}
-        {feedback && feedback.choice === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : null}
+        {feedback && feedback.choice === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : null}
       </View>
       {/* Bins are physical: the left bin is always on the left. */}
       <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: space.sm }}>

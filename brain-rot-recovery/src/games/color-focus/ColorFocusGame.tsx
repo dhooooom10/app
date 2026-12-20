@@ -109,7 +109,7 @@ export function ColorFocusGame({ level, seed, timeScale, short, paused, onFinish
       >
         {s.colors[trial.word]}
       </Text>
-      {feedback && !feedback.ok && feedback.choice === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : null}
+      {feedback && !feedback.ok && feedback.choice === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : null}
     </Stage>
   );
 }

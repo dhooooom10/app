@@ -31,7 +31,7 @@ export function MentalPatienceGame({ level, seed, timeScale, short, paused, area
   const [selected, setSelected] = useState<number | null>(null);
   const [flagged, setFlagged] = useState<Set<number>>(() => new Set());
   const [status, setStatus] = useState<Status>('playing');
-  const [message, setMessage] = useState<{ text: string; tone: 'muted' | 'success' | 'danger' }>({ text: s.pickCell, tone: 'muted' });
+  const [message, setMessage] = useState<{ text: string; tone: 'muted' | 'success' | 'miss' }>({ text: s.pickCell, tone: 'muted' });
   const [confirmReveal, setConfirmReveal] = useState(false);
   const everFlagged = useRef(new Set<number>());
   const mistakes = useRef(0);
@@ -82,7 +82,7 @@ export function MentalPatienceGame({ level, seed, timeScale, short, paused, area
     mistakes.current += fresh.length;
     wrong.forEach((i) => everFlagged.current.add(i));
     setFlagged(new Set(wrong));
-    setMessage(wrong.length ? { text: s.needsLook, tone: 'danger' } : { text: s.allGood, tone: 'success' });
+    setMessage(wrong.length ? { text: s.needsLook, tone: 'miss' } : { text: s.allGood, tone: 'success' });
   };
 
   const reveal = () => {
@@ -115,7 +115,7 @@ export function MentalPatienceGame({ level, seed, timeScale, short, paused, area
       status === 'solved'
         ? c.successSoft
         : isBad
-          ? c.dangerSoft
+          ? c.missSoft
           : isSel
             ? c.primarySoft
             : isGiven
@@ -123,7 +123,7 @@ export function MentalPatienceGame({ level, seed, timeScale, short, paused, area
               : selPeers?.has(i)
                 ? c.bg
                 : c.surface;
-    const color = isBad ? c.danger : isGiven ? c.text : status === 'revealed' ? c.textMuted : c.primary;
+    const color = isBad ? c.miss : isGiven ? c.text : status === 'revealed' ? c.textMuted : c.primary;
     const label = interpolate(s.cell, { r: r + 1, c: col + 1, v: v ? `${v}${isGiven ? ` (${s.given})` : ''}` : s.empty });
     return (
       <Pressable

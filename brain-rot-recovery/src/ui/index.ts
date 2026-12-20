@@ -14,3 +14,5 @@ export * from './OptionCard';
 export * from './SupportNote';
 export { cue } from './feedback';
 export { playSound, releaseSounds, type SoundCue } from './sound';
+export * from './CategoryArt';
+export * from './PressableScale';

@@ -185,7 +185,7 @@ export function DistractionGame({ level, seed, timeScale, short, paused, reduceM
             </View>
           )}
         </View>
-        {feedback && feedback.choice === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : <View style={{ height: 22 }} />}
+        {feedback && feedback.choice === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : <View style={{ height: 22 }} />}
       </View>
       <View style={{ height: ANSWER_ROW, flexDirection: rtl ? 'row-reverse' : 'row', gap: space.sm }}>
         {(['left', 'right'] as const).map((d) => (

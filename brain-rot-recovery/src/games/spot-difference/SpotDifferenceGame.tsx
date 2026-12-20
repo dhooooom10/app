@@ -102,13 +102,13 @@ export function SpotDifferenceGame({ level, seed, timeScale, short, paused, area
         const isFound = found.includes(i);
         const missed = reveal && !isFound && round.diffs.includes(i);
         const wrong = interactive && flash === i;
-        const ring = isFound ? c.success : missed ? c.accent : wrong ? c.danger : 'transparent';
+        const ring = isFound ? c.success : missed ? c.accent : wrong ? c.miss : 'transparent';
         const content = (
           <View style={[styles.cell, { width: cell, height: cell, borderColor: ring, borderRadius: cell / 2 }]}>
             {item ? <Shape kind={item.kind} color={c.game[item.color]} size={cell - 14} rotation={item.rotation} scale={0.72} /> : null}
             {interactive && (isFound || wrong) ? (
               <View style={styles.badge}>
-                <Icon name={isFound ? 'checkCircle' : 'xCircle'} size={14} color={isFound ? c.success : c.danger} />
+                <Icon name={isFound ? 'checkCircle' : 'xCircle'} size={14} color={isFound ? c.success : c.miss} />
               </View>
             ) : null}
           </View>

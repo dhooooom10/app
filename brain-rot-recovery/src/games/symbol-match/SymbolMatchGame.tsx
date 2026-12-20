@@ -111,7 +111,7 @@ export function SymbolMatchGame({ level, seed, timeScale, short, paused, area, o
       <View style={{ gap: space.md, alignItems: 'center' }}>
         {row(trial.top, s.top, 'sym-top')}
         {row(trial.bottom, s.bottom, 'sym-bottom')}
-        {feedback && feedback.choice === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : <View style={{ height: 22 }} />}
+        {feedback && feedback.choice === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : <View style={{ height: 22 }} />}
       </View>
     </Stage>
   );

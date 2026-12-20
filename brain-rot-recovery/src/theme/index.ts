@@ -7,6 +7,8 @@ import { useApp } from '@/state/store';
 import { fontFamily, motion, palettes, radius, space, typeScale, type ColorScheme, type Palette, type TextVariant } from './tokens';
 
 export * from './tokens';
+export * from './motion';
+export * from './flashSafety';
 
 /** OS-level accessibility preferences (kept up to date by the root layout). */
 export const useSystemPrefs = create<{ reduceMotion: boolean }>(() => ({ reduceMotion: false }));
@@ -52,6 +54,7 @@ export function useTheme(): Theme {
           fontFamily: fontFamily[t.family],
           fontSize: Math.round(t.size * textScale),
           lineHeight: Math.round(t.line * textScale),
+          ...(t.tabular ? { fontVariant: ['tabular-nums'] as TextStyle['fontVariant'] } : null),
         };
         cache.set(variant, style);
         return style;

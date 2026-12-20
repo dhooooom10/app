@@ -128,15 +128,15 @@ export function SelectiveAttentionGame({ level, seed, timeScale, short, paused, 
                   styles.tile,
                   {
                     borderRadius: radius.sm,
-                    borderColor: mark === 'hit' ? c.success : mark === 'fa' ? c.danger : missed ? c.accent : 'transparent',
-                    backgroundColor: mark === 'hit' ? c.successSoft : mark === 'fa' ? c.dangerSoft : missed ? c.accentSoft : 'transparent',
+                    borderColor: mark === 'hit' ? c.success : mark === 'fa' ? c.miss : missed ? c.accent : 'transparent',
+                    backgroundColor: mark === 'hit' ? c.successSoft : mark === 'fa' ? c.missSoft : missed ? c.accentSoft : 'transparent',
                   },
                 ]}
               >
                 <Shape kind={it.shape} color={c.game[it.color]} size={cell - 14} scale={0.78} />
                 {mark ? (
                   <View style={styles.badge}>
-                    <Icon name={mark === 'hit' ? 'checkCircle' : 'xCircle'} size={14} color={mark === 'hit' ? c.success : c.danger} />
+                    <Icon name={mark === 'hit' ? 'checkCircle' : 'xCircle'} size={14} color={mark === 'hit' ? c.success : c.miss} />
                   </View>
                 ) : null}
               </View>

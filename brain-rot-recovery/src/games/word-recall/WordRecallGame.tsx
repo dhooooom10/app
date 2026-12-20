@@ -118,7 +118,7 @@ export function WordRecallGame({ level, seed, timeScale, short, paused, onFinish
         result ? (
           <View>
             <Hint tone={result.credit === 1 ? 'success' : 'primary'}>{interpolate(s.found, { n: result.hits, total: params.words })}</Hint>
-            {result.falseAlarms ? <Hint tone="danger">{interpolate(s.wrongPicks, { n: result.falseAlarms })}</Hint> : null}
+            {result.falseAlarms ? <Hint tone="miss">{interpolate(s.wrongPicks, { n: result.falseAlarms })}</Hint> : null}
           </View>
         ) : (
           <Text variant="bodyStrong" center>

@@ -106,7 +106,7 @@ export function ReactionGame({ level, seed, timeScale, short, paused, onFinish, 
 
   const look = (side: Side | null): { bg: string; fg: string; icon: IconName | null; label: string } => {
     if (phase === 'signal') {
-      if (!trial.go) return { bg: c.danger, fg: c.textInverse, icon: 'xCircle', label: s.dontTap };
+      if (!trial.go) return { bg: c.miss, fg: c.textInverse, icon: 'xCircle', label: s.dontTap };
       if (params.mode !== 'choice' || side === trial.side) return { bg: c.success, fg: c.textInverse, icon: 'zap', label: s.tap };
       return { bg: c.surfaceAlt, fg: c.textMuted, icon: null, label: '' };
     }
@@ -115,7 +115,7 @@ export function ReactionGame({ level, seed, timeScale, short, paused, onFinish, 
       if (params.mode === 'choice' && side !== (trial.side ?? 'left')) return { bg: c.surface, fg: c.text, icon: null, label: '' };
       const ok = feedback.kind === 'ok' || feedback.kind === 'held';
       const label = feedback.kind === 'ok' ? s.ms(feedback.rt ?? 0) : feedback.kind === 'held' ? s.wellHeld : s[feedback.kind];
-      return { bg: c.surface, fg: ok ? c.success : c.danger, icon: ok ? 'checkCircle' : 'xCircle', label };
+      return { bg: c.surface, fg: ok ? c.success : c.miss, icon: ok ? 'checkCircle' : 'xCircle', label };
     }
     return { bg: c.surfaceAlt, fg: c.textMuted, icon: 'hourglass', label: s.wait };
   };

@@ -75,7 +75,7 @@ export function OddOneGame({ level, seed, timeScale, short, paused, area, onFini
   const rows = Array.from({ length: trial.grid }, (_, r) => trial.items.slice(r * trial.grid, (r + 1) * trial.grid));
 
   return (
-    <Stage prompt={feedback && feedback.tapped === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : s.prompt}>
+    <Stage prompt={feedback && feedback.tapped === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : s.prompt}>
       <View style={{ width: cell * trial.grid }}>
         {rows.map((row, r) => (
           <View key={r} style={styles.row}>
@@ -98,15 +98,15 @@ export function OddOneGame({ level, seed, timeScale, short, paused, area, onFini
                       styles.tile,
                       {
                         borderRadius: radius.sm,
-                        backgroundColor: reveal ? c.successSoft : wrong ? c.dangerSoft : c.surface,
-                        borderColor: reveal ? c.success : wrong ? c.danger : c.border,
+                        backgroundColor: reveal ? c.successSoft : wrong ? c.missSoft : c.surface,
+                        borderColor: reveal ? c.success : wrong ? c.miss : c.border,
                       },
                     ]}
                   >
                     <Shape kind={item.kind} color={c.game[item.color]} size={cell - 12} rotation={item.rotation} scale={params.itemScale} />
                     {reveal || wrong ? (
                       <View style={styles.badge}>
-                        <Icon name={reveal ? 'checkCircle' : 'xCircle'} size={16} color={reveal ? c.success : c.danger} />
+                        <Icon name={reveal ? 'checkCircle' : 'xCircle'} size={16} color={reveal ? c.success : c.miss} />
                       </View>
                     ) : null}
                   </View>

@@ -1,5 +1,17 @@
 import type { Skill } from '@/core/types';
 
+import { darkScheme, lightScheme, ramps } from './palette.generated';
+
+/**
+ * MIND RESET design tokens, Direction B "Geometric Calm".
+ *
+ * Matte deep-navy surfaces, flat saturated category blocks with ink on top, no glow.
+ * Colours are designed in OKLCH in scripts/palette.mjs and generated as HEX into
+ * palette.generated.ts (with the contrast table in docs/design/CONTRAST.md).
+ * Dark is the primary scheme; light is a full, equal-quality version.
+ */
+export { ramps };
+
 export type ColorScheme = 'light' | 'dark';
 
 export interface Palette {
@@ -10,20 +22,36 @@ export interface Palette {
   text: string;
   textMuted: string;
   textInverse: string;
+  /** Main action colour (Neural Teal). One accent per screen. */
   primary: string;
   primarySoft: string;
   onPrimary: string;
+  /** Energy Amber: reserved for rewards (XP, streak, badges, personal bests). */
   accent: string;
   accentSoft: string;
   success: string;
   successSoft: string;
+  /** Destructive actions only (delete data). Never used for a game mistake. */
   danger: string;
   dangerSoft: string;
+  /** A mistake in a game: calm dusty rose, always paired with an icon or text. */
+  miss: string;
+  missSoft: string;
   warning: string;
   overlay: string;
+  /** Digital Wellness has its own cooler, slower identity. */
+  wellness: string;
+  wellnessSoft: string;
+  wellnessBg: string;
+  /** Category foreground on surfaces (labels, icons, progress). */
   skill: Record<Skill, string>;
+  /** Category tint behind small badges and chips. */
   skillSoft: Record<Skill, string>;
-  /** Neutral shape/game colours that read well on `surface`. */
+  /** Flat saturated category fill (tiles, daily challenge, game header). */
+  skillBlock: Record<Skill, string>;
+  /** Ink that sits on any skillBlock. */
+  onSkillBlock: string;
+  /** Game stimulus colours: real, nameable hues (Stroop needs "red" to look red). */
   game: {
     red: string;
     blue: string;
@@ -37,75 +65,26 @@ export interface Palette {
 }
 
 export const palettes: Record<ColorScheme, Palette> = {
-  light: {
-    bg: '#F6F5F1',
-    surface: '#FFFFFF',
-    surfaceAlt: '#EEEDE7',
-    border: '#E0DED6',
-    text: '#15181C',
-    textMuted: '#59606A',
-    textInverse: '#FFFFFF',
-    primary: '#0E7C6B',
-    primarySoft: '#DCEFEA',
-    onPrimary: '#FFFFFF',
-    accent: '#A86508',
-    accentSoft: '#F8EBD5',
-    success: '#16794A',
-    successSoft: '#DDF1E6',
-    danger: '#C3362E',
-    dangerSoft: '#F9E1DF',
-    warning: '#A86508',
-    overlay: 'rgba(10,12,14,0.55)',
-    skill: { focus: '#2F6FDB', memory: '#7B4FD6', logic: '#A35E00', speed: '#C9433B', deep: '#0E7C6B' },
-    skillSoft: { focus: '#E2ECFB', memory: '#EDE6FA', logic: '#F7EBD9', speed: '#F9E3E1', deep: '#DCEFEA' },
-    game: {
-      red: '#D63A31',
-      blue: '#2F6FDB',
-      green: '#1E8E50',
-      orange: '#E07800',
-      purple: '#8A4FD6',
-      teal: '#0E9C8A',
-      pink: '#D63F8C',
-      gray: '#6B717A',
-    },
-  },
-  dark: {
-    bg: '#0F1214',
-    surface: '#181C1F',
-    surfaceAlt: '#22272B',
-    border: '#2E3438',
-    text: '#ECEEEF',
-    textMuted: '#A3AAB2',
-    textInverse: '#0F1214',
-    primary: '#3CC7AE',
-    primarySoft: '#173A34',
-    onPrimary: '#06201B',
-    accent: '#F2B54B',
-    accentSoft: '#3A2C12',
-    success: '#4CCB8A',
-    successSoft: '#163527',
-    danger: '#F07D72',
-    dangerSoft: '#3D1D1A',
-    warning: '#F2B54B',
-    overlay: 'rgba(0,0,0,0.65)',
-    skill: { focus: '#6FA0F2', memory: '#A88AF0', logic: '#F0A93B', speed: '#F07D72', deep: '#3CC7AE' },
-    skillSoft: { focus: '#1B2A44', memory: '#2A2144', logic: '#3A2C12', speed: '#3D1D1A', deep: '#173A34' },
-    game: {
-      red: '#F0625A',
-      blue: '#5B8FF0',
-      green: '#3DBB72',
-      orange: '#F39A2B',
-      purple: '#A67BF0',
-      teal: '#2EC4AE',
-      pink: '#F06AAE',
-      gray: '#9AA1A9',
-    },
-  },
+  dark: { ...darkScheme, overlay: 'rgba(8, 12, 20, 0.72)' },
+  light: { ...lightScheme, overlay: 'rgba(14, 22, 36, 0.45)' },
 };
 
+/** 4-pt spacing scale. Vary it for rhythm; not everything gets `lg`. */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radius = { sm: 10, md: 16, lg: 24, pill: 999 } as const;
 
+/** Radii: soft geometry. Blocks are generous, controls a step smaller. */
+export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;
+
+/**
+ * Elevation. Direction B is flat: surfaces separate by tone and hairlines, not shadows.
+ * `raised` is only for floating things (sheets, the flipped card in light mode).
+ */
+export const elevation = {
+  none: {},
+  raised: { shadowColor: '#0E1624', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+} as const;
+
+/** IBM Plex Sans Arabic: one family for Arabic and Latin; digits are tabular by default. */
 export const fontFamily = {
   regular: 'Plex-Regular',
   medium: 'Plex-Medium',
@@ -113,20 +92,26 @@ export const fontFamily = {
   bold: 'Plex-Bold',
 } as const;
 
-export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'label' | 'caption' | 'number';
+export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'label' | 'caption' | 'number' | 'numberXL';
 
-export const typeScale: Record<TextVariant, { size: number; line: number; family: keyof typeof fontFamily }> = {
-  display: { size: 32, line: 44, family: 'bold' },
-  title: { size: 24, line: 34, family: 'bold' },
-  heading: { size: 19, line: 28, family: 'semibold' },
-  body: { size: 16, line: 25, family: 'regular' },
-  bodyStrong: { size: 16, line: 25, family: 'semibold' },
+/**
+ * Fixed type scale (≈1.25 steps). Arabic needs tall lines: 1.5–1.6× for text,
+ * tighter for numbers. Never letter-spacing or uppercase on Arabic.
+ */
+export const typeScale: Record<TextVariant, { size: number; line: number; family: keyof typeof fontFamily; tabular?: boolean }> = {
+  display: { size: 34, line: 48, family: 'bold' },
+  title: { size: 26, line: 38, family: 'bold' },
+  heading: { size: 20, line: 30, family: 'semibold' },
+  body: { size: 16, line: 26, family: 'regular' },
+  bodyStrong: { size: 16, line: 26, family: 'semibold' },
   label: { size: 15, line: 22, family: 'medium' },
-  caption: { size: 13, line: 19, family: 'regular' },
-  number: { size: 28, line: 36, family: 'bold' },
+  caption: { size: 13, line: 20, family: 'regular' },
+  number: { size: 28, line: 36, family: 'bold', tabular: true },
+  numberXL: { size: 48, line: 58, family: 'bold', tabular: true },
 };
 
-export const motion = { fast: 150, base: 220, slow: 320 } as const;
+/** @deprecated Use `duration` from theme/motion. Kept for existing call sites. */
+export const motion = { fast: 150, base: 250, slow: 320 } as const;
 
 /** Minimum touch target (dp). */
 export const HIT = 48;

@@ -113,7 +113,7 @@ export function QuickDecisionsGame({ level, seed, timeScale, short, paused, onFi
               style={styles.flex}
             >
               <View style={styles.label}>
-                <Icon name={v ? 'check' : 'close'} color={v ? c.success : c.danger} />
+                <Icon name={v ? 'check' : 'close'} color={v ? c.success : c.miss} />
                 <Text variant="heading">{v ? t('game.true') : t('game.false')}</Text>
               </View>
             </ChoiceButton>
@@ -131,7 +131,7 @@ export function QuickDecisionsGame({ level, seed, timeScale, short, paused, onFi
         >
           {text}
         </Text>
-        {feedback && feedback.choice === null ? <Hint tone="danger">{t('game.timeUp')}</Hint> : null}
+        {feedback && feedback.choice === null ? <Hint tone="miss">{t('game.timeUp')}</Hint> : null}
       </View>
     </Stage>
   );

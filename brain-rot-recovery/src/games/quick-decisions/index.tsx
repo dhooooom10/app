@@ -19,8 +19,8 @@ function Example() {
       </Text>
       <Icon name="arrowRight" color={c.textMuted} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Icon name="close" color={c.danger} size={18} />
-        <Text variant="bodyStrong" color={c.danger}>
+        <Icon name="close" color={c.miss} size={18} />
+        <Text variant="bodyStrong" color={c.miss}>
           {t('game.false')}
         </Text>
       </View>

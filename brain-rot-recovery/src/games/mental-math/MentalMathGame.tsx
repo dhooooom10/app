@@ -92,7 +92,7 @@ export function MentalMathGame({ level, seed, timeScale, short, paused, onFinish
           {problemText(problem, s)}
         </Text>
         {feedback === true ? <Hint tone="success">{t('game.correct')}</Hint> : null}
-        {feedback === false ? <Hint tone="danger">{interpolate(s.answerWas, { x: problem.answer })}</Hint> : null}
+        {feedback === false ? <Hint tone="miss">{interpolate(s.answerWas, { x: problem.answer })}</Hint> : null}
       </View>
     </Stage>
   );

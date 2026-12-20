@@ -97,7 +97,7 @@ export function NumberMemoryGame({ level, seed, timeScale, short, paused, onFini
 
   const prompt =
     phase === 'feedback' ? (
-      <Hint tone={lastOk ? 'success' : 'danger'}>
+      <Hint tone={lastOk ? 'success' : 'miss'}>
         {lastOk ? t('game.correct') : interpolate(s.answerWas, { x: expected.join(' ') })}
       </Hint>
     ) : trial.backwards ? (

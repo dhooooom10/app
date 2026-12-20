@@ -88,7 +88,7 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, o
           const matched = board.matched[i];
           const up = preview || matched || board.open.includes(i);
           const wrong = missing && board.open.includes(i);
-          const border = matched ? c.success : wrong ? c.danger : up ? c.border : c.primary;
+          const border = matched ? c.success : wrong ? c.miss : up ? c.border : c.primary;
           return (
             <Pressable
               key={i}
@@ -118,7 +118,7 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, area, o
               )}
               {matched || wrong ? (
                 <View style={styles.badge}>
-                  <Icon name={matched ? 'checkCircle' : 'xCircle'} size={16} color={matched ? c.success : c.danger} />
+                  <Icon name={matched ? 'checkCircle' : 'xCircle'} size={16} color={matched ? c.success : c.miss} />
                 </View>
               ) : null}
             </Pressable>

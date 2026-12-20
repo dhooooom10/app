@@ -17,9 +17,9 @@ export function Stage({ prompt, children, answers, center = true }: { prompt?: R
 }
 
 /** Small status line (e.g. "Watch carefully…"). */
-export function Hint({ children, tone = 'muted' }: { children: string; tone?: 'muted' | 'success' | 'danger' | 'primary' }) {
+export function Hint({ children, tone = 'muted' }: { children: string; tone?: 'muted' | 'success' | 'miss' | 'primary' }) {
   const { c } = useTheme();
-  const color = { muted: c.textMuted, success: c.success, danger: c.danger, primary: c.primary }[tone];
+  const color = { muted: c.textMuted, success: c.success, miss: c.miss, primary: c.primary }[tone];
   return (
     <Text variant="label" color={color} center accessibilityLiveRegion="polite">
       {children}

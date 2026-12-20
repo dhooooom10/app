@@ -27,7 +27,7 @@ export function ChoiceButton({ onPress, label, children, state = 'idle', disable
     idle: { bg: c.surface, border: c.border },
     selected: { bg: c.primarySoft, border: c.primary },
     correct: { bg: c.successSoft, border: c.success },
-    wrong: { bg: c.dangerSoft, border: c.danger },
+    wrong: { bg: c.missSoft, border: c.miss },
     dim: { bg: c.surface, border: c.border },
   }[state];
   return (
@@ -59,7 +59,7 @@ export function ChoiceButton({ onPress, label, children, state = 'idle', disable
       )}
       {state === 'correct' || state === 'wrong' ? (
         <View style={styles.badge}>
-          <Icon name={state === 'correct' ? 'checkCircle' : 'xCircle'} size={18} color={state === 'correct' ? c.success : c.danger} />
+          <Icon name={state === 'correct' ? 'checkCircle' : 'xCircle'} size={18} color={state === 'correct' ? c.success : c.miss} />
         </View>
       ) : null}
     </Pressable>

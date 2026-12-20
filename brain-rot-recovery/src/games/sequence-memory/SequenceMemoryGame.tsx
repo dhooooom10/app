@@ -121,7 +121,7 @@ export function SequenceMemoryGame({ level, seed, timeScale, short, paused, area
         {s.repeat}
       </Text>
     ) : miss ? (
-      <Hint tone="danger">{interpolate(s.gotSteps, { n: pos, total: length })}</Hint>
+      <Hint tone="miss">{interpolate(s.gotSteps, { n: pos, total: length })}</Hint>
     ) : (
       <Hint tone="success">{t('game.correct')}</Hint>
     );
@@ -141,7 +141,7 @@ export function SequenceMemoryGame({ level, seed, timeScale, short, paused, area
           const isLit = lit === i;
           const wrong = miss?.tapped === i;
           const right = miss?.expected === i;
-          const border = wrong ? c.danger : right ? c.success : isLit ? color : c.border;
+          const border = wrong ? c.miss : right ? c.success : isLit ? color : c.border;
           const label = pad.color === 'ink' ? shapeName(lang, pad.shape) : describeItem(lang, { shape: pad.shape, color: pad.color });
           return (
             <Pressable
@@ -168,7 +168,7 @@ export function SequenceMemoryGame({ level, seed, timeScale, short, paused, area
               </View>
               {wrong || right ? (
                 <View style={styles.badge}>
-                  <Icon name={right ? 'checkCircle' : 'xCircle'} size={18} color={right ? c.success : c.danger} />
+                  <Icon name={right ? 'checkCircle' : 'xCircle'} size={18} color={right ? c.success : c.miss} />
                 </View>
               ) : null}
             </Pressable>

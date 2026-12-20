@@ -126,8 +126,8 @@ export function SpatialMemoryGame({ level, seed, timeScale, short, paused, area,
                   border = c.success;
                   badge = 'check';
                 } else if (chosen) {
-                  bg = c.dangerSoft;
-                  border = c.danger;
+                  bg = c.missSoft;
+                  border = c.miss;
                   badge = 'x';
                 } else if (isTarget(i)) {
                   border = c.primary; // a lit square that was missed
@@ -143,7 +143,7 @@ export function SpatialMemoryGame({ level, seed, timeScale, short, paused, area,
                   onPress={() => tap(i)}
                   style={[styles.cell, { width: size, height: size, borderRadius: radius.sm, backgroundColor: bg, borderColor: border }]}
                 >
-                  {badge ? <Icon name={badge === 'check' ? 'check' : 'close'} size={size * 0.4} color={badge === 'check' ? c.success : c.danger} /> : null}
+                  {badge ? <Icon name={badge === 'check' ? 'check' : 'close'} size={size * 0.4} color={badge === 'check' ? c.success : c.miss} /> : null}
                 </Pressable>
               );
             })}

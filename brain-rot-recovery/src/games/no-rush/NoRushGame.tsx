@@ -98,7 +98,7 @@ export function NoRushGame({ level, seed, timeScale, short, paused, area, onFini
           </View>
           {choice !== null ? (
             <View style={{ gap: space.sm }}>
-              <Hint tone={choice === item.answer ? 'success' : 'danger'}>{choice === item.answer ? t('game.correct') : t('game.wrong')}</Hint>
+              <Hint tone={choice === item.answer ? 'success' : 'miss'}>{choice === item.answer ? t('game.correct') : t('game.wrong')}</Hint>
               <Button
                 testID="nr-next"
                 label={index + 1 >= items.length ? t('common.done') : t('common.next')}

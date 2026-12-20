@@ -18,6 +18,9 @@ if (!OUT) throw new Error('usage: node e2e/capture-screens.js <outDir> [--reduce
 const SIZES = { small: { width: 360, height: 640 }, large: { width: 430, height: 932 } };
 const COMBOS = [];
 for (const lang of ['ar', 'en']) for (const theme of ['light', 'dark']) for (const size of Object.keys(SIZES)) COMBOS.push({ lang, theme, size });
+// ONLY=ar-dark-small,en-light-large limits the run to those combinations.
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+if (ONLY) COMBOS.splice(0, COMBOS.length, ...COMBOS.filter((c) => ONLY.includes(`${c.lang}-${c.theme}-${c.size}`)));
 
 const ROUTES = [
   ['10-today', '/'],

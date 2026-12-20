@@ -130,7 +130,7 @@ export function MovingTargetGame({ level, seed, timeScale, short, paused, reduce
   return (
     <View style={styles.flex}>
       <View style={{ height: PROMPT_SPACE, justifyContent: 'center' }}>
-        <Hint tone={phase === 'show' ? 'primary' : phase === 'reveal' ? (correctNow === round.targets.length ? 'success' : 'danger') : 'muted'}>{prompt}</Hint>
+        <Hint tone={phase === 'show' ? 'primary' : phase === 'reveal' ? (correctNow === round.targets.length ? 'success' : 'miss') : 'muted'}>{prompt}</Hint>
       </View>
       <View style={{ width: arenaW, height: arenaH, borderRadius: radius.md, backgroundColor: c.surfaceAlt }} testID="mt-arena">
         {xy.map((v, b) => {
@@ -148,7 +148,7 @@ export function MovingTargetGame({ level, seed, timeScale, short, paused, reduce
             ring = c.text;
           } else if (phase === 'reveal') {
             if (isSel && isTarget) [fill, icon] = [c.success, 'checkCircle'];
-            else if (isSel) [fill, icon] = [c.danger, 'xCircle'];
+            else if (isSel) [fill, icon] = [c.miss, 'xCircle'];
             else if (isTarget) ring = c.game.orange;
           }
           return (
