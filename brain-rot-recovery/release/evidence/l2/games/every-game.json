@@ -1,0 +1,207 @@
+{
+  "lang": "ar",
+  "viewport": "390x844",
+  "date": "2026-12-21T12:02:47.245Z",
+  "note": "number-sequence: the first run timed out because random taps missed its options; rerun on its own with the option-tap fallback (e2e/every-game.js), see games-ar-numseq.",
+  "passed": 28,
+  "total": 28,
+  "errors": 0,
+  "rows": [
+    {
+      "id": "spot-difference",
+      "result": true,
+      "seconds": 11,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "odd-one",
+      "result": true,
+      "seconds": 14,
+      "accuracy": "8%",
+      "errors": []
+    },
+    {
+      "id": "color-focus",
+      "result": true,
+      "seconds": 17,
+      "accuracy": "40%",
+      "errors": []
+    },
+    {
+      "id": "moving-target",
+      "result": true,
+      "seconds": 56,
+      "accuracy": "20%",
+      "errors": []
+    },
+    {
+      "id": "distraction",
+      "result": true,
+      "seconds": 21,
+      "accuracy": "50%",
+      "errors": []
+    },
+    {
+      "id": "selective-attention",
+      "result": true,
+      "seconds": 20,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "memory-cards",
+      "result": true,
+      "seconds": 24,
+      "accuracy": "38%",
+      "errors": []
+    },
+    {
+      "id": "number-memory",
+      "result": true,
+      "seconds": 77,
+      "accuracy": "3%",
+      "errors": []
+    },
+    {
+      "id": "sequence-memory",
+      "result": true,
+      "seconds": 35,
+      "accuracy": "29%",
+      "errors": []
+    },
+    {
+      "id": "visual-memory",
+      "result": true,
+      "seconds": 30,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "word-recall",
+      "result": true,
+      "seconds": 23,
+      "accuracy": "25%",
+      "errors": []
+    },
+    {
+      "id": "spatial-memory",
+      "result": true,
+      "seconds": 27,
+      "accuracy": "22%",
+      "errors": []
+    },
+    {
+      "id": "number-sequence",
+      "result": true,
+      "seconds": 10,
+      "accuracy": "13%",
+      "errors": []
+    },
+    {
+      "id": "pattern-recognition",
+      "result": true,
+      "seconds": 9,
+      "accuracy": "75%",
+      "errors": []
+    },
+    {
+      "id": "logic-puzzles",
+      "result": true,
+      "seconds": 8,
+      "accuracy": "50%",
+      "errors": []
+    },
+    {
+      "id": "missing-piece",
+      "result": true,
+      "seconds": 9,
+      "accuracy": "38%",
+      "errors": []
+    },
+    {
+      "id": "mental-math",
+      "result": true,
+      "seconds": 46,
+      "accuracy": "10%",
+      "errors": []
+    },
+    {
+      "id": "critical-thinking",
+      "result": true,
+      "seconds": 8,
+      "accuracy": "67%",
+      "errors": []
+    },
+    {
+      "id": "reaction",
+      "result": true,
+      "seconds": 67,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "number-compare",
+      "result": true,
+      "seconds": 16,
+      "accuracy": "65%",
+      "errors": []
+    },
+    {
+      "id": "shape-sort",
+      "result": true,
+      "seconds": 20,
+      "accuracy": "38%",
+      "errors": []
+    },
+    {
+      "id": "quick-decisions",
+      "result": true,
+      "seconds": 17,
+      "accuracy": "35%",
+      "errors": []
+    },
+    {
+      "id": "symbol-match",
+      "result": true,
+      "seconds": 19,
+      "accuracy": "65%",
+      "errors": []
+    },
+    {
+      "id": "focus-timer",
+      "result": true,
+      "seconds": 76,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "read-remember",
+      "result": true,
+      "seconds": 6,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "mental-patience",
+      "result": true,
+      "seconds": 7,
+      "accuracy": "0%",
+      "errors": []
+    },
+    {
+      "id": "sustained-attention",
+      "result": true,
+      "seconds": 64,
+      "accuracy": "50%",
+      "errors": []
+    },
+    {
+      "id": "no-rush",
+      "result": true,
+      "seconds": 9,
+      "accuracy": "33%",
+      "errors": []
+    }
+  ]
+}

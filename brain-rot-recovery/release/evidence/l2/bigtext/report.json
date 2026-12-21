@@ -1,0 +1,292 @@
+[
+  {
+    "lang": "ar",
+    "route": "/",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": [
+      "المنطق",
+      "سرعة المعالجة",
+      "التركيز العميق"
+    ]
+  },
+  {
+    "lang": "ar",
+    "route": "/training",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/games",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": [
+      "المنطق",
+      "سرعة المعالجة",
+      "التركيز العميق",
+      "صعب · ⁦7-10⁩"
+    ]
+  },
+  {
+    "lang": "ar",
+    "route": "/progress",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/wellness",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/profile",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/settings",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/achievements",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/focus-session",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/warmup",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/privacy",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/about",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/help",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/game/memory-cards",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/game/logic-puzzles",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/game/read-remember",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "ar",
+    "route": "/onboarding",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": [
+      "Logic",
+      "Processing speed",
+      "Deep focus"
+    ]
+  },
+  {
+    "lang": "en",
+    "route": "/training",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/games",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": [
+      "Logic",
+      "Processing speed",
+      "Deep focus",
+      "Hard · 7–10"
+    ]
+  },
+  {
+    "lang": "en",
+    "route": "/progress",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/wellness",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/profile",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/settings",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/achievements",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/focus-session",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/warmup",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/privacy",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/about",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/help",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/game/memory-cards",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/game/logic-puzzles",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/game/read-remember",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  },
+  {
+    "lang": "en",
+    "route": "/onboarding",
+    "docOverflow": 0,
+    "clipped": [],
+    "ellipsis": [],
+    "offscreen": []
+  }
+]

@@ -1,0 +1,49 @@
+== TZ=Asia/Riyadh
+5/5 passed
+  PASS dates and streaks in Asia/Riyadh the day changes exactly at local midnight
+  PASS dates and streaks in Asia/Riyadh every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in Asia/Riyadh day arithmetic is exact for a whole year
+  PASS dates and streaks in Asia/Riyadh weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in Asia/Riyadh a streak through a clock change counts calendar days, with one rest day allowed
+== TZ=Europe/London
+5/5 passed
+  PASS dates and streaks in Europe/London the day changes exactly at local midnight
+  PASS dates and streaks in Europe/London every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in Europe/London day arithmetic is exact for a whole year
+  PASS dates and streaks in Europe/London weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in Europe/London a streak through a clock change counts calendar days, with one rest day allowed
+== TZ=America/New_York
+5/5 passed
+  PASS dates and streaks in America/New_York the day changes exactly at local midnight
+  PASS dates and streaks in America/New_York every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in America/New_York day arithmetic is exact for a whole year
+  PASS dates and streaks in America/New_York weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in America/New_York a streak through a clock change counts calendar days, with one rest day allowed
+== TZ=Australia/Sydney
+5/5 passed
+  PASS dates and streaks in Australia/Sydney the day changes exactly at local midnight
+  PASS dates and streaks in Australia/Sydney every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in Australia/Sydney day arithmetic is exact for a whole year
+  PASS dates and streaks in Australia/Sydney weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in Australia/Sydney a streak through a clock change counts calendar days, with one rest day allowed
+== TZ=Pacific/Auckland
+5/5 passed
+  PASS dates and streaks in Pacific/Auckland the day changes exactly at local midnight
+  PASS dates and streaks in Pacific/Auckland every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in Pacific/Auckland day arithmetic is exact for a whole year
+  PASS dates and streaks in Pacific/Auckland weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in Pacific/Auckland a streak through a clock change counts calendar days, with one rest day allowed
+== TZ=Pacific/Chatham
+5/5 passed
+  PASS dates and streaks in Pacific/Chatham the day changes exactly at local midnight
+  PASS dates and streaks in Pacific/Chatham every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in Pacific/Chatham day arithmetic is exact for a whole year
+  PASS dates and streaks in Pacific/Chatham weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in Pacific/Chatham a streak through a clock change counts calendar days, with one rest day allowed
+== TZ=UTC
+5/5 passed
+  PASS dates and streaks in UTC the day changes exactly at local midnight
+  PASS dates and streaks in UTC every hour of the year maps to the right calendar day, through every clock change
+  PASS dates and streaks in UTC day arithmetic is exact for a whole year
+  PASS dates and streaks in UTC weeks start on Monday on both sides of a clock change
+  PASS dates and streaks in UTC a streak through a clock change counts calendar days, with one rest day allowed
