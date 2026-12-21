@@ -9,6 +9,8 @@ import os
 import subprocess
 
 import brains  # noqa: F401  registers D, E, F
+import brains_round3  # noqa: F401  registers G, H, I
+import brains_round4  # noqa: F401  registers J
 from marks import (AMBER, DIRS, INK, NAVY2, PAPER, PEARL, PURPLE, TEAL, icon_svg, lockup_h, squircle_path)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -154,8 +156,9 @@ def board(key, home_png, splash_png):
     D = DIRS[key]
     gd, wd, hd = lockup_h(key, height=150)
     gl, wl, hl = lockup_h(key, fg=INK, sym=D["light"](), height=150)
-    sw = "".join(f'<div class="sw"><div class="chip" style="background:{c}"></div><b>{n}</b><span>{c}</span></div>'
-                 for n, c in D["colors"] + [("Deep Navy", INK)])
+    cw = D.get("chip_w", 118)
+    sw = "".join(f'<div class="sw"><div class="chip" style="background:{c};width:{cw}px"></div><b>{n}</b><span>{c}</span></div>'
+                 for n, c in D["colors"] + [("Deep Navy" if cw > 80 else "Navy", INK)])
     sizes = "".join(f'<div class="sz"><div style="width:{s}px;height:{s}px">{icon_svg(key, s)}</div><span>{s}</span></div>' for s in (120, 60, 40, 29, 20))
     css = """
 .b{display:grid;grid-template-columns:520px 1fr 1fr;grid-template-rows:470px 600px;gap:18px;padding:26px;box-sizing:border-box;height:100%}
@@ -290,5 +293,6 @@ if __name__ == "__main__":
         jobs.append({"in": write(f"{k}-tests.html", tests(k)), "out": os.path.join(d, "tests.png"), "w": 1600, "h": 1260, "scale": 1})
     jobs.append({"in": write("overview.html", overview("ABC", "A")), "out": os.path.join(OUT, "overview.png"), "w": 1600, "h": 900, "scale": 1})
     jobs.append({"in": write("overview-brain.html", overview("DEF", "D")), "out": os.path.join(OUT, "overview-brain.png"), "w": 1600, "h": 900, "scale": 1})
+    jobs.append({"in": write("overview-brain-2.html", overview("GHI", "G")), "out": os.path.join(OUT, "overview-brain-2.png"), "w": 1600, "h": 900, "scale": 1})
     render(jobs)
     print("ok")
