@@ -479,6 +479,7 @@ export const ar: Widen<Dict> = {
     deleteBody: 'سيؤدي هذا إلى حذف نتائجك وخططك وإعداداتك من هذا الجهاز نهائياً.',
     deleteConfirm: 'حذف',
     about: 'حول التطبيق',
+    help: 'تحتاج مساعدة؟',
     aboutApp: 'عن MIND RESET',
     version: 'الإصدار {v}',
     privacy: 'سياسة الخصوصية',
@@ -520,6 +521,9 @@ export const ar: Widen<Dict> = {
   },
   about: {
     title: 'عن MIND RESET',
+  },
+  help: {
+    title: 'تحتاج مساعدة؟',
   },
   notifications: {
     trainingTitle: 'حان وقت تدريب اليوم',

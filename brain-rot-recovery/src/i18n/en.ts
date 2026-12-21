@@ -423,6 +423,7 @@ export const en = {
     deleteBody: 'This permanently removes your results, plans and settings from this device.',
     deleteConfirm: 'Delete',
     about: 'About',
+    help: 'Need help?',
     aboutApp: 'About MIND RESET',
     version: 'Version {v}',
     privacy: 'Privacy policy',
@@ -464,6 +465,9 @@ export const en = {
   },
   about: {
     title: 'About MIND RESET',
+  },
+  help: {
+    title: 'Need help?',
   },
   notifications: {
     trainingTitle: 'Time for today’s training',

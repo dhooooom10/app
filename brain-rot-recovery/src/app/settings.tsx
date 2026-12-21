@@ -85,6 +85,7 @@ export default function SettingsScreen() {
 
       <SectionTitle>{t('settings.about')}</SectionTitle>
       <Card style={{ gap: 0 }}>
+        <ListItem icon="heart" title={t('settings.help')} onPress={() => router.push('/help')} testID="settings-help" />
         <ListItem icon="shield" title={t('settings.privacy')} onPress={() => router.push('/privacy')} />
         <ListItem icon="info" title={t('settings.aboutApp')} subtitle={t('settings.version', { v: version })} onPress={() => router.push('/about')} testID="settings-about" />
       </Card>

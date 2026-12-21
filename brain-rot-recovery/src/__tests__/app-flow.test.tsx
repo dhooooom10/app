@@ -93,6 +93,18 @@ describe('app flows', () => {
     expect(screen.getByText(/لا يغني عن الطبيب/)).toBeTruthy();
   });
 
+  it('opens "Need help?" from settings: emergency guidance first, no invented numbers', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/settings' });
+    await tick(200);
+    await fireEvent.press(screen.getByTestId('settings-help'));
+    await tick(200);
+    expect(screen).toHavePathname('/help');
+    expect(screen.getByTestId('help-urgent')).toBeTruthy();
+    expect(screen.getByText(/Call your local emergency number/)).toBeTruthy();
+    expect(screen.getByText(/does not replace professional care/)).toBeTruthy();
+  });
+
   it('Today shows the daily challenge, skill tiles and real stats; a tile opens that skill in the library', async () => {
     setupApp({ lang: 'en' });
     await renderRouter('./src/app', { initialUrl: '/' });
