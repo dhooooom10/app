@@ -8,7 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F9F7F1",
-    "description": "Short, varied mind-training games and a daily plan to rebuild focus and deep thinking. Not a medical product.",
+    "description": "Short, varied mind-training games and a daily plan to practise focus and deep thinking. Not a medical product.",
     "primaryColor": "#02736E",
     "ios": {
       "bundleIdentifier": "com.brainrotrecovery.app",
