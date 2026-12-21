@@ -1,0 +1,19 @@
+# npm audit (2026-12-21)
+
+all dependencies: {'info': 0, 'low': 0, 'moderate': 25, 'high': 0, 'critical': 0, 'total': 25}
+--omit=dev: {'info': 0, 'low': 0, 'moderate': 23, 'high': 0, 'critical': 0, 'total': 23}
+
+High: 0. Critical: 0. Nothing to fix under the release rule (fix high and critical).
+
+Moderate findings and why they stay:
+- jest, babel-jest, glob, test-exclude and the rest of the @jest/* chain: test tooling only, never bundled into the app.
+- @expo/fingerprint and minimatch: build-time tooling inside the expo package. npm suggests "expo@52", a downgrade of six major versions; not applied.
+- react-native-svg via css-select/css-what: only the CSS/XML parser (SvgCss, SvgXml) uses it; the app draws with Svg components and never parses CSS or XML (0 uses of SvgCss/SvgXml/SvgUri in src). npm suggests react-native-svg@10, a downgrade; not applied.
+
+# Unused libraries (npx depcheck)
+
+Flagged: expo-splash-screen, expo-system-ui. Both are needed:
+- expo-splash-screen: config plugin in app.json and SplashScreen.preventAutoHideAsync/hideAsync in src/app/_layout.tsx.
+- expo-system-ui: required on Android for userInterfaceStyle "automatic" (light and dark).
+Packages with no import in src that are still required: expo-linking, react-native-gesture-handler and react-native-worklets (peer dependencies of expo-router and react-native-reanimated), react-dom and @expo/metro-runtime (web build), expo-asset (config plugin and peer of expo-font and expo-audio).
+Result: no unused library to remove.

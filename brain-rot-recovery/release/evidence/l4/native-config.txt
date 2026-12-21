@@ -1,0 +1,52 @@
+# Native configuration from a scratch prebuild (2026-12-21, npx expo prebuild --no-install --clean, not committed)
+
+## Android app manifest permissions
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove"/>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+<uses-permission android:name="android.permission.CAMERA" tools:node="remove"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+
+## Permissions added by native libraries (merged at build time)
+node_modules/expo-notifications/android/src/main/AndroidManifest.xml: android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED 
+node_modules/expo-audio/android/src/main/AndroidManifest.xml: android.permission.MODIFY_AUDIO_SETTINGS 
+node_modules/expo-haptics/android/src/main/AndroidManifest.xml: android.permission.VIBRATE 
+Final set after blockedPermissions: INTERNET, VIBRATE, MODIFY_AUDIO_SETTINGS, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED
+
+## iOS Info.plist (selected keys)
+CFBundleLocalizations = ['en', 'ar']
+ITSAppUsesNonExemptEncryption = False
+NSAppTransportSecurity = {'NSAllowsArbitraryLoads': False, 'NSAllowsLocalNetworking': True}
+UIRequiresFullScreen = False
+UISupportedInterfaceOrientations = ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationPortraitUpsideDown']
+UISupportedInterfaceOrientations~ipad = ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationPortraitUpsideDown', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']
+NS*UsageDescription keys: []
+
+## iOS PrivacyInfo.xcprivacy
+{
+ "NSPrivacyAccessedAPITypes": [
+  {
+   "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+   "NSPrivacyAccessedAPITypeReasons": [
+    "C617.1"
+   ]
+  },
+  {
+   "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+   "NSPrivacyAccessedAPITypeReasons": [
+    "E174.1"
+   ]
+  }
+ ],
+ "NSPrivacyCollectedDataTypes": [],
+ "NSPrivacyTracking": false,
+ "NSPrivacyTrackingDomains": []
+}
