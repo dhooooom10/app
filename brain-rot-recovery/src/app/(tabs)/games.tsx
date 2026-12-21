@@ -12,6 +12,7 @@ import type { BaseGameStrings, GameModule } from '@/games/types';
 import { useT, type TKey } from '@/i18n';
 import { currentLevel, entitlements, useApp } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
+import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, haptic, Icon, Pill, PressableScale, Text } from '@/ui';
 
 type Filter = 'all' | Skill;
@@ -89,69 +90,71 @@ export default function GamesScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }} testID="screen-games">
-      <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.xs }}>
-        <Text variant="title" accessibilityRole="header">
-          {t('games.title')}
-        </Text>
-        <Text variant="caption" muted>
-          {t('games.subtitle')}
-        </Text>
+      <View style={styles.column}>
+        <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.xs }}>
+          <Text variant="title" accessibilityRole="header">
+            {t('games.title')}
+          </Text>
+          <Text variant="caption" muted>
+            {t('games.subtitle')}
+          </Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.strip}
+          contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm, gap: space.sm }}
+          accessibilityRole="tablist"
+          accessibilityLabel={t('games.bySkill')}
+        >
+          {(['all', ...SKILLS] as Filter[]).map((f) => (
+            <SkillChip key={f} skill={f} label={f === 'all' ? t('games.all') : t(`skills.${f}`)} active={filter === f} onPress={() => setFilter(f)} />
+          ))}
+        </ScrollView>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.strip}
+          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs }}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('games.byLevel')}
+        >
+          {BANDS.map((b) => (
+            <BandChip key={b.id} label={t(b.label)} active={band === b.id} onPress={() => setBand(b.id)} testID={`band-${b.id}`} />
+          ))}
+        </ScrollView>
+
+        <FlatList
+          data={rows}
+          keyExtractor={(r) => (r.type === 'header' ? `h-${r.skill}` : r.mod.id)}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.md }}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={7}
+          removeClippedSubviews
+          ListEmptyComponent={
+            <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxl }} testID="games-empty">
+              <CategoryGlyph skill={filter === 'all' ? 'focus' : filter} size={56} color={c.textMuted} />
+              <Text variant="heading" center>
+                {t('games.emptyTitle')}
+              </Text>
+              <Text muted center>
+                {t('games.emptyBody')}
+              </Text>
+              <Button
+                label={t('games.resetFilters')}
+                variant="secondary"
+                onPress={() => {
+                  setFilter('all');
+                  setBand('any');
+                }}
+              />
+            </View>
+          }
+        />
       </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.strip}
-        contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm, gap: space.sm }}
-        accessibilityRole="tablist"
-        accessibilityLabel={t('games.bySkill')}
-      >
-        {(['all', ...SKILLS] as Filter[]).map((f) => (
-          <SkillChip key={f} skill={f} label={f === 'all' ? t('games.all') : t(`skills.${f}`)} active={filter === f} onPress={() => setFilter(f)} />
-        ))}
-      </ScrollView>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.strip}
-        contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs }}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={t('games.byLevel')}
-      >
-        {BANDS.map((b) => (
-          <BandChip key={b.id} label={t(b.label)} active={band === b.id} onPress={() => setBand(b.id)} testID={`band-${b.id}`} />
-        ))}
-      </ScrollView>
-
-      <FlatList
-        data={rows}
-        keyExtractor={(r) => (r.type === 'header' ? `h-${r.skill}` : r.mod.id)}
-        renderItem={renderItem}
-        contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.md }}
-        initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={7}
-        removeClippedSubviews
-        ListEmptyComponent={
-          <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxl }} testID="games-empty">
-            <CategoryGlyph skill={filter === 'all' ? 'focus' : filter} size={56} color={c.textMuted} />
-            <Text variant="heading" center>
-              {t('games.emptyTitle')}
-            </Text>
-            <Text muted center>
-              {t('games.emptyBody')}
-            </Text>
-            <Button
-              label={t('games.resetFilters')}
-              variant="secondary"
-              onPress={() => {
-                setFilter('all');
-                setBand('any');
-              }}
-            />
-          </View>
-        }
-      />
     </SafeAreaView>
   );
 }
@@ -338,6 +341,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   // Horizontal strips keep their own height instead of sharing the list's flex space.
   strip: { flexGrow: 0, flexShrink: 0 },
+  column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   preview: { height: 96, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   badge: { position: 'absolute', top: 10, start: 10, width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   lock: { position: 'absolute', top: 10, end: 10 },

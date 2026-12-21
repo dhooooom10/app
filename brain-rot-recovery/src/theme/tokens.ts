@@ -83,6 +83,13 @@ export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xx
 export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 
 /**
+ * Widest a page or game column grows. Phones never reach it; on tablets and foldables (where
+ * Android 16 ignores the portrait lock) content stays a readable column instead of stretching.
+ */
+export const CONTENT_MAX_WIDTH = 720;
+
+
+/**
  * Elevation. Direction B is flat: surfaces separate by tone and hairlines, not shadows.
  * `raised` is only for floating things (sheets, the flipped card in light mode).
  */

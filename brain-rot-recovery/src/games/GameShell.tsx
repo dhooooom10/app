@@ -10,6 +10,7 @@ import type { GameId, GameOutcome, PlayContext } from '@/core/types';
 import { useT } from '@/i18n';
 import { recordResult, selectDerived, useApp, type RecordSummary } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
+import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, ConfirmDialog, cue, Icon, Pill, Reveal, SegmentRing, Text } from '@/ui';
 import { haptic } from '@/ui/haptics';
 
@@ -129,7 +130,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
 
   return (
     <GameSkillContext.Provider value={skill}>
-      <SafeAreaView style={[styles.flex, { backgroundColor: c.bg }]} edges={['top', 'bottom']} testID={`game-${gameId}`}>
+      <SafeAreaView style={[styles.flex, styles.column, { backgroundColor: c.bg }]} edges={['top', 'bottom']} testID={`game-${gameId}`}>
         {/* Header */}
         <View style={[styles.header, { paddingHorizontal: space.sm }]}>
           <Pressable
@@ -363,6 +364,7 @@ function RoundTrack({ done, total, color }: { done: number; total: number; color
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
+  column: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
   introScroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: 8 },
   hero: { overflow: 'hidden', minHeight: 132, justifyContent: 'flex-end' },
