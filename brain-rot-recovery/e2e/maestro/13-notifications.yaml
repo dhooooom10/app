@@ -1,0 +1,21 @@
+# Reminders are off by default; turning one on asks for permission once; turning it off cancels it.
+# Opening the app from a delivered reminder is checked by hand (see README): set the time a
+# minute ahead, lock the phone, tap the notification, and the app opens on Today.
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- openLink: "brainrotrecovery://wellness"
+- scrollUntilVisible:
+    element:
+      id: "reminder-training"
+- takeScreenshot: 13-reminders-off
+- tapOn:
+    id: "reminder-training"
+# Android 13+ and iOS show the system permission prompt the first time.
+- tapOn:
+    text: "(Allow|ALLOW)"
+    optional: true
+- takeScreenshot: 13-reminder-on
+- tapOn:
+    id: "reminder-training"
+- takeScreenshot: 13-reminder-off-again

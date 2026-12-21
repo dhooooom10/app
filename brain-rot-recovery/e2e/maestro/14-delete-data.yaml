@@ -1,0 +1,27 @@
+# Settings → Delete all my data → confirm: everything is erased and first run starts again.
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: reaction
+- openLink: "brainrotrecovery://settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-delete"
+- tapOn:
+    id: "settings-delete"
+- tapOn:
+    id: "dialog-cancel"
+- assertVisible:
+    id: "screen-settings"
+- tapOn:
+    id: "settings-delete"
+- tapOn:
+    id: "dialog-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "lang-en"
+    timeout: 10000
+- takeScreenshot: 14-after-delete

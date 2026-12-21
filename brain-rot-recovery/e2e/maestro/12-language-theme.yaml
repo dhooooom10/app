@@ -1,0 +1,24 @@
+# Language switch reloads the app with the new layout direction; theme switch applies at once.
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- openLink: "brainrotrecovery://settings"
+- tapOn: "Dark"
+- takeScreenshot: 12-settings-dark
+- tapOn: "Light"
+- takeScreenshot: 12-settings-light
+- tapOn: "العربية"
+# The app reloads to switch to right-to-left.
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 15000
+- assertVisible: "اليوم"
+- takeScreenshot: 12-today-arabic
+- openLink: "brainrotrecovery://settings"
+- tapOn: "English"
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 15000
+- assertVisible: "Today"

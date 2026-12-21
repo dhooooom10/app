@@ -1,0 +1,31 @@
+# Sub-flow: plays one game (env GAME) to its result by tapping across the play area.
+appId: com.brainrotrecovery.app
+---
+- openLink: "brainrotrecovery://game/${GAME}"
+- tapOn:
+    id: "game-start"
+- assertVisible:
+    id: "play-area"
+- repeat:
+    while:
+      notVisible:
+        id: "game-result"
+    commands:
+      - tapOn:
+          point: "25%,40%"
+          optional: true
+      - tapOn:
+          point: "75%,40%"
+          optional: true
+      - tapOn:
+          point: "50%,55%"
+          optional: true
+      - tapOn:
+          point: "25%,70%"
+          optional: true
+      - tapOn:
+          point: "75%,70%"
+          optional: true
+- assertVisible:
+    id: "result-accuracy"
+- takeScreenshot: game-${GAME}

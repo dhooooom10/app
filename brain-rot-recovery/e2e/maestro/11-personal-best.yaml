@@ -1,0 +1,17 @@
+# The first game sets a personal best; the second shows "New personal best!" or the best to beat.
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: number-compare
+- assertVisible:
+    id: "result-badge-first-session"
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: number-compare
+- assertVisible:
+    text: "(New personal best!|Your best here: .* points)"
+- takeScreenshot: 11-second-result

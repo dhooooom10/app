@@ -1,0 +1,116 @@
+# Every game in the catalog, played to its result (28 games, about 30 to 60 minutes).
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: spot-difference
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: odd-one
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: color-focus
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: moving-target
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: distraction
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: selective-attention
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: memory-cards
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: number-memory
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: sequence-memory
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: visual-memory
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: word-recall
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: spatial-memory
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: number-sequence
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: pattern-recognition
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: logic-puzzles
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: missing-piece
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: mental-math
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: critical-thinking
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: reaction
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: number-compare
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: shape-sort
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: quick-decisions
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: symbol-match
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: focus-timer
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: read-remember
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: mental-patience
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: sustained-attention
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: no-rush

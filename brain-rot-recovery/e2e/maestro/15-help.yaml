@@ -1,0 +1,14 @@
+# Settings → Need help?: emergency guidance first, Arabic and English.
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-ar.yaml
+- openLink: "brainrotrecovery://settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-help"
+- tapOn:
+    id: "settings-help"
+- assertVisible:
+    id: "help-urgent"
+- assertVisible: ".*رقم الطوارئ.*"
+- takeScreenshot: 15-help-ar

@@ -1,0 +1,49 @@
+# First run with the check-in: five short tasks, then the baseline results.
+appId: com.brainrotrecovery.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "lang-en"
+- tapOn:
+    id: "onboarding-language-next"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "onboarding-intro-next"
+- tapOn:
+    id: "onboarding-goal-skip"
+- tapOn:
+    id: "age-adult"
+- tapOn:
+    id: "onboarding-age-next"
+- tapOn:
+    id: "onboarding-assess"
+- repeat:
+    while:
+      notVisible:
+        id: "assessment-results"
+    commands:
+      - tapOn:
+          id: "game-start"
+          optional: true
+      - tapOn:
+          point: "30%,50%"
+          optional: true
+      - tapOn:
+          point: "70%,50%"
+          optional: true
+      - tapOn:
+          point: "50%,70%"
+          optional: true
+- assertVisible:
+    id: "assessment-results"
+- assertVisible:
+    text: ".*not a test of intelligence or health.*"
+    optional: true
+- takeScreenshot: 09-checkin-results
+- tapOn:
+    id: "assessment-home"
+- assertVisible:
+    id: "screen-today"

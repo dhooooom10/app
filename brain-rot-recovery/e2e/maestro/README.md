@@ -23,3 +23,31 @@ are shared sub-flows.
 | 06-achievements | tiers, "closest to unlocking" and "how to earn it" |
 | 07-wellness-breathing | wellness tab, breathing phases change after about 4 s and 6 s, focus session runs |
 | 08-arabic-reduce-motion | Arabic layout with reduce motion and relaxed timers switched on in Settings |
+| 09-assessment | first run with the five-task check-in, baseline results, then Today |
+| 10-every-game | all 28 games played to a result (long: about 30 to 60 minutes) |
+| 11-personal-best | the same game twice: first-session badge, then a new best or the best to beat |
+| 12-language-theme | Dark and Light themes, then English → Arabic (the app reloads right-to-left) and back |
+| 13-notifications | reminders off by default, on (system permission prompt), off again |
+| 14-delete-data | delete all data: cancel keeps everything, confirm returns to first run |
+| 15-help | Settings → Need help? in Arabic, emergency guidance first |
+
+`_play-game.yaml` plays the game named in `env.GAME`. `src/__tests__/maestro-flows.test.ts` checks
+every flow statically on each test run: element ids exist in the app, sub-flows exist, deep links
+open real routes, and `10-every-game` lists every game in the catalog.
+
+## Checks Maestro cannot automate
+
+Do these by hand on one Android phone and one iPhone, and note the result in `release/READINESS.md`.
+
+| Check | Steps | Expected |
+|---|---|---|
+| Streak continues | Train today. Set the phone date to tomorrow (Settings → Date & time, automatic off), open the app, train. | Streak 2 days |
+| Rest day | From a 2-day streak, skip one day (date +2), train. | Streak continues (one rest day is allowed) |
+| Streak breaks | From a streak, skip two days (date +3), open the app. | Streak resets quietly, no message about losing it |
+| Midnight | Leave the app open on Today at 23:59. | Within a minute after midnight, Today shows a new plan |
+| Open from a reminder | Turn on the training reminder, set it one minute ahead, lock the phone, wait, tap it. | The app opens on Today |
+| Largest text | System font size at maximum, then Settings → Text size → Largest. | No clipped buttons or overlapping text on Today, a game, results, Settings |
+| Rotation | Rotate while on Today and in a game. | Stays portrait (the app is locked to portrait) |
+| Upgrade | Install the previous build, play a game, install the new build over it. | Results, streak and settings are kept |
+
+Set the date back to automatic after the streak checks.
