@@ -11,6 +11,8 @@ export interface PolicySection {
   cloud?: boolean;
   /** Extra paragraphs, shown only when account sync is configured. */
   cloudBody?: string[];
+  /** Extra paragraphs, shown only when account sync is not configured (the 1.0 builds). */
+  localBody?: string[];
 }
 
 export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
@@ -21,6 +23,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
         'MIND RESET works fully offline. Your training data is stored on your device. There are no ads, no advertising or analytics SDKs, and we never sell or share your data.',
         'The app is a training tool. It is not a medical device and does not diagnose or treat any condition.',
       ],
+      localBody: ['Nothing is sent to us. There is no account and no server, and the app sends none of your data over the internet.'],
     },
     {
       heading: 'What is stored on your device',
@@ -51,6 +54,13 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       cloudBody: ['Profile → Account & sync → “Delete account and cloud data” permanently deletes your cloud account and all synced data.'],
     },
     {
+      heading: 'Device backups and store reports',
+      body: [
+        'If you turn on your device’s own backup (iCloud or Google), your phone may include this app’s data in that backup, in your own account. We do not receive it.',
+        'If you have agreed in your device settings to share diagnostics with app developers, Apple or Google may show us anonymous crash reports and download numbers. They do not include your training data.',
+      ],
+    },
+    {
       heading: 'Age',
       body: [
         'MIND RESET is meant for people aged 13 and over. It is not directed at children under 13 and does not knowingly collect personal information from them. Everything the app stores stays on the device, and a parent or guardian can erase it at any time from Settings.',
@@ -70,6 +80,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
         'يعمل تطبيق MIND RESET بالكامل دون اتصال بالإنترنت، وتُحفظ بيانات تدريبك على جهازك. لا توجد إعلانات ولا أدوات تتبّع أو تحليلات إعلانية، ولا نبيع بياناتك أو نشاركها مع أي جهة.',
         'التطبيق أداة تدريب، وليس جهازاً طبياً، ولا يشخّص أي حالة ولا يعالجها.',
       ],
+      localBody: ['لا يصلنا شيء من بياناتك: لا حساب ولا خادم، ولا يرسل التطبيق أياً من بياناتك عبر الإنترنت.'],
     },
     {
       heading: 'ما يُحفظ على جهازك',
@@ -98,6 +109,13 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
         'الإعدادات ← «حذف جميع بياناتي» يمسح كل ما هو محفوظ على هذا الجهاز.',
       ],
       cloudBody: ['الملف الشخصي ← الحساب والمزامنة ← «حذف الحساب والبيانات السحابية» يحذف حسابك السحابي وكل البيانات المتزامنة نهائياً.'],
+    },
+    {
+      heading: 'النسخ الاحتياطي وتقارير المتجر',
+      body: [
+        'إذا فعّلت النسخ الاحتياطي في جهازك (iCloud أو Google)، فقد يضم جهازك بيانات هذا التطبيق إلى نسختك الاحتياطية في حسابك أنت. لا تصلنا هذه النسخة.',
+        'إذا وافقت في إعدادات جهازك على مشاركة بيانات التشخيص مع المطورين، فقد تعرض لنا Apple أو Google تقارير أعطال مجهولة الهوية وأعداد التنزيل. لا تتضمن بيانات تدريبك.',
+      ],
     },
     {
       heading: 'العمر',

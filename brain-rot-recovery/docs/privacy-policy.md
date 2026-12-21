@@ -1,7 +1,6 @@
 # Privacy Policy, MIND RESET / سياسة الخصوصية، MIND RESET
 
-> Generated from `src/content/privacy.ts` (the text shown in the app). Last updated: 2026-12-21.
-> Review with legal counsel and add a contact email on the store listing before publishing.
+> Applies to MIND RESET 1.0 (no account, no sync). Rendered from `src/content/privacy.ts`, the text shown in the app. Last updated: 2026-12-21.
 
 ## English
 
@@ -11,6 +10,8 @@ MIND RESET works fully offline. Your training data is stored on your device. The
 
 The app is a training tool. It is not a medical device and does not diagnose or treat any condition.
 
+Nothing is sent to us. There is no account and no server, and the app sends none of your data over the internet.
+
 ### What is stored on your device
 
 Your exercise results (game, level, accuracy, time, date), focus-session times, your daily plans, your settings, your age group and an optional display name.
@@ -19,19 +20,19 @@ The app only measures time spent inside this app. It does not read or monitor ot
 
 ### Permissions
 
-Notifications — only if you turn on a reminder. Reminders are scheduled on your device; no push server is used.
+Notifications: only if you turn on a reminder. Reminders are scheduled on your device; no push server is used.
 
 The app does not request camera, microphone, location, contacts or tracking permissions.
-
-### Optional account and sync
-
-If the build offers it and you choose to sign in, your email address and the data listed above (except device preferences such as language and theme) are stored in our cloud database (Supabase) so you can restore and sync your progress. Data is sent over encrypted connections and each account can only access its own data.
 
 ### Deleting your data
 
 Settings → “Delete all my data” erases everything stored on this device.
 
-Profile → Account & sync → “Delete account and cloud data” permanently deletes your cloud account and all synced data.
+### Device backups and store reports
+
+If you turn on your device’s own backup (iCloud or Google), your phone may include this app’s data in that backup, in your own account. We do not receive it.
+
+If you have agreed in your device settings to share diagnostics with app developers, Apple or Google may show us anonymous crash reports and download numbers. They do not include your training data.
 
 ### Age
 
@@ -53,6 +54,8 @@ We will update this policy if the app’s data practices change, and show the da
 
 التطبيق أداة تدريب، وليس جهازاً طبياً، ولا يشخّص أي حالة ولا يعالجها.
 
+لا يصلنا شيء من بياناتك: لا حساب ولا خادم، ولا يرسل التطبيق أياً من بياناتك عبر الإنترنت.
+
 ### ما يُحفظ على جهازك
 
 نتائج التمارين (اللعبة، المستوى، الدقة، الوقت، التاريخ)، وأوقات جلسات التركيز، وخططك اليومية، وإعداداتك، وفئتك العمرية، واسم عرض اختياري.
@@ -61,19 +64,19 @@ We will update this policy if the app’s data practices change, and show the da
 
 ### الأذونات
 
-الإشعارات — فقط إذا فعّلت تذكيراً. تُجدول التذكيرات على جهازك دون أي خادم إشعارات.
+الإشعارات: فقط إذا فعّلت تذكيراً. تُجدول التذكيرات على جهازك دون أي خادم إشعارات.
 
 لا يطلب التطبيق أذونات الكاميرا أو الميكروفون أو الموقع أو جهات الاتصال أو التتبّع.
-
-### الحساب والمزامنة (اختياري)
-
-إذا أتاح الإصدار ذلك واخترت تسجيل الدخول، يُحفظ بريدك الإلكتروني والبيانات المذكورة أعلاه (عدا تفضيلات الجهاز مثل اللغة والمظهر) في قاعدة بياناتنا السحابية (Supabase) لتتمكن من استعادة تقدمك ومزامنته. تُنقل البيانات عبر اتصالات مشفّرة، ولا يصل كل حساب إلا إلى بياناته.
 
 ### حذف بياناتك
 
 الإعدادات ← «حذف جميع بياناتي» يمسح كل ما هو محفوظ على هذا الجهاز.
 
-الملف الشخصي ← الحساب والمزامنة ← «حذف الحساب والبيانات السحابية» يحذف حسابك السحابي وكل البيانات المتزامنة نهائياً.
+### النسخ الاحتياطي وتقارير المتجر
+
+إذا فعّلت النسخ الاحتياطي في جهازك (iCloud أو Google)، فقد يضم جهازك بيانات هذا التطبيق إلى نسختك الاحتياطية في حسابك أنت. لا تصلنا هذه النسخة.
+
+إذا وافقت في إعدادات جهازك على مشاركة بيانات التشخيص مع المطورين، فقد تعرض لنا Apple أو Google تقارير أعطال مجهولة الهوية وأعداد التنزيل. لا تتضمن بيانات تدريبك.
 
 ### العمر
 

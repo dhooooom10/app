@@ -19,7 +19,7 @@ export default function PrivacyScreen() {
             <Text variant="heading" accessibilityRole="header">
               {s.heading}
             </Text>
-            {[...s.body, ...(cloud ? (s.cloudBody ?? []) : [])].map((p, i) => (
+            {[...s.body, ...(cloud ? (s.cloudBody ?? []) : (s.localBody ?? []))].map((p, i) => (
               <Text key={i}>{p}</Text>
             ))}
           </View>
