@@ -1,4 +1,5 @@
 import appJson from '../../../app.json';
+import storeListing from '../../../release/store/listing.json';
 import { TAGLINE } from '@/constants/brand';
 import { ar } from '@/i18n/ar';
 import { en } from '@/i18n/en';
@@ -21,7 +22,7 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-const ALL = [en, ar, aboutPage, helpPage, privacyPolicy, HEADLINES, TAGLINE, appJson.expo.description].flatMap(strings);
+const ALL = [en, ar, aboutPage, helpPage, privacyPolicy, HEADLINES, TAGLINE, appJson.expo.description, storeListing].flatMap(strings);
 
 const BANNED: RegExp[] = [
   // English

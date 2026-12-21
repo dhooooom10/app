@@ -1,0 +1,98 @@
+{
+  "_about": "Store listing text for MIND RESET 1.0.0. Limits and the no-claims rule are checked by src/__tests__/store-listing.test.ts and src/content/__tests__/claims.test.ts. Fields set to null are yours to fill in (see README.md).",
+  "ar": {
+    "name": "MIND RESET – أعد تشغيل عقلك",
+    "subtitle": "ألعاب قصيرة للتركيز العميق",
+    "promotionalText": "دقائق من التركيز بدل تمرير آخر. 28 لعبة قصيرة، وخطة يومية، وتقدم مبني على ما لعبته فعلاً. دون إنترنت، ولا إعلانات، ولا تتبع.",
+    "shortDescription": "ألعاب قصيرة للتركيز والذاكرة والمنطق مع خطة يومية. دون إنترنت ودون إعلانات.",
+    "keywords": "تركيز,ذاكرة,انتباه,ألغاز,منطق,تفكير,ذهن,تنفس,عقل,تدريب",
+    "description": [
+      "MIND RESET ألعاب قصيرة للتركيز والذاكرة والمنطق والسرعة والتركيز العميق، مع خطة صغيرة لكل يوم.",
+      "",
+      "دقائق قليلة بدل التمرير بلا نهاية. اختر لعبة أو اتبع خطة اليوم، العب، ثم شاهد نتيجتك.",
+      "",
+      "ما في التطبيق",
+      "• 28 لعبة في خمس مهارات: التركيز، والذاكرة، والمنطق، وسرعة المعالجة، والتركيز العميق",
+      "• تقييم بداية قصير (نحو 6 دقائق) يحدد مستوياتك الأولى، ويمكنك تخطيه",
+      "• صعوبة تتبع نتائجك أنت، مستوى بعد مستوى",
+      "• خطة يومية على قدر الوقت الذي تختاره، وتحدٍّ يومي",
+      "• شاشة تقدم كل رقم فيها مصدره ألعاب لعبتها فعلاً",
+      "• إنجازات، وسلسلة أيام لا يقطعها يوم راحة واحد، وأفضل نتائجك",
+      "• العافية الرقمية: تنفس هادئ قبل العمل، ومؤقت لجلسة تركيز على مهمة واحدة، وتذكيرات اختيارية تختار أنت وقتها",
+      "• العربية والإنجليزية، ومظهر فاتح وداكن، وخط أكبر، وتقليل الحركة",
+      "",
+      "خصوصيتك",
+      "• يعمل دون إنترنت بالكامل",
+      "• لا حساب، ولا إعلانات، ولا تتبع",
+      "• تدريبك يبقى على جهازك، وتحذفه كله من الإعدادات متى شئت",
+      "",
+      "مناسب لعمر 13 سنة فأكثر.",
+      "",
+      "تنبيه",
+      "MIND RESET ألعاب للتدريب اليومي على التركيز. ليس أداة طبية أو تشخيصية أو علاجية، ولا يغني عن الطبيب أو المعالج أو المرشد. نتائجك تصف أداءك في هذه الألعاب داخل هذا التطبيق."
+    ],
+    "whatsNew": "الإصدار الأول: 28 لعبة، وخطة يومية، وشاشة تقدم، وإنجازات، وعافية رقمية، بالعربية والإنجليزية.",
+    "screenshotCaptions": {
+      "01-today": "خطة قصيرة كل يوم",
+      "02-game-playing": "تمرين تركيز في دقيقتين",
+      "03-game-result": "الدقة والسرعة، كلٌّ على حدة",
+      "04-games": "28 لعبة في 5 مهارات",
+      "05-progress": "تقدّمك من نتائجك أنت",
+      "06-wellness": "استراحة تنفّس وجلسة تركيز",
+      "07-achievements": "شارات تكسبها بالتمرين"
+    }
+  },
+  "en": {
+    "name": "MIND RESET – Restart your mind",
+    "subtitle": "Short games for deep focus",
+    "promotionalText": "A few minutes of focus instead of another scroll. 28 short games, a daily plan and progress built only from games you played. Offline, no ads, no tracking.",
+    "shortDescription": "Short games for focus, memory and logic, with a daily plan. Offline, no ads.",
+    "keywords": "focus,memory,attention,brain,logic,puzzles,mind games,concentration,breathing,screen time,daily",
+    "description": [
+      "MIND RESET is a set of short games for focus, memory, logic, speed and deep focus, with a small plan for each day.",
+      "",
+      "A few minutes instead of endless scrolling. Pick a game or follow today's plan, play, and see how you did.",
+      "",
+      "WHAT'S INSIDE",
+      "• 28 games across five skills: focus, memory, logic, processing speed and deep focus",
+      "• A short starting check-in (about 6 minutes) that sets your first levels; you can skip it",
+      "• Difficulty that follows your own results, level by level",
+      "• A daily plan sized to the time you choose, plus a daily challenge",
+      "• A progress screen where every number comes from games you actually played",
+      "• Badges, a streak that one rest day won't break, and your personal bests",
+      "• Digital wellness: a calm breathing warm-up, a single-task focus timer and optional reminders at a time you choose",
+      "• Arabic and English, light and dark themes, larger text and reduced motion",
+      "",
+      "YOUR PRIVACY",
+      "• Works fully offline",
+      "• No account, no ads, no tracking",
+      "• Your training stays on your device, and you can delete all of it from Settings",
+      "",
+      "Made for ages 13 and up.",
+      "",
+      "PLEASE NOTE",
+      "MIND RESET is practice for everyday focus. It is not a medical, diagnostic or treatment tool, and it does not replace a doctor, therapist or counsellor. Your results describe how you did in these games, in this app."
+    ],
+    "whatsNew": "First release: 28 games, a daily plan, progress, badges and digital wellness, in Arabic and English.",
+    "screenshotCaptions": {
+      "01-today": "A short plan every day",
+      "02-game-playing": "Focus practice in two minutes",
+      "03-game-result": "Accuracy and speed, scored apart",
+      "04-games": "28 games across 5 skills",
+      "05-progress": "Progress from your own results",
+      "06-wellness": "Breathing breaks, focus sessions",
+      "07-achievements": "Badges you earn by practising"
+    }
+  },
+  "categories": {
+    "appStorePrimary": "Education",
+    "appStoreSecondary": null,
+    "googlePlay": "Education"
+  },
+  "ownerInputs": {
+    "privacyPolicyUrl": null,
+    "supportUrl": null,
+    "contactEmail": null,
+    "copyright": null
+  }
+}
