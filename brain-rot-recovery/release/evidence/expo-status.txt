@@ -1,0 +1,15 @@
+project     brain-rot-recovery · SDK 58.1.4 · CNG · no dev client · web
+expo go     compatible
+freshness   ios      local stale · eas unknown
+            android  local stale · eas unknown
+            no recorded build
+            this machine is not signed in to Expo (per expo whoami), so EAS has nothing to answer with
+installed   unknown · android: unknown
+            android: No authorized Android device or emulator is connected. How: run "npx @expo/agent-cli dev --android --detach --wait-ready", then this command again.
+ota         unknown · runtimeVersion unresolved (expo config --type public)
+            expo config --type public names no runtimeVersion, so which builds an update would reach cannot be decided here. Configure runtimeVersion before publishing an update, or check the channel on expo.dev.
+dev server  not running (http://127.0.0.1:8081)
+device      none · Android: no emulator instance is bound to this worktree
+skills      no agent selected · 1 skill discovered
+auth        not signed in · per expo whoami
+next        npx @expo/agent-cli dev --android → expo-go: expo start --go

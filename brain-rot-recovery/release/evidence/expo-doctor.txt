@@ -1,0 +1,13 @@
+Checks       18/20 passed
+Failed       2
+Parse        full
+
+✖ Check Expo config (app.json/ app.config.js) schema
+
+✖ Validate packages against React Native Directory package metadata
+  Directory check failed with unexpected server response
+  Unexpected error while running 'Check Expo config (app.json/ app.config.js) schema' check:
+  TypeError: fetch failed
+  Error: getaddrinfo ENOTFOUND exp.host
+  This check requires a connection to the Expo API. Ensure your network connection is stable.
+  Warning: Could not fetch bundled native modules
