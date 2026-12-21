@@ -1,5 +1,7 @@
+import { Redirect } from 'expo-router';
 import { View } from 'react-native';
 
+import { PREMIUM_ENABLED } from '@/core/entitlements';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Card, Header, Icon, Screen, Text } from '@/ui';
@@ -7,9 +9,15 @@ import { Card, Header, Icon, Screen, Text } from '@/ui';
 /**
  * Premium overview. Purchases are deliberately not implemented in this release:
  * subscriptions come only after the core experience is complete and tested.
- * This screen is reachable only when EXPO_PUBLIC_PREMIUM_ENABLED=true.
+ * This screen is reachable only when EXPO_PUBLIC_PREMIUM_ENABLED=true; otherwise, even from a
+ * direct link, it redirects home (version 1.0 is free, with no purchases).
  */
 export default function PremiumScreen() {
+  if (!PREMIUM_ENABLED) return <Redirect href="/" />;
+  return <PremiumBody />;
+}
+
+function PremiumBody() {
   const { t } = useT();
   const { c, space } = useTheme();
   return (

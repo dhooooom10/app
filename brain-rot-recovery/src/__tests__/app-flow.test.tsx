@@ -93,6 +93,14 @@ describe('app flows', () => {
     expect(screen.getByText(/لا يغني عن الطبيب/)).toBeTruthy();
   });
 
+  it('version 1.0 is free: a direct link to Premium goes home', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/premium' });
+    await tick(300);
+    expect(screen.queryByTestId('screen-premium')).toBeNull();
+    expect(screen.getByTestId('screen-today')).toBeTruthy();
+  });
+
   it('opens "Need help?" from settings: emergency guidance first, no invented numbers', async () => {
     setupApp({ lang: 'en' });
     await renderRouter('./src/app', { initialUrl: '/settings' });
