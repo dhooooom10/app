@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 
+import brains  # noqa: F401  registers D, E, F
 from marks import (AMBER, DIRS, INK, NAVY2, PAPER, PEARL, PURPLE, TEAL, icon_svg, lockup_h, squircle_path)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,8 +129,9 @@ def splash(key):
 
 def wordmark_block(key):
     from marks import tagline, wordmark
-    wm, ww, wh = wordmark(key, PEARL, size=34 if key != "C" else 30)
-    tg, tw, th = tagline(key, PEARL, size=21) if key != "C" else tagline(key, PEARL, fit=ww)
+    stacked = DIRS[key].get("wm", key) == "C"
+    wm, ww, wh = wordmark(key, PEARL, size=30 if stacked else 34)
+    tg, tw, th = tagline(key, PEARL, fit=ww) if stacked else tagline(key, PEARL, size=21)
     return (f'<svg width="{ww:.0f}" height="{wh:.0f}" viewBox="0 0 {ww:.2f} {wh:.2f}" style="overflow:visible">{wm}</svg>'
             f'<svg width="{tw:.0f}" height="{th:.0f}" viewBox="0 0 {tw:.2f} {th:.2f}" style="overflow:visible;opacity:.8">{tg}</svg>')
 
@@ -233,9 +235,10 @@ def tests(key):
     return page(body, css, 1600, 1260)
 
 
-def overview(recommend="A"):
+def overview(keys="ABC", recommend="A"):
     cols = []
-    for k, D in DIRS.items():
+    for k in keys:
+        D = DIRS[k]
         g, w, h = lockup_h(k, height=96)
         rec = '<div class="rec">التوصية</div>' if k == recommend else ""
         sw = "".join(f'<i style="background:{c}"></i>' for _, c in D["colors"])
@@ -285,6 +288,7 @@ if __name__ == "__main__":
                  {"in": spp, "out": splash_png, "w": 442, "h": 896, "scale": 2, "transparent": True}]
         jobs.append({"in": write(f"{k}-board.html", board(k, home_png, splash_png)), "out": os.path.join(d, "board.png"), "w": 1600, "h": 1140, "scale": 1})
         jobs.append({"in": write(f"{k}-tests.html", tests(k)), "out": os.path.join(d, "tests.png"), "w": 1600, "h": 1260, "scale": 1})
-    jobs.append({"in": write("overview.html", overview()), "out": os.path.join(OUT, "overview.png"), "w": 1600, "h": 900, "scale": 1})
+    jobs.append({"in": write("overview.html", overview("ABC", "A")), "out": os.path.join(OUT, "overview.png"), "w": 1600, "h": 900, "scale": 1})
+    jobs.append({"in": write("overview-brain.html", overview("DEF", "D")), "out": os.path.join(OUT, "overview-brain.png"), "w": 1600, "h": 900, "scale": 1})
     render(jobs)
     print("ok")

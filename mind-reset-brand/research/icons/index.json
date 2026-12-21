@@ -1,0 +1,119 @@
+[
+ {
+  "name": "Lumosity",
+  "trackName": "Lumosity: Brain Training Games",
+  "seller": "Lumos Labs, Inc.",
+  "id": 577232024,
+  "url": "https://apps.apple.com/us/app/lumosity-brain-training-games/id577232024",
+  "file": "lumosity.jpg",
+  "genre": "Education"
+ },
+ {
+  "name": "Elevate",
+  "trackName": "Elevate - Brain Training Games",
+  "seller": "Elevate Labs, LLC",
+  "id": 875063456,
+  "url": "https://apps.apple.com/us/app/elevate-brain-training-games/id875063456",
+  "file": "elevate.jpg",
+  "genre": "Education"
+ },
+ {
+  "name": "Peak",
+  "trackName": "Peak - Brain Training",
+  "seller": "Synaptic Labs Ltd",
+  "id": 806223188,
+  "url": "https://apps.apple.com/us/app/peak-brain-training/id806223188",
+  "file": "peak.jpg",
+  "genre": "Education"
+ },
+ {
+  "name": "CogniFit",
+  "trackName": "CogniFit - Brain Training",
+  "seller": "CogniFit",
+  "id": 528285610,
+  "url": "https://apps.apple.com/us/app/cognifit-brain-training/id528285610",
+  "file": "cognifit.jpg",
+  "genre": "Education"
+ },
+ {
+  "name": "NeuroNation",
+  "trackName": "NeuroNation - Brain Training",
+  "seller": "Synaptikon GmbH",
+  "id": 821549680,
+  "url": "https://apps.apple.com/us/app/neuronation-brain-training/id821549680",
+  "file": "neuronation.jpg",
+  "genre": "Education"
+ },
+ {
+  "name": "BrainHQ",
+  "trackName": "BrainHQ",
+  "seller": "Posit Science",
+  "id": 537452201,
+  "url": "https://apps.apple.com/us/app/brainhq/id537452201",
+  "file": "brainhq.jpg",
+  "genre": "Health & Fitness"
+ },
+ {
+  "name": "Impulse",
+  "trackName": "Impulse - Brain Training",
+  "seller": "GMRD Apps Limited",
+  "id": 1451295827,
+  "url": "https://apps.apple.com/us/app/impulse-brain-training/id1451295827",
+  "file": "impulse.jpg",
+  "genre": "Education"
+ },
+ {
+  "name": "Headspace",
+  "trackName": "Headspace: Sleep & Meditation",
+  "seller": "Headspace Inc.",
+  "id": 493145008,
+  "url": "https://apps.apple.com/us/app/headspace-sleep-meditation/id493145008",
+  "file": "headspace.jpg",
+  "genre": "Health & Fitness"
+ },
+ {
+  "name": "Calm",
+  "trackName": "Calm",
+  "seller": "Calm.com, Inc.",
+  "id": 571800810,
+  "url": "https://apps.apple.com/us/app/calm/id571800810",
+  "file": "calm.jpg",
+  "genre": "Health & Fitness"
+ },
+ {
+  "name": "Balance",
+  "trackName": "Balance: Meditation & Sleep",
+  "seller": "Elevate Labs, LLC",
+  "id": 1361356590,
+  "url": "https://apps.apple.com/us/app/balance-meditation-sleep/id1361356590",
+  "file": "balance.jpg",
+  "genre": "Health & Fitness"
+ },
+ {
+  "name": "Opal",
+  "trackName": "Opal: Screen Time Control",
+  "seller": "OPAL OS CORPORATION",
+  "id": 1497465230,
+  "url": "https://apps.apple.com/us/app/opal-screen-time-control/id1497465230",
+  "file": "opal.jpg",
+  "genre": "Productivity"
+ },
+ {
+  "name": "one sec",
+  "trackName": "one sec | screen time + focus",
+  "seller": "riedel.wtf apps S.L.",
+  "id": 1532875441,
+  "url": "https://apps.apple.com/us/app/one-sec-screen-time-focus/id1532875441",
+  "file": "one-sec.jpg",
+  "genre": "Productivity"
+ },
+ {
+  "name": "MindReset",
+  "trackName": "MindReset - Just 2 min a day!",
+  "seller": "Mind Help LTD",
+  "id": 1503665155,
+  "url": "https://apps.apple.com/us/app/mindreset-just-2-min-a-day/id1503665155",
+  "file": "mindreset.jpg",
+  "genre": "Health & Fitness"
+ }
+]

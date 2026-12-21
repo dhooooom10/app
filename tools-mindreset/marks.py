@@ -140,7 +140,14 @@ DIRS = {
 def wordmark(key, color=PEARL, accent=None, size=100):
     """Latin wordmark for a direction. Returns (svg_inner, width, height); origin top-left."""
     D = DIRS[key]
-    if key == "A":
+    style = D.get("wm", key)
+    if style == "plain":
+        t = 0.03
+        a, aw, (y0, y1) = text_svg("MIND", D["latin"], size, 0, 0, color, t)
+        gapx = size * 0.34
+        b, bw, _ = text_svg("RESET", D["latin"], size, aw + gapx, 0, color, t)
+        return f'<g transform="translate(0 {-y0:.2f})">{a}{b}</g>', aw + gapx + bw, -y0
+    if style == "A":
         # Weight steps down from MIND to RESET: the name itself goes quiet. Wide, even tracking.
         t = 0.1
         m, mw, (y0, y1) = text_svg("MIND", D["latin"], size, 0, 0, color, t)
@@ -148,7 +155,7 @@ def wordmark(key, color=PEARL, accent=None, size=100):
         r, rw, _ = text_svg("RESET", D["latin_light"], size, mw + gapx, 0, color, t)
         cap = -y0
         return f'<g transform="translate(0 {cap:.2f})">{m}{r}</g>', mw + gapx + rw, cap
-    if key == "B":
+    if style == "B":
         # The M of MIND is the symbol's M, its stroke matched to the stem of the letters.
         _, (sx0, sy0, sx1, sy1) = outline("I", D["latin"], size)
         stem = sx1 - sx0
@@ -194,11 +201,12 @@ def lockup_h(key, fg=PEARL, bg=None, accent=None, sym=None, height=120):
     D = DIRS[key]
     s = height
     sym_svg = sym if sym is not None else D["symbol"]()
-    wm, ww, wh = wordmark(key, fg, accent, size=s * 0.36 if key != "C" else s * 0.3)
-    tg, tw, th = tagline(key, fg, fit=ww) if key == "C" else tagline(key, fg, size=s * 0.2)
+    stacked = D.get("wm", key) == "C"
+    wm, ww, wh = wordmark(key, fg, accent, size=s * 0.3 if stacked else s * 0.36)
+    tg, tw, th = tagline(key, fg, fit=ww) if stacked else tagline(key, fg, size=s * 0.2)
     gap = s * 0.18
     x = s + gap
-    if key == "C":
+    if stacked:
         # stacked name: the tagline goes under the two lines, right-aligned to read from the Arabic side.
         tot = wh + s * 0.12 + th
         y0 = (s - tot) / 2

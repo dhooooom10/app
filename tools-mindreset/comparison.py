@@ -1,21 +1,22 @@
-"""Compare the three symbols with the category's visual clichés and with known competitor marks.
+"""Compare every direction with the category's visual clichés and with the real competitor icons.
 
-1. Silhouette overlap (IoU) between each symbol and generic archetypes drawn here (not anyone's logo):
-   solid dot, head profile with dots, brain, three progress bars, refresh arrow, power symbol,
-   dashed spinner (the app's current mark), concentric rings, script-in-gradient.
-2. A table of competitor marks as described in research/name-and-market.md, with the verdict per direction.
+1. The competitors' App Store icons (mind-reset-brand/research/icons, fetched from the iTunes Search API)
+   next to our six icons, at the same size.
+2. Silhouette overlap (IoU) between each symbol and generic archetypes drawn here (not anyone's logo).
+3. Silhouette overlap between each symbol and the figure cut out of each competitor icon (silhouette.py).
+4. What we read from the icons, and the verdict per direction.
 
     python3 tools-mindreset/comparison.py
 """
-import io
 import json
 import os
-import subprocess
 
 from PIL import Image
 
 from directions import OUT, page, render, write
-from marks import DIRS, INK, PEARL, TEAL, icon_svg, still_point, spark_m, into_place
+from brains import five_regions, lit_bridge, settling_waves
+from marks import DIRS, icon_svg, into_place, spark_m, still_point
+from silhouette import figure_mask
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = "#000"
@@ -35,7 +36,12 @@ ARCH = {
     "m": ("حرف M عادي", f'<path d="M18 82 V22 L50 58 L82 22 V82" fill="none" stroke="{K}" stroke-width="12" stroke-linejoin="round"/>'),
     "squares": ("مربعات متراصّة", f'<rect x="14" y="14" width="32" height="32" rx="6" fill="{K}"/><rect x="54" y="14" width="32" height="32" rx="6" fill="{K}"/><rect x="14" y="54" width="32" height="32" rx="6" fill="{K}"/><rect x="54" y="54" width="32" height="32" rx="6" fill="{K}"/>'),
 }
-OURS = {"A": still_point(K, K), "B": spark_m(K, K, "#fff"), "C": into_place(K, K)}
+OURS = {"A": still_point(K, K), "B": spark_m(K, K, "#fff"), "C": into_place(K, K),
+        "D": settling_waves(K), "E": five_regions(K, K), "F": lit_bridge(K, K)}
+ICONS = os.path.join(HERE, "..", "mind-reset-brand", "research", "icons")
+REAL = json.load(open(os.path.join(ICONS, "index.json")))
+# figure extraction is unreliable on these two (gradient field / seasonal artwork): shown, not scored
+NO_SCORE = {"NeuroNation", "Opal"}
 
 
 def raster_jobs(tmp):
@@ -48,15 +54,17 @@ def raster_jobs(tmp):
 
 
 def mask(path, n=128):
-    im = Image.open(path).convert("L")
-    bw = im.point(lambda v: 255 if v < 128 else 0)
+    return mask_of(Image.open(path).convert("L").point(lambda v: 255 if v < 128 else 0), n)
+
+
+def mask_of(bw, n=128):
     box = bw.getbbox()
     bw = bw.crop(box)
     w, h = bw.size
     s = max(w, h)
     sq = Image.new("L", (s, s), 0)
     sq.paste(bw, ((s - w) // 2, (s - h) // 2))
-    return [v > 127 for v in sq.resize((n, n)).getdata()]
+    return [v > 127 for v in sq.resize((n, n)).tobytes()]
 
 
 def iou(a, b):
@@ -65,47 +73,72 @@ def iou(a, b):
     return inter / union if union else 0
 
 
-COMPETITORS = [  # from research/name-and-market.md (secondary sources; see that file for URLs)
-    ("Headspace", "نقطة برتقالية مصمتة، غير دائرية تماماً", "A: حلقة مفرغة وقرص صغير في أسفلها، بلون فيروزي. لا تشابه في الشكل ولا اللون."),
-    ("Calm", "كلمة Calm بخط يدوي أبيض على تدرّج أزرق إلى بنفسجي", "لا شيء مشترك؛ ولا نستخدم التدرّج الأزرق البنفسجي."),
-    ("Elevate", "أزرق Science Blue؛ رأس جانبي بدوائر ملوّنة في شاشة البداية، وعلامة «دماغ مجرّد» للشركة الأم", "لا رؤوس ولا أدمغة في أي اتجاه."),
-    ("NeuroNation", "رأس جانبي بنقاط ملوّنة على أزرق", "B يستعمل نقاطاً، لكن داخل حرف M لا رأس. تشابه ضعيف في «النقاط» فقط."),
-    ("Peak", "الشعار الأصلي ثلاثة أشرطة تقدّم", "C مربعات متتابعة لا أشرطة صاعدة. تشابه ضعيف."),
-    ("Balance", "الشكل غير متحقَّق؛ ألوانه Prussian Blue ‎#003748 وفيروزي ‎#30C5CA", "⚠ A: حقل الأيقونة ‎#023837 والحلقة ‎#37D8C9 قريبان جداً من ألوان Balance. يلزم التحقق من أيقونته، وإن تشابهت نغيّر حقل A إلى الكحلي."),
-    ("Opal", "أبيض وأسود، شعار «Crest» وأحجار كريمة", "لا تشابه."),
-    ("Lumosity · CogniFit · BrainHQ · Impulse · one sec", "لم يُتحقَّق منها: صفحات المتاجر محجوبة عن هذه البيئة", "تحتاج مقارنة يدوية بالصور قبل الاعتماد النهائي."),
+COMPETITORS = [  # read from the real icons in research/icons (App Store, US, Dec 2026)
+    ("Lumosity · Elevate · Peak · CogniFit · NeuroNation · Impulse",
+     "ستة من سبعة تطبيقات تدريب ذهني: رأس بشري جانبي أبيض، وغالباً نقاط أو فقاعات ملوّنة داخله، على أزرق أو برتقالي",
+     "لا رؤوس في أي اتجاه. D وE دماغ بلا رأس، وF دماغ من أعلى."),
+    ("BrainHQ", "دماغ جانبي على شكل كتلة ملوّنة شفافة (أحمر وبرتقالي وأخضر) على رمادي داكن",
+     "الأقرب إلى D وE في الفكرة (دماغ جانبي). يفرّقهما: لون واحد، وموجات أو شقوق مقطوعة داخل الشكل، وحقل فيروزي أو كحلي."),
+    ("Headspace", "دائرة برتقالية بوجه مبتسم مغمض", "لا تشابه."),
+    ("Calm", "كلمة Calm بخط يدوي أبيض على تدرّج أزرق", "لا تشابه."),
+    ("Balance", "حرف B: نصفه العلوي أزرق، والسفلي فيروزي يفصلهما خط موجي، على أبيض",
+     "⚠ D: موجة + فيروزي. الشكل مختلف (دماغ لا حرف) والحقل داكن لا أبيض، لكن العائلة اللونية والموجة متقاربتان: نراقبها، ونقوّي الفرق بالحقل الداكن دائماً."),
+    ("one sec", "حلقة متدرّجة بفتحة ونقطة داكنة في الوسط، على كحلي",
+     "⚠ A: حلقة على حقل داكن؛ أقرب منافس فعلي لـ A."),
+    ("Opal", "إكليل موسمي على أخضر داكن (يتغيّر حسب المواسم)", "لا تشابه."),
+    ("MindReset (Mind Help)", "سهم ↻ أزرق بابتسامة على أبيض",
+     "لا تشابه في الرمز، لكنه يحمل اسمنا نفسه: انظر قسم الاسم."),
 ]
 
 
-def board(scores):
-    arch_cells = "".join(
-        f'<div class="ar"><svg viewBox="0 0 100 100" width="64" height="64">{svg.replace(K, "#9aa6ba")}</svg><span>{name}</span></div>'
-        for name, svg in ARCH.values())
+def _cls(v):
+    return "hi" if v >= 0.5 else ("mid" if v >= 0.35 else "")
+
+
+def _table(scores, cols, head_cells):
     rows = ""
-    for k, D in DIRS.items():
-        sc = scores[k]
-        cells = "".join(
-            f'<td class="{"hi" if v >= 0.5 else ("mid" if v >= 0.35 else "")}">{v:.2f}</td>' for v in sc.values())
-        top = max(sc.items(), key=lambda kv: kv[1])
-        rows += (f'<tr><th><div class="me">{icon_svg(k, 54)}<span>{k} · {D["ar"]}</span></div></th>{cells}'
-                 f'<td class="max">{ARCH[top[0]][0]} ({top[1]:.2f})</td></tr>')
-    head = "".join(f'<th class="h"><svg viewBox="0 0 100 100" width="40" height="40">{v[1].replace(K, "#9aa6ba")}</svg></th>' for v in ARCH.values())
+    for k, sc in scores.items():
+        cells = "".join(f'<td class="{_cls(sc[c])}">{sc[c]:.2f}</td>' for c in cols)
+        top = max(((c, sc[c]) for c in cols), key=lambda kv: kv[1])
+        rows += (f'<tr><th><div class="me">{icon_svg(k, 46)}<span>{k}</span></div></th>{cells}'
+                 f'<td class="max"><bdi>{cols[top[0]]}</bdi> ({top[1]:.2f})</td></tr>')
+    return f'<table><tr><th></th>{head_cells}<th class="max">الأقرب</th></tr>{rows}</table>'
+
+
+def board(arch_scores, real_scores, H):
+    real_row = "".join(
+        f'<div class="ap"><img src="file://{os.path.abspath(os.path.join(ICONS, e["file"]))}"><span>{e["name"]}</span></div>'
+        for e in REAL)
+    our_row = "".join(f'<div class="ap"><div class="ic">{icon_svg(k, 76)}</div><span>{k} · {D["ar"]}</span></div>'
+                      for k, D in DIRS.items())
+    arch_cols = {a: v[0] for a, v in ARCH.items()}
+    arch_head = "".join(f'<th class="h"><svg viewBox="0 0 100 100" width="34" height="34">{v[1].replace(K, "#9aa6ba")}</svg></th>'
+                        for v in ARCH.values())
+    scored = [e for e in REAL if e["name"] not in NO_SCORE]
+    real_cols = {e["name"]: e["name"] for e in scored}
+    real_head = "".join(f'<th class="h"><img class="th" src="file://{os.path.abspath(os.path.join(ICONS, e["file"]))}"></th>'
+                        for e in scored)
     comp = "".join(f'<tr><td class="n">{n}</td><td>{d}</td><td>{v}</td></tr>' for n, d, v in COMPETITORS)
     css = """.w{padding:28px 34px;direction:rtl} h1{font:700 26px Plex;margin:0 0 4px;color:#F5F2E9} .sub{font:400 15px/1.7 Plex;color:#9aa6ba;margin:0 0 16px}
 .sec{background:#0E1624;border-radius:16px;padding:18px 22px;margin-bottom:14px} h3{font:600 16px Plex;margin:0 0 12px;color:#cfd6e4}
-table{border-collapse:separate;border-spacing:0 6px;width:100%} td,th{font:500 13px Plex;color:#cfd6e4;text-align:center;padding:4px 6px}
-.h{padding-bottom:2px} .me{display:flex;align-items:center;gap:12px;font:600 15px Plex;color:#F5F2E9;white-space:nowrap}
-td.hi{background:#5a2a33;border-radius:8px} td.mid{background:#4a4126;border-radius:8px} td.max{font:500 13px Plex;color:#9aa6ba;text-align:right}
-.archs{display:flex;gap:16px;flex-wrap:wrap} .ar{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;font:500 12px Plex;color:#9aa6ba;text-align:center}
-.comp td{text-align:right;vertical-align:top;font:400 14px/1.7 Plex;padding:8px 10px;border-top:1px solid #1f2a3d} .comp td.n{font:600 14px PlexL;color:#F5F2E9;white-space:nowrap;direction:ltr;text-align:left}
+.row{display:flex;gap:14px;flex-wrap:wrap;direction:ltr;justify-content:flex-start} .ap{width:96px;display:flex;flex-direction:column;align-items:center;gap:7px;font:500 12px/1.35 Plex;color:#9aa6ba;text-align:center;direction:rtl}
+.ap img,.ic{width:76px;height:76px;border-radius:17px;display:block;overflow:hidden} .ours{margin-top:14px;padding-top:14px;border-top:1px solid #1f2a3d}
+.lab{font:600 13px Plex;color:#8e99ad;margin:0 0 10px}
+table{border-collapse:separate;border-spacing:0 5px;width:100%} td,th{font:500 13px Plex;color:#cfd6e4;text-align:center;padding:3px 5px}
+.h{padding-bottom:2px} img.th{width:34px;height:34px;border-radius:8px} .me{display:flex;align-items:center;gap:10px;font:600 15px Plex;color:#F5F2E9;white-space:nowrap}
+td.hi{background:#5a2a33;border-radius:8px} td.mid{background:#4a4126;border-radius:8px} td.max{font:500 13px Plex;color:#9aa6ba;text-align:right;white-space:nowrap}
+.comp td{text-align:right;vertical-align:top;font:400 14px/1.7 Plex;padding:8px 10px;border-top:1px solid #1f2a3d} .comp td.n{font:600 14px PlexL;color:#F5F2E9;direction:ltr;text-align:left;width:230px}
 .comp th{font:600 13px Plex;color:#8e99ad;text-align:right;padding:4px 10px}"""
     body = f"""<div class="w"><h1>المقارنة بالمجال: هل يشبه الرمز غيره؟</h1>
-<p class="sub">١) تداخل الصورة الظلّية (IoU من 0 إلى 1) بين كل رمز وأنماط المجال المستهلكة، مرسومة هنا بشكل عام وليست شعارات أحد. فوق 0.50 تشابه في الشكل يستحق المراجعة، وبين 0.35 و0.50 قرب جزئي.<br>
-٢) جدول شعارات المنافسين كما وصفتها مصادر ثانوية (التفاصيل والروابط في <bdi>research/name-and-market.md</bdi>). صفحات المتاجر محجوبة عن هذه البيئة، فلم أعرض صور أيقوناتهم.</p>
-<div class="sec"><h3>أنماط المجال المستهلكة</h3><div class="archs">{arch_cells}</div></div>
-<div class="sec"><h3>تداخل الصورة الظلّية مع كل نمط</h3><table><tr><th></th>{head}<th class="max">الأقرب</th></tr>{rows}</table></div>
-<div class="sec comp"><h3>شعارات المنافسين المعروفة</h3><table><tr><th>التطبيق</th><th>الرمز والأيقونة (من المصادر)</th><th>مقارنة باتجاهاتنا</th></tr>{comp}</table></div></div>"""
-    return page(body, css, 1600, 1380)
+<p class="sub">أيقونات المنافسين هنا هي أيقوناتهم الفعلية من App Store (عبر واجهة iTunes Search، ديسمبر 2026)، معروضة للمقارنة فقط.
+التداخل (IoU من 0 إلى 1) يقيس تطابق الصورة الظلّية: فوق 0.50 تشابه في الشكل يستحق المراجعة، وبين 0.35 و0.50 قرب جزئي. الرقم لا يرى اللون ولا الفكرة، فالحكم النهائي بالعين في القسم الأخير.</p>
+<div class="sec"><p class="lab">المنافسون</p><div class="row">{real_row}</div>
+<div class="ours"><p class="lab">اتجاهاتنا</p><div class="row">{our_row}</div></div></div>
+<div class="sec"><h3>التداخل مع أنماط المجال المستهلكة (مرسومة هنا بشكل عام، ليست شعارات أحد)</h3>{_table(arch_scores, arch_cols, arch_head)}</div>
+<div class="sec"><h3>التداخل مع الصورة الظلّية لأيقونات المنافسين الفعلية</h3>{_table(real_scores, real_cols, real_head)}
+<p class="sub" style="margin:8px 0 0">استُبعد NeuroNation وOpal من الحساب: استخراج الشكل من خلفيتيهما غير موثوق (تدرّج / رسم موسمي)، وقورنا بالعين.<br>أي رمز مصمت متماسك يسجّل نحو 0.5 أو أكثر مع أي شكل متماسك، حتى دائرة Headspace؛ فالرقم هنا يقيس الكتلة لا الفكرة. D أقل اتجاهات الدماغ تداخلاً (0.54 أعلى قيمة) لأن الموجات تقطع الكتلة، وE وF أعلى لأنهما كتلتان شبه مصمتتين.</p></div>
+<div class="sec comp"><h3>ما تقوله الأيقونات، والحكم على كل اتجاه</h3><table><tr><th>التطبيق</th><th>الرمز والأيقونة</th><th>مقارنة باتجاهاتنا</th></tr>{comp}</table></div></div>"""
+    return page(body, css, 1600, H)
 
 
 if __name__ == "__main__":
@@ -114,8 +147,15 @@ if __name__ == "__main__":
     jobs = raster_jobs(tmp)
     render(jobs)
     masks = {os.path.basename(j["out"])[:-4]: mask(j["out"]) for j in jobs}
-    scores = {k: {a: iou(masks[f"our-{k}"], masks[f"arch-{a}"]) for a in ARCH} for k in OURS}
-    json.dump(scores, open(os.path.join(OUT, "similarity.json"), "w"), ensure_ascii=False, indent=1)
-    render([{"in": write("comparison.html", board(scores)), "out": os.path.join(OUT, "comparison.png"), "w": 1600, "h": 1380, "scale": 1}])
-    for k, s in scores.items():
-        print(k, {a: round(v, 2) for a, v in s.items()})
+    real = {e["name"]: mask_of(figure_mask(os.path.join(ICONS, e["file"])))
+            for e in REAL if e["name"] not in NO_SCORE}
+    arch_scores = {k: {a: iou(masks[f"our-{k}"], masks[f"arch-{a}"]) for a in ARCH} for k in OURS}
+    real_scores = {k: {n: iou(masks[f"our-{k}"], m) for n, m in real.items()} for k in OURS}
+    json.dump({"archetypes": arch_scores, "competitor_icons": real_scores},
+              open(os.path.join(OUT, "similarity.json"), "w"), ensure_ascii=False, indent=1)
+    H = 2100
+    render([{"in": write("comparison.html", board(arch_scores, real_scores, H)),
+             "out": os.path.join(OUT, "comparison.png"), "w": 1600, "h": H, "scale": 1}])
+    for k in OURS:
+        print(k, "arch", {a: round(v, 2) for a, v in arch_scores[k].items() if v >= 0.35},
+              "| real", {a: round(v, 2) for a, v in real_scores[k].items() if v >= 0.35})
