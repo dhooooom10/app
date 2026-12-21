@@ -1,0 +1,35 @@
+Suites 2/2 passed, tests 32/32 passed
+src/content/__tests__/claims.test.ts
+  PASS user-facing copy makes no health or efficacy claims > collects a meaningful amount of copy
+  PASS user-facing copy makes no health or efficacy claims > no match for /\bcures?\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\bheals?\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /(?<!(not|or|nor) )\btreats?\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\btherap(y|eutic)\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\bIQ\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\bintelligence (boost|gain)/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\b(scientifically|clinically) (proven|tested|validated)\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\bproven to\b/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\b(anxiety|depression|adhd|dementia|alzheimer)/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\bbrain (damage|disease|disorder)/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\b\d+\s?% (better|more|improvement|smarter|sharper|faster)/
+  PASS user-facing copy makes no health or efficacy claims > no match for /يشفي|شفاء/
+  PASS user-facing copy makes no health or efficacy claims > no match for /علاج (القلق|الاكتئاب|الإدمان)/
+  PASS user-facing copy makes no health or efficacy claims > no match for /القلق|الاكتئاب|فرط الحركة|الزهايمر|الخرف/
+  PASS user-facing copy makes no health or efficacy claims > no match for /معدل الذكاء|نسبة الذكاء|يرفع ذكاء|يزيد ذكاء/
+  PASS user-facing copy makes no health or efficacy claims > no match for /(ثبت|مثبت|مُثبت) علمي/
+  PASS user-facing copy makes no health or efficacy claims > no match for /\d+\s?[%٪] (أفضل|أكثر|تحسن)/
+  PASS user-facing copy makes no health or efficacy claims > keeps the disclaimer in both languages
+  PASS Need help? page > has the same sections in Arabic and English, urgent guidance first
+  PASS Need help? page > contains no phone numbers or other figures (real contacts only when verified)
+src/__tests__/app-flow.test.tsx
+  PASS app flows > first run: language → intro → goal → age → skip check-in → Today
+  PASS app flows > shows an honest empty progress screen, then real numbers
+  PASS app flows > opens settings from profile and deletes all data
+  PASS app flows > shows a gentle support line, never a diagnosis, when the name field suggests distress
+  PASS app flows > opens the About page from settings with the professional-help note
+  PASS app flows > opens "Need help?" from settings: emergency guidance first, no invented numbers
+  PASS app flows > Today shows the daily challenge, skill tiles and real stats; a tile opens that skill in the library
+  PASS app flows > library filters by skill and by the player's own level, with a designed empty state
+  PASS app flows > renders every tab in Arabic
+  PASS app flows > groups badges by tier, explains locked ones and shows real progress
+  PASS app flows > breathing warm-up follows a 4 s in, 6 s out rhythm
