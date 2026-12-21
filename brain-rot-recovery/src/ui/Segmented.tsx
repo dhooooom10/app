@@ -39,7 +39,7 @@ export function Segmented<T extends string | number>({
             }}
             style={[styles.item, { borderRadius: radius.sm, backgroundColor: active ? c.surface : 'transparent', borderColor: active ? mark : 'transparent' }]}
           >
-            <Text variant="label" color={active ? c.text : c.textMuted} center numberOfLines={1} style={active ? { fontFamily: fontFamily.semibold } : undefined}>
+            <Text variant="label" color={active ? c.text : c.textMuted} center numberOfLines={2} style={active ? { fontFamily: fontFamily.semibold } : undefined}>
               {o.label}
             </Text>
           </Pressable>
@@ -51,5 +51,6 @@ export function Segmented<T extends string | number>({
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', padding: 3, gap: 3 },
-  item: { flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, borderWidth: 1.5 },
+  // Long labels at the largest text size wrap to a second line instead of being cut off.
+  item: { flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 4, borderWidth: 1.5 },
 });

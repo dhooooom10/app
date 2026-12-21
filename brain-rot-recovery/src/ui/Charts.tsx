@@ -7,6 +7,23 @@ import { useTheme } from '@/theme';
 
 import { Text } from './Text';
 
+/**
+ * Axis labels sit in narrow columns (7 or 8 to a phone width), so they grow with the text-size
+ * setting only up to "Large" and then shrink to fit on device. The values themselves stay
+ * readable in the bar labels and in the chart's spoken summary.
+ */
+function AxisLabel({ children, style }: { children: string; style?: object }) {
+  const { type } = useTheme();
+  const base = type('axis');
+  const cap = Math.round(13 * 1.15);
+  const axis = { fontSize: Math.min(base.fontSize ?? cap, cap), lineHeight: Math.min(base.lineHeight ?? 20, 23) };
+  return (
+    <Text variant="axis" muted center numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2} style={[axis, style]}>
+      {children}
+    </Text>
+  );
+}
+
 export interface ChartPoint {
   label: string;
   value: number | null;
@@ -51,9 +68,7 @@ export function BarChart({
           return (
             <View key={i} style={[styles.col, styles.bar, { height }]}>
               {v > 0 ? (
-                <Text variant="axis" muted center numberOfLines={1} style={{ marginBottom: 2 }}>
-                  {format(v)}
-                </Text>
+                <AxisLabel style={{ marginBottom: 2 }}>{format(v)}</AxisLabel>
               ) : null}
               <View
                 style={{
@@ -70,9 +85,9 @@ export function BarChart({
       </View>
       <View style={[styles.row, { gap: space.xs, marginTop: space.xs }]}>
         {data.map((d, i) => (
-          <Text key={i} variant="axis" muted center numberOfLines={1} style={styles.col}>
+          <AxisLabel key={i} style={styles.col}>
             {d.label}
-          </Text>
+          </AxisLabel>
         ))}
       </View>
     </View>
@@ -154,9 +169,9 @@ export function LineChart({
       </View>
       <View style={[styles.row, { gap: space.xs, marginTop: space.xs, paddingHorizontal: pad }]}>
         {data.map((p, i) => (
-          <Text key={i} variant="axis" muted center numberOfLines={1} style={styles.col}>
+          <AxisLabel key={i} style={styles.col}>
             {p.label}
-          </Text>
+          </AxisLabel>
         ))}
       </View>
     </View>
