@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import { SplashScreen, Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View, type ViewProps } from 'react-native';
@@ -9,7 +9,7 @@ import { bootstrap, subscribeSystemPrefs } from '@/features/bootstrap';
 import { useT } from '@/i18n';
 import { useApp } from '@/state/store';
 import { useTheme } from '@/theme';
-import { Text } from '@/ui';
+import { Button, Text } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -68,21 +68,43 @@ function AppStack() {
   );
 }
 
+/** The database could not be opened at startup. "Try again" re-runs startup. */
 function StartupError() {
-  const { t } = useT();
-  const { c } = useTheme();
   const error = useApp((s) => s.error);
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: c.bg }}>
-      <Text variant="title" center>
+    <ErrorScreen
+      detail={error}
+      onRetry={() => {
+        useApp.setState({ status: 'loading', error: null });
+        bootstrap();
+      }}
+    />
+  );
+}
+
+/**
+ * Catches a crash while drawing any screen, so the person sees a calm message and a way back
+ * instead of a blank screen. Nothing is sent anywhere (no crash reporting in 1.0).
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <ErrorScreen detail={error.message} onRetry={() => void retry()} />;
+}
+
+function ErrorScreen({ detail, onRetry }: { detail?: string | null; onRetry: () => void }) {
+  const { t } = useT();
+  const { c } = useTheme();
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: c.bg }} testID="error-screen">
+      <Text variant="title" center accessibilityRole="header">
         {t('common.errorTitle')}
       </Text>
       <Text muted center>
         {t('common.errorBody')}
       </Text>
-      {__DEV__ && error ? (
+      <Button label={t('common.retry')} icon="refreshCw" onPress={onRetry} testID="error-retry" />
+      {__DEV__ && detail ? (
         <Text variant="caption" muted center>
-          {error}
+          {detail}
         </Text>
       ) : null}
     </View>

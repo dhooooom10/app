@@ -32,7 +32,7 @@ export const en = {
     supportNote: 'If you are going through a hard time, talking with a professional or someone you trust can help. If you are in danger right now, call your local emergency number.',
     saveFailed: 'Could not save your latest progress on this phone. Storage may be full. Free up some space, then try again.',
     errorTitle: 'Something went wrong',
-    errorBody: 'Your saved progress is safe. Please restart the app.',
+    errorBody: 'Your saved progress is safe. Try again, or close the app and open it again.',
   },
   skills: {
     focus: 'Focus',
