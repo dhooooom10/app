@@ -1,5 +1,6 @@
 import appJson from '../../app.json';
 import easJson from '../../eas.json';
+import pkg from '../../package.json';
 
 // Release settings that must not drift before or after 1.0.0 ships.
 const expo = appJson.expo;
@@ -54,6 +55,13 @@ describe('release configuration', () => {
       ['NSPrivacyAccessedAPICategoryDiskSpace', ['E174.1']],
     ]);
     expect(expo.ios.config.usesNonExemptEncryption).toBe(false);
+  });
+
+  it('has no over-the-air updates in 1.0, as the owner decided', () => {
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies } as Record<string, string>;
+    expect(deps['expo-updates']).toBeUndefined();
+    expect('updates' in expo).toBe(false);
+    expect('runtimeVersion' in expo).toBe(false);
   });
 
   it('ships 1.0 for iPhone only, as the owner decided', () => {
