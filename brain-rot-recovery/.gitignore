@@ -12,9 +12,15 @@ android/
 *.p12
 *.key
 *.mobileprovision
+*.keystore
+*.pem
+*.der
+*service-account*.json
+credentials.json
 *.orig.*
 .env
-.env.local
+.env.*
+!.env.example
 coverage/
 e2e/screenshots/*.png
 !e2e/screenshots/.gitkeep
