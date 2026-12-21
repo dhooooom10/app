@@ -8,19 +8,55 @@ import { useTheme } from '@/theme';
 import { Text } from './Text';
 
 /**
- * Axis labels sit in narrow columns (7 or 8 to a phone width), so they grow with the text-size
+ * Axis labels sit in narrow columns (6 to 8 to a phone width), so they grow with the text-size
  * setting only up to "Large" and then shrink to fit on device. The values themselves stay
  * readable in the bar labels and in the chart's spoken summary.
  */
-function AxisLabel({ children, style }: { children: string; style?: object }) {
+function useAxisText() {
   const { type } = useTheme();
   const base = type('axis');
   const cap = Math.round(13 * 1.15);
-  const axis = { fontSize: Math.min(base.fontSize ?? cap, cap), lineHeight: Math.min(base.lineHeight ?? 20, 23) };
+  return { fontSize: Math.min(base.fontSize ?? cap, cap), lineHeight: Math.min(base.lineHeight ?? 20, 23) };
+}
+
+function AxisLabel({ children, style }: { children: string; style?: object }) {
+  const axis = useAxisText();
   return (
     <Text variant="axis" muted center numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2} style={[axis, style]}>
       {children}
     </Text>
+  );
+}
+
+/** Rough width of one character as a share of the font size; Arabic letters run wider than digits. */
+const CHAR_EM = 0.7;
+
+/**
+ * Labels under the columns. When the longest label cannot fit one column at the current text
+ * size, every other label is shown (always the latest) with two columns of room, so no label is
+ * cut off. Screen readers still hear every label in the chart summary.
+ */
+function AxisRow({ labels, gap, inset = 0 }: { labels: string[]; gap: number; inset?: number }) {
+  const axis = useAxisText();
+  const [width, setWidth] = useState(0);
+  const n = labels.length;
+  const col = width > 0 ? (width - gap * (n - 1)) / n : Infinity;
+  const longest = Math.max(0, ...labels.map((l) => l.length));
+  const thin = longest * axis.fontSize * CHAR_EM > col;
+  return (
+    <View style={{ paddingHorizontal: inset }}>
+      <View style={[styles.row, { gap }]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
+        {labels.map((label, i) => (
+          <View key={i} style={[styles.col, { alignItems: 'center' }]} testID={thin ? 'axis-thin' : undefined}>
+            {!thin ? (
+              <AxisLabel style={{ alignSelf: 'stretch' }}>{label}</AxisLabel>
+            ) : (n - 1 - i) % 2 === 0 ? (
+              <AxisLabel style={{ width: col * 2 + gap, maxWidth: col * 2 + gap }}>{label}</AxisLabel>
+            ) : null}
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -83,12 +119,8 @@ export function BarChart({
           );
         })}
       </View>
-      <View style={[styles.row, { gap: space.xs, marginTop: space.xs }]}>
-        {data.map((d, i) => (
-          <AxisLabel key={i} style={styles.col}>
-            {d.label}
-          </AxisLabel>
-        ))}
+      <View style={{ marginTop: space.xs }}>
+        <AxisRow labels={data.map((d) => d.label)} gap={space.xs} />
       </View>
     </View>
   );
@@ -167,12 +199,8 @@ export function LineChart({
           </Svg>
         ) : null}
       </View>
-      <View style={[styles.row, { gap: space.xs, marginTop: space.xs, paddingHorizontal: pad }]}>
-        {data.map((p, i) => (
-          <AxisLabel key={i} style={styles.col}>
-            {p.label}
-          </AxisLabel>
-        ))}
+      <View style={{ marginTop: space.xs }}>
+        <AxisRow labels={data.map((p) => p.label)} gap={space.xs} inset={pad} />
       </View>
     </View>
   );
