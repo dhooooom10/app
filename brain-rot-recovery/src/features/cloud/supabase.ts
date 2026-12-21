@@ -11,9 +11,12 @@ export interface CloudConfig {
 }
 
 export function cloudConfig(): CloudConfig | null {
-  const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-  const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
-  return url && anonKey ? { url: url.replace(/\/+$/, ''), anonKey } : null;
+  return parseCloudConfig(process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+}
+
+/** Sync stays off unless both values are set and the server is reached over HTTPS. */
+export function parseCloudConfig(url = '', anonKey = ''): CloudConfig | null {
+  return url.startsWith('https://') && anonKey ? { url: url.replace(/\/+$/, ''), anonKey } : null;
 }
 
 export class CloudError extends Error {
