@@ -16,6 +16,7 @@ export default function SettingsScreen() {
   const { space } = useTheme();
   const settings = useApp((s) => s.settings);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
   return (
@@ -81,6 +82,11 @@ export default function SettingsScreen() {
           {t('settings.dataBody')}
         </Text>
         <Button label={t('settings.deleteData')} variant="danger" icon="trash" onPress={() => setConfirmDelete(true)} testID="settings-delete" />
+        {deleteFailed ? (
+          <Text variant="caption" accessibilityLiveRegion="polite" testID="settings-delete-failed">
+            {t('settings.deleteFailed')}
+          </Text>
+        ) : null}
       </Card>
 
       <SectionTitle>{t('settings.about')}</SectionTitle>
@@ -105,8 +111,11 @@ export default function SettingsScreen() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => {
           setConfirmDelete(false);
+          if (!wipeAllData()) {
+            setDeleteFailed(true);
+            return;
+          }
           cancelAllReminders().catch(() => {});
-          wipeAllData();
           router.replace('/onboarding');
         }}
       />

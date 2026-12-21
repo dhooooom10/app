@@ -3,7 +3,7 @@ import { AccessibilityInfo, AppState } from 'react-native';
 
 import { openExpoDriver } from '@/data/expoDriver';
 import { applyDirection, deviceLanguage, type Lang } from '@/i18n';
-import { initApp, updateSettings, useApp } from '@/state/store';
+import { initApp, retryPendingWrites, updateSettings, useApp } from '@/state/store';
 import { useSystemPrefs } from '@/theme';
 
 import { loadSession, syncIfDue } from './cloud/account';
@@ -34,7 +34,10 @@ export function subscribeSystemPrefs(): () => void {
     useSystemPrefs.setState({ reduceMotion }),
   );
   const app = AppState.addEventListener('change', (s) => {
-    if (s === 'active' && useApp.getState().status === 'ready') syncIfDue();
+    if (s !== 'active' || useApp.getState().status !== 'ready') return;
+    // Saves that failed (for example, storage was full) are retried when the app comes back.
+    if (useApp.getState().saveFailed) retryPendingWrites();
+    syncIfDue();
   });
   return () => {
     sub.remove();

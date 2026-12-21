@@ -25,6 +25,8 @@ export interface AppState {
   focusSessions: FocusSessionRecord[];
   plans: Record<string, DailyPlan>;
   premiumActive: boolean;
+  /** A write to the device database failed (for example, storage is full) and is waiting to be retried. */
+  saveFailed: boolean;
 }
 
 const initial: AppState = {
@@ -36,6 +38,7 @@ const initial: AppState = {
   focusSessions: [],
   plans: {},
   premiumActive: false,
+  saveFailed: false,
 };
 
 export const useApp = create<AppState>(() => initial);
@@ -45,6 +48,41 @@ let repo: Repository | null = null;
 export function getRepo(): Repository {
   if (!repo) throw new Error('App store used before initApp()');
   return repo;
+}
+
+/**
+ * Writes that failed, waiting to be retried. Each entry is keyed by what it writes, so a newer
+ * write to the same key replaces an older one and a retry never puts back stale data. The app
+ * keeps working from memory in the meantime. Every write here is an upsert or INSERT OR IGNORE,
+ * so retrying one is safe.
+ */
+const pending = new Map<string, () => void>();
+
+function persist(key: string, write: () => void): void {
+  pending.delete(key);
+  try {
+    write();
+    if (pending.size === 0 && useApp.getState().saveFailed) useApp.setState({ saveFailed: false });
+  } catch (e) {
+    pending.set(key, write);
+    useApp.setState({ saveFailed: true });
+    if (__DEV__) console.warn('[store] write failed, will retry', key, e);
+  }
+}
+
+/** Retries failed writes in order. Returns true when nothing is left waiting. */
+export function retryPendingWrites(): boolean {
+  for (const [key, write] of [...pending]) {
+    try {
+      write();
+      pending.delete(key);
+    } catch {
+      break;
+    }
+  }
+  const ok = pending.size === 0;
+  if (useApp.getState().saveFailed !== !ok) useApp.setState({ saveFailed: !ok });
+  return ok;
 }
 
 const KEY = {
@@ -80,19 +118,20 @@ export function initApp(driver: SqlDriver, defaults?: Partial<Settings>): void {
 /** Drops the in-memory state (used by tests to simulate the app being killed). */
 export function resetStoreForTests(): void {
   repo = null;
+  pending.clear();
   useApp.setState(initial, true);
 }
 
 export function updateSettings(patch: Partial<Settings>): void {
   const settings = { ...useApp.getState().settings, ...patch };
-  getRepo().setKv(KEY.settings, settings);
   useApp.setState({ settings });
+  persist(KEY.settings, () => getRepo().setKv(KEY.settings, settings));
 }
 
 export function updateProfile(patch: Partial<Profile>): void {
   const profile = { ...useApp.getState().profile, ...patch };
-  getRepo().setKv(KEY.profile, profile);
   useApp.setState({ profile });
+  persist(KEY.profile, () => getRepo().setKv(KEY.profile, profile));
 }
 
 export function ageProfile(state: AppState = useApp.getState()) {
@@ -179,8 +218,8 @@ export function recordResult(input: RecordInput): RecordSummary {
     planSlot: input.plan?.slot ?? null,
     planSize: input.plan?.size ?? null,
   };
-  getRepo().insertResult(record);
   useApp.setState({ results: [...state.results, record] });
+  persist(`result:${record.id}`, () => getRepo().insertResult(record));
 
   const prevState = before.adaptive[input.gameId] ?? initialState(input.level);
   const levelBefore = input.level;
@@ -213,15 +252,15 @@ export function ensurePlan(day: string): DailyPlan {
     available: availableGames(entitlements(state)),
     previousPlan: yesterdayKey ? state.plans[yesterdayKey] : null,
   });
-  getRepo().setKv(KEY.plan(day), plan);
   useApp.setState({ plans: { ...state.plans, [day]: plan } });
+  persist(KEY.plan(day), () => getRepo().setKv(KEY.plan(day), plan));
   return plan;
 }
 
 export function replacePlanSlot(day: string, index: number, gameId: GameId): DailyPlan {
   const plan = swapSlot(ensurePlan(day), index, gameId);
-  getRepo().setKv(KEY.plan(day), plan);
   useApp.setState({ plans: { ...useApp.getState().plans, [day]: plan } });
+  persist(KEY.plan(day), () => getRepo().setKv(KEY.plan(day), plan));
   return plan;
 }
 
@@ -235,8 +274,8 @@ export function recordFocusSession(input: { startedAt: number; plannedMs: number
     completed: input.completed,
     localDate: toLocalDate(input.startedAt),
   };
-  getRepo().insertFocusSession(rec);
   useApp.setState({ focusSessions: [...useApp.getState().focusSessions, rec] });
+  persist(`focus:${rec.id}`, () => getRepo().insertFocusSession(rec));
   return rec;
 }
 
@@ -246,13 +285,22 @@ export function getActiveFocus(): ActiveFocus | null {
 }
 
 export function setActiveFocus(s: ActiveFocus | null): void {
-  if (s) getRepo().setKv(KEY.activeFocus, s);
-  else getRepo().deleteKv(KEY.activeFocus);
+  persist(KEY.activeFocus, () => (s ? getRepo().setKv(KEY.activeFocus, s) : getRepo().deleteKv(KEY.activeFocus)));
 }
 
-/** "Delete my data": wipes the database and returns to first-run state. */
-export function wipeAllData(): void {
-  getRepo().wipe();
+/**
+ * "Delete my data": wipes the database and returns to first-run state.
+ * Returns false, and changes nothing, when the database could not be wiped.
+ */
+export function wipeAllData(): boolean {
+  try {
+    getRepo().wipe();
+  } catch (e) {
+    if (__DEV__) console.warn('[store] wipe failed', e);
+    return false;
+  }
+  // Nothing deleted may come back from a retry.
+  pending.clear();
   const language = useApp.getState().settings.language;
   useApp.setState({
     settings: { ...DEFAULT_SETTINGS, language },
@@ -260,8 +308,10 @@ export function wipeAllData(): void {
     results: [],
     focusSessions: [],
     plans: {},
+    saveFailed: false,
   });
-  getRepo().setKv(KEY.settings, { ...DEFAULT_SETTINGS, language });
+  persist(KEY.settings, () => getRepo().setKv(KEY.settings, { ...DEFAULT_SETTINGS, language }));
+  return true;
 }
 
 /** Re-reads everything that sync may have changed. */

@@ -4,6 +4,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
 
+import { SaveNotice } from './SaveNotice';
 import { ScrollFade } from './ScrollFade';
 
 interface Props {
@@ -25,6 +26,7 @@ export function Screen({ children, scroll = true, header, footer, edges = ['top'
   return (
     <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: bg ?? c.bg }]} testID={testID}>
       {header}
+      <SaveNotice />
       {scroll ? (
         <ScrollView
           style={styles.flex}
