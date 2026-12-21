@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AGE_GROUPS, type AgeGroup } from '@/core/types';
+import { SELECTABLE_AGE_GROUPS, type AgeGroup } from '@/core/types';
 import { useT } from '@/i18n';
 import { updateProfile, updateSettings, useApp } from '@/state/store';
 import { useTheme } from '@/theme';
@@ -36,7 +36,7 @@ export default function AgeStep() {
         <Text muted>{t('onboarding.ageSubtitle')}</Text>
       </View>
       <View style={{ gap: space.md }} accessibilityRole="radiogroup">
-        {AGE_GROUPS.map((g) => (
+        {SELECTABLE_AGE_GROUPS.map((g) => (
           <OptionCard
             key={g}
             title={t(`ageGroups.${g}`)}

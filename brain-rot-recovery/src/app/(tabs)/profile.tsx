@@ -4,7 +4,7 @@ import { TextInput, View } from 'react-native';
 
 import { PREMIUM_ENABLED } from '@/core/entitlements';
 import { mentionsCrisis } from '@/core/safety';
-import { AGE_GROUPS, type AgeGroup } from '@/core/types';
+import { SELECTABLE_AGE_GROUPS, type AgeGroup } from '@/core/types';
 import { cloudConfig } from '@/features/cloud/supabase';
 import { useDerived, useToday } from '@/features/hooks';
 import { useT } from '@/i18n';
@@ -79,7 +79,7 @@ export default function ProfileScreen() {
 
       <SectionTitle>{t('profile.ageGroup')}</SectionTitle>
       <Segmented<AgeGroup>
-        options={AGE_GROUPS.map((g) => ({ value: g, label: t(`ageGroups.${g}`) }))}
+        options={SELECTABLE_AGE_GROUPS.map((g) => ({ value: g, label: t(`ageGroups.${g}`) }))}
         value={profile.ageGroup ?? 'adult'}
         onChange={(g) => updateProfile({ ageGroup: g })}
         testID="profile-age"

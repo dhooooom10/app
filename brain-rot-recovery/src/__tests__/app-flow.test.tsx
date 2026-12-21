@@ -28,6 +28,9 @@ describe('app flows', () => {
     expect(useApp.getState().profile.goal).toBe('memory');
     expect(screen).toHavePathname('/onboarding/age');
 
+    // Version 1.0 is for ages 13+: the Kids group is not offered.
+    expect(screen.queryByTestId('age-child')).toBeNull();
+    expect(screen.getByTestId('age-teen')).toBeTruthy();
     // Continue is disabled until an age group is chosen.
     await fireEvent.press(screen.getByTestId('age-senior'));
     await fireEvent.press(screen.getByTestId('onboarding-age-next'));
@@ -54,6 +57,9 @@ describe('app flows', () => {
     setupApp({ lang: 'en' });
     await renderRouter('./src/app', { initialUrl: '/profile' });
     await tick(300);
+    // The age selector offers the 13+ groups only.
+    expect(screen.queryByText('Kids')).toBeNull();
+    expect(screen.getByText('Teens')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('profile-settings'));
     await tick(300);
     expect(screen).toHavePathname('/settings');

@@ -2,7 +2,7 @@
  * In-app privacy policy (kept in sync with docs/privacy-policy.md).
  * Written for the behaviour of this codebase; review with counsel before publishing.
  */
-export const PRIVACY_UPDATED = '2026-12-19';
+export const PRIVACY_UPDATED = '2026-12-21';
 
 export interface PolicySection {
   heading: string;
@@ -41,7 +41,6 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       cloud: true,
       body: [
         'If the build offers it and you choose to sign in, your email address and the data listed above (except device preferences such as language and theme) are stored in our cloud database (Supabase) so you can restore and sync your progress. Data is sent over encrypted connections and each account can only access its own data.',
-        'Accounts are not offered in the Kids age group. Nothing leaves the device for that age group.',
       ],
     },
     {
@@ -52,9 +51,9 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       cloudBody: ['Profile → Account & sync → “Delete account and cloud data” permanently deletes your cloud account and all synced data.'],
     },
     {
-      heading: 'Children',
+      heading: 'Age',
       body: [
-        'The Kids mode collects no personal information beyond what is stored locally on the device, shows no ads and offers no social, competitive or account features. A parent or guardian can delete all data at any time from Settings.',
+        'MIND RESET is meant for people aged 13 and over. It is not directed at children under 13 and does not knowingly collect personal information from them. Everything the app stores stays on the device, and a parent or guardian can erase it at any time from Settings.',
       ],
     },
     {
@@ -91,7 +90,6 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       cloud: true,
       body: [
         'إذا أتاح الإصدار ذلك واخترت تسجيل الدخول، يُحفظ بريدك الإلكتروني والبيانات المذكورة أعلاه (عدا تفضيلات الجهاز مثل اللغة والمظهر) في قاعدة بياناتنا السحابية (Supabase) لتتمكن من استعادة تقدمك ومزامنته. تُنقل البيانات عبر اتصالات مشفّرة، ولا يصل كل حساب إلا إلى بياناته.',
-        'لا تتوفر الحسابات لفئة الأطفال، ولا تغادر أي بيانات الجهاز لهذه الفئة.',
       ],
     },
     {
@@ -102,9 +100,9 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
       cloudBody: ['الملف الشخصي ← الحساب والمزامنة ← «حذف الحساب والبيانات السحابية» يحذف حسابك السحابي وكل البيانات المتزامنة نهائياً.'],
     },
     {
-      heading: 'الأطفال',
+      heading: 'العمر',
       body: [
-        'لا يجمع وضع الأطفال أي معلومات شخصية سوى ما يُحفظ محلياً على الجهاز، ولا يعرض إعلانات، ولا يقدّم ميزات اجتماعية أو تنافسية أو حسابات. يمكن لولي الأمر حذف جميع البيانات في أي وقت من الإعدادات.',
+        'تطبيق MIND RESET مخصّص لمن هم في الثالثة عشرة فأكثر، وليس موجّهاً للأطفال دون 13 سنة، ولا يجمع عن قصد أي معلومات شخصية عنهم. كل ما يحفظه التطبيق يبقى على الجهاز، ويمكن لولي الأمر مسحه في أي وقت من الإعدادات.',
       ],
     },
     {

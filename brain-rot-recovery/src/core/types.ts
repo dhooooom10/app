@@ -6,6 +6,12 @@ export type Skill = (typeof SKILLS)[number];
 export const AGE_GROUPS = ['child', 'teen', 'adult', 'senior'] as const;
 export type AgeGroup = (typeof AGE_GROUPS)[number];
 
+/**
+ * Groups a person can pick. Version 1.0 is for ages 13 and over, so 'child' is not offered;
+ * it stays in AgeGroup so stored profiles and the timing tables keep working unchanged.
+ */
+export const SELECTABLE_AGE_GROUPS: readonly AgeGroup[] = ['teen', 'adult', 'senior'];
+
 /** Where a game was played from. */
 export type PlayContext = 'free' | 'training' | 'assessment' | 'warmup';
 
