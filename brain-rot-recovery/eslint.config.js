@@ -14,6 +14,11 @@ module.exports = defineConfig([
     rules: { 'import/namespace': 'off' },
   },
   {
+    // Release tooling (store screenshots, evidence scripts) runs in Node, not in the app.
+    files: ['release/**/*.js'],
+    languageOptions: { globals: { __dirname: 'readonly', Buffer: 'readonly' } },
+  },
+  {
     // jest.mock factories are hoisted above imports, so they must use require().
     files: ['jest.setup.ts', '**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },

@@ -1,0 +1,409 @@
+{
+  "summary": {
+    "minutes": 20,
+    "seed": 20261221,
+    "actions": 4965,
+    "routes": [
+      "/",
+      "/achievements",
+      "/assessment",
+      "/focus-session",
+      "/game/*",
+      "/games",
+      "/help",
+      "/onboarding",
+      "/onboarding/age",
+      "/onboarding/goal",
+      "/onboarding/intro",
+      "/onboarding/start",
+      "/privacy",
+      "/profile",
+      "/progress",
+      "/settings",
+      "/training",
+      "/warmup",
+      "/wellness"
+    ],
+    "offsite": 1,
+    "errorScreens": 0,
+    "blanks": 34,
+    "pageErrors": 0,
+    "consoleErrors": 0
+  },
+  "issues": [
+    {
+      "t": 1797856590101,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/onboarding/goal",
+      "shot": "blank-0.png",
+      "dom": {
+        "html": 24330,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    MIND RESETRestart your mindChoose your languageYou can change it late"
+      }
+    },
+    {
+      "t": 1797856609883,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/memory-cards",
+      "shot": "blank-1.png",
+      "dom": {
+        "html": 10088,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    Memory CardsMemory CardsMemoryHow to playFlip two cards at a time and"
+      }
+    },
+    {
+      "t": 1797856646569,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/settings",
+      "shot": "blank-2.png",
+      "dom": {
+        "html": 20719,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    SettingsAppearanceThemeSystemLightDarkText sizeNormalLargeExtra large"
+      }
+    },
+    {
+      "t": 1797856682889,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/help",
+      "shot": "blank-3.png",
+      "dom": {
+        "html": 5196,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    تحتاج مساعدة؟إذا كنت في خطر الآناتصل برقم الطوارئ في بلدك فوراً، أو ت"
+      }
+    },
+    {
+      "t": 1797856719511,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/training",
+      "shot": "blank-4.png",
+      "dom": {
+        "html": 13290,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    التدريب اليوميتمارين متنوعة مختارة لك. توقف متى شئت، فتقدمك يُحفظ بعد"
+      }
+    },
+    {
+      "t": 1797856755777,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/games",
+      "shot": "blank-5.png",
+      "dom": {
+        "html": 67690,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    الألعابلعب حر. اختر أي تمرين.الكلالتركيزالذاكرةالمنطقسرعة المعالجةالت"
+      }
+    },
+    {
+      "t": 1797856792314,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/training",
+      "shot": "blank-6.png",
+      "dom": {
+        "html": 13290,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    التدريب اليوميتمارين متنوعة مختارة لك. توقف متى شئت، فتقدمك يُحفظ بعد"
+      }
+    },
+    {
+      "t": 1797856829758,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/profile",
+      "shot": "blank-7.png",
+      "dom": {
+        "html": 23263,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    حسابيعلى هذا الجهازالمستوى 1 · 0 نقطة خبرة100 نقطة خبرة للمستوى التال"
+      }
+    },
+    {
+      "t": 1797856865506,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/",
+      "shot": "blank-8.png",
+      "dom": {
+        "html": 36910,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    MIND RESET0/5مساء الخيرابدأ بلعبة واحدة.بقيت 11 دقيقة تقريباًابدأ الت"
+      }
+    },
+    {
+      "t": 1797856900771,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/achievements",
+      "shot": "blank-9.png",
+      "dom": {
+        "html": 52732,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    الإنجازات0 من 15 مفتوحةبرونزي0 من 6فضي0 من 6ذهبي0 من 3برونزيالخطوة ال"
+      }
+    },
+    {
+      "t": 1797856936832,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/",
+      "shot": "blank-10.png",
+      "dom": {
+        "html": 36910,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    MIND RESET0/5مساء الخيرابدأ بلعبة واحدة.بقيت 11 دقيقة تقريباًابدأ الت"
+      }
+    },
+    {
+      "t": 1797856973152,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/games",
+      "shot": "blank-11.png",
+      "dom": {
+        "html": 67690,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    الألعابلعب حر. اختر أي تمرين.الكلالتركيزالذاكرةالمنطقسرعة المعالجةالت"
+      }
+    },
+    {
+      "t": 1797857009916,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/math-sprint",
+      "shot": "blank-12.png",
+      "dom": {
+        "html": 2808,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    لا توجد بيانات بعدرجوع"
+      }
+    },
+    {
+      "t": 1797857046717,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/profile",
+      "shot": "blank-13.png",
+      "dom": {
+        "html": 23263,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    حسابيعلى هذا الجهازالمستوى 1 · 0 نقطة خبرة100 نقطة خبرة للمستوى التال"
+      }
+    },
+    {
+      "t": 1797857082015,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/help",
+      "shot": "blank-14.png",
+      "dom": {
+        "html": 5196,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    تحتاج مساعدة؟إذا كنت في خطر الآناتصل برقم الطوارئ في بلدك فوراً، أو ت"
+      }
+    },
+    {
+      "t": 1797857118553,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/wellness",
+      "shot": "blank-15.png",
+      "dom": {
+        "html": 29088,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    العافية الرقميةعادات صغيرة تجعل التركيز العميق أسهل. نتتبع الوقت داخل"
+      }
+    },
+    {
+      "t": 1797857156043,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/math-sprint",
+      "shot": "blank-16.png",
+      "dom": {
+        "html": 2808,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    لا توجد بيانات بعدرجوع"
+      }
+    },
+    {
+      "t": 1797857192244,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/focus-session",
+      "shot": "blank-17.png",
+      "dom": {
+        "html": 9013,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    جلسة تركيزكم المدة؟10 دقائق15 دقيقة25 دقيقة45 دقيقةنصيحة: فعّل وضع عد"
+      }
+    },
+    {
+      "t": 1797857228176,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/memory-cards",
+      "shot": "blank-18.png",
+      "dom": {
+        "html": 10079,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    بطاقات الذاكرةبطاقات الذاكرةالذاكرةطريقة اللعباقلب بطاقتين في كل مرة،"
+      }
+    },
+    {
+      "t": 1797857264791,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/training",
+      "shot": "blank-19.png",
+      "dom": {
+        "html": 13291,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    التدريب اليوميتمارين متنوعة مختارة لك. توقف متى شئت، فتقدمك يُحفظ بعد"
+      }
+    },
+    {
+      "t": 1797857300690,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/focus-session",
+      "shot": "blank-20.png",
+      "dom": {
+        "html": 9013,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    جلسة تركيزكم المدة؟10 دقائق15 دقيقة25 دقيقة45 دقيقةنصيحة: فعّل وضع عد"
+      }
+    },
+    {
+      "t": 1797857336919,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/training",
+      "shot": "blank-21.png",
+      "dom": {
+        "html": 13288,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    التدريب اليوميتمارين متنوعة مختارة لك. توقف متى شئت، فتقدمك يُحفظ بعد"
+      }
+    },
+    {
+      "t": 1797857372643,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/training",
+      "shot": "blank-22.png",
+      "dom": {
+        "html": 13285,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    التدريب اليوميتمارين متنوعة مختارة لك. توقف متى شئت، فتقدمك يُحفظ بعد"
+      }
+    },
+    {
+      "t": 1797857409051,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/memory-cards",
+      "shot": "blank-23.png",
+      "dom": {
+        "html": 10079,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    بطاقات الذاكرةبطاقات الذاكرةالذاكرةطريقة اللعباقلب بطاقتين في كل مرة،"
+      }
+    },
+    {
+      "t": 1797857445171,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/wellness",
+      "shot": "blank-24.png",
+      "dom": {
+        "html": 27693,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    العافية الرقميةعادات صغيرة تجعل التركيز العميق أسهل. نتتبع الوقت داخل"
+      }
+    },
+    {
+      "t": 1797857480810,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/math-sprint",
+      "shot": "blank-25.png",
+      "dom": {
+        "html": 2808,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    لا توجد بيانات بعدرجوع"
+      }
+    },
+    {
+      "t": 1797857516861,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/focus-session",
+      "shot": "blank-26.png",
+      "dom": {
+        "html": 5804,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    جلسة تركيزابقَ مع مهمة واحدة12:45متبقٍّشهيق… وزفيرإيقاف مؤقتإنهاء الج"
+      }
+    },
+    {
+      "t": 1797857552973,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/wellness",
+      "shot": "blank-27.png",
+      "dom": {
+        "html": 30483,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    العافية الرقميةعادات صغيرة تجعل التركيز العميق أسهل. نتتبع الوقت داخل"
+      }
+    },
+    {
+      "t": 1797857590177,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/progress",
+      "shot": "blank-28.png",
+      "dom": {
+        "html": 16037,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    التقدمسيظهر تقدمك هناكل رقم في هذه الشاشة محسوب من ألعاب لعبتها فعلاً"
+      }
+    },
+    {
+      "t": 1797857625543,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/focus-session",
+      "shot": "blank-29.png",
+      "dom": {
+        "html": 9013,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    جلسة تركيزكم المدة؟10 دقائق15 دقيقة25 دقيقة45 دقيقةنصيحة: فعّل وضع عد"
+      }
+    },
+    {
+      "t": 1797857661311,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/game/math-sprint",
+      "shot": "blank-30.png",
+      "dom": {
+        "html": 2808,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    لا توجد بيانات بعدرجوع"
+      }
+    },
+    {
+      "t": 1797857697707,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/settings",
+      "shot": "blank-31.png",
+      "dom": {
+        "html": 20771,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    الإعداداتالمظهرالسمةحسب النظامفاتحداكنحجم الخطعاديكبيركبير جداًاللغةا"
+      }
+    },
+    {
+      "t": 1797857733622,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/focus-session",
+      "shot": "blank-32.png",
+      "dom": {
+        "html": 9013,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    جلسة تركيزكم المدة؟10 دقائق15 دقيقة25 دقيقة45 دقيقةنصيحة: فعّل وضع عد"
+      }
+    },
+    {
+      "t": 1797857769203,
+      "kind": "blank-transient",
+      "url": "http://localhost:45477/",
+      "shot": "blank-33.png",
+      "dom": {
+        "html": 36910,
+        "hiddenRoots": 0,
+        "textContent": "You need to enable JavaScript to run this app.\n    MIND RESET0/5مساء الخيرابدأ بلعبة واحدة.بقيت 11 دقيقة تقريباًابدأ الت"
+      }
+    }
+  ]
+}

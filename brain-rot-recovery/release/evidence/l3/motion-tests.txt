@@ -1,0 +1,11 @@
+npx jest src/theme/__tests__/flash-budget.test.ts src/theme/__tests__/reduce-motion.test.tsx  (2026-12-21)
+suites 2/2 passed, tests 6/6 passed
+
+src/theme/__tests__/flash-budget.test.ts
+  PASS  flash budget: no more than 3 flashes per second anywhere > sequence memory lights pads more slowly than 3 per second at every level and age group
+  PASS  flash budget: no more than 3 flashes per second anywhere > the distraction blinker completes one cycle in more than a second
+  PASS  flash budget: no more than 3 flashes per second anywhere > the reaction signal appears at most once every 1.2 seconds
+  PASS  flash budget: no more than 3 flashes per second anywhere > the breathing orb takes ten seconds per breath
+src/theme/__tests__/reduce-motion.test.tsx
+  PASS  reduce motion > stops the distraction pop-ups from pulsing
+  PASS  reduce motion > slows moving targets by 60% at every level

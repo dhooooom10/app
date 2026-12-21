@@ -1,0 +1,274 @@
+{
+  "summary": {
+    "minutes": 15,
+    "loops": 27,
+    "heapMB": {
+      "start": 11.86,
+      "earlyMedian": 19.74,
+      "lateMedian": 21.46,
+      "slopePerLoopKB": 83
+    },
+    "nodes": {
+      "earlyMedian": 1539,
+      "lateMedian": 1563
+    },
+    "listeners": {
+      "earlyMedian": 2527,
+      "lateMedian": 2552
+    },
+    "errors": []
+  },
+  "rows": [
+    {
+      "loop": 0,
+      "min": 0,
+      "heapMB": 11.86,
+      "nodes": 377,
+      "listeners": 312,
+      "documents": 1
+    },
+    {
+      "loop": 1,
+      "min": 0.4,
+      "game": "odd-one",
+      "heapMB": 18.22,
+      "nodes": 1537,
+      "listeners": 2507,
+      "documents": 1
+    },
+    {
+      "loop": 2,
+      "min": 0.9,
+      "game": "memory-cards",
+      "heapMB": 19.82,
+      "nodes": 1550,
+      "listeners": 2527,
+      "documents": 1
+    },
+    {
+      "loop": 3,
+      "min": 1.4,
+      "game": "number-compare",
+      "heapMB": 19.74,
+      "nodes": 1539,
+      "listeners": 2528,
+      "documents": 1
+    },
+    {
+      "loop": 4,
+      "min": 2,
+      "game": "sequence-memory",
+      "heapMB": 19.94,
+      "nodes": 1548,
+      "listeners": 2533,
+      "documents": 1
+    },
+    {
+      "loop": 5,
+      "min": 2.3,
+      "game": "logic-puzzles",
+      "heapMB": 20.01,
+      "nodes": 1537,
+      "listeners": 2534,
+      "documents": 1
+    },
+    {
+      "loop": 6,
+      "min": 3.4,
+      "game": "moving-target",
+      "heapMB": 20.15,
+      "nodes": 1546,
+      "listeners": 2539,
+      "documents": 1
+    },
+    {
+      "loop": 7,
+      "min": 4.5,
+      "game": "mental-math",
+      "heapMB": 20.14,
+      "nodes": 1546,
+      "listeners": 2539,
+      "documents": 1
+    },
+    {
+      "loop": 8,
+      "min": 4.9,
+      "game": "color-focus",
+      "heapMB": 20.31,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 9,
+      "min": 5.3,
+      "game": "odd-one",
+      "heapMB": 20.46,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 10,
+      "min": 5.6,
+      "game": "memory-cards",
+      "heapMB": 20.63,
+      "nodes": 1562,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 11,
+      "min": 6,
+      "game": "number-compare",
+      "heapMB": 20.65,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 12,
+      "min": 6.7,
+      "game": "sequence-memory",
+      "heapMB": 20.78,
+      "nodes": 1562,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 13,
+      "min": 7,
+      "game": "logic-puzzles",
+      "heapMB": 20.74,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 14,
+      "min": 8,
+      "game": "moving-target",
+      "heapMB": 20.8,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 15,
+      "min": 8.9,
+      "game": "mental-math",
+      "heapMB": 20.86,
+      "nodes": 1555,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 16,
+      "min": 9.3,
+      "game": "color-focus",
+      "heapMB": 20.88,
+      "nodes": 1555,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 17,
+      "min": 9.7,
+      "game": "odd-one",
+      "heapMB": 20.96,
+      "nodes": 1555,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 18,
+      "min": 10.2,
+      "game": "memory-cards",
+      "heapMB": 21.1,
+      "nodes": 1562,
+      "listeners": 2548,
+      "documents": 1
+    },
+    {
+      "loop": 19,
+      "min": 10.6,
+      "game": "number-compare",
+      "heapMB": 21.08,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 20,
+      "min": 11.3,
+      "game": "sequence-memory",
+      "heapMB": 21.15,
+      "nodes": 1562,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 21,
+      "min": 11.6,
+      "game": "logic-puzzles",
+      "heapMB": 21.19,
+      "nodes": 1555,
+      "listeners": 2540,
+      "documents": 1
+    },
+    {
+      "loop": 22,
+      "min": 12.7,
+      "game": "moving-target",
+      "heapMB": 21.24,
+      "nodes": 1555,
+      "listeners": 2544,
+      "documents": 1
+    },
+    {
+      "loop": 23,
+      "min": 13.6,
+      "game": "mental-math",
+      "heapMB": 21.29,
+      "nodes": 1555,
+      "listeners": 2548,
+      "documents": 1
+    },
+    {
+      "loop": 24,
+      "min": 14,
+      "game": "color-focus",
+      "heapMB": 21.34,
+      "nodes": 1555,
+      "listeners": 2552,
+      "documents": 1
+    },
+    {
+      "loop": 25,
+      "min": 14.4,
+      "game": "odd-one",
+      "heapMB": 21.37,
+      "nodes": 1555,
+      "listeners": 2552,
+      "documents": 1
+    },
+    {
+      "loop": 26,
+      "min": 14.7,
+      "game": "memory-cards",
+      "heapMB": 21.48,
+      "nodes": 1570,
+      "listeners": 2559,
+      "documents": 1
+    },
+    {
+      "loop": 27,
+      "min": 15.1,
+      "game": "number-compare",
+      "heapMB": 21.46,
+      "nodes": 1563,
+      "listeners": 2547,
+      "documents": 1
+    }
+  ]
+}
