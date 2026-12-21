@@ -33,7 +33,9 @@ export function layoutIsRTL(lang: Lang): boolean {
 export function makeTranslator(lang: Lang): Translator {
   const dict = DICTS[lang];
   // Western digits are used in both languages (common in Saudi/Gulf apps and clearer in games).
-  const numberLocale = lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US';
+  // The calendar is set explicitly: a phone in the Saudi region defaults to Hijri, and every other
+  // date in the app (charts, weeks, plans) is Gregorian.
+  const numberLocale = lang === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-US-u-ca-gregory';
   return {
     lang,
     rtl: layoutIsRTL(lang),
