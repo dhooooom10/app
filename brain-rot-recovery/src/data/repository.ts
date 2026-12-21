@@ -7,7 +7,7 @@ import type { SqlDriver } from './driver';
  * Results are append-only events; everything else (XP, levels, streaks,
  * achievements, analytics) is derived from them in `src/core`.
  */
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: readonly string[] = [
   `CREATE TABLE IF NOT EXISTS results (
      id TEXT PRIMARY KEY NOT NULL,
      game_id TEXT NOT NULL,

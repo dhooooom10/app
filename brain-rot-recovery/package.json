@@ -53,7 +53,8 @@
     "lint": "expo lint",
     "verify": "npm run typecheck && npm run lint && npm test -- --ci",
     "export:native": "expo export --platform android --platform ios --output-dir dist-native",
-    "export:web": "expo export --platform web --output-dir dist-web"
+    "export:web": "expo export --platform web --output-dir dist-web",
+    "test:timezones": "for tz in Asia/Riyadh Europe/London America/New_York Australia/Sydney Pacific/Auckland Pacific/Chatham UTC; do TZ=$tz jest src/core/__tests__/timezones.test.ts --silent || exit 1; done"
   },
   "private": true,
   "jest": {
