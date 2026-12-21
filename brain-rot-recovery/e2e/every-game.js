@@ -16,7 +16,9 @@ if (!OUT) throw new Error('usage: node e2e/every-game.js <outDir> [ar|en]');
 const LANG = process.argv[3] === 'en' ? 'en' : 'ar';
 
 const types = fs.readFileSync(path.join(__dirname, '..', 'src', 'core', 'types.ts'), 'utf8');
-const GAMES = [...types.match(/GAME_IDS = \[([\s\S]*?)\]/)[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+const ALL = [...types.match(/GAME_IDS = \[([\s\S]*?)\]/)[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+// ONLY=a,b plays just those games.
+const GAMES = process.env.ONLY ? ALL.filter((g) => process.env.ONLY.split(',').includes(g)) : ALL;
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -50,6 +52,16 @@ const GAMES = [...types.match(/GAME_IDS = \[([\s\S]*?)\]/)[1].matchAll(/'([a-z-]
     try {
       await tid('game-start').click({ timeout: 15_000 });
       ok = await autoplay(page, { maxMs: 240_000 });
+      // Random taps can miss multiple-choice games; answer their numbered options in turn instead.
+      for (let i = 0; !ok && i < 40 && (await page.locator('[data-testid^="option-"]').count()) > 0; i++) {
+        await page
+          .locator('[data-testid="option-0"]')
+          .first()
+          .click({ force: true, timeout: 2000 })
+          .catch(() => {});
+        await page.waitForTimeout(1300);
+        ok = (await tid('game-result').count()) > 0;
+      }
       if (ok) {
         await page.waitForTimeout(1200);
         accuracy = (
