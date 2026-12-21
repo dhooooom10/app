@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 wird-brand/.jobs.json
+tools-mindreset/fonts/*.ttf
+tools-mindreset/sketches/
+mind-reset-brand/explorations/.src/
