@@ -2,7 +2,7 @@
 
 ## القرار
 
-**غير جاهز للنشر** (تحديث المرحلة 4). القرار النهائي وقائمة ما يوقف الإطلاق في آخر مرحلة.
+**غير جاهز للنشر** (تحديث المرحلة 5). القرار النهائي وقائمة ما يوقف الإطلاق في آخر مرحلة.
 
 ## قرارات المالك (2026-12-21)
 
@@ -13,6 +13,8 @@
 | التحليلات وتقارير الانهيار | لا شيء في 1.0؛ لوحات الانهيار في المتجرين فقط |
 | المنصات | Android وiOS |
 | الربح | مجاني، بلا مشتريات ولا اشتراك |
+| التحديث الفوري (OTA) | لا تحديث فوري في 1.0؛ كل إصلاح عبر المتجر |
+| iPad | iPhone فقط في 1.0 |
 
 ---
 
@@ -35,7 +37,7 @@
 | التحديث الفوري | `expo-updates` غير مثبت، ولا `runtimeVersion` | `evidence/expo-status.txt` |
 | الأذونات النهائية في Android | `INTERNET`، `VIBRATE`، `MODIFY_AUDIO_SETTINGS`، و`POST_NOTIFICATIONS` و`RECEIVE_BOOT_COMPLETED` من `expo-notifications`. الموقع والكاميرا والميكروفون والتخزين و`AD_ID` محذوفة صراحة | `AndroidManifest.xml` من prebuild تجريبي |
 | iOS Privacy Manifest | `NSPrivacyTracking: false`، ولا أنواع بيانات مجمّعة | `app.json` |
-| iPad | `supportsTablet: true` | `app.json` |
+| iPad | `supportsTablet: true` (صار `false` في المرحلة 5 بقرارك) | `app.json` |
 
 **المكتبات** (28 تشغيلية): expo وexpo-router وexpo-sqlite وexpo-notifications وexpo-audio وexpo-haptics وexpo-localization وexpo-font وexpo-secure-store وexpo-crypto وexpo-splash-screen وexpo-status-bar وexpo-system-ui وexpo-constants وexpo-linking وexpo-asset، مع react-native-reanimated وreact-native-worklets وreact-native-svg وreact-native-screens وreact-native-safe-area-context وreact-native-gesture-handler وreact-native-web وzustand. **لا مكتبة تحليلات أو إعلانات أو تتبع.**
 
@@ -89,12 +91,12 @@
 | 3 | ✅ سياسة الخصوصية تصف حساباً اختيارياً وفئة الأطفال | `src/content/privacy.ts`، `docs/privacy-policy.md` | P0 | أُغلق: الأطفال في `22422a3`، والحساب والمزامنة في `c1a53ec` |
 | 4 | التطبيق لم يعمل على جهاز أو محاكي حقيقي | — | P0 | `evidence/expo-status.txt`: لا جهاز |
 | 5 | المشروع غير مربوط بـ EAS ولا بيانات توقيع | `app.json` | P0 (خطوة مالك) | لا `projectId` |
-| 6 | `supportsTablet: true` دون اختبار iPad أو لقطاته؛ ولا يمكن سحب دعم iPad بعد النشر | `app.json` | P1 | `app.json` |
-| 7 | لا طريق تحديث فوري للطوارئ (`expo-updates` و`runtimeVersion`) | `package.json`، `app.json` | P1 | `evidence/expo-status.txt` |
+| 6 | ✅ `supportsTablet: true` دون اختبار iPad أو لقطاته؛ ولا يمكن سحب دعم iPad بعد النشر | `app.json` | P1 | أُغلق بقرارك: iPhone فقط في 1.0 (`5e91cc9`، `evidence/l5/ios-device-family.txt`) |
+| 7 | ✅ لا طريق تحديث فوري للطوارئ (`expo-updates` و`runtimeVersion`) | `package.json`، `app.json` | P1 | أُغلق بقرارك: لا تحديث فوري في 1.0، مقفل باختبار (`c784130`). خطة الطوارئ عبر المتجر في `LAUNCH-PLAN-ar.md` |
 | 8 | مسارات Maestro لم تُشغَّل | `e2e/maestro` | P1 | ⚠️ كُتبت 15 مساراً وفُحصت آلياً في المرحلة 2؛ التشغيل يحتاج جهازاً وموافقتك على تثبيت Maestro |
 | 9 | مقاييس الأداء على الجهاز غير مقاسة (الفتح، الذاكرة، البطارية) | — | P1 | ⚠️ المرحلة 3: لا تسرب ولا أخطاء على نسخة الويب (35 دقيقة)؛ الفتح والإطارات والبطارية تحتاج جهازاً |
 | 10 | صفحة المتجر غير جاهزة (نصوص، لقطات بمقاسات المتجر، صورة الميزة) | `release/store` | P1 | غير موجود |
-| 11 | `eas.json` بلا ملف `development` ولا إعداد `submit` | `eas.json` | P2 | `eas.json` |
+| 11 | ✅ `eas.json` بلا ملف `development` ولا إعداد `submit` | `eas.json` | P2 | أُغلق في `a142ba7` |
 | 12 | ✅ `react-native-gesture-handler` مثبت وغير مستخدم | `package.json` | P2 | ليس عيباً: متطلب لـ `expo-router`، فيبقى (`evidence/l4/npm-audit-deps.txt`) |
 | 13 | مراجعة الواجهة 80/100، دون عتبة 85 | `docs/REDESIGN-REPORT.md` | P2 | الجولة الخامسة |
 | 14 | الهدف اليومي الافتراضي 15 دقيقة، والمقترح 5 إلى 10 | `src/state` | P2 | مقترح معلّق |
@@ -248,3 +250,49 @@
 |---|---|---|
 | 22 | النسخ الاحتياطي التلقائي مفعّل (الافتراضي): بيانات التطبيق تُحفظ في iCloud أو حساب Google الخاص بالمستخدم، فتعود عند تغيير الهاتف. لا تصلنا، والسياسة تذكر ذلك. إن أردت إيقافه فقل لي | — |
 | 23 | ⚠️ بريد التواصل: المتجران يطلبان بريد مطوّر يظهر في صفحة التطبيق، والسياسة تحيل إليه. لم أضع بريداً مخترعاً؛ تدخله أنت في Play Console وApp Store Connect | خطوة مالك |
+
+---
+
+## المرحلة 5: البناء وإعدادات المتجرين
+
+النتيجة: الإعدادات جاهزة للبناء، ولم أبنِ ولم أرفع شيئاً (يحتاج حسابك وموافقتك). كل بند مطابق لصفحة رسمية، والرابط وتاريخ المراجعة بجانبه. أصلحت شيئين: ملف بناء `development` مع إعداد إرسال آمن، وعمود محتوى بعرض أقصى للأجهزة اللوحية. وطبّقت قراريك: iPhone فقط، ولا تحديث فوري في 1.0، وكل قرار مقفل باختبار. البنود ⚠️ لم أقرأ صفحتها الرسمية من هذه البيئة، فراجعها أنت.
+
+### ما أُصلح
+
+| الإصلاح | السبب | Commit |
+|---|---|---|
+| ملف `development` في `eas.json` (مع `expo-dev-client`)، والإرسال الافتراضي لـ Android إلى مسار `internal` كمسودة | البند 11: لا ملف تطوير، والإرسال دون إعداد قد يذهب لمسار خاطئ. المسودة لا تُنشر حتى تضغط أنت | `a142ba7` |
+| الصفحات والألعاب بعمود أقصاه 720 نقطة في المنتصف | Android 16 يتجاهل قفل الاتجاه العمودي على الشاشات ≥ 600dp (أجهزة لوحية وقابلة للطي)، فكان المحتوى يتمدد إلى 1248 نقطة. بعد الإصلاح: صفر تجاوز في 12 شاشة × وضعين، ومنطقة اللعب 688 نقطة. الهواتف لا تتأثر (لقطات 360 مطابقة بالبكسل) | `8974218` |
+| iPhone فقط في 1.0 | قرارك: لا اختبار iPad ولا لقطاته، ودعم iPad لا يُسحب بعد النشر | `5e91cc9` |
+| اختبار يمنع التحديث الفوري في 1.0 | قرارك: لا `expo-updates` في 1.0 | `c784130` |
+
+### الجدول
+
+مراجعة كل الروابط: 2026-12-21.
+
+| البند | الحالة | الدليل والمصدر |
+|---|---|---|
+| Expo SDK مدعوم | ✅ SDK 58 | آخر إصدار مستقر؛ SDK 59 تجريبي ومتوقع في يناير 2027، فلا ترقية الآن. https://expo.dev/changelog/sdk-59-beta |
+| الإصدار 1.0.0 ورقم البناء | ✅ | `version: 1.0.0`، و`appVersionSource: remote` مع `autoIncrement` في `production`: EAS يرفع `buildNumber` و`versionCode` تلقائياً، فلا يتكرر رقم بناء. مقفل في `release-config.test.ts` |
+| ملفات `eas.json`: development وpreview وproduction | ✅ | `a142ba7`. preview يبني APK للتجربة الداخلية، وproduction يبني AAB (الافتراضي). كل الملفات `EXPO_PUBLIC_PREMIUM_ENABLED: "false"` |
+| ما يُرفع إلى EAS | ✅ | لا `.easignore`، فـ EAS يتبع `.gitignore` (وفيه ملفات التوقيع والمفاتيح و`.env.*`، `9b4b13d`). https://docs.expo.dev/build-reference/easignore/ ⚠️ (لم تُقرأ من هنا) |
+| التوقيع | ⚠️ خطوتك | عبر EAS credentials فقط، ولا مفتاح في المستودع. أول `eas build` يسألك إنشاء المفاتيح ويحفظها في EAS |
+| الأيقونات وشاشة البداية | ✅ | `icon.png` بحجم 1024×1024 دون شفافية (Apple ترفض الشفافية). Android: أيقونة متكيفة بثلاث طبقات 1024 (أمامية، وخلفية، وأحادية اللون لـ Android 13+). شاشة البداية فاتحة وداكنة. أيقونة الإشعار 96 أحادية |
+| التحديث الفوري (EAS Update) و`runtimeVersion` | ✅ غير مفعّل بقرارك | `expo-updates` غير مثبت، ولا `runtimeVersion`؛ الاختبار يمنع إضافته دون قصد (`c784130`). القنوات في `eas.json` لا تعمل دونه. الأثر: كل إصلاح طارئ يمر بمراجعة المتجر (`LAUNCH-PLAN-ar.md`، الطوارئ) |
+| **Apple:** iPhone فقط | ✅ بقرارك | `supportsTablet: false` (`5e91cc9`)؛ prebuild تجريبي يعطي `TARGETED_DEVICE_FAMILY = "1"` (`evidence/l5/ios-device-family.txt`). لا لقطات iPad. Apple تشغّل تطبيقات iPhone على iPad بوضع التوافق وبمقاس iPhone، وقد يجربه المراجع هناك، فالتخطيط هو نفسه الذي اختبرناه. إضافة iPad لاحقاً ممكنة في تحديث؛ أما سحبه بعد إضافته فغير ممكن |
+| **Apple:** SDK البناء | ✅ | منذ 28 أبريل 2026 يجب البناء بـ Xcode 26 وiOS 26 SDK. SDK 58 يتطلب Xcode 26.4+، وصورة EAS لـ SDK 58 تستخدمه. https://developer.apple.com/news/upcoming-requirements/ |
+| **Apple:** الحد الأدنى لـ iOS | ✅ 16.4 | من prebuild: `IPHONEOS_DEPLOYMENT_TARGET = 16.4` |
+| **Apple:** الإرشادات 1.4.1 (الادعاءات الصحية) | ✅ | لا ادعاء علاج أو تشخيص أو «مثبت علمياً» (المرحلة 1، `claims.test.ts`)، وتنبيه «ليس منتجاً طبياً» في التطبيق والوصف. https://developer.apple.com/app-store/review/guidelines/ |
+| **Apple:** 2.3 (بيانات دقيقة)، 2.3.7 (الاسم ≤ 30) | ✅ | «MIND RESET – أعد تشغيل عقلك» = 27 حرفاً. اللقطات من التطبيق الحقيقي (المرحلة 6) |
+| **Apple:** 4.2 (حد أدنى للوظائف) | ✅ | تطبيق أصلي بـ28 لعبة وخطة يومية وتقدم وعافية رقمية، وليس صفحة ويب مغلّفة |
+| **Apple:** 5.1.1 (البيانات وحذف الحساب) | ✅ | لا جمع بيانات ولا حسابات، فشرط حذف الحساب لا ينطبق. «حذف جميع بياناتي» موجود على أي حال |
+| **Apple:** ملاحظات المراجع | ✅ | `release/store/review-notes.md` (المرحلة 6): دون اتصال، دون تسجيل دخول، كيف تصل لكل ميزة |
+| **Apple:** التصنيف العمري والفئة | ⚠️ خطوتك | الأعمار الجديدة: 4+، 9+، 13+، 16+، 18+. إجابات المحتوى الصادقة تعطي على الأرجح 4+؛ أقترح اختيار 13+ يدوياً ليطابق قرار الجمهور وسياسة الخصوصية. الفئة المقترحة: Education (لا Health & Fitness، حتى لا يُفهم أنه منتج صحي). الإجابات في `release/store/age-rating.md` |
+| **Google:** AAB | ✅ | `production` بلا `buildType`، فيبني `.aab` |
+| **Google:** targetSdk | ✅ 36 | يجب استهداف API 36 للتطبيقات الجديدة منذ 31 أغسطس 2026. SDK 58 / React Native 0.88: target 36، compile 37، min 24 (`node_modules/react-native/gradle/libs.versions.toml`). https://developer.android.com/google/play/requirements/target-sdk |
+| **Google:** 64-bit | ✅ | `reactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64` (من prebuild) |
+| **Google:** صفحات الذاكرة 16 KB | ⚠️ بعد أول رفع | React Native 0.88 يدعمها. تحقق في Play Console ← App bundle explorer بعد رفع أول AAB |
+| **Google:** الشاشات الكبيرة (Android 16) | ✅ | Android 16 يتجاهل قفل الاتجاه على ≥ 600dp. أصلحت التمدد (`8974218`). https://developer.android.com/about/versions/16/behavior-changes-16 |
+| **Google:** IARC والجمهور والإعلانات | ✅ / خطوتك | الجمهور 13–15، 16–17، 18+. لا إعلانات. إجابات IARC في `release/store/age-rating.md` |
+| **Google:** الاختبار المغلق للحسابات الشخصية الجديدة | ⚠️ خطوتك | إن كان حسابك الشخصي أُنشئ بعد 13 نوفمبر 2023: 12 مختبِراً على الأقل مشتركين في اختبار مغلق **14 يوماً متتالية** قبل طلب الإنتاج، والمراجعة عادة 7 أيام أو أقل. https://support.google.com/googleplay/android-developer/answer/14151465 (من نتيجة بحث؛ الصفحة لا تُفتح من هنا). الخطة في `LAUNCH-PLAN-ar.md` |
+| **Google:** صورة الميزة | ✅ (المرحلة 6) | 1024×500، JPEG أو PNG 24-bit دون شفافية. https://support.google.com/googleplay/android-developer/answer/9866151 (من نتيجة بحث) |
