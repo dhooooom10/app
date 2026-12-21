@@ -1,0 +1,5 @@
+# iOS prebuild in a scratch copy (EXPO_OFFLINE=1 CI=1 npx expo prebuild --platform ios --no-install), 2026-12-21
+# app.json ios.supportsTablet = false
+355:				TARGETED_DEVICE_FAMILY = "1";
+384:				TARGETED_DEVICE_FAMILY = "1";
+# 1 = iPhone only (2 would be iPad)

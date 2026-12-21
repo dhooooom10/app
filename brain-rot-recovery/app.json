@@ -12,7 +12,7 @@
     "primaryColor": "#02736E",
     "ios": {
       "bundleIdentifier": "com.brainrotrecovery.app",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
       },

@@ -55,4 +55,8 @@ describe('release configuration', () => {
     ]);
     expect(expo.ios.config.usesNonExemptEncryption).toBe(false);
   });
+
+  it('ships 1.0 for iPhone only, as the owner decided', () => {
+    expect(expo.ios.supportsTablet).toBe(false);
+  });
 });
