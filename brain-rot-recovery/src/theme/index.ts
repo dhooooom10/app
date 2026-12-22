@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useColorScheme, type TextStyle } from 'react-native';
 import { create } from 'zustand';
 
+import type { Skill } from '@/core/types';
 import { useApp } from '@/state/store';
 
 import { arabicType, fontFamily, motion, palettes, radius, space, typeScale, type ColorScheme, type Palette, type TextVariant } from './tokens';
@@ -27,7 +28,27 @@ export interface Theme {
   dur: (ms: number) => number;
 }
 
+/**
+ * The category of the game on screen. Inside a game the one accent is the category colour, so `primary` (and its
+ * soft tint and ink) take the category's button pair there: no game draws in the colour of the app's main button.
+ */
+export const AccentSkillContext = createContext<Skill | null>(null);
+
+const accented = new Map<string, Palette>();
+function paletteFor(scheme: ColorScheme, skill: Skill | null): Palette {
+  const base = palettes[scheme];
+  if (!skill) return base;
+  const key = `${scheme}:${skill}`;
+  let p = accented.get(key);
+  if (!p) {
+    p = { ...base, primary: base.skillAction[skill], primarySoft: base.skillSoft[skill], onPrimary: base.onSkillAction };
+    accented.set(key, p);
+  }
+  return p;
+}
+
 export function useTheme(): Theme {
+  const skill = useContext(AccentSkillContext);
   const pref = useApp((s) => s.settings.theme);
   const textScale = useApp((s) => s.settings.textScale);
   const arabic = useApp((s) => s.settings.language === 'ar');
@@ -41,7 +62,7 @@ export function useTheme(): Theme {
     const cache = new Map<TextVariant, TextStyle>();
     return {
       scheme,
-      c: palettes[scheme],
+      c: paletteFor(scheme, skill),
       space,
       radius,
       motion,
@@ -62,5 +83,5 @@ export function useTheme(): Theme {
       },
       dur: (ms) => (reduceMotion ? 0 : ms),
     };
-  }, [scheme, textScale, reduceMotion, arabic]);
+  }, [scheme, textScale, reduceMotion, arabic, skill]);
 }

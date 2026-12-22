@@ -11,7 +11,7 @@ import { registeredForSkill } from '@/games/registry';
 import type { BaseGameStrings, GameModule } from '@/games/types';
 import { useT, type TKey } from '@/i18n';
 import { currentLevel, entitlements, useApp } from '@/state/store';
-import { HIT, useTheme } from '@/theme';
+import { AccentSkillContext, HIT, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, haptic, Icon, Pill, PressableScale, Text } from '@/ui';
 
@@ -300,7 +300,8 @@ const GameCard = memo(function GameCard({
       {/* A live preview of the game's own rule, on its category pattern. */}
       <View style={[styles.preview, { backgroundColor: c.surfaceAlt }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
         <CategoryPattern skill={skill} color={c.skill[skill]} opacity={0.14} />
-        {Example ? <Example /> : <Icon name={mod.icon} size={36} color={c.skill[skill]} />}
+        {/* The preview draws in its category colour, as the game itself does. */}
+        <AccentSkillContext.Provider value={skill}>{Example ? <Example /> : <Icon name={mod.icon} size={36} color={c.skill[skill]} />}</AccentSkillContext.Provider>
         <View style={[styles.badge, { backgroundColor: c.skillBlock[skill], borderRadius: radius.sm }]}>
           <CategoryGlyph skill={skill} size={18} color={c.onSkillBlock} stroke={2} />
         </View>
