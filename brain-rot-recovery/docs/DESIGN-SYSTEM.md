@@ -159,8 +159,9 @@ icons do not.
 - `TabIcon`: the tab bar does not use the stock icon set. Its five icons are drawn in the app's geometry
   (Today is the five-arc plan ring, Games the category shapes, Progress a rising line with nodes, Wellness a
   sprout, Profile a figure). The selected tab fills its inner shapes as well as taking the accent colour, so the
-  selection is not shown by colour alone. Stock line icons (Lucide, ISC) remain for small utility glyphs in rows
-  and buttons, at one stroke width.
+  selection is not shown by colour alone.
+- `Icon` (`src/ui/iconData.ts`): every small glyph in rows, buttons and badges is drawn for this app on a 24 grid
+  in the same hand (2 px stroke, round caps, the category primitives where they fit). No stock icon set remains.
 
 ## Brand
 

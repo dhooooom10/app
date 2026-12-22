@@ -30,7 +30,7 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'Credits',
-      body: ['Typefaces under the SIL Open Font License. Icons from Lucide (ISC License).'],
+      body: ['Typefaces under the SIL Open Font License. Icons drawn for MIND RESET.'],
     },
   ],
   ar: [
@@ -58,7 +58,7 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'شكر وتقدير',
-      body: ['الخطوط مرخّصة برخصة SIL Open Font License المفتوحة، والأيقونات من مكتبة Lucide برخصة ISC المفتوحة.'],
+      body: ['الخطوط مرخّصة برخصة SIL Open Font License المفتوحة، والأيقونات مرسومة خصيصاً لتطبيق MIND RESET.'],
     },
   ],
 };
