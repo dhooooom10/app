@@ -60,9 +60,12 @@ export function GameResultView({
         ? t('results.levelDown', { n: summary.levelAfter })
         : t('results.levelSame', { n: summary.levelAfter });
   const seconds = Math.round(r.durationMs / 1000);
-  const time = seconds >= 60 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : t('common.seconds', { n: seconds });
+  // One unit style for every duration ("1 min 12 s", not "1:12" beside "14 s").
+  const time = seconds >= 60 ? t('common.minSec', { m: Math.floor(seconds / 60), s: seconds % 60 }) : t('common.seconds', { n: seconds });
   const speed = speedShare(r.gameId, r.meanRtMs, timeScaleFor(ageGroup, relaxed));
   const avg = r.meanRtMs ? t('common.seconds', { n: (r.meanRtMs / 1000).toFixed(2) }) : null;
+  // On a short phone a new badge takes the room of the speed explanation, so the badge is seen above the actions.
+  const showSpeedNote = !(compact && badges.length > 0);
   const showPrevBest = r.context !== 'assessment' && !summary.isPersonalBest && summary.previousBest !== null;
 
   const stats = [
@@ -111,9 +114,11 @@ export function GameResultView({
                     {avg}
                   </Text>
                 </View>
-                <Text variant="caption" muted>
-                  {t('results.speedNote')}
-                </Text>
+                {showSpeedNote ? (
+                  <Text variant="caption" muted testID="result-speed-note">
+                    {t('results.speedNote')}
+                  </Text>
+                ) : null}
               </View>
             ) : null}
             {/* Points and time sit in the accuracy card, so the figures and their labels are seen together above the actions. */}
@@ -124,16 +129,22 @@ export function GameResultView({
         {/* Rewards come straight after accuracy, so a new badge is seen without scrolling under the actions. */}
         <Reveal delay={STAGE * 2}>
           <View style={{ gap: space.sm }} testID="result-rewards">
-            <Line icon="sparkles" text={t('results.xpEarned', { n: r.xp })} color={c.accent} />
-            {summary.isPersonalBest ? <Line icon="trophy" text={t('results.newBest')} color={c.accent} /> : null}
+            {/* XP and a new best share one row (it wraps when the words are long). */}
+            <View style={[styles.rewardRow, { columnGap: space.lg, rowGap: space.sm }]}>
+              <Line icon="sparkles" text={t('results.xpEarned', { n: r.xp })} color={c.accent} inline />
+              {summary.isPersonalBest ? <Line icon="trophy" text={t('results.newBest')} color={c.accent} inline /> : null}
+            </View>
             {badges.map((b, i) => (
               <View
                 key={b}
-                style={[styles.badge, { backgroundColor: c.tierSoft[BADGE_TIER[b]], borderRadius: radius.md, padding: space.md, gap: space.md }]}
+                style={[
+                  styles.badge,
+                  { backgroundColor: c.tierSoft[BADGE_TIER[b]], borderRadius: radius.md, padding: space.md, paddingVertical: compact ? space.sm : space.md, gap: space.md },
+                ]}
                 accessibilityLiveRegion="polite"
                 testID={`result-badge-${b}`}
               >
-                <Medal tier={BADGE_TIER[b]} icon={BADGE_ICON[b]} earned size={48} unlock delay={STAGE * 2 + 120 + i * 160} />
+                <Medal tier={BADGE_TIER[b]} icon={BADGE_ICON[b]} earned size={compact ? 44 : 48} unlock delay={STAGE * 2 + 120 + i * 160} />
                 <View style={styles.flex}>
                   <Text variant="caption" color={c.tier[BADGE_TIER[b]]}>
                     {t('results.unlocked')} · {t(`achievements.tiers.${BADGE_TIER[b]}` as TKey)}
@@ -201,11 +212,11 @@ function Suggestion({ gameId, onPress }: { gameId: GameId; onPress: () => void }
   );
 }
 
-function Line({ icon, text, color }: { icon: IconName; text: string; color: string }) {
+function Line({ icon, text, color, inline }: { icon: IconName; text: string; color: string; inline?: boolean }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, inline && styles.shrink]}>
       <Icon name={icon} color={color} size={20} />
-      <Text variant="label" color={color} style={styles.flex}>
+      <Text variant="label" color={color} style={inline ? styles.shrink : styles.flex}>
         {text}
       </Text>
     </View>
@@ -221,6 +232,8 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 },
   nums: { fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  rewardRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  shrink: { flexShrink: 1 },
   badge: { flexDirection: 'row', alignItems: 'center' },
   suggestion: { flexDirection: 'row', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, minHeight: 64 },
   tile: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

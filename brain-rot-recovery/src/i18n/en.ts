@@ -25,6 +25,7 @@ export const en = {
     minutes: { one: '{count} minute', other: '{count} minutes' },
     minutesShort: '{n} min',
     seconds: '{n} s',
+    minSec: '{m} min {s} s',
     percent: '{n}%',
     noData: 'No data yet',
     today: 'Today',

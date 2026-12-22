@@ -39,6 +39,7 @@ export const ar: Widen<Dict> = {
     },
     minutesShort: '{n} د',
     seconds: '{n} ث',
+    minSec: '{m} د {s} ث',
     percent: '{n}%',
     noData: 'لا توجد بيانات بعد',
     today: 'اليوم',

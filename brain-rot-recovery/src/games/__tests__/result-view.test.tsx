@@ -36,6 +36,35 @@ describe('GameResultView', () => {
     expect(screen.getByText('Badge unlocked · Bronze')).toBeTruthy();
   });
 
+  it('lets a new badge take the room of the speed note on a short phone, and writes minutes with units', async () => {
+    const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+    const before = Dimensions.get('window');
+    Dimensions.set({ window: { ...before, width: 360, height: 640 }, screen: { ...before, width: 360, height: 640 } });
+    try {
+      const record = makeResult({ gameId: 'reaction', accuracy: 0.9, meanRtMs: 420, score: 140, durationMs: 72_000 });
+      await render(<GameResultView summary={summary({ record, isPersonalBest: true })} badges={['first-session']} actions={[]} />);
+      expect(screen.getByTestId('result-speed')).toBeTruthy();
+      expect(screen.queryByTestId('result-speed-note')).toBeNull();
+      expect(screen.getByTestId('result-badge-first-session')).toBeTruthy();
+      expect(screen.getByText('1 min 12 s')).toBeTruthy();
+    } finally {
+      Dimensions.set({ window: before, screen: before });
+    }
+  });
+
+  it('keeps the speed note on a short phone when there is no new badge', async () => {
+    const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+    const before = Dimensions.get('window');
+    Dimensions.set({ window: { ...before, width: 360, height: 640 }, screen: { ...before, width: 360, height: 640 } });
+    try {
+      const record = makeResult({ gameId: 'reaction', accuracy: 0.9, meanRtMs: 420, score: 140 });
+      await render(<GameResultView summary={summary({ record })} badges={[]} actions={[]} />);
+      expect(screen.getByTestId('result-speed-note')).toBeTruthy();
+    } finally {
+      Dimensions.set({ window: before, screen: before });
+    }
+  });
+
   it('offers a suggested next game when given one', async () => {
     const onPress = jest.fn();
     await render(<GameResultView summary={summary({ record: makeResult({ gameId: 'color-focus' }) })} badges={[]} actions={[]} suggestion={{ gameId: 'number-memory', onPress }} />);
