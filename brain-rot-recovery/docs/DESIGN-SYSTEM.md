@@ -37,6 +37,7 @@ redirects to Today.
 | Role | Use | Never |
 |---|---|---|
 | `bg`, `surface`, `surfaceAlt` | Deep Navy (dark) or warm paper (light). Surfaces separate by tone and hairlines, not shadows. | `#000` / `#fff` |
+| `trackStrong` | Non-text marks that must read at 3:1 (WCAG 1.4.11): the pending segments of Today's plan ring and the outline of an unselected radio. | Decorative tracks and hairlines (they keep `surfaceAlt` / `border`). |
 | `primary` | Neural Teal: brand actions outside games. No category shares this hue, so a category tile never reads as a button. | Inside a game (the category colour takes over). |
 | `accent` | Energy Amber: XP, personal bests, badges, gold tier. | Selection, highlights, game feedback. |
 | `success` / `miss` | Correct / not quite. `miss` is a dusty rose, always paired with an icon. | Harsh red, colour alone. |

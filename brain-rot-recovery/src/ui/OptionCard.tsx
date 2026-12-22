@@ -88,9 +88,10 @@ export function OptionCard({
         ) : null}
       </View>
       <View
+        testID={testID ? `${testID}-radio` : undefined}
         style={[
           styles.radio,
-          { borderColor: selected ? tone.on : c.border, backgroundColor: selected ? tone.on : 'transparent' },
+          { borderColor: selected ? tone.on : c.trackStrong, backgroundColor: selected ? tone.on : 'transparent' },
         ]}
       >
         {selected ? <Icon name="check" size={16} color={tone.ink} strokeWidth={3} /> : null}

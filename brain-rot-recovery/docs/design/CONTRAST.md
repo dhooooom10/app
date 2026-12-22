@@ -10,6 +10,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | text on surface | `#F5F2E9` | `#182030` | 14.56 | 4.5 | AA |
 | text on surfaceAlt | `#F5F2E9` | `#222B3D` | 12.67 | 4.5 | AA |
 | primary outline on surfaceAlt (selected segment) | `#37D8C9` | `#222B3D` | 7.99 | 3 | AA |
+| trackStrong on bg (pending plan segments) | `#6B7587` | `#0E1624` | 3.90 | 3 | AA |
+| trackStrong on surface (unselected radio outline) | `#6B7587` | `#182030` | 3.51 | 3 | AA |
 | bg ink on text (selected chip) | `#0E1624` | `#F5F2E9` | 16.19 | 4.5 | AA |
 | textMuted on bg | `#BCB7A9` | `#0E1624` | 9.05 | 4.5 | AA |
 | textMuted on surface | `#BCB7A9` | `#182030` | 8.14 | 4.5 | AA |
@@ -94,6 +96,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | text on surface | `#161F30` | `#FEFDFB` | 16.23 | 4.5 | AA |
 | text on surfaceAlt | `#161F30` | `#EEEBE4` | 13.86 | 4.5 | AA |
 | primary outline on surfaceAlt (selected segment) | `#02736E` | `#EEEBE4` | 4.79 | 3 | AA |
+| trackStrong on bg (pending plan segments) | `#89867E` | `#F9F7F1` | 3.39 | 3 | AA |
+| trackStrong on surface (unselected radio outline) | `#89867E` | `#FEFDFB` | 3.58 | 3 | AA |
 | bg ink on text (selected chip) | `#F9F7F1` | `#161F30` | 15.40 | 4.5 | AA |
 | textMuted on bg | `#505866` | `#F9F7F1` | 6.69 | 4.5 | AA |
 | textMuted on surface | `#505866` | `#FEFDFB` | 7.05 | 4.5 | AA |
