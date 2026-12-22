@@ -81,6 +81,9 @@ function ShowcaseBody() {
           {(['bronze', 'silver', 'gold'] as const).map((tier) => (
             <Swatch key={tier} name={`tier.${tier}`} hex={c.tier[tier]} />
           ))}
+          {(Object.keys(c.figure) as (keyof typeof c.figure)[]).map((k) => (
+            <Swatch key={k} name={`figure.${k}`} hex={c.figure[k]} />
+          ))}
         </View>
       </Section>
 
