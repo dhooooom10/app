@@ -125,7 +125,7 @@
     "route": "/profile",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 14,
+    "interactive": 13,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -133,7 +133,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 15
+    "medianFont": 14
   },
   {
     "lang": "ar",
@@ -142,7 +142,7 @@
     "route": "/settings",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 17,
+    "interactive": 18,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -261,7 +261,7 @@
     "route": "/games",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 23,
+    "interactive": 43,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -312,7 +312,7 @@
     "route": "/profile",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 14,
+    "interactive": 13,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -320,7 +320,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 20
+    "medianFont": 18
   },
   {
     "lang": "ar",
@@ -329,7 +329,7 @@
     "route": "/settings",
     "htmlLang": "ar",
     "dir": "rtl",
-    "interactive": 17,
+    "interactive": 18,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -550,7 +550,7 @@
     "route": "/profile",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 14,
+    "interactive": 13,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -558,7 +558,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 15
+    "medianFont": 13
   },
   {
     "lang": "en",
@@ -567,7 +567,7 @@
     "route": "/settings",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 17,
+    "interactive": 18,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -737,7 +737,7 @@
     "route": "/profile",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 14,
+    "interactive": 13,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
@@ -745,7 +745,7 @@
     "unnamed": 0,
     "imgsNoAlt": 0,
     "overflowX": false,
-    "medianFont": 20
+    "medianFont": 17
   },
   {
     "lang": "en",
@@ -754,7 +754,7 @@
     "route": "/settings",
     "htmlLang": "en",
     "dir": "ltr",
-    "interactive": 17,
+    "interactive": 18,
     "lowContrast": [],
     "under24": [],
     "under44": 0,
