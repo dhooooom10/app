@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import type { Skill } from '@/core/types';
 import { useT, type TKey } from '@/i18n';
@@ -21,6 +21,8 @@ export default function GoalStep() {
   const { space } = useTheme();
   const saved = useApp((s) => s.profile.goal);
   const [goal, setGoal] = useState<TrainingGoal | null>(saved);
+  // Short phones: tighter cards, so all three goals sit above Continue without scrolling.
+  const compact = useWindowDimensions().height < 700;
 
   const go = (value: TrainingGoal | null) => {
     updateProfile({ goal: value });
@@ -48,7 +50,7 @@ export default function GoalStep() {
         </Text>
         <Text muted>{t('onboarding.goalSubtitle')}</Text>
       </View>
-      <View style={{ gap: space.md }} accessibilityRole="radiogroup">
+      <View style={{ gap: compact ? space.sm : space.md }} accessibilityRole="radiogroup">
         {GOALS.map((g) => (
           <GoalOption
             key={g.id}
@@ -57,6 +59,7 @@ export default function GoalStep() {
             body={t(g.body)}
             selected={goal === g.id}
             onPress={() => setGoal(g.id)}
+            compact={compact}
             testID={`goal-${g.id}`}
           />
         ))}
@@ -71,6 +74,7 @@ function GoalOption({
   body,
   selected,
   onPress,
+  compact,
   testID,
 }: {
   skill: Skill;
@@ -78,6 +82,7 @@ function GoalOption({
   body: string;
   selected: boolean;
   onPress: () => void;
+  compact: boolean;
   testID: string;
 }) {
   const { c, space, radius } = useTheme();
@@ -95,9 +100,10 @@ function GoalOption({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.lg,
+        gap: compact ? space.md : space.lg,
         padding: space.md,
-        minHeight: HIT + 40,
+        paddingVertical: compact ? space.sm : space.md,
+        minHeight: compact ? HIT + 24 : HIT + 40,
         borderRadius: radius.lg,
         borderWidth: selected ? 2 : 1,
         borderColor: selected ? c.text : c.border,
@@ -105,11 +111,11 @@ function GoalOption({
       }}
     >
       <View
-        style={{ width: 64, height: 64, borderRadius: radius.md, backgroundColor: c.skillBlock[skill], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+        style={{ width: compact ? 52 : 64, height: compact ? 52 : 64, borderRadius: radius.md, backgroundColor: c.skillBlock[skill], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
         accessible={false}
       >
         <CategoryPattern skill={skill} color={c.onSkillBlock} opacity={0.14} />
-        <CategoryGlyph skill={skill} size={34} color={c.onSkillBlock} />
+        <CategoryGlyph skill={skill} size={compact ? 28 : 34} color={c.onSkillBlock} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{title}</Text>
