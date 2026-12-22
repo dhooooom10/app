@@ -146,7 +146,7 @@ export const en = {
     exercise: 'Exercise {n}',
     noSwap: 'No other games for this skill right now.',
     title: 'Daily training',
-    subtitle: 'Varied exercises picked for you. Pause anytime; your progress is saved after each one.',
+    subtitle: 'Varied exercises picked for you; swap any of them if you like. Pause anytime, your progress is saved after each one.',
     swap: 'Swap',
     swapTitle: 'Choose another exercise',
     done: 'Done',
