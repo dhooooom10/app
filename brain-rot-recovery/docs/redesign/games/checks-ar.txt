@@ -1,0 +1,20 @@
+PASS color-focus: first visit shows the rule
+PASS color-focus: returning visit collapses the rule
+PASS color-focus: how-to opens
+PASS color-focus: how-to hides again
+PASS memory-cards: first visit shows the rule
+PASS memory-cards: returning visit collapses the rule
+PASS memory-cards: how-to opens
+PASS memory-cards: how-to hides again
+PASS pattern-recognition: first visit shows the rule
+PASS pattern-recognition: returning visit collapses the rule
+PASS pattern-recognition: how-to opens
+PASS pattern-recognition: how-to hides again
+PASS reaction: first visit shows the rule
+PASS reaction: returning visit collapses the rule
+PASS reaction: how-to opens
+PASS reaction: how-to hides again
+PASS sustained-attention: first visit shows the rule
+PASS sustained-attention: returning visit collapses the rule
+PASS sustained-attention: how-to opens
+PASS sustained-attention: how-to hides again
