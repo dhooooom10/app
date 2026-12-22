@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { minutesOn } from '@/core/analytics';
 import { useToday } from '@/features/hooks';
@@ -22,8 +22,19 @@ const TIPS: { key: TKey; icon: IconName }[] = [
 /** Digital wellness: daily goal, focus sessions, warm-up, optional reminders and tips. */
 export default function WellnessScreen() {
   const { t } = useT();
-  const { c, space, radius } = useTheme();
+  const { c, space, radius, reduceMotion } = useTheme();
   const day = useToday();
+  // Settings > Notifications opens this tab at the reminders (they are the last block), not at the top.
+  const { section, at } = useLocalSearchParams<{ section?: string; at?: string }>();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [remindersY, setRemindersY] = useState<number | null>(null);
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${section}:${at}`;
+    if (section !== 'reminders' || remindersY === null || handled.current === key) return;
+    handled.current = key;
+    scrollRef.current?.scrollTo({ y: Math.max(0, remindersY - space.lg), animated: !reduceMotion });
+  }, [section, at, remindersY, reduceMotion, space.lg]);
   const settings = useApp((s) => s.settings);
   const results = useApp((s) => s.results);
   const focusSessions = useApp((s) => s.focusSessions);
@@ -47,7 +58,7 @@ export default function WellnessScreen() {
   };
 
   return (
-    <Screen edges={['top']} bg={c.wellnessBg} testID="screen-wellness">
+    <Screen edges={['top']} bg={c.wellnessBg} testID="screen-wellness" scrollRef={scrollRef}>
       <View style={{ gap: space.xs }}>
         <Text variant="title" accessibilityRole="header">
           {t('wellness.title')}
@@ -136,46 +147,48 @@ export default function WellnessScreen() {
       </View>
 
       {/* Reminders */}
-      <SectionTitle>{t('wellness.remindersTitle')}</SectionTitle>
-      <Card tone="wellness" style={{ gap: space.xs }}>
-        <Text variant="caption" muted>
-          {t('wellness.remindersBody')}
-        </Text>
-        <ToggleRow
-          wellness
-          icon="bell"
-          title={t('wellness.trainingReminder')}
-          value={settings.trainingReminder.enabled}
-          onChange={(v) => setReminder('trainingReminder', { enabled: v })}
-          testID="reminder-training"
-        />
-        {settings.trainingReminder.enabled ? (
-          <TimeStepper pref={settings.trainingReminder} onChange={(h, m) => setReminder('trainingReminder', { hour: h, minute: m })} />
-        ) : null}
-        <ToggleRow
-          wellness
-          icon="moon"
-          title={t('wellness.breakReminder')}
-          subtitle={t('wellness.breakReminderBody')}
-          value={settings.screenBreakReminder.enabled}
-          onChange={(v) => setReminder('screenBreakReminder', { enabled: v })}
-          testID="reminder-break"
-        />
-        {settings.screenBreakReminder.enabled ? (
-          <TimeStepper pref={settings.screenBreakReminder} onChange={(h, m) => setReminder('screenBreakReminder', { hour: h, minute: m })} />
-        ) : null}
-        {blocked ? (
-          <View style={{ gap: space.sm, paddingTop: space.sm }}>
-            <View style={[styles.row, { gap: space.sm }]}>
-              <Icon name="info" size={18} color={c.textMuted} />
-              <Text variant="caption" style={styles.flex}>
-                {t('wellness.permissionDenied')}
-              </Text>
+      <View testID="wellness-reminders" style={{ gap: space.lg }} onLayout={(e) => setRemindersY(e.nativeEvent.layout.y)}>
+        <SectionTitle>{t('wellness.remindersTitle')}</SectionTitle>
+        <Card tone="wellness" style={{ gap: space.xs }}>
+          <Text variant="caption" muted>
+            {t('wellness.remindersBody')}
+          </Text>
+          <ToggleRow
+            wellness
+            icon="bell"
+            title={t('wellness.trainingReminder')}
+            value={settings.trainingReminder.enabled}
+            onChange={(v) => setReminder('trainingReminder', { enabled: v })}
+            testID="reminder-training"
+          />
+          {settings.trainingReminder.enabled ? (
+            <TimeStepper pref={settings.trainingReminder} onChange={(h, m) => setReminder('trainingReminder', { hour: h, minute: m })} />
+          ) : null}
+          <ToggleRow
+            wellness
+            icon="moon"
+            title={t('wellness.breakReminder')}
+            subtitle={t('wellness.breakReminderBody')}
+            value={settings.screenBreakReminder.enabled}
+            onChange={(v) => setReminder('screenBreakReminder', { enabled: v })}
+            testID="reminder-break"
+          />
+          {settings.screenBreakReminder.enabled ? (
+            <TimeStepper pref={settings.screenBreakReminder} onChange={(h, m) => setReminder('screenBreakReminder', { hour: h, minute: m })} />
+          ) : null}
+          {blocked ? (
+            <View style={{ gap: space.sm, paddingTop: space.sm }}>
+              <View style={[styles.row, { gap: space.sm }]}>
+                <Icon name="info" size={18} color={c.textMuted} />
+                <Text variant="caption" style={styles.flex}>
+                  {t('wellness.permissionDenied')}
+                </Text>
+              </View>
+              <Button label={t('wellness.openSettings')} size="md" variant="secondary" onPress={openSystemSettings} />
             </View>
-            <Button label={t('wellness.openSettings')} size="md" variant="secondary" onPress={openSystemSettings} />
-          </View>
-        ) : null}
-      </Card>
+          ) : null}
+        </Card>
+      </View>
     </Screen>
   );
 }

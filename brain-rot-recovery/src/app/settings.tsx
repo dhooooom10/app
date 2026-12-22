@@ -73,7 +73,12 @@ export default function SettingsScreen() {
           onChange={(v) => updateSettings({ relaxedTimers: v })}
           testID="settings-relaxed"
         />
-        <ListItem icon="bell" title={t('settings.notifications')} onPress={() => router.push('/(tabs)/wellness')} />
+        <ListItem
+          icon="bell"
+          title={t('settings.notifications')}
+          onPress={() => router.push({ pathname: '/(tabs)/wellness', params: { section: 'reminders', at: String(Date.now()) } })}
+          testID="settings-notifications"
+        />
       </Card>
 
       <SectionTitle>{t('settings.data')}</SectionTitle>
