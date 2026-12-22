@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
@@ -24,6 +24,16 @@ interface Props {
 export function Screen({ children, scroll = true, header, footer, edges = ['top', 'bottom'], contentStyle, bg, testID }: Props) {
   const { c, space } = useTheme();
   const padding = { padding: space.lg, gap: space.lg };
+  // The footer fade only shows while content really continues below the visible area (not over a card that
+  // already fits, and not once the end is reached). Until the sizes are known it shows, as before.
+  const size = useRef({ view: 0, content: 0, offset: 0 });
+  const [more, setMore] = useState(true);
+  const update = useCallback(() => {
+    const { view, content, offset } = size.current;
+    if (view === 0 || content === 0) return;
+    const next = content - space.xxxl > offset + view + 1;
+    setMore((m) => (m === next ? m : next));
+  }, [space.xxxl]);
   return (
     <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: bg ?? c.bg }]} testID={testID}>
       {header ? <View style={styles.column}>{header}</View> : null}
@@ -36,6 +46,24 @@ export function Screen({ children, scroll = true, header, footer, edges = ['top'
           contentContainerStyle={[styles.column, padding, { paddingBottom: space.xxxl }, contentStyle]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          onLayout={(e) => {
+            size.current.view = e.nativeEvent.layout.height;
+            update();
+          }}
+          onContentSizeChange={(_w, h) => {
+            size.current.content = h;
+            update();
+          }}
+          onScroll={
+            footer
+              ? (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+                  size.current.offset = e.nativeEvent.contentOffset.y;
+                  update();
+                }
+              : undefined
+          }
+          scrollEventThrottle={32}
+          testID={testID ? `${testID}-scroll` : undefined}
         >
           {children}
         </ScrollView>
@@ -44,7 +72,7 @@ export function Screen({ children, scroll = true, header, footer, edges = ['top'
       )}
       {footer ? (
         <View style={[styles.column, { padding: space.lg, paddingTop: space.sm }]}>
-          {scroll ? <ScrollFade color={bg ?? c.bg} /> : null}
+          {scroll && more ? <ScrollFade color={bg ?? c.bg} /> : null}
           {footer}
         </View>
       ) : null}

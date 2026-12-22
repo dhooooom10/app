@@ -17,7 +17,7 @@ export function ScrollFade({ color }: { color?: string }) {
   const id = `fade${useId().replace(/[^A-Za-z0-9]/g, '')}`;
   const bg = color ?? c.bg;
   return (
-    <View pointerEvents="none" style={styles.fade}>
+    <View pointerEvents="none" style={styles.fade} testID="scroll-fade">
       <Svg width="100%" height={FADE_HEIGHT}>
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
