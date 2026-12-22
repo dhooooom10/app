@@ -91,7 +91,15 @@ function makeItem(p: Params, rng: Rng): Item {
   const kinds = varies('rotation') ? ORIENTED : ANY_KIND;
 
   const kindT = varies('kind') ? cycle(rng.sample(kinds, cycleLen())) : constant(rng.pick(kinds));
-  const colorT = varies('color') ? cycle(rng.sample(FIG_COLORS, cycleLen())) : constant(rng.pick(FIG_COLORS));
+  // When colour is not part of the rule, every figure is blue, the Logic category's own colour family, rather than a
+  // colour that belongs to another category. The pick still draws from the generator, so everything else about the
+  // puzzle (rule, shapes, rotations, counts, answer and wrong options) comes out exactly as before.
+  let colorT: FigColor[];
+  if (varies('color')) colorT = cycle(rng.sample(FIG_COLORS, cycleLen()));
+  else {
+    rng.pick(FIG_COLORS);
+    colorT = constant<FigColor>('blue');
+  }
 
   let rotT: number[];
   if (varies('rotation')) {

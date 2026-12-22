@@ -62,4 +62,19 @@ describe('pattern-recognition engine', () => {
       }
     }
   });
+
+  it('draws figures in the Logic blue when colour is not part of the rule', () => {
+    let constant = 0;
+    for (let level = 1; level <= 10; level++) {
+      for (let seed = 1; seed <= 40; seed++) {
+        for (const it of makeItems(paramsFor(level, false), seed)) {
+          if (it.changing.includes('color')) continue;
+          constant++;
+          expect(new Set(it.figures.map((f) => f.color))).toEqual(new Set(['blue']));
+          expect(it.answer.color).toBe('blue');
+        }
+      }
+    }
+    expect(constant).toBeGreaterThan(100);
+  });
 });
