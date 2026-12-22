@@ -15,8 +15,8 @@ export const strings: { en: VisualMemoryStrings; ar: VisualMemoryStrings } = {
   en: {
     name: 'Visual Memory',
     tagline: 'Remember what you saw',
-    rule: 'Memorize the shapes, then pick out exactly the ones you saw.',
-    study: 'Memorize these shapes',
+    rule: 'Memorise the shapes, then pick out exactly the ones you saw.',
+    study: 'Memorise these shapes',
     pickSeen: 'Tap every shape you saw, then Done',
     done: 'Done',
     found: 'Found {n} of {total}',

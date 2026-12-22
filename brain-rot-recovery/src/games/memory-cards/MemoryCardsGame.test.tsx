@@ -45,7 +45,7 @@ describe('MemoryCardsGame (UI)', () => {
   it('shows all cards first on easy levels and ignores taps meanwhile', async () => {
     const onFinish = jest.fn();
     await renderUI(<MemoryCardsGame {...base} level={1} seed={5} onFinish={onFinish} />);
-    expect(screen.getByText('Memorize')).toBeTruthy();
+    expect(screen.getByText('Memorise')).toBeTruthy();
     expect(screen.queryAllByLabelText(/face down/)).toHaveLength(0);
     await fireEvent.press(screen.getByTestId('card-0'));
     await tick(2100);

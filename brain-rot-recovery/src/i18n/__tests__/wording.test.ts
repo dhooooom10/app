@@ -63,3 +63,24 @@ describe('Arabic spelling', () => {
     expect(off).toEqual([]);
   });
 });
+
+/** English is written in UK spelling ("Colour Focus", "practising"), so US forms do not creep in beside it. */
+describe('English spelling', () => {
+  it('uses UK forms in the app and game strings', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const games = path.join(__dirname, '../../games');
+    const files = fs
+      .readdirSync(games)
+      .map((d: string) => path.join(games, d, 'strings.ts'))
+      .filter((f: string) => fs.existsSync(f));
+    const leaves = (v: unknown): string[] => (typeof v === 'string' ? [`'${v}'`] : v && typeof v === 'object' ? Object.values(v).flatMap(leaves) : []);
+    const values = [...leaves(require('../en').en), ...files.map((f: string) => fs.readFileSync(f, 'utf8'))]
+      .join('\n')
+      // Only quoted text, without {placeholders}.
+      .match(/'[^'\n]*'|"[^"\n]*"/g)!
+      .map((v: string) => v.replace(/\{\w+\}/g, ''));
+    const us = /\b(memoriz|organiz|recogniz|realiz|prioritiz|customiz|minimiz|apologiz)\w*|\b(color|favor|behavior|center|practicing)\b/i;
+    expect(values.filter((v: string) => us.test(v))).toEqual([]);
+  });
+});

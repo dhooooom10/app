@@ -213,7 +213,7 @@ export const en = {
     giveUp: 'Show me',
     watch: 'Watch carefully…',
     yourTurn: 'Your turn',
-    memorize: 'Memorize',
+    memorize: 'Memorise',
   },
   results: {
     title: 'Result',
