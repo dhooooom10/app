@@ -28,24 +28,40 @@ function AxisLabel({ children, style }: { children: string; style?: object }) {
   );
 }
 
-/** Rough width of one character as a share of the font size; Arabic letters run wider than digits. */
+/** Rough width of one character as a share of the font size: used only until the labels are measured. */
 const CHAR_EM = 0.7;
 
 /**
- * Labels under the columns. When the longest label cannot fit one column at the current text
+ * Labels under the columns. When the widest label cannot fit one column at the current text
  * size, every other label is shown (always the latest) with two columns of room, so no label is
- * cut off. Screen readers still hear every label in the chart summary.
+ * cut off. The labels are measured once in a hidden copy, because letter counts say little about
+ * width in Arabic. Screen readers still hear every label in the chart summary.
  */
 function AxisRow({ labels, gap, inset = 0 }: { labels: string[]; gap: number; inset?: number }) {
   const axis = useAxisText();
   const [width, setWidth] = useState(0);
+  const [widest, setWidest] = useState(0);
   const n = labels.length;
   const col = width > 0 ? (width - gap * (n - 1)) / n : Infinity;
-  const longest = Math.max(0, ...labels.map((l) => l.length));
-  const thin = longest * axis.fontSize * CHAR_EM > col;
+  const estimate = Math.max(0, ...labels.map((l) => l.length)) * axis.fontSize * CHAR_EM;
+  const thin = (widest > 0 ? widest + 2 : estimate) > col;
   return (
     <View style={{ paddingHorizontal: inset }}>
-      <View style={[styles.row, { gap }]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.measure}
+        testID="axis-measure"
+        onLayout={(e: LayoutChangeEvent) => setWidest(e.nativeEvent.layout.width)}
+      >
+        {labels.map((label, i) => (
+          <Text key={i} variant="axis" maxFontSizeMultiplier={1.2} style={axis}>
+            {label}
+          </Text>
+        ))}
+      </View>
+      <View style={[styles.row, { gap }]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} testID="axis-row">
         {labels.map((label, i) => (
           <View key={i} style={[styles.col, { alignItems: 'center' }]} testID={thin ? 'axis-thin' : undefined}>
             {!thin ? (
@@ -207,6 +223,7 @@ export function LineChart({
 }
 
 const styles = StyleSheet.create({
+  measure: { position: 'absolute', top: 0, start: 0, opacity: 0, alignItems: 'flex-start' },
   row: { flexDirection: 'row', alignItems: 'flex-end' },
   col: { flex: 1 },
   bar: { justifyContent: 'flex-end', alignItems: 'center' },
