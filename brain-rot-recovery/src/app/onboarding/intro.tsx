@@ -86,9 +86,11 @@ export default function IntroStep() {
         <SlideArt art={slide.art} />
         <View style={{ flexDirection: 'row', gap: space.sm }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {SLIDES.map((_, k) => (
+            // Inactive dots use trackStrong (3:1, WCAG 1.4.11) so the page position reads without the active one.
             <View
               key={k}
-              style={{ width: k === i ? 24 : 8, height: 8, borderRadius: radius.pill, backgroundColor: k === i ? c.primary : c.border }}
+              testID={`intro-dot-${k}`}
+              style={{ width: k === i ? 24 : 8, height: 8, borderRadius: radius.pill, backgroundColor: k === i ? c.primary : c.trackStrong }}
             />
           ))}
         </View>

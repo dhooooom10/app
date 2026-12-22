@@ -22,6 +22,10 @@ describe('app flows', () => {
 
     expect(screen).toHavePathname('/onboarding');
     await fireEvent.press(screen.getByTestId('onboarding-language-next'));
+    // Page dots: the current one in primary, the others at 3:1 (trackStrong), not the hairline colour.
+    const dot = (k: number) => StyleSheet.flatten(screen.getByTestId(`intro-dot-${k}`, { includeHiddenElements: true }).props.style).backgroundColor;
+    expect(dot(0)).toBe(lightScheme.primary);
+    expect(dot(1)).toBe(lightScheme.trackStrong);
     for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('onboarding-intro-next'));
     expect(screen).toHavePathname('/onboarding/goal');
 
