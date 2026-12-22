@@ -1,4 +1,4 @@
-# measure-fps.js on the web build, headless Chromium 360x740, 2026-12-22 (round 7). Stand-in only; confirm on devices.
+# measure-fps.js on the web build, headless Chromium 360x740, 2026-12-22 (round 8). Stand-in only; confirm on devices.
 Today, idle                   60 fps  frames 122  long(>33ms) 0  worst 17 ms
 Breathing orb (in-breath)     60 fps  frames 181  long(>33ms) 0  worst 17 ms
 Moving targets                60 fps  frames 182  long(>33ms) 0  worst 17 ms
