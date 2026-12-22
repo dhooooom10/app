@@ -32,6 +32,9 @@ describe('SustainedAttentionGame (UI)', () => {
     const stream = makeStream(p, 77);
     await render(<SustainedAttentionGame {...props} />);
     expect(screen.getByTestId('sa-rule')).toHaveTextContent('Tap when you see X');
+    // The rule is shown once, as the prompt; the panel only says to get ready.
+    expect(screen.getAllByText('Tap when you see X')).toHaveLength(1);
+    expect(screen.getByTestId('sa-ready')).toHaveTextContent('Get ready…');
     await tick(p.leadMs);
     for (let i = 0; i < stream.length; i++) {
       expect(screen.getByTestId('sa-stimulus')).toHaveTextContent(stream[i].char);

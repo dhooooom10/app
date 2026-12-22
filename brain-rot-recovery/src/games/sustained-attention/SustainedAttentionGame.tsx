@@ -5,7 +5,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Text, haptic } from '@/ui';
 
-import { Hint, Stage, useGameClock, useOnce } from '../kit';
+import { Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
 import { makeStream, paramsFor, score, type Mode } from './engine';
 import { strings } from './strings';
@@ -115,10 +115,10 @@ export function SustainedAttentionGame({ level, seed, timeScale, short, paused, 
             )}
           </View>
         ) : (
+          // The rule is already the prompt above, so the panel only says to get ready.
           <View style={[styles.center, { gap: space.md }]}>
-            <Hint>{s.getReady}</Hint>
-            <Text variant="title" center>
-              {ruleText}
+            <Text variant="title" center muted testID="sa-ready">
+              {s.getReady}
             </Text>
           </View>
         )}
