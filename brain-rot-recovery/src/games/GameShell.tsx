@@ -150,11 +150,16 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
                 {strings.name}
               </Text>
             </View>
+            {/* The counter line is always laid out (blank before play), so the title does not move when play starts. */}
             {phase === 'playing' && progress ? (
-              <Text variant="caption" muted center>
+              <Text variant="caption" muted center testID="game-counter">
                 {t('game.progress', { n: progress.done, total: progress.total })}
               </Text>
-            ) : null}
+            ) : (
+              <Text variant="caption" center accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="game-counter-space">
+                {'\u00a0'}
+              </Text>
+            )}
           </View>
           {phase === 'playing' ? (
             <Pressable

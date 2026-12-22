@@ -23,3 +23,15 @@ describe('game intro timing chip', () => {
     for (const id of PACED_GAMES) expect(CATALOG[id].speedWeight).toBe(0);
   });
 });
+
+describe('game header', () => {
+  beforeEach(() => setupApp({ lang: 'en' }));
+
+  it('lays out the counter line before play, so the title keeps its place when play starts', async () => {
+    await renderUI(<GameShell gameId="memory-cards" level={2} context="free" onComplete={jest.fn()} onExit={jest.fn()} />);
+    // Hidden from screen readers: it holds only a no-break space.
+    expect(screen.getByTestId('game-counter-space', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('game-counter-space')).toBeNull();
+    expect(screen.queryByTestId('game-counter')).toBeNull();
+  });
+});
