@@ -11,7 +11,26 @@ const { chromium } = require('playwright');
 const { serve, autoplay } = require('./serve');
 
 const OUT = process.argv[2] || 'a11y-report.json';
-const ROUTES = ['/', '/games', '/progress', '/wellness', '/profile', '/settings', '/achievements', '/about', '/warmup', '/focus-session', '/game/memory-cards'];
+const ROUTES = [
+  '/',
+  '/games',
+  '/progress',
+  '/wellness',
+  '/profile',
+  '/settings',
+  '/achievements',
+  '/about',
+  '/privacy',
+  '/account',
+  '/training',
+  '/warmup',
+  '/focus-session',
+  '/game/memory-cards',
+  '/game/pattern-recognition',
+  '/game/sustained-attention',
+];
+/** One free game per category, audited mid-play (after the countdown), at 100% text. */
+const PLAY = ['color-focus', 'memory-cards', 'pattern-recognition', 'reaction', 'sustained-attention'];
 
 function inspect() {
   const vw = document.documentElement.clientWidth;
@@ -80,6 +99,8 @@ function inspect() {
   for (const [lang, theme] of [
     ['ar', 'dark'],
     ['en', 'light'],
+    ['ar', 'light'],
+    ['en', 'dark'],
   ]) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, colorScheme: theme });
     const page = await ctx.newPage();
@@ -90,10 +111,17 @@ function inspect() {
     report.push({ lang, theme, scale: 1, route: '/onboarding', ...(await page.evaluate(inspect)) });
     await tid('onboarding-language-next').click();
     for (let i = 0; i < 3; i++) await tid('onboarding-intro-next').click();
+    // Wait for the goal step itself, not the last intro slide on its way out.
+    await tid('onboarding-goal-skip').waitFor();
+    await page.waitForTimeout(500);
     report.push({ lang, theme, scale: 1, route: '/onboarding/goal', ...(await page.evaluate(inspect)) });
     await tid('onboarding-goal-skip').click();
+    await page.waitForTimeout(400);
+    report.push({ lang, theme, scale: 1, route: '/onboarding/age', ...(await page.evaluate(inspect)) });
     await tid('age-adult').click();
     await tid('onboarding-age-next').click();
+    await page.waitForTimeout(400);
+    report.push({ lang, theme, scale: 1, route: '/onboarding/start', ...(await page.evaluate(inspect)) });
     await tid('onboarding-skip').click();
     await tid('screen-today').waitFor();
     // Some real data so result, progress and badges render.
@@ -102,6 +130,13 @@ function inspect() {
     await autoplay(page);
     await page.waitForTimeout(1500);
     report.push({ lang, theme, scale: 1, route: '/game (result)', ...(await page.evaluate(inspect)) });
+    for (const id of PLAY) {
+      await page.goto(`${base}/game/${id}`);
+      await tid('game-start').click({ timeout: 15_000 });
+      await page.waitForTimeout(4200);
+      report.push({ lang, theme, scale: 1, route: `/game/${id} (play)`, ...(await page.evaluate(inspect)) });
+      console.error(`  ${lang}-${theme} play ${id}`);
+    }
     for (const scale of [1, 1.3]) {
       if (scale !== 1) {
         // The in-app "Large" text size (130%).
@@ -116,6 +151,7 @@ function inspect() {
         await page.waitForFunction(() => document.body.innerText.trim().length > 90, null, { timeout: 15_000 });
         await page.waitForTimeout(700);
         report.push({ lang, theme, scale, route, ...(await page.evaluate(inspect)) });
+        console.error(`  ${lang}-${theme} ${scale} ${route}`);
       }
     }
     await ctx.close();
@@ -126,7 +162,7 @@ function inspect() {
     const bad = r.lowContrast.length + r.under24.length + r.unnamed + r.imgsNoAlt + (r.overflowX ? 1 : 0);
     fails += bad;
     console.log(
-      `${r.lang}-${r.theme} ${String(r.scale).padEnd(3)} ${r.route.padEnd(20)} controls ${String(r.interactive).padStart(3)}  lowContrast ${r.lowContrast.length}  <24px ${r.under24.length}  <44px ${r.under44}  unnamed ${r.unnamed}  overflowX ${r.overflowX}  font ${r.medianFont}px  lang=${r.htmlLang} dir=${r.dir}`,
+      `${r.lang}-${r.theme} ${String(r.scale).padEnd(3)} ${r.route.padEnd(34)} controls ${String(r.interactive).padStart(3)}  lowContrast ${r.lowContrast.length}  <24px ${r.under24.length}  <44px ${r.under44}  unnamed ${r.unnamed}  overflowX ${r.overflowX}  font ${r.medianFont}px  lang=${r.htmlLang} dir=${r.dir}`,
     );
   }
   console.log(fails ? `${fails} issue(s)` : 'no failing checks');
