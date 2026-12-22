@@ -98,6 +98,10 @@ function AssessmentResults({ items }: { items: TaskResult[] }) {
         </Text>
       </View>
       <Card style={{ gap: space.lg }}>
+        {/* Rows can share a starting level while their bars differ, so say what a bar is. */}
+        <Text variant="caption" muted testID="assessment-bars-note">
+          {t('assessment.barsNote')}
+        </Text>
         {items.map((it) => {
           const b = band(it.performance);
           return (

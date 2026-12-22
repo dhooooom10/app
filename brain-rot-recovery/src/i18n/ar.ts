@@ -114,6 +114,7 @@ export const ar: Widen<Dict> = {
     step: 'المهمة {n} من {total}',
     resultsTitle: 'نقطة بدايتك',
     resultsSubtitle: 'هذه النتائج خط أساس داخل التطبيق، نستخدمها لضبط مستويات الصعوبة الأولى.',
+    barsNote: 'يعرض كل شريط أداءك في مهمة تلك المهارة.',
     building: 'مجال للنمو',
     steady: 'ثابت',
     strong: 'قوي',
