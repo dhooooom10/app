@@ -139,6 +139,8 @@ const ROUTES = [
     const { shot } = helpers(page, path.join(OUT, `${c.lang}-${c.theme}-${c.size}`));
     for (const [name, route] of ROUTES) {
       await page.goto(base + route);
+      // A cold load renders nothing until fonts and data are ready (the native splash covers this), so wait for the screen.
+      await page.locator('[data-testid^="screen-"]').first().waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(600);
       // Routes added by a later version simply don't exist in an older build.
       if (await page.locator('text=/Unmatched Route|doesn.t exist/i').count()) continue;
