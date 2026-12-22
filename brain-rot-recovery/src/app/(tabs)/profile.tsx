@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { PREMIUM_ENABLED } from '@/core/entitlements';
@@ -19,6 +19,20 @@ export default function ProfileScreen() {
   const d = useDerived(day);
   const profile = useApp((s) => s.profile);
   const [name, setName] = useState(profile.displayName);
+  const [focused, setFocused] = useState(false);
+  const [saved, setSaved] = useState(false);
+  // The name saves when editing ends; a short "Saved" line confirms it (read out politely by screen readers).
+  const saveName = () => {
+    const next = name.trim().slice(0, 40);
+    if (next === useApp.getState().profile.displayName) return;
+    updateProfile({ displayName: next });
+    setSaved(true);
+  };
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setSaved(false), 2000);
+    return () => clearTimeout(id);
+  }, [saved]);
   const inProgress = profile.assessmentStartedAt !== null;
 
   return (
@@ -51,9 +65,16 @@ export default function ProfileScreen() {
         </Text>
         <TextInput
           value={name}
-          onChangeText={setName}
-          onEndEditing={() => updateProfile({ displayName: name.trim().slice(0, 40) })}
-          onBlur={() => updateProfile({ displayName: name.trim().slice(0, 40) })}
+          onChangeText={(v) => {
+            setName(v);
+            setSaved(false);
+          }}
+          onFocus={() => setFocused(true)}
+          onEndEditing={saveName}
+          onBlur={() => {
+            setFocused(false);
+            saveName();
+          }}
           placeholder={t('profile.namePlaceholder')}
           placeholderTextColor={c.textMuted}
           maxLength={40}
@@ -66,14 +87,22 @@ export default function ProfileScreen() {
               minHeight: HIT,
               color: c.text,
               backgroundColor: c.surfaceAlt,
+              // A visible edge at 3:1 (WCAG 1.4.11), and a teal edge while typing.
+              borderWidth: focused ? 2 : 1,
+              borderColor: focused ? c.primary : c.trackStrong,
               borderRadius: radius.md,
-              paddingHorizontal: space.md,
+              paddingHorizontal: space.md - (focused ? 1 : 0),
               textAlign: 'auto',
               // An empty field has no text to guess a direction from, so the placeholder follows the app language.
               writingDirection: rtl ? 'rtl' : 'ltr',
             },
           ]}
         />
+        {saved ? (
+          <Text variant="caption" muted accessibilityLiveRegion="polite" testID="profile-name-saved">
+            {t('profile.nameSaved')}
+          </Text>
+        ) : null}
         {mentionsCrisis(name) ? <SupportNote /> : null}
       </Card>
 

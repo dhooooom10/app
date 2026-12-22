@@ -443,6 +443,7 @@ export const ar: Widen<Dict> = {
     resumeCheckin: 'أكمل جولة البداية',
     title: 'ملفي',
     guest: 'على هذا الجهاز',
+    nameSaved: 'تم الحفظ',
     nameLabel: 'الاسم (اختياري)',
     namePlaceholder: 'بماذا نناديك؟',
     ageGroup: 'الفئة العمرية',

@@ -387,6 +387,7 @@ export const en = {
     resumeCheckin: 'Continue the starting check-in',
     title: 'Profile',
     guest: 'On this device',
+    nameSaved: 'Saved',
     nameLabel: 'Name (optional)',
     namePlaceholder: 'What should we call you?',
     ageGroup: 'Age group',
