@@ -139,7 +139,7 @@ export const en = {
     wellnessTitle: 'Focus warm-up',
     wellnessBody: 'Three slow breaths, then one short exercise',
     profile: 'Your profile',
-    challengeDone: 'Challenge done',
+    challengeDone: 'Done',
   },
   training: {
     exercise: 'Exercise {n}',
@@ -247,7 +247,7 @@ export const en = {
     basedOn: { one: 'Based on {count} result in this app.', other: 'Based on {count} results in this app.' },
     skills: 'Skills',
     aboveBaseline: '{n} above your starting point',
-    atBaseline: 'Level with your starting point',
+    atBaseline: 'Same as your starting point',
     belowBaseline: 'Your starting point: {start}',
     dayToDay: 'Scores move around from day to day; the trend over weeks says more than one session.',
     noBaseline: 'No starting check-in',

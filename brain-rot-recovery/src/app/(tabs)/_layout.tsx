@@ -35,7 +35,7 @@ export default function TabsLayout() {
           paddingTop: 6,
           paddingBottom: insets.bottom + 6,
         },
-        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: ar ? 14 : 12, lineHeight: ar ? 20 : 18 },
+        tabBarLabelStyle: { fontFamily: type('caption').fontFamily, fontSize: ar ? 14 : 13, lineHeight: ar ? 20 : 18 },
         sceneStyle: { backgroundColor: c.bg },
         tabBarIcon: ({ color, focused }) => <TabIcon name={TAB_ICONS[route.name] ?? 'today'} color={String(color ?? c.textMuted)} focused={focused} />,
       })}

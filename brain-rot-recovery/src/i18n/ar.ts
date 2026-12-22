@@ -174,7 +174,7 @@ export const ar: Widen<Dict> = {
     wellnessTitle: 'تهيئة للتركيز',
     wellnessBody: 'ثلاثة أنفاس هادئة ثم تمرين قصير',
     profile: 'ملفك',
-    challengeDone: 'أنجزت التحدي',
+    challengeDone: 'أُنجز',
   },
   training: {
     exercise: 'التمرين {n}',
@@ -303,7 +303,7 @@ export const ar: Widen<Dict> = {
     },
     skills: 'المهارات',
     aboveBaseline: 'أعلى من نقطة بدايتك بـ {n}',
-    atBaseline: 'مثل نقطة بدايتك',
+    atBaseline: 'عند نقطة بدايتك',
     belowBaseline: 'نقطة بدايتك: {start}',
     dayToDay: 'النتائج تتغير من يوم لآخر، والاتجاه على مدى أسابيع أصدق من جلسة واحدة.',
     noBaseline: 'لم تُجرِ جولة البداية بعد',
