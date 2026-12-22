@@ -105,9 +105,10 @@ function GoalOption({
         paddingVertical: compact ? space.sm : space.md,
         minHeight: compact ? HIT + 24 : HIT + 40,
         borderRadius: radius.lg,
-        borderWidth: selected ? 2 : 1,
-        borderColor: selected ? c.text : c.border,
-        backgroundColor: c.surface,
+        // Same selection language as OptionCard (age step, settings): teal outline and tint, a constant border width.
+        borderWidth: 2,
+        borderColor: selected ? c.primary : c.border,
+        backgroundColor: selected ? c.primarySoft : c.surface,
       }}
     >
       <View
@@ -123,19 +124,21 @@ function GoalOption({
           {body}
         </Text>
       </View>
+      {/* The unselected ring is a control boundary, so it uses trackStrong (3:1), not the hairline border. */}
       <View
+        testID={`${testID}-radio`}
         style={{
           width: 26,
           height: 26,
           borderRadius: 13,
-          borderWidth: selected ? 0 : 1.5,
-          borderColor: c.border,
-          backgroundColor: selected ? c.text : 'transparent',
+          borderWidth: 2,
+          borderColor: selected ? c.primary : c.trackStrong,
+          backgroundColor: selected ? c.primary : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        {selected ? <Icon name="check" size={16} color={c.bg} /> : null}
+        {selected ? <Icon name="check" size={16} color={c.onPrimary} strokeWidth={3} /> : null}
       </View>
     </PressableScale>
   );

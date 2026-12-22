@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { toLocalDate } from '@/core/dates';
 import { recordResult, selectDerived, useApp } from '@/state/store';
+import { lightScheme } from '@/theme/palette.generated';
 import { makeResult } from '@/test-utils/factories';
 import { setupApp, tick } from '@/test-utils/render';
 
@@ -26,7 +27,10 @@ describe('app flows', () => {
 
     // The goal only shapes suggestions; Continue waits for a choice and says so.
     expect(screen.getByTestId('onboarding-goal-hint')).toBeTruthy();
+    // Unselected radios use the 3:1 control colour, as on the age step (WCAG 1.4.11).
+    expect(StyleSheet.flatten(screen.getByTestId('goal-focus-radio').props.style).borderColor).toBe(lightScheme.trackStrong);
     await fireEvent.press(screen.getByTestId('goal-memory'));
+    expect(StyleSheet.flatten(screen.getByTestId('goal-memory-radio').props.style).borderColor).toBe(lightScheme.primary);
     expect(screen.queryByTestId('onboarding-goal-hint')).toBeNull();
     await fireEvent.press(screen.getByTestId('onboarding-goal-next'));
     expect(useApp.getState().profile.goal).toBe('memory');
