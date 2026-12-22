@@ -20,13 +20,14 @@ export interface Stat {
  * big-number template: the numbers are equal in weight and sit on the page. Word values sit on their own row,
  * so a long badge name never squeezes the figures at 360 px.
  */
-export function StatStrip({ stats, testID }: { stats: Stat[]; testID?: string }) {
+/** `inset`: inside a card, only the top hairline is drawn and the card's own edge closes the strip. */
+export function StatStrip({ stats, testID, inset = false }: { stats: Stat[]; testID?: string; inset?: boolean }) {
   const { c, space } = useTheme();
   const figures = stats.filter((s) => !s.wide);
   const words = stats.filter((s) => s.wide);
   return (
-    <View testID={testID} style={[styles.strip, { borderColor: c.border }]}>
-      <View style={[styles.row, { paddingVertical: space.md }]}>
+    <View testID={testID} style={[styles.strip, inset && styles.inset, { borderColor: c.border }]}>
+      <View style={[styles.row, { paddingTop: space.md, paddingBottom: inset ? 0 : space.md }]}>
         {figures.map((s, i) => (
           <View
             key={i}
@@ -72,6 +73,7 @@ export function StatStrip({ stats, testID }: { stats: Stat[]; testID?: string })
 
 const styles = StyleSheet.create({
   strip: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  inset: { borderBottomWidth: 0, alignSelf: 'stretch' },
   row: { flexDirection: 'row' },
   cell: { flex: 1, flexBasis: 0, flexDirection: 'row', alignItems: 'center' },
   wide: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },

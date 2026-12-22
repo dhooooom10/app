@@ -72,9 +72,10 @@ export default function TrainingScreen() {
             </Pressable>
           );
           if (isNext) {
-            // The one exercise with weight on this screen; the fixed button below starts it.
+            // The one exercise with weight on this screen; the fixed button below starts it. Its outline takes the button's
+            // colour, so the card and the button read as one action; the category colour stays in the glyph tile.
             return (
-              <Card key={`${i}-${slot.gameId}`} style={{ gap: space.sm, borderColor: c.skill[slot.skill], borderWidth: 2 }} testID={`training-slot-${i}`}>
+              <Card key={`${i}-${slot.gameId}`} style={{ gap: space.sm, borderColor: c.primary, borderWidth: 2 }} testID={`training-slot-${i}`}>
                 <View style={[styles.row, { gap: space.md }]}>
                   <View style={[styles.num, { backgroundColor: c.skillSoft[slot.skill], borderRadius: radius.md }]}>
                     <CategoryGlyph skill={slot.skill} size={28} color={c.skill[slot.skill]} />

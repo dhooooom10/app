@@ -116,6 +116,8 @@ export function GameResultView({
                 </Text>
               </View>
             ) : null}
+            {/* Points and time sit in the accuracy card, so the figures and their labels are seen together above the actions. */}
+            <StatStrip stats={stats} testID="result-stats" inset />
           </View>
         </Reveal>
 
@@ -144,10 +146,6 @@ export function GameResultView({
         </Reveal>
 
         <Reveal delay={STAGE * 3}>
-          <StatStrip stats={stats} testID="result-stats" />
-        </Reveal>
-
-        <Reveal delay={STAGE * 4}>
           <View style={{ gap: space.sm }}>
             {r.context !== 'assessment' ? <Line icon="gauge" text={levelText} color={c.text} /> : null}
             {showPrevBest ? <Line icon="trophy" text={t('results.prevBest', { n: summary.previousBest ?? 0 })} color={c.textMuted} /> : null}
@@ -156,7 +154,7 @@ export function GameResultView({
         </Reveal>
 
         {suggestion ? (
-          <Reveal delay={STAGE * 5}>
+          <Reveal delay={STAGE * 4}>
             <Suggestion gameId={suggestion.gameId} onPress={suggestion.onPress} />
           </Reveal>
         ) : null}
@@ -189,8 +187,8 @@ function Suggestion({ gameId, onPress }: { gameId: GameId; onPress: () => void }
       testID="result-suggestion"
       style={[styles.suggestion, { borderColor: c.border, borderRadius: radius.md, padding: space.md, gap: space.md }]}
     >
-      <View style={[styles.tile, { backgroundColor: c.skillBlock[skill], borderRadius: radius.sm }]}>
-        <CategoryGlyph skill={skill} size={22} color={c.onSkillBlock} />
+      <View style={[styles.tile, { backgroundColor: c.skillSoft[skill], borderRadius: radius.sm }]}>
+        <CategoryGlyph skill={skill} size={22} color={c.skill[skill]} />
       </View>
       <View style={styles.flex}>
         <Text variant="caption" muted>
