@@ -40,6 +40,7 @@ type Phase = 'intro' | 'countdown' | 'playing' | 'saving';
 export function GameShell({ gameId, level, context, short = false, plan, eyebrow, onComplete, onExit }: ShellProps) {
   const theme = useTheme();
   const { c, space, radius } = theme;
+  const titlePad = Math.max(0, (HIT - (theme.type('label').lineHeight ?? 22)) / 2);
   const { t, pick } = useT();
   const mod = getGame(gameId);
   const meta = CATALOG[gameId];
@@ -143,23 +144,29 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
           >
             <Icon name="close" />
           </Pressable>
-          <View style={[styles.titleWrap, { gap: space.xs }]}>
-            <View style={[styles.titleRow, { gap: space.xs }]}>
-              <CategoryGlyph skill={skill} size={16} color={skillColor} stroke={2} />
-              <Text variant="label" numberOfLines={1}>
-                {strings.name}
-              </Text>
-            </View>
-            {/* The counter line is always laid out (blank before play), so the title does not move when play starts. */}
-            {phase === 'playing' && progress ? (
-              <Text variant="caption" muted center testID="game-counter">
-                {t('game.progress', { n: progress.done, total: progress.total })}
-              </Text>
-            ) : (
-              <Text variant="caption" center accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="game-counter-space">
-                {'\u00a0'}
-              </Text>
-            )}
+          {/* The intro's hero already names the game, so the header title starts with the countdown. Its first line
+              lines up with the icons, and the counter line below is always laid out (blank until play), so the title
+              never moves. */}
+          <View style={[styles.titleWrap, { paddingTop: titlePad }]}>
+            {phase !== 'intro' ? (
+              <>
+                <View style={[styles.titleRow, { gap: space.xs }]}>
+                  <CategoryGlyph skill={skill} size={16} color={skillColor} stroke={2} />
+                  <Text variant="label" numberOfLines={1} testID="game-header-title">
+                    {strings.name}
+                  </Text>
+                </View>
+                {phase === 'playing' && progress ? (
+                  <Text variant="caption" muted center testID="game-counter">
+                    {t('game.progress', { n: progress.done, total: progress.total })}
+                  </Text>
+                ) : (
+                  <Text variant="caption" center accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="game-counter-space">
+                    {'\u00a0'}
+                  </Text>
+                )}
+              </>
+            ) : null}
           </View>
           {phase === 'playing' ? (
             <Pressable
@@ -383,7 +390,7 @@ const styles = StyleSheet.create({
   track: { flexDirection: 'row', height: 4, marginBottom: 4 },
   seg: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', minHeight: 56 },
+  header: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 56 },
   iconBtn: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' },
   titleWrap: { flex: 1, alignItems: 'center' },
   example: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },

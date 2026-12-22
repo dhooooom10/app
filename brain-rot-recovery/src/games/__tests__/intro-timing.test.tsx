@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import { CATALOG, PACED_GAMES } from '@/core/catalog';
 import { GameShell } from '@/games/GameShell';
@@ -25,14 +25,21 @@ describe('game intro timing chip', () => {
 });
 
 describe('game header', () => {
-  beforeEach(() => setupApp({ lang: 'en' }));
+  beforeEach(() => {
+    jest.useFakeTimers();
+    setupApp({ lang: 'en' });
+  });
+  afterEach(() => jest.useRealTimers());
 
-  it('lays out the counter line before play, so the title keeps its place when play starts', async () => {
+  it('names the game once in the intro, then shows the header title with a reserved counter line from the countdown', async () => {
     await renderUI(<GameShell gameId="memory-cards" level={2} context="free" onComplete={jest.fn()} onExit={jest.fn()} />);
-    // Hidden from screen readers: it holds only a no-break space.
+    expect(screen.getAllByText('Memory Cards')).toHaveLength(1);
+    expect(screen.queryByTestId('game-header-title')).toBeNull();
+    await fireEvent.press(screen.getByTestId('game-start'));
+    expect(screen.getByTestId('game-header-title')).toHaveTextContent('Memory Cards');
+    // Hidden from screen readers: it holds only a no-break space, so the title keeps its place when the counter arrives.
     expect(screen.getByTestId('game-counter-space', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId('game-counter-space')).toBeNull();
-    expect(screen.queryByTestId('game-counter')).toBeNull();
   });
 });
 
