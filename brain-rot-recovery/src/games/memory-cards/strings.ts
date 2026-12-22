@@ -6,7 +6,6 @@ export interface MemoryCardsStrings extends BaseGameStrings {
   cardHidden: string;
   /** {n} = card number, {item} = what is on it */
   cardShown: string;
-  pairsFound: string;
 }
 
 export const strings: { en: MemoryCardsStrings; ar: MemoryCardsStrings } = {
@@ -17,7 +16,6 @@ export const strings: { en: MemoryCardsStrings; ar: MemoryCardsStrings } = {
     findPairs: 'Find the matching pairs',
     cardHidden: 'Card {n}, face down',
     cardShown: 'Card {n}: {item}',
-    pairsFound: 'Pairs: {n} / {total}',
   },
   ar: {
     name: 'بطاقات الذاكرة',
@@ -26,6 +24,5 @@ export const strings: { en: MemoryCardsStrings; ar: MemoryCardsStrings } = {
     findPairs: 'اعثر على الأزواج المتطابقة',
     cardHidden: 'البطاقة {n}، مقلوبة',
     cardShown: 'البطاقة {n}: {item}',
-    pairsFound: 'الأزواج: {n} / {total}',
   },
 };

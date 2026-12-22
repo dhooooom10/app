@@ -6,7 +6,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { CategoryGlyph, CategoryPattern, cue, Icon, Text } from '@/ui';
 
-import { FlipCard, Hint, Shape, Stage, useGameClock, useOnce } from '../kit';
+import { FlipCard, Shape, Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
 import { accuracyFor, closeOpen, flip, makeDeck, newBoard, pairsFound, paramsFor } from './engine';
 import { describeFace, faceStyles } from './faces';
@@ -83,12 +83,10 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, reduceM
   return (
     <Stage
       prompt={
-        <View style={{ gap: space.xxs }}>
-          <Text variant="bodyStrong" center>
-            {preview ? t('game.memorize') : s.findPairs}
-          </Text>
-          <Hint>{interpolate(s.pairsFound, { n: pairsFound(board), total: params.pairs })}</Hint>
-        </View>
+        // The pairs found are counted once, in the game header ("2 / 4" and its track).
+        <Text variant="bodyStrong" center>
+          {preview ? t('game.memorize') : s.findPairs}
+        </Text>
       }
     >
       <View style={[styles.grid, { gap, width: cols * size + (cols - 1) * gap }]}>
