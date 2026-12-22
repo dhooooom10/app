@@ -16,6 +16,7 @@ from PIL import Image
 from directions import OUT, page, render, write
 from brain4 import side_line, side_lit, top_two
 from brain5 import ORDER as _ORDER, ring_brain
+from brain6 import top_brain
 from brains import five_regions, lit_bridge, settling_waves
 from marks import DIRS, icon_svg, into_place, spark_m, still_point
 from silhouette import figure_mask
@@ -40,7 +41,8 @@ ARCH = {
 }
 OURS = {"A": still_point(K, K), "B": spark_m(K, K, "#fff"), "C": into_place(K, K),
         "D": settling_waves(K), "E": five_regions(K, K), "F": lit_bridge(K, K),
-        "G": side_lit(K, K), "H": top_two(K, K), "I": side_line(K), "J": ring_brain({k: K for k in _ORDER})}
+        "G": side_lit(K, K), "H": top_two(K, K), "I": side_line(K), "J": ring_brain({k: K for k in _ORDER}),
+        "K": top_brain({k: K for k in _ORDER})}
 ICONS = os.path.join(HERE, "..", "mind-reset-brand", "research", "icons")
 REAL = json.load(open(os.path.join(ICONS, "index.json")))
 # figure extraction is unreliable on these two (gradient field / seasonal artwork): shown, not scored
@@ -79,9 +81,9 @@ def iou(a, b):
 COMPETITORS = [  # read from the real icons in research/icons (App Store, US, Dec 2026)
     ("Lumosity · Elevate · Peak · CogniFit · NeuroNation · Impulse",
      "ستة من سبعة تطبيقات تدريب ذهني: رأس بشري جانبي أبيض، وغالباً نقاط أو فقاعات ملوّنة داخله، على أزرق أو برتقالي",
-     "لا رؤوس في أي اتجاه. اتجاهات الدماغ (D إلى J) دماغ وحده بلا رأس، ولا نقاط ملوّنة."),
+     "لا رؤوس في أي اتجاه. اتجاهات الدماغ (D إلى K) دماغ وحده بلا رأس، ولا نقاط ملوّنة."),
     ("BrainHQ", "دماغ جانبي على شكل كتلة ملوّنة شفافة (أحمر وبرتقالي وأخضر) بلا تلافيف، على رمادي داكن",
-     "⚠ الأقرب إلى G وI وJ (دماغ جانبي أيضاً)، وإلى D وE. يفرّقها: الكتلة عنده مصمتة بلا تلافيف، أما J فخطوط منفصلة بخمسة ألوان محددة، ومعه جذع وشق."),
+     "⚠ الأقرب إلى G وI وJ (دماغ جانبي أيضاً)، وإلى D وE. يفرّقها: الكتلة عنده مصمتة بلا تلافيف، أما J فخطوط منفصلة بخمسة ألوان محددة، ومعه جذع وشق. K دماغ من أعلى لا من الجانب."),
     ("Headspace", "دائرة برتقالية بوجه مبتسم مغمض", "لا تشابه."),
     ("Calm", "كلمة Calm بخط يدوي أبيض على تدرّج أزرق", "لا تشابه."),
     ("Balance", "حرف B: نصفه العلوي أزرق، والسفلي فيروزي يفصلهما خط موجي، على أبيض",
@@ -156,7 +158,7 @@ if __name__ == "__main__":
     real_scores = {k: {n: iou(masks[f"our-{k}"], m) for n, m in real.items()} for k in OURS}
     json.dump({"archetypes": arch_scores, "competitor_icons": real_scores},
               open(os.path.join(OUT, "similarity.json"), "w"), ensure_ascii=False, indent=1)
-    H = 2520
+    H = 2600
     render([{"in": write("comparison.html", board(arch_scores, real_scores, H)),
              "out": os.path.join(OUT, "comparison.png"), "w": 1600, "h": H, "scale": 1}])
     for k in OURS:

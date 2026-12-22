@@ -11,6 +11,7 @@ import subprocess
 import brains  # noqa: F401  registers D, E, F
 import brains_round3  # noqa: F401  registers G, H, I
 import brains_round4  # noqa: F401  registers J
+import brains_round5  # noqa: F401  registers K
 from marks import (AMBER, DIRS, INK, NAVY2, PAPER, PEARL, PURPLE, TEAL, icon_svg, lockup_h, squircle_path)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
