@@ -33,6 +33,6 @@ describe('SymbolMatchGame (UI)', () => {
   it('renders in Arabic', async () => {
     setupApp({ lang: 'ar' });
     await render(<SymbolMatchGame {...props} level={1} onFinish={jest.fn()} />);
-    expect(screen.getByText('هل الصفّان متطابقان تمامًا؟')).toBeTruthy();
+    expect(screen.getByText('هل الصفّان متطابقان تماماً؟')).toBeTruthy();
   });
 });

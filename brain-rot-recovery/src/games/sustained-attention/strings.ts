@@ -24,7 +24,7 @@ export const strings: { en: SustainedAttentionStrings; ar: SustainedAttentionStr
   ar: {
     name: 'الانتباه المستمر',
     tagline: 'ابق مع التسلسل حتى النهاية',
-    rule: 'راقب الرموز واحدا تلو الآخر، واضغط فقط عندما تنطبق القاعدة.',
+    rule: 'راقب الرموز واحداً تلو الآخر، واضغط فقط عندما تنطبق القاعدة.',
     ruleX: 'اضغط عندما ترى الحرف X',
     ruleAX: 'اضغط على X فقط إذا جاء مباشرة بعد A',
     ruleSART: 'اضغط عند كل رقم ما عدا 3',

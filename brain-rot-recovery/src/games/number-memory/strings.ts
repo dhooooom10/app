@@ -26,7 +26,7 @@ export const strings: { en: NumberMemoryStrings; ar: NumberMemoryStrings } = {
   ar: {
     name: 'ذاكرة الأرقام',
     tagline: 'تذكر سلسلة من الأرقام',
-    rule: 'شاهد الأرقام تظهر واحدا تلو الآخر، ثم اكتبها بالترتيب نفسه.',
+    rule: 'شاهد الأرقام تظهر واحداً تلو الآخر، ثم اكتبها بالترتيب نفسه.',
     forwards: 'تذكر الترتيب',
     backwards: 'هذه المرة: اكتبها بالعكس',
     typeForwards: 'اكتب الأرقام بالترتيب',
