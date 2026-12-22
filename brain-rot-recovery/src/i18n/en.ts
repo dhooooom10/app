@@ -194,6 +194,7 @@ export const en = {
     progress: '{n} / {total}',
     noTimer: 'No timer. Take your time.',
     relaxedOn: 'Relaxed timing',
+    speedFree: "Speed doesn't count",
     hideHowTo: 'Hide',
     countdownLabel: 'Starting in {n}',
     submit: 'Submit',

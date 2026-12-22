@@ -3,7 +3,7 @@ import { AppState, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEve
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AchievementId } from '@/core/achievements';
-import { CATALOG, timeScaleFor } from '@/core/catalog';
+import { CATALOG, PACED_GAMES, timeScaleFor } from '@/core/catalog';
 import { toLocalDate } from '@/core/dates';
 import { randomSeed } from '@/core/rng';
 import type { GameId, GameOutcome, PlayContext } from '@/core/types';
@@ -253,7 +253,12 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
               <Reveal delay={howTo ? 520 : 120}>
                 <View style={[styles.pills, { gap: space.sm }]}>
                   {context !== 'assessment' ? <Pill label={t('common.level', { n: level })} icon="gauge" /> : null}
-                  {meta.speedWeight === 0 ? <Pill label={t('game.noTimer')} icon="hourglass" /> : relaxed ? <Pill label={t('game.relaxedOn')} icon="hourglass" /> : null}
+                  {/* "No timer" only where the player sets the pace; a paced game that ignores speed says just that. */}
+                  {meta.speedWeight === 0 ? (
+                    <Pill label={t(PACED_GAMES.has(gameId) ? 'game.speedFree' : 'game.noTimer')} icon="hourglass" testID="intro-timing" />
+                  ) : relaxed ? (
+                    <Pill label={t('game.relaxedOn')} icon="hourglass" testID="intro-timing" />
+                  ) : null}
                 </View>
               </Reveal>
             </ScrollView>

@@ -7,10 +7,10 @@ import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-export function Pill({ label, color, bg, icon }: { label: string; color?: string; bg?: string; icon?: IconName }) {
+export function Pill({ label, color, bg, icon, testID }: { label: string; color?: string; bg?: string; icon?: IconName; testID?: string }) {
   const { c, radius } = useTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: bg ?? c.surfaceAlt, borderRadius: radius.pill }]}>
+    <View style={[styles.pill, { backgroundColor: bg ?? c.surfaceAlt, borderRadius: radius.pill }]} testID={testID}>
       {icon ? <Icon name={icon} size={16} color={color ?? c.textMuted} /> : null}
       <Text variant="caption" color={color ?? c.textMuted} numberOfLines={1}>
         {label}

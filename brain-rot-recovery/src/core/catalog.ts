@@ -67,6 +67,21 @@ export const CATALOG: Record<GameId, GameMeta> = {
 
 export const ALL_GAMES: GameMeta[] = Object.values(CATALOG);
 
+/**
+ * Games where items appear or move on their own (a stream, a sequence shown for a moment). Some of them do not count
+ * speed, but they are not untimed, so their intro must not say "No timer". Presentation only: scoring ignores this.
+ */
+export const PACED_GAMES: ReadonlySet<GameId> = new Set<GameId>([
+  'moving-target',
+  'number-memory',
+  'spatial-memory',
+  'sequence-memory',
+  'visual-memory',
+  'word-recall',
+  'sustained-attention',
+  'focus-timer',
+]);
+
 export function gamesForSkill(skill: Skill): GameMeta[] {
   return ALL_GAMES.filter((g) => g.skill === skill);
 }

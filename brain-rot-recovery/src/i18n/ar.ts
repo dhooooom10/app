@@ -243,6 +243,7 @@ export const ar: Widen<Dict> = {
     progress: '{n} / {total}',
     noTimer: 'بدون مؤقت. خذ وقتك.',
     relaxedOn: 'توقيت مريح',
+    speedFree: 'السرعة لا تُحتسب هنا',
     hideHowTo: 'إخفاء',
     countdownLabel: 'نبدأ بعد {n}',
     submit: 'تأكيد',
