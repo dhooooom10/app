@@ -154,7 +154,7 @@ export const ar: Widen<Dict> = {
     },
     restDayOk: 'يوم راحة واحد لن يقطع سلسلتك.',
     goalReached: 'وصلت إلى هدفك اليومي. حان وقت الاستراحة.',
-    playerLevel: 'المستوى {n}',
+    playerLevel: 'الرتبة {n}',
     trainBySkill: 'تدرّب حسب المهارة',
     minutesLeft: {
       zero: 'لم يبقَ وقت',
@@ -166,7 +166,7 @@ export const ar: Widen<Dict> = {
     },
     duration: { zero: 'أقل من دقيقة', one: 'دقيقة', two: 'دقيقتان', few: '{count} دقائق', many: '{count} دقيقة', other: '{count} دقيقة' },
     ringLabel: 'خطة اليوم: أنجزت {done} من {total}',
-    statLevel: 'المستوى',
+    statLevel: 'الرتبة',
     statStreak: { zero: 'يوماً متتالياً', one: 'يوم متتالٍ', two: 'يومان متتاليان', few: 'أيام متتالية', many: 'يوماً متتالياً', other: 'يوم متتالٍ' },
     statXp: 'نقطة خبرة',
     lastBadge: 'آخر وسام',
@@ -452,8 +452,8 @@ export const ar: Widen<Dict> = {
     account: 'الحساب والمزامنة',
     privacy: 'سياسة الخصوصية',
     premium: 'الاشتراك المميز',
-    level: 'المستوى {n}',
-    xpToNext: '{n} نقطة خبرة للمستوى التالي',
+    level: 'الرتبة {n}',
+    xpToNext: '{n} نقطة خبرة للرتبة التالية',
   },
   settings: {
     title: 'الإعدادات',

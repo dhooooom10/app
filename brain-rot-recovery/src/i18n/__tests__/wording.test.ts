@@ -23,6 +23,21 @@ describe('warm-up name', () => {
   });
 });
 
+/** "Level" is each game's difficulty; the XP standing is a rank, so the two never share a word. */
+describe('rank and level', () => {
+  const { en } = require('../en');
+  const { ar } = require('../ar');
+
+  it('names the XP standing differently from the game level', () => {
+    expect(en.home.statLevel).toBe('Rank');
+    expect(en.profile.level).toBe('Rank {n}');
+    expect(en.profile.xpToNext).not.toMatch(/level/i);
+    expect(ar.home.statLevel).toBe('الرتبة');
+    expect(ar.profile.level).not.toMatch(/المستوى/);
+    expect(ar.profile.xpToNext).not.toMatch(/المستوى/);
+  });
+});
+
 /** One way of writing the accusative ending across the app and every game: «مجدداً، أبداً، واحداً». */
 describe('Arabic spelling', () => {
   const fs = require('fs') as typeof import('fs');
