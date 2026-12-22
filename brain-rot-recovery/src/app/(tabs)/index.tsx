@@ -14,11 +14,12 @@ import { GAME_IDS, SKILLS } from '@/core/types';
 import { featuredGame, type Featured } from '@/features/featured';
 import { useDerived, useToday } from '@/features/hooks';
 import { challengeText } from '@/features/labels';
+import { BADGE_ICON, BADGE_TIER } from '@/features/badges';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT, type Translator } from '@/i18n';
 import { currentLevel, ensurePlan, entitlements, useApp } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
-import { BrandWordmark, Button, CategoryGlyph, CategoryPattern, CategoryTile, haptic, Icon, ProgressBar, Screen, SectionTitle, SegmentRing, StatStrip, Text } from '@/ui';
+import { BrandWordmark, Button, CategoryGlyph, CategoryTile, haptic, Icon, Medal, ProgressBar, Screen, SectionTitle, SegmentRing, StatStrip, Text } from '@/ui';
 
 export default function TodayScreen() {
   const { t, pick, lang } = useT();
@@ -88,7 +89,8 @@ export default function TodayScreen() {
         <SegmentRing
           size={124}
           stroke={13}
-          segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.skillSoft[s.skill], done: prog?.done[i] ?? false }))}
+          // Exercises not done yet sit on a neutral track: dimmed category tones read muddy on the dark navy.
+          segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.surfaceAlt, done: prog?.done[i] ?? false }))}
           accessibilityLabel={prog ? t('home.ringLabel', { done: prog.completed, total: prog.total }) : undefined}
         >
           {planDone ? (
@@ -164,8 +166,8 @@ export default function TodayScreen() {
         </Pressable>
       ) : null}
 
-      {/* Today's challenge: one game, prominent, in its category identity. */}
-      {featured ? <ChallengeBlock featured={featured} status={daily} t={t} pick={pick} onStart={() => (featured.slot !== null ? openSlot(featured.slot) : router.push({ pathname: '/game/[id]', params: { id: featured.gameId, context: 'free' } }))} /> : null}
+      {/* Today's challenge: one game in a quiet card. Hidden before the first session, so a new user has one path to start. */}
+      {featured && results.length > 0 ? <ChallengeBlock featured={featured} status={daily} t={t} pick={pick} onStart={() => (featured.slot !== null ? openSlot(featured.slot) : router.push({ pathname: '/game/[id]', params: { id: featured.gameId, context: 'free' } }))} /> : null}
 
       {/* Train by skill. */}
       <SectionTitle>{t('home.trainBySkill')}</SectionTitle>
@@ -186,7 +188,7 @@ export default function TodayScreen() {
           {
             value: lastBadge ? t(`achievements.items.${lastBadge.id}.title`) : t('home.noBadge'),
             label: t('home.lastBadge'),
-            lead: <BadgeDot earned={!!lastBadge} />,
+            lead: lastBadge ? <Medal tier={BADGE_TIER[lastBadge.id]} icon={BADGE_ICON[lastBadge.id]} earned size={32} /> : <BadgeDot />,
             wide: true,
           },
         ]}
@@ -275,7 +277,7 @@ function ChallengeBlock({
       </View>
     );
   }
-  // Not done: a quiet surface card (category colour only in the glyph, pattern and caption) with a secondary
+  // Not done: a quiet surface card (category colour only in the glyph tile) with a secondary
   // button, so it never outweighs "Start training" above it.
   return (
     <View
@@ -287,21 +289,18 @@ function ChallengeBlock({
         borderRadius: radius.xl,
         padding: space.lg,
         gap: space.xs,
-        overflow: 'hidden',
-        minHeight: 168,
       }}
     >
-      <CategoryPattern skill={featured.skill} color={c.skill[featured.skill]} opacity={0.07} />
-      <View style={[styles.corner]} accessible={false}>
-        <CategoryGlyph skill={featured.skill} size={72} color={c.skill[featured.skill]} stroke={1.6} />
+      <View style={[styles.corner, { backgroundColor: c.skillSoft[featured.skill] }]} accessible={false}>
+        <CategoryGlyph skill={featured.skill} size={26} color={c.skill[featured.skill]} />
       </View>
-      <Text variant="caption" color={c.skill[featured.skill]} style={{ fontFamily: 'Plex-SemiBold', marginEnd: 96 }}>
+      <Text variant="caption" muted style={{ fontFamily: 'Plex-SemiBold', marginEnd: 64 }}>
         {t('home.dailyChallenge')}
       </Text>
-      <Text variant="heading" accessibilityRole="header" style={{ marginEnd: 96 }}>
+      <Text variant="heading" accessibilityRole="header" style={{ marginEnd: 64 }}>
         {name}
       </Text>
-      <Text variant="caption" muted style={{ marginEnd: 96 }}>
+      <Text variant="caption" muted style={{ marginEnd: 64 }}>
         {challengeText(status, t)}
       </Text>
       <Text variant="caption" muted>
@@ -317,13 +316,9 @@ function ChallengeBlock({
   );
 }
 
-function BadgeDot({ earned }: { earned: boolean }) {
-  const { c } = useTheme();
-  return (
-    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: earned ? c.accent : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={earned ? 'check' : 'award'} size={16} color={earned ? c.onSkillBlock : c.textMuted} />
-    </View>
-  );
+/** No badge yet: the empty medal outline the achievements screen uses for a locked badge. */
+function BadgeDot() {
+  return <Medal tier="bronze" icon="award" earned={false} size={32} />;
 }
 
 function WeeklyRow({ status, reward, t }: { status: ChallengeStatus; reward: number; t: Translator['t'] }) {
@@ -332,7 +327,7 @@ function WeeklyRow({ status, reward, t }: { status: ChallengeStatus; reward: num
   return (
     <View style={{ gap: space.sm }} accessible accessibilityLabel={`${text}, ${Math.min(status.current, status.target)}/${status.target}`}>
       <View style={[styles.row, { gap: space.sm }]}>
-        <Icon name={status.done ? 'checkCircle' : 'target'} size={20} color={status.done ? c.success : c.accent} />
+        <Icon name={status.done ? 'checkCircle' : 'calendar'} size={20} color={status.done ? c.success : c.textMuted} />
         <Text variant="label" style={{ flex: 1 }}>
           {text}
         </Text>
@@ -354,5 +349,5 @@ function WeeklyRow({ status, reward, t }: { status: ChallengeStatus; reward: num
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  corner: { position: 'absolute', end: 14, top: 14, opacity: 0.32 },
+  corner: { position: 'absolute', end: 16, top: 16, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });

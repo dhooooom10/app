@@ -141,11 +141,13 @@ describe('app flows', () => {
     expect(screen.getByText(/does not replace professional care/)).toBeTruthy();
   });
 
-  it('Today shows the daily challenge, skill tiles and real stats; a tile opens that skill in the library', async () => {
+  it('Today shows skill tiles and real stats; a tile opens that skill in the library', async () => {
     setupApp({ lang: 'en' });
     await renderRouter('./src/app', { initialUrl: '/' });
     await tick(300);
-    expect(screen.getByTestId('today-challenge')).toBeTruthy();
+    // Before the first session there is one way to start: the plan. The daily challenge waits.
+    expect(screen.queryByTestId('today-challenge')).toBeNull();
+    expect(screen.getByTestId('today-start')).toBeTruthy();
     expect(screen.getByTestId('today-stats')).toBeTruthy();
     // A new player has no badge yet and says so instead of inventing one.
     expect(screen.getByText('None yet')).toBeTruthy();
@@ -154,6 +156,14 @@ describe('app flows', () => {
     expect(screen).toHavePathname('/games');
     expect(screen.getByTestId('game-row-memory-cards')).toBeTruthy();
     expect(screen.queryByTestId('game-row-color-focus')).toBeNull();
+  });
+
+  it('offers the daily challenge once the first session is played', async () => {
+    setupApp({ lang: 'en' });
+    recordResult({ gameId: 'color-focus', context: 'free', level: 1, outcome: { correct: 6, total: 10, durationMs: 60_000, reactionTimesMs: Array(6).fill(1200) } });
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await tick(300);
+    expect(screen.getByTestId('today-challenge')).toBeTruthy();
   });
 
   it('library filters by skill and by the player\'s own level, with a designed empty state', async () => {

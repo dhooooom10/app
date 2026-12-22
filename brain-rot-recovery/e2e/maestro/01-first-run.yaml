@@ -31,8 +31,5 @@ appId: com.brainrotrecovery.app
     id: "today-start"
 - scrollUntilVisible:
     element:
-      id: "today-challenge"
-- scrollUntilVisible:
-    element:
       id: "today-stats"
 - takeScreenshot: 01-today
