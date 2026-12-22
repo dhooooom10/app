@@ -32,9 +32,12 @@ export type PermissionResult = 'granted' | 'denied' | 'unsupported';
 export async function ensurePermission(): Promise<PermissionResult> {
   if (Platform.OS === 'web') return 'unsupported';
   if (Platform.OS === 'android') {
+    // Quiet reminders: without `sound: null` an Android channel plays the system sound.
     await Notifications.setNotificationChannelAsync(CHANNEL, {
       name: 'Reminders',
       importance: Notifications.AndroidImportance.DEFAULT,
+      sound: null,
+      showBadge: false,
     });
   }
   const current = await Notifications.getPermissionsAsync();
