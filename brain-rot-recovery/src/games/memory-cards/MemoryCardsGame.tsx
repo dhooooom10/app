@@ -9,10 +9,17 @@ import { CategoryGlyph, CategoryPattern, cue, Icon, Text } from '@/ui';
 import { FlipCard, Hint, Shape, Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
 import { accuracyFor, closeOpen, flip, makeDeck, newBoard, pairsFound, paramsFor } from './engine';
-import { describeItem } from '../kit/items';
+import { describeFace, faceStyles } from './faces';
 import { strings } from './strings';
 
 const PROMPT_SPACE = 64;
+
+/** The dot sits on the visual centre of the shape: lower in a triangle, in the thick part of the crescent (drawn the same in both directions). */
+function dotOffset(shape: string, box: number) {
+  if (shape === 'triangle') return { transform: [{ translateY: box * 0.1 }] };
+  if (shape === 'moon') return { transform: [{ translateX: -box * 0.19 }, { translateY: box * 0.06 }] };
+  return null;
+}
 
 export function MemoryCardsGame({ level, seed, timeScale, short, paused, reduceMotion, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
@@ -20,6 +27,7 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, reduceM
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
   const deck = useMemo(() => makeDeck(params, seed), [params, seed]);
+  const looks = useMemo(() => faceStyles(deck), [deck]);
   const clock = useGameClock(paused);
   const finish = useOnce(onFinish);
 
@@ -95,7 +103,7 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, reduceM
               testID={`card-${i}`}
               accessibilityRole="button"
               accessibilityLabel={
-                up ? interpolate(s.cardShown, { n: i + 1, item: describeItem(lang, card.item) }) : interpolate(s.cardHidden, { n: i + 1 })
+                up ? interpolate(s.cardShown, { n: i + 1, item: describeFace(lang, card.item.shape, looks[card.pair]) }) : interpolate(s.cardHidden, { n: i + 1 })
               }
               accessibilityState={{ disabled: matched || preview || locked }}
               onPress={() => tap(i)}
@@ -119,7 +127,17 @@ export function MemoryCardsGame({ level, seed, timeScale, short, paused, reduceM
                 ]}
                 front={
                   <>
-                    <Shape kind={card.item.shape} color={c.game[card.item.color]} size={size * 0.62} />
+                    {/* One Memory tone for every face: pairs differ by shape, then by fill (see faces.ts). */}
+                    <Shape kind={card.item.shape} color={c.skill.memory} size={size * 0.62} outline={looks[card.pair] !== 'solid'} strokeWidth={9} />
+                    {looks[card.pair] === 'dot' ? (
+                      <View
+                        style={[
+                          styles.dot,
+                          { width: size * 0.13, height: size * 0.13, borderRadius: size, backgroundColor: c.skill.memory },
+                          dotOffset(card.item.shape, size * 0.62),
+                        ]}
+                      />
+                    ) : null}
                     {matched || wrong ? (
                       <View style={styles.badge}>
                         <Icon name={matched ? 'checkCircle' : 'xCircle'} size={16} color={matched ? c.success : c.miss} />
@@ -140,4 +158,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   fill: { flex: 1 },
   badge: { position: 'absolute', top: 4, end: 4 },
+  dot: { position: 'absolute' },
 });
