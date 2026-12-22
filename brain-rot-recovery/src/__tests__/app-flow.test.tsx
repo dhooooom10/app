@@ -24,8 +24,10 @@ describe('app flows', () => {
     for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('onboarding-intro-next'));
     expect(screen).toHavePathname('/onboarding/goal');
 
-    // The goal only shapes suggestions; Continue waits for a choice.
+    // The goal only shapes suggestions; Continue waits for a choice and says so.
+    expect(screen.getByTestId('onboarding-goal-hint')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('goal-memory'));
+    expect(screen.queryByTestId('onboarding-goal-hint')).toBeNull();
     await fireEvent.press(screen.getByTestId('onboarding-goal-next'));
     expect(useApp.getState().profile.goal).toBe('memory');
     expect(screen).toHavePathname('/onboarding/age');
@@ -33,8 +35,10 @@ describe('app flows', () => {
     // Version 1.0 is for ages 13+: the Kids group is not offered.
     expect(screen.queryByTestId('age-child')).toBeNull();
     expect(screen.getByTestId('age-teen')).toBeTruthy();
-    // Continue is disabled until an age group is chosen.
+    // Continue is disabled until an age group is chosen, with a line that says why.
+    expect(screen.getByText('Choose one to continue.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('age-senior'));
+    expect(screen.queryByTestId('onboarding-age-hint')).toBeNull();
     await fireEvent.press(screen.getByTestId('onboarding-age-next'));
     expect(useApp.getState().profile.ageGroup).toBe('senior');
     expect(useApp.getState().settings.textScale).toBe(1.15);

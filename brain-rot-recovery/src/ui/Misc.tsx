@@ -11,7 +11,7 @@ export function Pill({ label, color, bg, icon }: { label: string; color?: string
   const { c, radius } = useTheme();
   return (
     <View style={[styles.pill, { backgroundColor: bg ?? c.surfaceAlt, borderRadius: radius.pill }]}>
-      {icon ? <Icon name={icon} size={14} color={color ?? c.textMuted} /> : null}
+      {icon ? <Icon name={icon} size={16} color={color ?? c.textMuted} /> : null}
       <Text variant="caption" color={color ?? c.textMuted} numberOfLines={1}>
         {label}
       </Text>

@@ -32,6 +32,11 @@ export default function GoalStep() {
       header={<Header />}
       footer={
         <View style={{ gap: space.sm }}>
+          {!goal ? (
+            <Text variant="caption" muted center testID="onboarding-goal-hint">
+              {t('onboarding.goalChoose')}
+            </Text>
+          ) : null}
           <Button label={t('common.continue')} onPress={() => go(goal)} disabled={!goal} iconAfter="arrowRight" testID="onboarding-goal-next" />
           <Button label={t('common.skip')} variant="ghost" onPress={() => go(null)} testID="onboarding-goal-skip" />
         </View>

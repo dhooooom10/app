@@ -27,7 +27,17 @@ export default function AgeStep() {
   return (
     <Screen
       header={<Header />}
-      footer={<Button label={t('common.continue')} onPress={next} disabled={!age} iconAfter="arrowRight" testID="onboarding-age-next" />}
+      footer={
+        <View style={{ gap: space.sm }}>
+          {/* A disabled button says why. */}
+          {!age ? (
+            <Text variant="caption" muted center testID="onboarding-age-hint">
+              {t('onboarding.ageChoose')}
+            </Text>
+          ) : null}
+          <Button label={t('common.continue')} onPress={next} disabled={!age} iconAfter="arrowRight" testID="onboarding-age-next" />
+        </View>
+      }
     >
       <View style={{ gap: space.sm }}>
         <Text variant="title" accessibilityRole="header">
