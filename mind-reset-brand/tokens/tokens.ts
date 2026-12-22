@@ -298,7 +298,7 @@ export const arabicType: Partial<Record<TextVariant, { size: number; line: numbe
 export const HIT = 48;
 
 /** Durations (ms). logo*: the animated mark (mind-reset-brand/motion). */
-export const duration = { fast: 150, normal: 250, appear: 450, appearSlow: 600, calm: 900, breatheIn: 4000, breatheOut: 6000, logoReveal: 1300, logoShort: 450, logoReduced: 200 } as const;
+export const duration = { fast: 150, normal: 250, appear: 450, appearSlow: 600, calm: 900, breatheIn: 4000, breatheOut: 6000, logoReveal: 1350, logoShort: 483, logoReduced: 150 } as const;
 
 /** Delay between items in a staged reveal (ms). */
 export const stagger = 70;

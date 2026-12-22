@@ -1,6 +1,6 @@
 # ملفات الهوية · MIND RESET
 
-213 ملفاً في 10 مجلدات. كلها تُولَّد من `tools-mindreset/` (انظر أول سطر في كل مولّد). مرحلة الاستكشاف ومراجعة الاسم في `explorations/` و`research/`.
+214 ملفاً في 10 مجلدات. كلها تُولَّد من `tools-mindreset/` (انظر أول سطر في كل مولّد). مرحلة الاستكشاف ومراجعة الاسم في `explorations/` و`research/`.
 
 ## logo/ (50)
 
@@ -188,10 +188,11 @@
 | `illustration/welcome.png` | مثال رسم |
 | `illustration/welcome.svg` | مثال رسم |
 
-## motion/ (12)
+## motion/ (13)
 
 | الملف | المحتوى |
 |---|---|
+| `motion/README.md` | شرح المجلد |
 | `motion/frames.png` | شريط الإطارات وجدول التوقيت |
 | `motion/logo-reduced-light.json` | Lottie (bodymovin)، 60 إطاراً في الثانية |
 | `motion/logo-reduced.json` | Lottie (bodymovin)، 60 إطاراً في الثانية |

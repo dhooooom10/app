@@ -196,7 +196,7 @@ def build():
 <div class="txt">{img("illustration/welcome.png", "width:100%;border-radius:14px")}{img("illustration/daily-challenge.png", "width:100%;border-radius:14px;margin-top:12px")}
 {img("illustration/breathing.png", "width:60%;border-radius:14px;margin-top:12px")}</div></div>""")
     pg(15, "الحركة", f"""{img("motion/frames.png", "width:100%;border-radius:18px;max-height:640px;object-fit:contain")}
-<p>الحلقة تنطوي إلى الدماغ في 1.3 ثانية؛ الخطوط تستقرّ واحداً بعد الآخر بفارق 70 مللي ثانية، والأزرق يتلاشى. النسخة القصيرة 0.45 ثانية، ونسخة تقليل الحركة تلاشٍ 0.2 ثانية. لا وميض. التفاصيل: <code>motion/README.md</code>.</p>""")
+<p>الحلقة الحالية تظهر ثم تنطوي إلى الدماغ في 1.35 ثانية؛ الخطوط تستقرّ واحداً بعد الآخر بفارق 70 مللي ثانية، والأزرق ينكمش ويتلاشى. النسخة القصيرة 0.48 ثانية (الخطوط تُرسم)، ونسخة تقليل الحركة تلاشٍ 0.15 ثانية. الوميض: ومضة بطيئة واحدة في الثانية كحد أقصى بحساب WCAG، والحد 3. التفاصيل: <code>motion/README.md</code>.</p>""")
     pg(16, "الصوت", f"""{img("sound/preview.png", "width:100%;border-radius:18px;max-height:640px;object-fit:contain")}
 <p>عائلة واحدة بمقام دو الكبير وجرس واحد ناعم. شعار الصوت أربع نغمات، واحدة لكل خط، ترتفع ثم تستقرّ. لا صوت في وضع الصامت ولا في قسم العافية. صُنعت بالكود (CC0): <code>tools-mindreset/sound.py</code>.</p>""")
     pg(17, "النبرة", f"""<div class="two"><div class="txt">{md_table(os.path.join(GUIDE, "tone-of-voice.md"), "## 1. الشخصية", "## 2.")}

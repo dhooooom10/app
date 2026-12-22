@@ -133,7 +133,7 @@ SCALE = {
 }
 ARABIC = {"caption": (14, 22)}
 DURATION = dict(fast=150, normal=250, appear=450, appearSlow=600, calm=900, breatheIn=4000, breatheOut=6000,
-                logoReveal=1300, logoShort=450, logoReduced=200)
+                logoReveal=1350, logoShort=483, logoReduced=150)
 CURVES = dict(out=[0.25, 1, 0.5, 1], outExpo=[0.16, 1, 0.3, 1], inOut=[0.65, 0, 0.35, 1], exit=[0.5, 0, 0.75, 0])
 SPRINGS = dict(press=dict(damping=26, stiffness=420, mass=0.6), settle=dict(damping=24, stiffness=200, mass=0.9),
                gentle=dict(damping=30, stiffness=140, mass=1))
