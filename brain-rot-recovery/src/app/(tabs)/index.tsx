@@ -254,25 +254,33 @@ function ChallengeBlock({
   const level = currentLevel(featured.gameId);
   const meta = `${t(`skills.${featured.skill}`)} · ${t('home.duration', { count: minutes })} · ${t('common.level', { n: level })}`;
   if (status.done) {
-    // Done: the block steps back (soft tint, no button) so "Start training" stays the one main action. It names the
-    // challenge that was met, not the suggested game: any game can meet it, so naming the suggestion would claim
-    // a play that may not have happened.
+    // Done: finished work steps right back, to a compact neutral row like the check-in row (no tint, no button, a
+    // success check), so "Start training" stays the one focal point. It names the challenge that was met, not the
+    // suggested game: any game can meet it, so naming the suggestion would claim a play that may not have happened.
     const rule = challengeText(status, t);
     return (
       <View
         testID="today-challenge"
         accessible
         accessibilityLabel={`${t('home.dailyChallenge')}: ${rule}. ${t('home.challengeDone')}`}
-        style={{ backgroundColor: c.primarySoft, borderRadius: radius.xl, padding: space.lg, gap: space.md, flexDirection: 'row', alignItems: 'center' }}
+        style={{
+          borderRadius: radius.lg,
+          borderWidth: 1,
+          borderColor: c.border,
+          paddingHorizontal: space.md,
+          paddingVertical: space.sm,
+          minHeight: HIT,
+          gap: space.md,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
       >
-        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" size={22} color={c.onPrimary} />
-        </View>
+        <Icon name="check" size={22} color={c.success} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="caption" muted>
             {t('home.dailyChallenge')} · {t('home.challengeDone')}
           </Text>
-          <Text variant="bodyStrong">{rule}</Text>
+          <Text variant="label">{rule}</Text>
         </View>
       </View>
     );
