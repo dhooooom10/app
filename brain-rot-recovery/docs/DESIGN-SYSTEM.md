@@ -43,10 +43,18 @@ redirects to Today.
 | `wellness`, `wellnessSoft`, `wellnessBg` | Digital Wellness only: cooler and slower. | Rewards, games. |
 | `skill`, `skillSoft`, `skillBlock` | Category colour for text, tints and flat blocks. `onSkillBlock` is the ink on a block. | More than one category colour as the accent of a screen. |
 | `skillAction`, `onSkillAction` | A filled button in a category screen. Dark: the bright block with ink, like the primary button. Light: the deep category tone with light text, like the primary and wellness buttons, so every filled button in a theme has one treatment. | Tiles and headers (they use `skillBlock`). |
-| `tier`, `tierSoft` | Bronze / silver / gold badges. | Anything that is not an achievement. |
+| `tier`, `tierSoft` | Bronze / silver / gold badges. Bronze is a dark copper, kept at least 0.1 (OKLab) from the Speed colour and from gold (tested). | Anything that is not an achievement. |
 
 One accent per screen: brand primary on Today and Library, the category colour inside a game and on its
 result, wellness inside Digital Wellness. Electric Purple is the Memory category colour.
+
+Inside a game the rule is enforced by the theme, not by each game: `GameShell` (and each library preview) provides
+`AccentSkillContext`, and under it `useTheme()` returns `primary`, `primarySoft` and `onPrimary` as the category's
+`skillAction`, `skillSoft` and `onSkillAction`. Game code may keep writing `c.primary`; it draws in the category colour.
+
+Outside games, cards that point at a category (the daily challenge, "next in today's plan") are neutral surfaces with
+the category colour only in a small glyph tile on `skillSoft`. The bright `skillBlock` is for the category tiles and
+game headers. The plan ring shows exercises not done yet on a neutral track.
 
 ## Category identity
 
