@@ -9,6 +9,20 @@ describe('Arabic wording', () => {
   });
 });
 
+/** The warm-up has one name on Today, in Wellness and on its own screen, in both languages. */
+describe('warm-up name', () => {
+  const { en } = require('../en');
+  const { ar } = require('../ar');
+
+  it('uses the screen title on both entry points', () => {
+    for (const lang of [en, ar]) {
+      expect(lang.home.wellnessTitle).toBe(lang.warmup.title);
+      expect(lang.wellness.warmupTitle).toBe(lang.warmup.title);
+    }
+    expect(JSON.stringify(ar)).not.toMatch(/إحماء/);
+  });
+});
+
 /** One way of writing the accusative ending across the app and every game: «مجدداً، أبداً، واحداً». */
 describe('Arabic spelling', () => {
   const fs = require('fs') as typeof import('fs');
