@@ -1,13 +1,14 @@
 """Round 5 (client, with a reference: a line-art brain seen from above): the five strokes as a TOP-VIEW brain.
 
 Reference traits: two hemispheres, lobed outer edge, folds curling in from the edge, a clear midline, symmetric.
-The five strokes keep the ring's colours, and four of them keep their quadrant:
+The strokes keep the ring's colours and quadrants:
 
     pearl (deep)   upper-left edge      teal (focus)    upper-right edge
     coral (speed)  lower-left edge      purple (memory) lower-right edge
-    blue  (logic)  the midline between the hemispheres (in the ring it sits at the bottom)
 
-Each edge stroke curls inward once, as a fold, so the mark reads as a brain and not a cloud.
+Each edge stroke curls inward once, as a fold, so the mark reads as a brain and not a cloud. The first version
+had blue (logic) as the midline; the client found it unneeded, so it was removed. ring_order_strokes keeps the
+five-stroke alternative (blue across the back) for the record.
 
     python3 tools-mindreset/brain6.py   ->  tools-mindreset/sketches/brain6.png
 """
@@ -15,7 +16,7 @@ import math
 import os
 import subprocess
 
-from brain5 import ORDER, SKILL_DARK, SKILL_LIGHT, d_of_pts, resample, ring_strokes, spline
+from brain5 import ORDER, SKILL_DARK, SKILL_LIGHT, d_of_pts, resample, ring_strokes
 from brain_sketch import icon
 from marks import INK
 
@@ -105,10 +106,10 @@ CORAL_V = [0.59, 0.725, 0.86]
 
 
 def top_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, back_len=6.0, back_r=5.5, back_sweep=170,
-                mid=(16, 84), pv=None, cv=None):
+                pv=None, cv=None):
     """pearl runs down the upper-left edge and hooks in and up at the side (a frontal fold); coral runs down the
-    lower-left edge and hooks up and toward the midline at the back (an occipital fold). Mirrored: teal, purple.
-    blue is the midline, kept one clear gap from every fold."""
+    lower-left edge and hooks up and toward the centre at the back (an occipital fold). Mirrored: teal, purple.
+    No midline (client: the line in the middle is not needed): the gap between the hemispheres is left open."""
     sep = sw + gap
     up = left_edge(pv or PEARL_V, bulge)
     pearl = up + hook(up[-1], (up[-1][0] + 10, up[-1][1] - 1.5), side_len, r, -1)[1:]
@@ -117,19 +118,42 @@ def top_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, back_len=6.0, b
     e = lo[-1]
     coral = lo + hook(e, (e[0], e[1] - 10), back_len, back_r, +1, back_sweep)[1:]
     coral = clear_end(coral, tail_excluded(lo, 16), sep)
-    half = 50 - sep / 2                                        # clear of the mirrored stroke on the other side
-    coral = [p for p in coral if p[0] <= half] if coral[-1][0] > half else coral
-    blue = spline([(50, mid[0]), (50, 50), (50, mid[1])], 24)
-    side = pearl + coral
-    ok = [min(math.dist(p, q) for q in side + mirror(side)) >= sep for p in blue]
-    c = len(blue) // 2
-    i, j = c, c
-    while i > 0 and ok[i - 1]:
-        i -= 1
-    while j < len(blue) - 1 and ok[j + 1]:
-        j += 1
-    blue = blue[i:j + 1]
-    return {"deep": pearl, "speed": coral, "focus": mirror(pearl), "memory": mirror(coral), "logic": blue}
+    coral = clear_end(coral, mirror(coral), sep)               # clear of its mirror across the centre
+    return fit({"deep": pearl, "speed": coral, "focus": mirror(pearl), "memory": mirror(coral)}, sw)
+
+
+def ring_order_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, pv=(0.07, 0.207, 0.343, 0.48),
+                       cv=(0.59, 0.67, 0.75), bv=(0.9, 1.0), back_len=5.0, back_r=5.5):
+    """Alternative kept for the record: five strokes round the outline in the ring's own order, blue across the
+    back where logic sits at the bottom of the ring. Without the midline it reads as a face more than a brain."""
+    sep = sw + gap
+    up = left_edge(list(pv), bulge)
+    pearl = up + hook(up[-1], (up[-1][0] + 10, up[-1][1] - 1.5), side_len, r, -1)[1:]
+    pearl = clear_end(pearl, tail_excluded(up, 16), sep)
+    half_b = left_edge(list(bv), bulge)
+    blue = half_b + list(reversed(mirror(half_b)))[1:]
+    edge = left_edge(list(cv), bulge)
+    e = edge[-1]
+    coral = edge + hook(e, (e[0] + 3, e[1] - 10), back_len, back_r, +1, 160)[1:]
+    coral = clear_end(coral, tail_excluded(edge, 16) + blue + pearl, sep)
+    coral = clear_end(coral, mirror(coral), sep)
+    pearl = list(reversed(clear_end(list(reversed(pearl)), mirror(pearl), sep)))
+    return fit({"deep": pearl, "speed": coral, "focus": mirror(pearl), "memory": mirror(coral), "logic": blue}, sw)
+
+
+def fit(segs, sw, margin=2.0):
+    """Scale and centre the strokes so their outer edge sits margin inside the 100 x 100 box."""
+    pts = [p for v in segs.values() for p in v]
+    x0, x1 = min(p[0] for p in pts) - sw / 2, max(p[0] for p in pts) + sw / 2
+    y0, y1 = min(p[1] for p in pts) - sw / 2, max(p[1] for p in pts) + sw / 2
+    k = min((100 - 2 * margin) / (x1 - x0), (100 - 2 * margin) / (y1 - y0), 1.0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return {n: [(50 + (x - cx) * k, 50 + (y - cy) * k) for x, y in v] for n, v in segs.items()}
+
+
+def ring_brain_top(colors=None, sw=8.0, **kw):
+    colors = colors or SKILL_DARK
+    return draw(ring_order_strokes(sw=sw, **kw), colors, sw)
 
 
 def gaps(segs, sw):
@@ -140,21 +164,33 @@ def gaps(segs, sw):
 
 def top_brain(colors=None, sw=8.0, **kw):
     colors = colors or SKILL_DARK
-    segs = top_strokes(sw=sw, **kw)
+    return draw(top_strokes(sw=sw, **kw), colors, sw)
+
+
+def draw(segs, colors, sw):
     return "".join(f'<path d="{d_of_pts(segs[k])}" fill="none" stroke="{colors[k]}" stroke-width="{sw}" '
-                   f'stroke-linecap="round" stroke-linejoin="round"/>' for k in ORDER)
+                   f'stroke-linecap="round" stroke-linejoin="round"/>' for k in ORDER if k in segs)
 
 
 def morph(t, colors=None, sw=8.0):
     """Frame t (0 = the app's ring, 1 = the top-view brain). Each stroke is matched to its ring arc in the
-    direction that travels least, and eased on its own, so they settle one after another."""
+    direction that travels least, and eased on its own, so they settle one after another. The blue arc, which has
+    no place in the brain, draws itself in toward its own middle and fades."""
     colors = colors or SKILL_DARK
     A, B = ring_strokes(sw, 6.0), top_strokes(sw=sw)
     out = ""
     for i, k in enumerate(ORDER):
         u = min(1, max(0, (t - i * 0.08) / 0.68))
         u = u * u * (3 - 2 * u)
-        a, b = resample(A[k]), resample(B[k])
+        a = resample(A[k])
+        if k not in B:
+            m = a[len(a) // 2]
+            pts = [(x + (m[0] - x) * u, y + (m[1] - y) * u) for x, y in a]
+            if u < 1:
+                out += (f'<path d="{d_of_pts(pts)}" fill="none" stroke="{colors[k]}" stroke-width="{sw}" '
+                        f'stroke-linecap="round" opacity="{1 - u:.2f}"/>')
+            continue
+        b = resample(B[k])
         rb = list(reversed(b))
         if sum(math.dist(p, q) for p, q in zip(a, rb)) < sum(math.dist(p, q) for p, q in zip(a, b)):
             b = rb
@@ -168,14 +204,15 @@ VARIANTS = [
     ("K dark", top_brain(), INK),
     ("K stroke 9", top_brain(sw=9, gap=6.5), INK),
     ("K stroke 7", top_brain(sw=7, gap=6), INK),
-    ("K on the icon field", top_brain(), "#192437"),
+    ("alternative: five strokes, blue at the back", ring_brain_top(), INK),
     ("K light", top_brain(SKILL_LIGHT), "#F8F6F1"),
     ("K white", top_brain({k: "#fff" for k in ORDER}), "#3a3a3a"),
 ]
 
 if __name__ == "__main__":
-    for sw, gap in ((8, 6), (7, 6), (9, 6.5)):
-        g = gaps(top_strokes(sw=sw, gap=gap), sw)
+    checks = [(gaps(top_strokes(sw=sw, gap=gap), sw), sw) for sw, gap in ((8, 6), (7, 6), (9, 6.5))]
+    checks.append((gaps(ring_order_strokes(), 8), 8))
+    for g, sw in checks:
         assert min(g.values()) >= 5.95, (sw, g)          # visible gap of at least 6 between any two strokes
     cells = "".join(
         f'<div class="c" style="background:{bg}"><svg viewBox="0 0 100 100" width="200" height="200">{inner}</svg>'
