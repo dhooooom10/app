@@ -70,10 +70,13 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | onSkillAction on skillAction.deep (category button) | `#0E1624` | `#E7DDC8` | 13.44 | 4.5 | AA |
 | tier.bronze text on surface | `#C18B64` | `#182030` | 5.55 | 4.5 | AA |
 | tier.bronze medal on tierSoft.bronze | `#C18B64` | `#412A1E` | 4.54 | 3 | AA |
+| tier.bronze label on tierSoft.bronze (new badge) | `#C18B64` | `#412A1E` | 4.54 | 4.5 | AA |
 | tier.silver text on surface | `#C7D2DE` | `#182030` | 10.64 | 4.5 | AA |
 | tier.silver medal on tierSoft.silver | `#C7D2DE` | `#2C3136` | 8.57 | 3 | AA |
+| tier.silver label on tierSoft.silver (new badge) | `#C7D2DE` | `#2C3136` | 8.57 | 4.5 | AA |
 | tier.gold text on surface | `#FCBE54` | `#182030` | 9.81 | 4.5 | AA |
 | tier.gold medal on tierSoft.gold | `#FCBE54` | `#412F13` | 7.70 | 3 | AA |
+| tier.gold label on tierSoft.gold (new badge) | `#FCBE54` | `#412F13` | 7.70 | 4.5 | AA |
 | game.red shape on surface | `#F75D59` | `#182030` | 5.17 | 3 | AA |
 | game.blue shape on surface | `#4C99F8` | `#182030` | 5.60 | 3 | AA |
 | game.green shape on surface | `#4BCB71` | `#182030` | 7.83 | 3 | AA |
@@ -156,10 +159,13 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | onSkillAction on skillAction.deep (category button) | `#FDFCF9` | `#6A5742` | 6.70 | 4.5 | AA |
 | tier.bronze text on surface | `#6B4127` | `#FEFDFB` | 8.57 | 4.5 | AA |
 | tier.bronze medal on tierSoft.bronze | `#6B4127` | `#FDE6DA` | 7.26 | 3 | AA |
+| tier.bronze label on tierSoft.bronze (new badge) | `#6B4127` | `#FDE6DA` | 7.26 | 4.5 | AA |
 | tier.silver text on surface | `#5D646F` | `#FEFDFB` | 5.87 | 4.5 | AA |
 | tier.silver medal on tierSoft.silver | `#5D646F` | `#E8EBF1` | 5.00 | 3 | AA |
+| tier.silver label on tierSoft.silver (new badge) | `#5D646F` | `#E8EBF1` | 5.00 | 4.5 | AA |
 | tier.gold text on surface | `#995B03` | `#FEFDFB` | 5.36 | 4.5 | AA |
 | tier.gold medal on tierSoft.gold | `#995B03` | `#FBE9CA` | 4.57 | 3 | AA |
+| tier.gold label on tierSoft.gold (new badge) | `#995B03` | `#FBE9CA` | 4.57 | 4.5 | AA |
 | game.red shape on surface | `#DE3B3D` | `#FEFDFB` | 4.30 | 3 | AA |
 | game.blue shape on surface | `#1570D1` | `#FEFDFB` | 4.84 | 3 | AA |
 | game.green shape on surface | `#139948` | `#FEFDFB` | 3.64 | 3 | AA |

@@ -248,6 +248,8 @@ function pairs(s) {
   for (const k of Object.keys(h.tier)) {
     out.push([`tier.${k} text on surface`, h.tier[k], h.surface, TEXT]);
     out.push([`tier.${k} medal on tierSoft.${k}`, h.tier[k], h.tierSoft[k], UI]);
+    // The new-badge card on the result screen writes its tier label in the tier colour on the soft tint.
+    out.push([`tier.${k} label on tierSoft.${k} (new badge)`, h.tier[k], h.tierSoft[k], TEXT]);
   }
   for (const k of Object.keys(h.game)) out.push([`game.${k} shape on surface`, h.game[k], h.surface, UI]);
   for (const k of Object.keys(h.figure)) out.push([`figure.${k} shape on surface (Pattern Recognition)`, h.figure[k], h.surface, UI]);
