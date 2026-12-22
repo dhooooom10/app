@@ -1,4 +1,5 @@
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 
 import { toLocalDate } from '@/core/dates';
 import { recordResult, selectDerived, useApp } from '@/state/store';
@@ -158,6 +159,14 @@ describe('app flows', () => {
     expect(screen.getByTestId('games-empty')).toBeTruthy();
     await fireEvent.press(screen.getByText('Show all games'));
     expect(screen.getByTestId('game-row-color-focus')).toBeTruthy();
+    // The edge under the fixed filters shows only once the list scrolls under them.
+    const edge = () => StyleSheet.flatten(screen.getByTestId('games-filter-edge').props.style).opacity;
+    expect(edge()).toBe(0);
+    const list = screen.getByTestId('games-list');
+    await fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 120 } } });
+    expect(edge()).toBe(1);
+    await fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 0 } } });
+    expect(edge()).toBe(0);
   });
 
   it('renders every tab in Arabic', async () => {

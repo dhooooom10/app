@@ -41,6 +41,7 @@ export default function GamesScreen() {
     if (paramSkill) setFilter(paramSkill);
   }
   const [band, setBand] = useState<Band>('any');
+  const [scrolled, setScrolled] = useState(false);
   const day = useToday();
   const d = useDerived(day);
   const premiumActive = useApp((s) => s.premiumActive);
@@ -125,8 +126,16 @@ export default function GamesScreen() {
           ))}
         </ScrollView>
 
+        {/* The filters stay put while the list scrolls under them: a hairline marks the edge once content is underneath. */}
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, opacity: scrolled ? 1 : 0 }} testID="games-filter-edge" />
         <FlatList
           data={rows}
+          onScroll={(e) => {
+            const under = e.nativeEvent.contentOffset.y > 2;
+            if (under !== scrolled) setScrolled(under);
+          }}
+          scrollEventThrottle={32}
+          testID="games-list"
           keyExtractor={(r) => (r.type === 'header' ? `h-${r.skill}` : r.mod.id)}
           renderItem={renderItem}
           contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.md }}
