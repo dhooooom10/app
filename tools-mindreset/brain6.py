@@ -106,7 +106,7 @@ CORAL_V = [0.59, 0.725, 0.86]
 
 
 def top_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, back_len=6.0, back_r=5.5, back_sweep=170,
-                pv=None, cv=None):
+                pv=None, cv=None, raw=False):
     """pearl runs down the upper-left edge and hooks in and up at the side (a frontal fold); coral runs down the
     lower-left edge and hooks up and toward the centre at the back (an occipital fold). Mirrored: teal, purple.
     No midline (client: the line in the middle is not needed): the gap between the hemispheres is left open."""
@@ -119,7 +119,8 @@ def top_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, back_len=6.0, b
     coral = lo + hook(e, (e[0], e[1] - 10), back_len, back_r, +1, back_sweep)[1:]
     coral = clear_end(coral, tail_excluded(lo, 16), sep)
     coral = clear_end(coral, mirror(coral), sep)               # clear of its mirror across the centre
-    return fit({"deep": pearl, "speed": coral, "focus": mirror(pearl), "memory": mirror(coral)}, sw)
+    segs = {"deep": pearl, "speed": coral, "focus": mirror(pearl), "memory": mirror(coral)}
+    return segs if raw else fit(segs, sw)                      # raw: before centring (construction drawings)
 
 
 def ring_order_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, pv=(0.07, 0.207, 0.343, 0.48),
@@ -141,13 +142,18 @@ def ring_order_strokes(sw=8.0, gap=6.0, bulge=0.3, r=6.5, side_len=9.0, pv=(0.07
     return fit({"deep": pearl, "speed": coral, "focus": mirror(pearl), "memory": mirror(coral), "logic": blue}, sw)
 
 
-def fit(segs, sw, margin=2.0):
-    """Scale and centre the strokes so their outer edge sits margin inside the 100 x 100 box."""
+def fit_transform(segs, sw, margin=2.0):
+    """(k, cx, cy): scale and centre so the strokes' outer edge sits margin inside the 100 x 100 box."""
     pts = [p for v in segs.values() for p in v]
     x0, x1 = min(p[0] for p in pts) - sw / 2, max(p[0] for p in pts) + sw / 2
     y0, y1 = min(p[1] for p in pts) - sw / 2, max(p[1] for p in pts) + sw / 2
     k = min((100 - 2 * margin) / (x1 - x0), (100 - 2 * margin) / (y1 - y0), 1.0)
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return k, (x0 + x1) / 2, (y0 + y1) / 2
+
+
+def fit(segs, sw, margin=2.0):
+    """Scale and centre the strokes so their outer edge sits margin inside the 100 x 100 box."""
+    k, cx, cy = fit_transform(segs, sw, margin)
     return {n: [(50 + (x - cx) * k, 50 + (y - cy) * k) for x, y in v] for n, v in segs.items()}
 
 

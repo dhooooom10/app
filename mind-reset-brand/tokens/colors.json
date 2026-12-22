@@ -1,0 +1,990 @@
+{
+  "name": "MIND RESET colours",
+  "version": "1.0.0",
+  "source": "OKLCH spec in the app's scripts/palette.mjs; hex values copied from src/theme/palette.generated.ts",
+  "brand": {
+    "primary": {
+      "dark": "#37D8C9",
+      "light": "#02736E",
+      "name": "Neural Teal",
+      "why_ar": "لون الفعل: الأزرار والتقدّم وفئة التركيز. هادئ وحيّ معاً، بعيد عن بنفسجي وأزرق تطبيقات الذكاء الاصطناعي، ويعطي 10.2:1 على الكحلي و5.3:1 بنسخته الداكنة على الفاتح.",
+      "why_en": "The colour of action: buttons, progress and the Focus category. Calm but alive, away from the purple-blue of AI apps, 10.2:1 on navy and 5.3:1 (dark tone) on paper."
+    },
+    "ink": "#0E1624",
+    "paper": "#F9F7F1",
+    "iconField": "#182030",
+    "reward": {
+      "dark": "#FCBE54",
+      "light": "#995B03",
+      "name": "Energy Amber",
+      "rule": "rewards only: XP, streaks, badges"
+    },
+    "mark": {
+      "dark": {
+        "deep": "#E7DDC8",
+        "focus": "#37D8C9",
+        "speed": "#FC9382",
+        "memory": "#BF9BFE"
+      },
+      "light": {
+        "deep": "#6A5742",
+        "focus": "#02736E",
+        "speed": "#A1523E",
+        "memory": "#7444B4"
+      },
+      "note": "The four strokes are four categories. Logic (azure) is not in the mark; it stays a category colour."
+    }
+  },
+  "ramps": {
+    "navy": {
+      "50": {
+        "hex": "#F0F5FE",
+        "oklch": "oklch(0.97 0.013 262)"
+      },
+      "100": {
+        "hex": "#E1E8F6",
+        "oklch": "oklch(0.93 0.02 262)"
+      },
+      "200": {
+        "hex": "#CAD5E7",
+        "oklch": "oklch(0.87 0.028 262)"
+      },
+      "300": {
+        "hex": "#B2BED5",
+        "oklch": "oklch(0.8 0.035 262)"
+      },
+      "400": {
+        "hex": "#97A5BF",
+        "oklch": "oklch(0.72 0.041 262)"
+      },
+      "500": {
+        "hex": "#7E8DA8",
+        "oklch": "oklch(0.64 0.044 262)"
+      },
+      "600": {
+        "hex": "#63728C",
+        "oklch": "oklch(0.55 0.045 262)"
+      },
+      "700": {
+        "hex": "#4B5871",
+        "oklch": "oklch(0.46 0.043 262)"
+      },
+      "800": {
+        "hex": "#323D51",
+        "oklch": "oklch(0.36 0.037 262)"
+      },
+      "900": {
+        "hex": "#1D2431",
+        "oklch": "oklch(0.26 0.027 262)"
+      }
+    },
+    "teal": {
+      "50": {
+        "hex": "#DAFEF8",
+        "oklch": "oklch(0.97 0.038 185)"
+      },
+      "100": {
+        "hex": "#BEF5ED",
+        "oklch": "oklch(0.93 0.057 185)"
+      },
+      "200": {
+        "hex": "#96E6DB",
+        "oklch": "oklch(0.87 0.08 185)"
+      },
+      "300": {
+        "hex": "#68D3C6",
+        "oklch": "oklch(0.8 0.101 185)"
+      },
+      "400": {
+        "hex": "#2CBCAE",
+        "oklch": "oklch(0.72 0.118 185)"
+      },
+      "500": {
+        "hex": "#0DA295",
+        "oklch": "oklch(0.64 0.111 185)"
+      },
+      "600": {
+        "hex": "#058379",
+        "oklch": "oklch(0.55 0.096 185)"
+      },
+      "700": {
+        "hex": "#00665E",
+        "oklch": "oklch(0.46 0.081 185)"
+      },
+      "800": {
+        "hex": "#034741",
+        "oklch": "oklch(0.36 0.062 185)"
+      },
+      "900": {
+        "hex": "#012B27",
+        "oklch": "oklch(0.26 0.045 185)"
+      }
+    },
+    "purple": {
+      "50": {
+        "hex": "#F6F3FE",
+        "oklch": "oklch(0.97 0.015 300)"
+      },
+      "100": {
+        "hex": "#EBE3FE",
+        "oklch": "oklch(0.93 0.038 300)"
+      },
+      "200": {
+        "hex": "#DBCAFE",
+        "oklch": "oklch(0.87 0.073 300)"
+      },
+      "300": {
+        "hex": "#C9ACFE",
+        "oklch": "oklch(0.8 0.117 300)"
+      },
+      "400": {
+        "hex": "#B688FE",
+        "oklch": "oklch(0.72 0.171 300)"
+      },
+      "500": {
+        "hex": "#A068EF",
+        "oklch": "oklch(0.64 0.196 300)"
+      },
+      "600": {
+        "hex": "#864AD2",
+        "oklch": "oklch(0.55 0.2 300)"
+      },
+      "700": {
+        "hex": "#6B30AF",
+        "oklch": "oklch(0.46 0.19 300)"
+      },
+      "800": {
+        "hex": "#4D1A83",
+        "oklch": "oklch(0.36 0.162 300)"
+      },
+      "900": {
+        "hex": "#2E0C53",
+        "oklch": "oklch(0.26 0.118 300)"
+      }
+    },
+    "amber": {
+      "50": {
+        "hex": "#FFF4E3",
+        "oklch": "oklch(0.97 0.025 78)"
+      },
+      "100": {
+        "hex": "#FEE4BC",
+        "oklch": "oklch(0.93 0.06 78)"
+      },
+      "200": {
+        "hex": "#F8CD89",
+        "oklch": "oklch(0.87 0.098 78)"
+      },
+      "300": {
+        "hex": "#E9B35A",
+        "oklch": "oklch(0.8 0.124 78)"
+      },
+      "400": {
+        "hex": "#D69718",
+        "oklch": "oklch(0.72 0.145 78)"
+      },
+      "500": {
+        "hex": "#B88002",
+        "oklch": "oklch(0.64 0.133 78)"
+      },
+      "600": {
+        "hex": "#966802",
+        "oklch": "oklch(0.55 0.114 78)"
+      },
+      "700": {
+        "hex": "#755000",
+        "oklch": "oklch(0.46 0.096 78)"
+      },
+      "800": {
+        "hex": "#523702",
+        "oklch": "oklch(0.36 0.074 78)"
+      },
+      "900": {
+        "hex": "#322000",
+        "oklch": "oklch(0.26 0.054 78)"
+      }
+    },
+    "azure": {
+      "50": {
+        "hex": "#EDF6FF",
+        "oklch": "oklch(0.97 0.015 245)"
+      },
+      "100": {
+        "hex": "#D5EBFF",
+        "oklch": "oklch(0.93 0.036 245)"
+      },
+      "200": {
+        "hex": "#AFDAFF",
+        "oklch": "oklch(0.87 0.068 245)"
+      },
+      "300": {
+        "hex": "#80C5FF",
+        "oklch": "oklch(0.8 0.108 245)"
+      },
+      "400": {
+        "hex": "#59ACEF",
+        "oklch": "oklch(0.72 0.127 245)"
+      },
+      "500": {
+        "hex": "#3393D9",
+        "oklch": "oklch(0.64 0.137 245)"
+      },
+      "600": {
+        "hex": "#0177BC",
+        "oklch": "oklch(0.55 0.138 245)"
+      },
+      "700": {
+        "hex": "#025C93",
+        "oklch": "oklch(0.46 0.115 245)"
+      },
+      "800": {
+        "hex": "#014069",
+        "oklch": "oklch(0.36 0.09 245)"
+      },
+      "900": {
+        "hex": "#012641",
+        "oklch": "oklch(0.26 0.064 245)"
+      }
+    },
+    "coral": {
+      "50": {
+        "hex": "#FEF2F0",
+        "oklch": "oklch(0.97 0.013 30)"
+      },
+      "100": {
+        "hex": "#FEE0DB",
+        "oklch": "oklch(0.93 0.034 30)"
+      },
+      "200": {
+        "hex": "#FEC4BA",
+        "oklch": "oklch(0.87 0.068 30)"
+      },
+      "300": {
+        "hex": "#FFA192",
+        "oklch": "oklch(0.8 0.114 30)"
+      },
+      "400": {
+        "hex": "#F27E6D",
+        "oklch": "oklch(0.72 0.145 30)"
+      },
+      "500": {
+        "hex": "#DB6150",
+        "oklch": "oklch(0.64 0.157 30)"
+      },
+      "600": {
+        "hex": "#BD4334",
+        "oklch": "oklch(0.55 0.16 30)"
+      },
+      "700": {
+        "hex": "#9B291D",
+        "oklch": "oklch(0.46 0.152 30)"
+      },
+      "800": {
+        "hex": "#72130B",
+        "oklch": "oklch(0.36 0.13 30)"
+      },
+      "900": {
+        "hex": "#470804",
+        "oklch": "oklch(0.26 0.094 30)"
+      }
+    },
+    "pearl": {
+      "50": {
+        "hex": "#F8F5EE",
+        "oklch": "oklch(0.97 0.01 85)"
+      },
+      "100": {
+        "hex": "#ECE7DD",
+        "oklch": "oklch(0.93 0.015 85)"
+      },
+      "200": {
+        "hex": "#DBD3C4",
+        "oklch": "oklch(0.87 0.022 85)"
+      },
+      "300": {
+        "hex": "#C6BDAB",
+        "oklch": "oklch(0.8 0.027 85)"
+      },
+      "400": {
+        "hex": "#AEA38E",
+        "oklch": "oklch(0.72 0.032 85)"
+      },
+      "500": {
+        "hex": "#968B75",
+        "oklch": "oklch(0.64 0.034 85)"
+      },
+      "600": {
+        "hex": "#7B705A",
+        "oklch": "oklch(0.55 0.035 85)"
+      },
+      "700": {
+        "hex": "#615743",
+        "oklch": "oklch(0.46 0.033 85)"
+      },
+      "800": {
+        "hex": "#443C2C",
+        "oklch": "oklch(0.36 0.028 85)"
+      },
+      "900": {
+        "hex": "#292318",
+        "oklch": "oklch(0.26 0.021 85)"
+      }
+    },
+    "mist": {
+      "50": {
+        "hex": "#E4FAFE",
+        "oklch": "oklch(0.97 0.023 210)"
+      },
+      "100": {
+        "hex": "#CEEFF5",
+        "oklch": "oklch(0.93 0.035 210)"
+      },
+      "200": {
+        "hex": "#B0DEE6",
+        "oklch": "oklch(0.87 0.049 210)"
+      },
+      "300": {
+        "hex": "#8FC9D4",
+        "oklch": "oklch(0.8 0.062 210)"
+      },
+      "400": {
+        "hex": "#6CB1BE",
+        "oklch": "oklch(0.72 0.072 210)"
+      },
+      "500": {
+        "hex": "#4C99A6",
+        "oklch": "oklch(0.64 0.078 210)"
+      },
+      "600": {
+        "hex": "#2C7E8B",
+        "oklch": "oklch(0.55 0.08 210)"
+      },
+      "700": {
+        "hex": "#0D636F",
+        "oklch": "oklch(0.46 0.076 210)"
+      },
+      "800": {
+        "hex": "#03464F",
+        "oklch": "oklch(0.36 0.061 210)"
+      },
+      "900": {
+        "hex": "#002A30",
+        "oklch": "oklch(0.26 0.045 210)"
+      }
+    },
+    "rose": {
+      "50": {
+        "hex": "#FFF1F7",
+        "oklch": "oklch(0.97 0.017 350)"
+      },
+      "100": {
+        "hex": "#FBDFEB",
+        "oklch": "oklch(0.93 0.035 350)"
+      },
+      "200": {
+        "hex": "#EFC8D9",
+        "oklch": "oklch(0.87 0.049 350)"
+      },
+      "300": {
+        "hex": "#DEAEC3",
+        "oklch": "oklch(0.8 0.062 350)"
+      },
+      "400": {
+        "hex": "#C892AB",
+        "oklch": "oklch(0.72 0.072 350)"
+      },
+      "500": {
+        "hex": "#B17993",
+        "oklch": "oklch(0.64 0.078 350)"
+      },
+      "600": {
+        "hex": "#955E78",
+        "oklch": "oklch(0.55 0.08 350)"
+      },
+      "700": {
+        "hex": "#78465E",
+        "oklch": "oklch(0.46 0.076 350)"
+      },
+      "800": {
+        "hex": "#562E42",
+        "oklch": "oklch(0.36 0.065 350)"
+      },
+      "900": {
+        "hex": "#351A27",
+        "oklch": "oklch(0.26 0.047 350)"
+      }
+    }
+  },
+  "dark": {
+    "bg": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
+    "surface": {
+      "hex": "#182030",
+      "oklch": "oklch(0.245 0.032 262)"
+    },
+    "surfaceAlt": {
+      "hex": "#222B3D",
+      "oklch": "oklch(0.29 0.035 262)"
+    },
+    "border": {
+      "hex": "#353D4D",
+      "oklch": "oklch(0.36 0.03 262)"
+    },
+    "text": {
+      "hex": "#F5F2E9",
+      "oklch": "oklch(0.96 0.012 90)"
+    },
+    "textMuted": {
+      "hex": "#BCB7A9",
+      "oklch": "oklch(0.78 0.02 90)"
+    },
+    "textInverse": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
+    "primary": {
+      "hex": "#37D8C9",
+      "oklch": "oklch(0.8 0.13 185)"
+    },
+    "primarySoft": {
+      "hex": "#063836",
+      "oklch": "oklch(0.31 0.05 190)"
+    },
+    "onPrimary": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
+    "accent": {
+      "hex": "#FCBE54",
+      "oklch": "oklch(0.84 0.14 78)"
+    },
+    "accentSoft": {
+      "hex": "#412F13",
+      "oklch": "oklch(0.32 0.05 78)"
+    },
+    "success": {
+      "hex": "#6FDEA7",
+      "oklch": "oklch(0.82 0.13 160)"
+    },
+    "successSoft": {
+      "hex": "#13382A",
+      "oklch": "oklch(0.31 0.05 165)"
+    },
+    "danger": {
+      "hex": "#ED8C84",
+      "oklch": "oklch(0.74 0.12 25)"
+    },
+    "dangerSoft": {
+      "hex": "#462623",
+      "oklch": "oklch(0.31 0.05 25)"
+    },
+    "miss": {
+      "hex": "#DEA9C1",
+      "oklch": "oklch(0.79 0.07 350)"
+    },
+    "missSoft": {
+      "hex": "#3B2730",
+      "oklch": "oklch(0.3 0.035 350)"
+    },
+    "warning": {
+      "hex": "#FCBE54",
+      "oklch": "oklch(0.84 0.14 78)"
+    },
+    "wellness": {
+      "hex": "#91D4E0",
+      "oklch": "oklch(0.83 0.07 210)"
+    },
+    "wellnessSoft": {
+      "hex": "#153036",
+      "oklch": "oklch(0.29 0.035 215)"
+    },
+    "wellnessBg": {
+      "hex": "#081A21",
+      "oklch": "oklch(0.205 0.028 228)"
+    },
+    "onWellness": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
+    "skill": {
+      "focus": {
+        "hex": "#37D8C9",
+        "oklch": "oklch(0.8 0.13 185)"
+      },
+      "memory": {
+        "hex": "#BF9BFE",
+        "oklch": "oklch(0.76 0.144 300)"
+      },
+      "logic": {
+        "hex": "#71BFFF",
+        "oklch": "oklch(0.78 0.12 245)"
+      },
+      "speed": {
+        "hex": "#FC9382",
+        "oklch": "oklch(0.77 0.13 30)"
+      },
+      "deep": {
+        "hex": "#E7DDC8",
+        "oklch": "oklch(0.9 0.03 85)"
+      }
+    },
+    "skillSoft": {
+      "focus": {
+        "hex": "#063836",
+        "oklch": "oklch(0.31 0.05 190)"
+      },
+      "memory": {
+        "hex": "#332647",
+        "oklch": "oklch(0.3 0.06 300)"
+      },
+      "logic": {
+        "hex": "#163045",
+        "oklch": "oklch(0.3 0.05 245)"
+      },
+      "speed": {
+        "hex": "#44241F",
+        "oklch": "oklch(0.3 0.05 30)"
+      },
+      "deep": {
+        "hex": "#322D22",
+        "oklch": "oklch(0.3 0.02 85)"
+      }
+    },
+    "skillBlock": {
+      "focus": {
+        "hex": "#37D8C9",
+        "oklch": "oklch(0.8 0.13 185)"
+      },
+      "memory": {
+        "hex": "#B688FE",
+        "oklch": "oklch(0.72 0.17 300)"
+      },
+      "logic": {
+        "hex": "#6BB9F8",
+        "oklch": "oklch(0.76 0.12 245)"
+      },
+      "speed": {
+        "hex": "#FA8978",
+        "oklch": "oklch(0.75 0.14 30)"
+      },
+      "deep": {
+        "hex": "#E7DDC8",
+        "oklch": "oklch(0.9 0.03 85)"
+      }
+    },
+    "onSkillBlock": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
+    "tier": {
+      "bronze": {
+        "hex": "#E59E77",
+        "oklch": "oklch(0.76 0.1 50)"
+      },
+      "silver": {
+        "hex": "#C7D2DE",
+        "oklch": "oklch(0.86 0.02 250)"
+      },
+      "gold": {
+        "hex": "#FCBE54",
+        "oklch": "oklch(0.84 0.14 78)"
+      }
+    },
+    "tierSoft": {
+      "bronze": {
+        "hex": "#412A1E",
+        "oklch": "oklch(0.31 0.04 50)"
+      },
+      "silver": {
+        "hex": "#2C3136",
+        "oklch": "oklch(0.31 0.012 250)"
+      },
+      "gold": {
+        "hex": "#412F13",
+        "oklch": "oklch(0.32 0.05 78)"
+      }
+    },
+    "game": {
+      "red": {
+        "hex": "#F75D59",
+        "oklch": "oklch(0.68 0.19 25)"
+      },
+      "blue": {
+        "hex": "#4C99F8",
+        "oklch": "oklch(0.68 0.16 255)"
+      },
+      "green": {
+        "hex": "#4BCB71",
+        "oklch": "oklch(0.75 0.17 150)"
+      },
+      "orange": {
+        "hex": "#FFA24D",
+        "oklch": "oklch(0.79 0.148 60)"
+      },
+      "purple": {
+        "hex": "#AC77FA",
+        "oklch": "oklch(0.68 0.19 300)"
+      },
+      "teal": {
+        "hex": "#29D5CD",
+        "oklch": "oklch(0.79 0.13 190)"
+      },
+      "pink": {
+        "hex": "#F476B7",
+        "oklch": "oklch(0.73 0.17 350)"
+      },
+      "gray": {
+        "hex": "#999FA8",
+        "oklch": "oklch(0.7 0.015 262)"
+      }
+    }
+  },
+  "light": {
+    "bg": {
+      "hex": "#F9F7F1",
+      "oklch": "oklch(0.975 0.008 90)"
+    },
+    "surface": {
+      "hex": "#FEFDFB",
+      "oklch": "oklch(0.995 0.003 90)"
+    },
+    "surfaceAlt": {
+      "hex": "#EEEBE4",
+      "oklch": "oklch(0.94 0.01 90)"
+    },
+    "border": {
+      "hex": "#DAD7CF",
+      "oklch": "oklch(0.88 0.012 90)"
+    },
+    "text": {
+      "hex": "#161F30",
+      "oklch": "oklch(0.24 0.035 262)"
+    },
+    "textMuted": {
+      "hex": "#505866",
+      "oklch": "oklch(0.46 0.025 262)"
+    },
+    "textInverse": {
+      "hex": "#FBFAF6",
+      "oklch": "oklch(0.985 0.005 90)"
+    },
+    "primary": {
+      "hex": "#02736E",
+      "oklch": "oklch(0.5 0.086 190)"
+    },
+    "primarySoft": {
+      "hex": "#CEF0ED",
+      "oklch": "oklch(0.93 0.035 190)"
+    },
+    "onPrimary": {
+      "hex": "#FDFCF9",
+      "oklch": "oklch(0.99 0.004 90)"
+    },
+    "accent": {
+      "hex": "#995B03",
+      "oklch": "oklch(0.53 0.118 65)"
+    },
+    "accentSoft": {
+      "hex": "#FBE9CA",
+      "oklch": "oklch(0.94 0.045 80)"
+    },
+    "success": {
+      "hex": "#0B764D",
+      "oklch": "oklch(0.5 0.11 160)"
+    },
+    "successSoft": {
+      "hex": "#D2F1DF",
+      "oklch": "oklch(0.93 0.04 160)"
+    },
+    "danger": {
+      "hex": "#B63B39",
+      "oklch": "oklch(0.53 0.16 25)"
+    },
+    "dangerSoft": {
+      "hex": "#FFE4E1",
+      "oklch": "oklch(0.94 0.03 25)"
+    },
+    "miss": {
+      "hex": "#8F5270",
+      "oklch": "oklch(0.52 0.09 350)"
+    },
+    "missSoft": {
+      "hex": "#F9E5ED",
+      "oklch": "oklch(0.94 0.025 350)"
+    },
+    "warning": {
+      "hex": "#995B03",
+      "oklch": "oklch(0.53 0.118 65)"
+    },
+    "wellness": {
+      "hex": "#246876",
+      "oklch": "oklch(0.48 0.07 215)"
+    },
+    "wellnessSoft": {
+      "hex": "#D6EDF2",
+      "oklch": "oklch(0.93 0.025 215)"
+    },
+    "wellnessBg": {
+      "hex": "#EBF6F8",
+      "oklch": "oklch(0.965 0.012 215)"
+    },
+    "onWellness": {
+      "hex": "#FDFCF9",
+      "oklch": "oklch(0.99 0.004 90)"
+    },
+    "skill": {
+      "focus": {
+        "hex": "#02736E",
+        "oklch": "oklch(0.5 0.086 190)"
+      },
+      "memory": {
+        "hex": "#7444B4",
+        "oklch": "oklch(0.5 0.17 300)"
+      },
+      "logic": {
+        "hex": "#1666AA",
+        "oklch": "oklch(0.5 0.13 250)"
+      },
+      "speed": {
+        "hex": "#A1523E",
+        "oklch": "oklch(0.53 0.11 35)"
+      },
+      "deep": {
+        "hex": "#6A5742",
+        "oklch": "oklch(0.47 0.04 70)"
+      }
+    },
+    "skillSoft": {
+      "focus": {
+        "hex": "#CEF0ED",
+        "oklch": "oklch(0.93 0.035 190)"
+      },
+      "memory": {
+        "hex": "#EEE7FF",
+        "oklch": "oklch(0.94 0.033 300)"
+      },
+      "logic": {
+        "hex": "#DBEEFE",
+        "oklch": "oklch(0.94 0.03 245)"
+      },
+      "speed": {
+        "hex": "#FFE4DF",
+        "oklch": "oklch(0.94 0.03 30)"
+      },
+      "deep": {
+        "hex": "#F0EBE0",
+        "oklch": "oklch(0.94 0.015 85)"
+      }
+    },
+    "skillBlock": {
+      "focus": {
+        "hex": "#37D8C9",
+        "oklch": "oklch(0.8 0.13 185)"
+      },
+      "memory": {
+        "hex": "#B688FE",
+        "oklch": "oklch(0.72 0.17 300)"
+      },
+      "logic": {
+        "hex": "#6BB9F8",
+        "oklch": "oklch(0.76 0.12 245)"
+      },
+      "speed": {
+        "hex": "#FA8978",
+        "oklch": "oklch(0.75 0.14 30)"
+      },
+      "deep": {
+        "hex": "#E2D6BE",
+        "oklch": "oklch(0.88 0.035 85)"
+      }
+    },
+    "onSkillBlock": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
+    "tier": {
+      "bronze": {
+        "hex": "#985535",
+        "oklch": "oklch(0.52 0.1 45)"
+      },
+      "silver": {
+        "hex": "#5D646F",
+        "oklch": "oklch(0.5 0.02 262)"
+      },
+      "gold": {
+        "hex": "#995B03",
+        "oklch": "oklch(0.53 0.118 65)"
+      }
+    },
+    "tierSoft": {
+      "bronze": {
+        "hex": "#FDE6DA",
+        "oklch": "oklch(0.94 0.03 50)"
+      },
+      "silver": {
+        "hex": "#E8EBF1",
+        "oklch": "oklch(0.94 0.008 262)"
+      },
+      "gold": {
+        "hex": "#FBE9CA",
+        "oklch": "oklch(0.94 0.045 80)"
+      }
+    },
+    "game": {
+      "red": {
+        "hex": "#DE3B3D",
+        "oklch": "oklch(0.6 0.2 25)"
+      },
+      "blue": {
+        "hex": "#1570D1",
+        "oklch": "oklch(0.55 0.17 255)"
+      },
+      "green": {
+        "hex": "#139948",
+        "oklch": "oklch(0.6 0.16 150)"
+      },
+      "orange": {
+        "hex": "#D27306",
+        "oklch": "oklch(0.65 0.154 58)"
+      },
+      "purple": {
+        "hex": "#864AD2",
+        "oklch": "oklch(0.55 0.2 300)"
+      },
+      "teal": {
+        "hex": "#079A94",
+        "oklch": "oklch(0.62 0.106 190)"
+      },
+      "pink": {
+        "hex": "#CD4290",
+        "oklch": "oklch(0.6 0.19 350)"
+      },
+      "gray": {
+        "hex": "#6D727B",
+        "oklch": "oklch(0.55 0.015 262)"
+      }
+    }
+  },
+  "categories": {
+    "focus": {
+      "ar": "التركيز",
+      "en": "Focus",
+      "shape": "concentric target",
+      "shape_ar": "هدف بحلقات",
+      "pattern": "rings",
+      "pattern_ar": "حلقات",
+      "ramp": "teal",
+      "dark": "#37D8C9",
+      "light": "#02736E",
+      "blockDark": "#37D8C9",
+      "blockLight": "#37D8C9",
+      "softDark": "#063836",
+      "softLight": "#CEF0ED"
+    },
+    "memory": {
+      "ar": "الذاكرة",
+      "en": "Memory",
+      "shape": "2×2 squares",
+      "shape_ar": "أربعة مربعات",
+      "pattern": "dot grid",
+      "pattern_ar": "شبكة نقاط",
+      "ramp": "purple",
+      "dark": "#BF9BFE",
+      "light": "#7444B4",
+      "blockDark": "#B688FE",
+      "blockLight": "#B688FE",
+      "softDark": "#332647",
+      "softLight": "#EEE7FF"
+    },
+    "logic": {
+      "ar": "المنطق",
+      "en": "Logic",
+      "shape": "triangle",
+      "shape_ar": "مثلث",
+      "pattern": "triangle lattice",
+      "pattern_ar": "شبكة مثلثات",
+      "ramp": "azure",
+      "dark": "#71BFFF",
+      "light": "#1666AA",
+      "blockDark": "#6BB9F8",
+      "blockLight": "#6BB9F8",
+      "softDark": "#163045",
+      "softLight": "#DBEEFE"
+    },
+    "speed": {
+      "ar": "سرعة المعالجة",
+      "en": "Processing speed",
+      "shape": "double chevron",
+      "shape_ar": "سهمان",
+      "pattern": "diagonal lines",
+      "pattern_ar": "خطوط مائلة",
+      "ramp": "coral",
+      "dark": "#FC9382",
+      "light": "#A1523E",
+      "blockDark": "#FA8978",
+      "blockLight": "#FA8978",
+      "softDark": "#44241F",
+      "softLight": "#FFE4DF"
+    },
+    "deep": {
+      "ar": "التركيز العميق",
+      "en": "Deep focus",
+      "shape": "moon over waves",
+      "shape_ar": "هلال فوق موج",
+      "pattern": "soft waves",
+      "pattern_ar": "موج هادئ",
+      "ramp": "pearl",
+      "dark": "#E7DDC8",
+      "light": "#6A5742",
+      "blockDark": "#E7DDC8",
+      "blockLight": "#E2D6BE",
+      "softDark": "#322D22",
+      "softLight": "#F0EBE0"
+    }
+  },
+  "wellness": {
+    "dark": {
+      "wellness": "#91D4E0",
+      "wellnessSoft": "#153036",
+      "wellnessBg": "#081A21",
+      "onWellness": "#0E1624"
+    },
+    "light": {
+      "wellness": "#246876",
+      "wellnessSoft": "#D6EDF2",
+      "wellnessBg": "#EBF6F8",
+      "onWellness": "#FDFCF9"
+    },
+    "ramp": "mist",
+    "rule": "slower motion (calm 900 ms), no sounds, no rewards colour"
+  },
+  "semantic": {
+    "dark": {
+      "success": "#6FDEA7",
+      "successSoft": "#13382A",
+      "danger": "#ED8C84",
+      "dangerSoft": "#462623",
+      "miss": "#DEA9C1",
+      "missSoft": "#3B2730",
+      "warning": "#FCBE54"
+    },
+    "light": {
+      "success": "#0B764D",
+      "successSoft": "#D2F1DF",
+      "danger": "#B63B39",
+      "dangerSoft": "#FFE4E1",
+      "miss": "#8F5270",
+      "missSoft": "#F9E5ED",
+      "warning": "#995B03"
+    }
+  },
+  "rules": [
+    "Dark is the primary mode.",
+    "Amber is for rewards only.",
+    "A wrong answer uses miss (soft rose), never danger red.",
+    "No purple-to-blue gradients, no neon glow.",
+    "Category colour never carries meaning alone: shape and pattern go with it."
+  ]
+}

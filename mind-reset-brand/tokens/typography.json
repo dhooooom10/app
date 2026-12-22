@@ -1,0 +1,123 @@
+{
+  "family": "IBM Plex Sans Arabic",
+  "designer": "Mike Abbink, Bold Monday (IBM)",
+  "licence": "SIL Open Font License 1.1",
+  "licenceFile": "tools-mindreset/fonts/OFL-ibmplexsansarabic.txt",
+  "covers": [
+    "Arabic",
+    "Latin"
+  ],
+  "weights": {
+    "regular": 400,
+    "medium": 500,
+    "semibold": 600,
+    "bold": 700
+  },
+  "files": {
+    "regular": "IBMPlexSansArabic-400.ttf",
+    "medium": "IBMPlexSansArabic-500.ttf",
+    "semibold": "IBMPlexSansArabic-600.ttf",
+    "bold": "IBMPlexSansArabic-700.ttf"
+  },
+  "wordmark": {
+    "family": "IBM Plex Sans",
+    "MIND": 500,
+    "RESET": 300,
+    "tracking": 0.1,
+    "tagline": "IBM Plex Sans Arabic 400, set to the wordmark's width",
+    "note": "outlined in every logo file"
+  },
+  "numerals": {
+    "style": "Western digits 0–9, tabular by default in this family",
+    "bidi": "use the app's ltr isolate for ranges and times"
+  },
+  "scale": {
+    "display": {
+      "size": 34,
+      "line": 48,
+      "weight": "bold",
+      "tabular": false
+    },
+    "title": {
+      "size": 26,
+      "line": 38,
+      "weight": "bold",
+      "tabular": false
+    },
+    "heading": {
+      "size": 20,
+      "line": 30,
+      "weight": "semibold",
+      "tabular": false
+    },
+    "body": {
+      "size": 16,
+      "line": 26,
+      "weight": "regular",
+      "tabular": false
+    },
+    "bodyStrong": {
+      "size": 16,
+      "line": 26,
+      "weight": "semibold",
+      "tabular": false
+    },
+    "label": {
+      "size": 15,
+      "line": 22,
+      "weight": "medium",
+      "tabular": false
+    },
+    "caption": {
+      "size": 13,
+      "line": 20,
+      "weight": "regular",
+      "tabular": false
+    },
+    "axis": {
+      "size": 13,
+      "line": 20,
+      "weight": "regular",
+      "tabular": true
+    },
+    "number": {
+      "size": 28,
+      "line": 36,
+      "weight": "bold",
+      "tabular": true
+    },
+    "numberXL": {
+      "size": 48,
+      "line": 58,
+      "weight": "bold",
+      "tabular": true
+    }
+  },
+  "arabicOverrides": {
+    "caption": {
+      "size": 14,
+      "line": 22
+    }
+  },
+  "rules": [
+    "Arabic line height 1.5–1.6× the size; numbers tighter.",
+    "No letter-spacing and no uppercase on Arabic.",
+    "Do not set body text below 15 px in Arabic or 13 px in Latin.",
+    "Use weight, not colour, for hierarchy first.",
+    "Both languages are first-class: the same scale and the same weights in each."
+  ],
+  "comparison": {
+    "IBM Plex Sans Arabic": {
+      "tabularDefault": true,
+      "hasTnum": false
+    },
+    "Readex Pro": {
+      "tabularDefault": false,
+      "hasTnum": false
+    },
+    "Alexandria": {
+      "tabularDefault": false,
+      "hasTnum": true
+    }
+  }
+}
