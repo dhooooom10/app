@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AchievementId } from '@/core/achievements';
@@ -44,6 +44,8 @@ export function GameResultView({
 }) {
   const { c, space, radius } = useTheme();
   const { t, pick } = useT();
+  // Short phones (640 px tall) get a smaller ring and tighter rhythm, so the numbers sit above the fixed actions.
+  const compact = useWindowDimensions().height < 700;
   const ageGroup = useApp((s) => s.profile.ageGroup);
   const relaxed = useApp((s) => s.settings.relaxedTimers);
   const r = summary.record;
@@ -71,7 +73,7 @@ export function GameResultView({
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: c.bg }]} edges={['top', 'bottom']} testID="game-result">
-      <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { padding: space.lg, paddingBottom: space.lg + FADE_HEIGHT, gap: space.lg }]}>
+      <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { padding: space.lg, paddingBottom: space.lg + FADE_HEIGHT, gap: compact ? space.md : space.lg }]}>
         <Reveal>
           <View style={[styles.caption, { gap: space.sm }]}>
             <CategoryGlyph skill={skill} size={18} color={c.skill[skill]} />
@@ -90,8 +92,8 @@ export function GameResultView({
         </Reveal>
 
         <Reveal delay={STAGE}>
-          <View style={[styles.panel, { backgroundColor: c.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md }]}>
-            <ProgressRing value={r.accuracy} size={132} stroke={12} color={c.skill[skill]} track={c.skillSoft[skill]}>
+          <View style={[styles.panel, { backgroundColor: c.surface, borderRadius: radius.lg, padding: compact ? space.md : space.lg, gap: space.md }]}>
+            <ProgressRing value={r.accuracy} size={compact ? 112 : 132} stroke={compact ? 10 : 12} color={c.skill[skill]} track={c.skillSoft[skill]}>
               <Text variant="display" testID="result-accuracy" style={styles.nums}>
                 {Math.round(r.accuracy * 100)}%
               </Text>
