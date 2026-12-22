@@ -11,7 +11,7 @@ import { getGame, isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { useApp } from '@/state/store';
 import { useTheme } from '@/theme';
-import { BarChart, Button, Card, CategoryGlyph, EmptyState, Icon, LineChart, Screen, SectionTitle, Segmented, Text } from '@/ui';
+import { BarChart, Button, Card, CategoryGlyph, EmptyState, Icon, LineChart, Screen, SectionTitle, Segmented, StatStrip, Text } from '@/ui';
 
 const BUCKETS: Record<Period, number> = { day: 7, week: 8, month: 6 };
 
@@ -238,27 +238,16 @@ export default function ProgressScreen() {
 
       {/* Totals */}
       <SectionTitle>{t('progress.totals')}</SectionTitle>
-      <View style={[styles.row, { gap: space.sm }]}>
-        <Stat label={t('progress.totalGames')} value={String(d.totalGames)} />
-        <Stat label={t('progress.totalMinutes')} value={String(Math.round(d.totalMinutes))} />
-        <Stat label={t('progress.bestStreak')} value={String(d.streak.longest)} />
-      </View>
+      <StatStrip
+        testID="progress-totals"
+        stats={[
+          { value: String(d.totalGames), label: t('progress.totalGames') },
+          { value: String(Math.round(d.totalMinutes)), label: t('progress.totalMinutes') },
+          { value: String(d.streak.longest), label: t('progress.bestStreak') },
+        ]}
+      />
       <Button label={t('progress.achievements')} icon="trophy" variant="secondary" onPress={() => router.push('/achievements')} testID="progress-achievements" />
     </Screen>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  const { space } = useTheme();
-  return (
-    <Card style={{ flex: 1, gap: space.xs, alignItems: 'center' }} accessibilityLabel={`${label}: ${value}`}>
-      <Text variant="number" style={{ writingDirection: 'ltr' }}>
-        {value}
-      </Text>
-      <Text variant="caption" muted center numberOfLines={2}>
-        {label}
-      </Text>
-    </Card>
   );
 }
 

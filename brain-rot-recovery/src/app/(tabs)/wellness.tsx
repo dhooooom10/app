@@ -15,8 +15,8 @@ const TIPS: { key: TKey; icon: IconName }[] = [
   { key: 'wellness.tips.notifications', icon: 'bellOff' },
   { key: 'wellness.tips.faceDown', icon: 'phone' },
   { key: 'wellness.tips.oneTask', icon: 'list' },
-  { key: 'wellness.tips.tabs', icon: 'close' },
-  { key: 'wellness.tips.water', icon: 'coffee' },
+  { key: 'wellness.tips.tabs', icon: 'copy' },
+  { key: 'wellness.tips.water', icon: 'droplet' },
 ];
 
 /** Digital wellness: daily goal, focus sessions, warm-up, optional reminders and tips. */
