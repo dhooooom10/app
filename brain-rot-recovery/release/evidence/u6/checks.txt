@@ -1,0 +1,28 @@
+# Final checks after the UI gate work (round 12)
+date: 2026-12-22T19:50Z
+code commit: 5a5fcbe
+
+## npx tsc --noEmit
+no errors
+
+## EXPO_OFFLINE=1 npx expo lint
+no output, exit code 0
+
+## npx jest
+Test Suites: 111 passed, 111 total
+Tests:       690 passed, 690 total
+Snapshots:   4 passed, 4 total
+
+## a11y audit (docs/redesign/a11y-report.json)
+no failing checks
+
+## fps (docs/redesign/fps-web.txt)
+Today, idle                   60 fps  frames 122  long(>33ms) 0  worst 17 ms
+Breathing orb (in-breath)     60 fps  frames 181  long(>33ms) 0  worst 17 ms
+Moving targets                60 fps  frames 182  long(>33ms) 0  worst 17 ms
+Memory card flip              60 fps  frames 74  long(>33ms) 0  worst 17 ms
+Staged result reveal          60 fps  frames 91  long(>33ms) 0  worst 17 ms
+
+## independent UX review
+round 12 on build c12973d: 86/100, no P0/P1, lowest dimension 8 (gate: >= 85, no P0/P1)
+after round 12: 5a5fcbe (intro page dots to trackStrong), not re-scored
