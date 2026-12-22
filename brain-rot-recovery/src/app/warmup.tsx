@@ -126,7 +126,8 @@ export default function WarmupScreen() {
           </Text>
         </View>
         <BreathOrb size={240} phase={inhale ? 'in' : 'out'}>
-          <Text variant="title" color={c.text} accessibilityLiveRegion="polite" testID="warmup-phase">
+          {/* One step below title: "Breathe out" (and 130% text) keeps a margin inside the orb at its smallest. */}
+          <Text variant="heading" center color={c.text} accessibilityLiveRegion="polite" testID="warmup-phase">
             {inhale ? t('warmup.breathIn') : t('warmup.breathOut')}
           </Text>
         </BreathOrb>
