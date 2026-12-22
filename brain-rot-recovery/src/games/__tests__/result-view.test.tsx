@@ -47,6 +47,8 @@ describe('GameResultView', () => {
       expect(screen.queryByTestId('result-speed-note')).toBeNull();
       expect(screen.getByTestId('result-badge-first-session')).toBeTruthy();
       expect(screen.getByText('1 min 12 s')).toBeTruthy();
+      // Screen readers get whole words, not "min" and "s".
+      expect(screen.getByLabelText('Time: 1 minute 12 seconds')).toBeTruthy();
     } finally {
       Dimensions.set({ window: before, screen: before });
     }

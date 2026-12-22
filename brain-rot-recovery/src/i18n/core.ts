@@ -21,7 +21,9 @@ export interface Plural {
 export type PluralCategory = keyof Plural;
 
 export function pluralCategory(lang: Lang, n: number): PluralCategory {
-  const i = Math.abs(Math.trunc(n));
+  // A fraction ("0.28 seconds", "1.5 ثانية") takes the general form in both languages (CLDR).
+  if (!Number.isInteger(n)) return 'other';
+  const i = Math.abs(n);
   if (lang === 'ar') {
     if (i === 0) return 'zero';
     if (i === 1) return 'one';

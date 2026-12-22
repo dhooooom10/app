@@ -63,15 +63,24 @@ export function GameResultView({
   // One unit style for every duration ("1 min 12 s", not "1:12" beside "14 s").
   const time = seconds >= 60 ? t('common.minSec', { m: Math.floor(seconds / 60), s: seconds % 60 }) : t('common.seconds', { n: seconds });
   const speed = speedShare(r.gameId, r.meanRtMs, timeScaleFor(ageGroup, relaxed));
-  const avg = r.meanRtMs ? t('common.seconds', { n: (r.meanRtMs / 1000).toFixed(2) }) : null;
+  const timeSpoken =
+    seconds < 60
+      ? t('common.secondsSpoken', { count: seconds })
+      : seconds % 60 === 0
+        ? t('common.minutes', { count: seconds / 60 })
+        : t('common.minSecSpoken', { m: t('common.minutes', { count: Math.floor(seconds / 60) }), s: t('common.secondsSpoken', { count: seconds % 60 }) });
+  const avgSeconds = r.meanRtMs ? (r.meanRtMs / 1000).toFixed(2) : null;
+  const avg = avgSeconds ? t('common.seconds', { n: avgSeconds }) : null;
   // On a short phone a new badge takes the room of the speed explanation, so the badge is seen above the actions.
   const showSpeedNote = !(compact && badges.length > 0);
   const showPrevBest = r.context !== 'assessment' && !summary.isPersonalBest && summary.previousBest !== null;
 
   const stats = [
     { label: t('results.score'), value: String(r.score) },
-    { label: t('results.time'), value: time },
-    ...(speed === null && avg ? [{ label: t('results.avgResponse'), value: avg }] : []),
+    { label: t('results.time'), value: time, accessibilityLabel: `${t('results.time')}: ${timeSpoken}` },
+    ...(speed === null && avg && avgSeconds
+      ? [{ label: t('results.avgResponse'), value: avg, accessibilityLabel: `${t('results.avgResponse')}: ${t('common.secondsSpoken', { count: avgSeconds })}` }]
+      : []),
   ];
 
   return (

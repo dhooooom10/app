@@ -211,7 +211,7 @@ function ShowcaseBody() {
       </Section>
 
       <Section id="controls" title="Controls and surfaces">
-        <Segmented options={[10, 15, 20].map((n) => ({ value: n, label: t('common.minutesShort', { n }) }))} value={seg} onChange={setSeg} />
+        <Segmented options={[10, 15, 20].map((n) => ({ value: n, label: t('wellness.goalOption', { count: n }) }))} value={seg} onChange={setSeg} />
         <ToggleRow icon="bell" title={t('wellness.trainingReminder')} value={toggle} onChange={setToggle} />
         <OptionCard title={t('common.minutes', { count: 25 })} icon="timer" selected onPress={() => {}} />
         <View style={[styles.row, { gap: space.sm, flexWrap: 'wrap' }]}>

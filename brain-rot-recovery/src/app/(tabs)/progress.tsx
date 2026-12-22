@@ -166,7 +166,7 @@ export default function ProgressScreen() {
         <Text variant="label">{t('progress.activity')}</Text>
         <BarChart
           title={t('progress.activity')}
-          data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.minutes, spoken: t('common.minutesShort', { n: Math.round(b.minutes) }) }))}
+          data={buckets.map((b) => ({ label: bucketLabel(b.start, period, lang), value: b.minutes, spoken: t('common.minutes', { count: Math.round(b.minutes) }) }))}
           format={(m) => (m < 1 ? '<1' : String(Math.round(m)))}
           testID="chart-minutes"
         />

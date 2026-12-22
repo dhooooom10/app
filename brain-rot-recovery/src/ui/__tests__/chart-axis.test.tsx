@@ -24,6 +24,14 @@ describe('chart axis', () => {
     for (const d of DAYS) expect(screen.getByText(d)).toBeTruthy();
   });
 
+  it('reads the summary with the list separator of the language', async () => {
+    await chart(32);
+    expect(screen.getByRole('image').props.accessibilityLabel).toContain('أربعاء 0، خميس 1');
+    setupApp({ lang: 'en' });
+    await renderUI(<BarChart title="Minutes" data={['Mon', 'Tue'].map((label, i) => ({ label, value: i + 2, spoken: `${i + 2} minutes` }))} />);
+    expect(screen.getByRole('image').props.accessibilityLabel).toBe('Minutes: Mon 2 minutes, Tue 3 minutes');
+  });
+
   it('shows every other label when the widest one does not fit', async () => {
     await chart(60);
     expect(screen.queryAllByTestId('axis-thin')).toHaveLength(7);

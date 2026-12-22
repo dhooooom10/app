@@ -26,6 +26,10 @@ export const en = {
     minutesShort: '{n} min',
     seconds: '{n} s',
     minSec: '{m} min {s} s',
+    // Read aloud by screen readers, which spell out "s" and "min" letter by letter.
+    secondsSpoken: { one: '{count} second', other: '{count} seconds' },
+    minSecSpoken: '{m} {s}',
+    listSep: ', ',
     percent: '{n}%',
     noData: 'No data yet',
     today: 'Today',
@@ -319,6 +323,7 @@ export const en = {
     plans: 'Complete {target} daily trainings',
   },
   wellness: {
+    goalOption: { one: '{count} min', other: '{count} min' },
     earlier: '15 minutes earlier',
     later: '15 minutes later',
     title: 'Digital wellness',

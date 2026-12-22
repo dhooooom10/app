@@ -101,7 +101,7 @@ export default function WellnessScreen() {
         <SectionTitle>{t('wellness.goal')}</SectionTitle>
         <Segmented
           wellness
-          options={[10, 15, 20].map((n) => ({ value: n as 10 | 15 | 20, label: t('common.minutesShort', { n }) }))}
+          options={[10, 15, 20].map((n) => ({ value: n as 10 | 15 | 20, label: t('wellness.goalOption', { count: n }) }))}
           value={settings.dailyGoalMinutes}
           onChange={(v) => {
             updateSettings({ dailyGoalMinutes: v });

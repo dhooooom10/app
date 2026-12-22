@@ -108,9 +108,10 @@ export function BarChart({
   testID?: string;
 }) {
   const { c, space, radius } = useTheme();
+  const { t } = useT();
   const top = max ?? Math.max(1, ...data.map((d) => d.value ?? 0));
   const room = height - LABEL;
-  const summary = `${title}: ${data.map((d) => `${d.label} ${d.spoken ?? (d.value === null ? '—' : Math.round(d.value))}`).join('، ')}`;
+  const summary = `${title}: ${data.map((d) => `${d.label} ${d.spoken ?? (d.value === null ? '—' : Math.round(d.value))}`).join(t('common.listSep'))}`;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={summary} testID={testID}>
       <View style={[styles.row, { height, gap: space.xs, borderBottomWidth: 1, borderColor: c.border }]}>
@@ -164,7 +165,7 @@ export function LineChart({
   testID?: string;
 }) {
   const { c, space } = useTheme();
-  const { rtl } = useT();
+  const { rtl, t } = useT();
   const [width, setWidth] = useState(0);
   const stroke = color ?? c.primary;
   const pad = 8;
@@ -187,7 +188,7 @@ export function LineChart({
     d += `${prevHad ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)} `;
     prevHad = true;
   });
-  const summary = `${title}: ${data.map((p) => `${p.label} ${p.spoken ?? (p.value === null ? '—' : Math.round(p.value))}`).join('، ')}`;
+  const summary = `${title}: ${data.map((p) => `${p.label} ${p.spoken ?? (p.value === null ? '—' : Math.round(p.value))}`).join(t('common.listSep'))}`;
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={summary} testID={testID}>

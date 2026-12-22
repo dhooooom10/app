@@ -40,6 +40,9 @@ export const ar: Widen<Dict> = {
     minutesShort: '{n} د',
     seconds: '{n} ث',
     minSec: '{m} د {s} ث',
+    secondsSpoken: { one: 'ثانية واحدة', two: 'ثانيتان', few: '{count} ثوانٍ', many: '{count} ثانية', other: '{count} ثانية' },
+    minSecSpoken: '{m} و{s}',
+    listSep: '، ',
     percent: '{n}%',
     noData: 'لا توجد بيانات بعد',
     today: 'اليوم',
@@ -375,6 +378,7 @@ export const ar: Widen<Dict> = {
     plans: 'أكمل {target} تدريبات يومية',
   },
   wellness: {
+    goalOption: { one: 'دقيقة واحدة', two: 'دقيقتان', few: '{count} دقائق', many: '{count} دقيقة', other: '{count} دقيقة' },
     earlier: 'أبكر بربع ساعة',
     later: 'أبعد بربع ساعة',
     title: 'العافية الرقمية',
