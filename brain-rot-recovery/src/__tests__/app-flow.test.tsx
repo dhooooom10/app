@@ -63,6 +63,22 @@ describe('app flows', () => {
     expect(screen.getByText('Your progress will appear here')).toBeTruthy();
   });
 
+  it('says why Most improved is empty: too few plays, or no rise yet', async () => {
+    setupApp({ lang: 'en' });
+    const rt = (n: number) => Array(n).fill(1000);
+    const play = (correct: number) =>
+      recordResult({ gameId: 'color-focus', context: 'free', level: 3, outcome: { correct, total: 10, durationMs: 60_000, reactionTimesMs: rt(correct) } });
+    play(9);
+    await renderRouter('./src/app', { initialUrl: '/progress' });
+    await tick(300);
+    expect(screen.getByTestId('most-improved-empty')).toHaveTextContent('Play a game at least 4 times to see improvement.');
+    // Four plays, falling: the reason is no longer the play count.
+    for (const c of [8, 7, 6]) play(c);
+    await renderRouter('./src/app', { initialUrl: '/progress' });
+    await tick(300);
+    expect(screen.getByTestId('most-improved-empty')).toHaveTextContent(/No score has risen yet/);
+  });
+
   it('shows each skill as a change from its starting point, not a bar out of 1000', async () => {
     setupApp({ lang: 'en' });
     const rt = (n: number, ms: number) => Array(n).fill(ms);

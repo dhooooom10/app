@@ -51,6 +51,12 @@ export default function ProgressScreen() {
   const buckets = useMemo(() => series(results, period, BUCKETS[period], day), [results, period, day]);
   const cmp = useMemo(() => comparePeriods(results, period, day), [results, period, day]);
   const improved = useMemo(() => mostImproved(results), [results]);
+  // Most improved needs 4 plays of one game: say so only when that is the reason the list is empty.
+  const hasRepeatPlays = useMemo(() => {
+    const plays = new Map<string, number>();
+    for (const r of results) if (r.context !== 'assessment') plays.set(r.gameId, (plays.get(r.gameId) ?? 0) + 1);
+    return [...plays.values()].some((n) => n >= 4);
+  }, [results]);
   const weak = useMemo(() => weakPoints(d.scores, day), [d.scores, day]);
   // The score uses each skill's most recent results, so that is what we report.
   const scored = SKILLS.reduce((a, s) => a + Math.min(d.scores[s].samples, SCORE_WINDOW), 0);
@@ -195,8 +201,8 @@ export default function ProgressScreen() {
       <SectionTitle>{t('progress.mostImproved')}</SectionTitle>
       <Card style={{ gap: space.md }}>
         {improved.length === 0 ? (
-          <Text variant="caption" muted>
-            {t('progress.mostImprovedEmpty')}
+          <Text variant="caption" muted testID="most-improved-empty">
+            {t(hasRepeatPlays ? 'progress.mostImprovedNone' : 'progress.mostImprovedEmpty')}
           </Text>
         ) : (
           improved.map((imp) => (

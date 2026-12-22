@@ -264,6 +264,7 @@ export const en = {
     flat: 'No change',
     mostImproved: 'Most improved',
     mostImprovedEmpty: 'Play a game at least 4 times to see improvement.',
+    mostImprovedNone: 'No score has risen yet in the games you have played 4 times or more. Gains show here as they come.',
     weakPoints: 'Worth practising',
     reasonUntrained: 'Not trained yet',
     reasonStale: 'Not trained this week',

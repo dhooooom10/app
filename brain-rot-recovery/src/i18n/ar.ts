@@ -320,6 +320,7 @@ export const ar: Widen<Dict> = {
     flat: 'دون تغيير',
     mostImproved: 'الأكثر تحسناً',
     mostImprovedEmpty: 'العب أي لعبة 4 مرات على الأقل لترى التحسن.',
+    mostImprovedNone: 'لم ترتفع نتيجة بعد في الألعاب التي لعبتها 4 مرات أو أكثر. سيظهر التحسن هنا حين يحدث.',
     weakPoints: 'تستحق التدريب',
     reasonUntrained: 'لم تتدرب عليها بعد',
     reasonStale: 'لم تتدرب عليها هذا الأسبوع',
