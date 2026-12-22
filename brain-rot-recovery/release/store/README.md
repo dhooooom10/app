@@ -9,6 +9,7 @@
 | `framed/android-phone/{ar,en}/` | **ارفع هذه:** 7 لقطات 1080×1920 (9:16) لـ Google Play، بنفس العناوين |
 | `screenshots/{ios-6.9,android-phone}/{ar,en}/` | اللقطات الخام كما التُقطت، دون عناوين (مرجع، ومصدر الصور المؤطرة) |
 | `feature-graphic-{ar,en}.png` | صورة الميزة لـ Google Play، 1024×500، PNG دون شفافية |
+| `play-icon-512.png` | أيقونة صفحة Google Play، 512×512 PNG، مصغّرة من `assets/icon.png` |
 | `review-notes.md` | ملاحظات المراجع (Apple) وإجابة App access (Google) |
 | `age-rating.md` | حقائق استبيان التصنيف العمري (Apple وIARC) والجمهور المستهدف |
 | `capture-store.js`، `frame-store.js`، `feature-graphic.js` | السكربتات التي أنتجت الصور، لإعادة إنتاجها بعد أي تغيير في الواجهة أو النص |
