@@ -26,7 +26,15 @@ const BANDS: { id: Band; label: TKey; min: number; max: number }[] = [
   { id: 'hard', label: 'games.levelHard', min: 7, max: 10 },
 ];
 
-type Row = { type: 'header'; skill: Skill; count: number } | { type: 'game'; mod: GameModule<BaseGameStrings>; level: number };
+type Row =
+  | { type: 'skills' }
+  | { type: 'bands' }
+  | { type: 'empty' }
+  | { type: 'header'; skill: Skill; count: number }
+  | { type: 'game'; mod: GameModule<BaseGameStrings>; level: number };
+
+/** The skill chips are the second cell of the list (the title is the list header), and the only part that stays pinned. */
+const STICKY = [1];
 
 export default function GamesScreen() {
   const { t } = useT();
@@ -42,6 +50,7 @@ export default function GamesScreen() {
   }
   const [band, setBand] = useState<Band>('any');
   const [scrolled, setScrolled] = useState(false);
+  const [titleHeight, setTitleHeight] = useState(0);
   const day = useToday();
   const d = useDerived(day);
   const premiumActive = useApp((s) => s.premiumActive);
@@ -49,7 +58,7 @@ export default function GamesScreen() {
 
   const rows = useMemo(() => {
     const b = BANDS.find((x) => x.id === band)!;
-    const out: Row[] = [];
+    const out: Row[] = [{ type: 'skills' }, { type: 'bands' }];
     for (const skill of SKILLS) {
       if (filter !== 'all' && skill !== filter) continue;
       const games = registeredForSkill(skill)
@@ -59,6 +68,7 @@ export default function GamesScreen() {
       if (filter === 'all') out.push({ type: 'header', skill, count: games.length });
       for (const g of games) out.push({ type: 'game', ...g });
     }
+    if (out.length === 2) out.push({ type: 'empty' });
     return out;
     // d changes whenever a result is recorded, which is when levels move.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,78 +83,45 @@ export default function GamesScreen() {
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: Row }) =>
-      item.type === 'header' ? (
-        <SkillHeader skill={item.skill} count={item.count} />
-      ) : (
-        <GameCard
-          mod={item.mod}
-          plays={d.playsByGame[item.mod.id] ?? 0}
-          best={d.personalBests[item.mod.id] ?? null}
-          level={item.level}
-          locked={!isUnlocked(item.mod.id, ent)}
-          onOpen={open}
-        />
-      ),
-    [d, ent, open],
-  );
-
-  return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }} testID="screen-games">
-      <View style={styles.column}>
-        <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.xs }}>
-          <Text variant="title" accessibilityRole="header">
-            {t('games.title')}
-          </Text>
-          <Text variant="caption" muted>
-            {t('games.subtitle')}
-          </Text>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.strip}
-          contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm, gap: space.sm }}
-          accessibilityRole="tablist"
-          accessibilityLabel={t('games.bySkill')}
-        >
-          {(['all', ...SKILLS] as Filter[]).map((f) => (
-            <SkillChip key={f} skill={f} label={f === 'all' ? t('games.all') : t(`skills.${f}`)} active={filter === f} onPress={() => setFilter(f)} />
-          ))}
-        </ScrollView>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.strip}
-          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs }}
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('games.byLevel')}
-        >
-          {BANDS.map((b) => (
-            <BandChip key={b.id} label={t(b.label)} active={band === b.id} onPress={() => setBand(b.id)} testID={`band-${b.id}`} />
-          ))}
-        </ScrollView>
-
-        {/* The filters stay put while the list scrolls under them: a hairline marks the edge once content is underneath. */}
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, opacity: scrolled ? 1 : 0 }} testID="games-filter-edge" />
-        <FlatList
-          data={rows}
-          onScroll={(e) => {
-            const under = e.nativeEvent.contentOffset.y > 2;
-            if (under !== scrolled) setScrolled(under);
-          }}
-          scrollEventThrottle={32}
-          testID="games-list"
-          keyExtractor={(r) => (r.type === 'header' ? `h-${r.skill}` : r.mod.id)}
-          renderItem={renderItem}
-          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.md }}
-          initialNumToRender={6}
-          maxToRenderPerBatch={6}
-          windowSize={7}
-          removeClippedSubviews
-          ListEmptyComponent={
-            <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxl }} testID="games-empty">
+    ({ item }: { item: Row }) => {
+      switch (item.type) {
+        case 'skills':
+          return (
+            // Pinned: the background covers the cards that scroll under it, and a hairline marks the edge once they do.
+            <View style={{ backgroundColor: c.bg }}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.strip}
+                contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.sm, gap: space.sm }}
+                accessibilityRole="tablist"
+                accessibilityLabel={t('games.bySkill')}
+              >
+                {(['all', ...SKILLS] as Filter[]).map((f) => (
+                  <SkillChip key={f} skill={f} label={f === 'all' ? t('games.all') : t(`skills.${f}`)} active={filter === f} onPress={() => setFilter(f)} />
+                ))}
+              </ScrollView>
+              <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, opacity: scrolled ? 1 : 0 }} testID="games-filter-edge" />
+            </View>
+          );
+        case 'bands':
+          return (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.strip}
+              contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.xs }}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('games.byLevel')}
+            >
+              {BANDS.map((b) => (
+                <BandChip key={b.id} label={t(b.label)} active={band === b.id} onPress={() => setBand(b.id)} testID={`band-${b.id}`} />
+              ))}
+            </ScrollView>
+          );
+        case 'empty':
+          return (
+            <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxl, paddingHorizontal: space.lg }} testID="games-empty">
               <CategoryGlyph skill={filter === 'all' ? 'focus' : filter} size={56} color={c.textMuted} />
               <Text variant="heading" center>
                 {t('games.emptyTitle')}
@@ -161,7 +138,60 @@ export default function GamesScreen() {
                 }}
               />
             </View>
+          );
+        case 'header':
+          return (
+            <View style={{ paddingHorizontal: space.lg }}>
+              <SkillHeader skill={item.skill} count={item.count} />
+            </View>
+          );
+        default:
+          return (
+            <View style={{ paddingHorizontal: space.lg }}>
+              <GameCard
+                mod={item.mod}
+                plays={d.playsByGame[item.mod.id] ?? 0}
+                best={d.personalBests[item.mod.id] ?? null}
+                level={item.level}
+                locked={!isUnlocked(item.mod.id, ent)}
+                onOpen={open}
+              />
+            </View>
+          );
+      }
+    },
+    [d, ent, open, c, space, t, filter, band, scrolled],
+  );
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }} testID="screen-games">
+      <View style={styles.column}>
+        <FlatList
+          data={rows}
+          // The title and the level row scroll away; only the skill chips stay pinned, so a small phone keeps room for the list.
+          ListHeaderComponent={
+            <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.xs }} onLayout={(e) => setTitleHeight(e.nativeEvent.layout.height)}>
+              <Text variant="title" accessibilityRole="header">
+                {t('games.title')}
+              </Text>
+              <Text variant="caption" muted>
+                {t('games.subtitle')}
+              </Text>
+            </View>
           }
+          stickyHeaderIndices={STICKY}
+          onScroll={(e) => {
+            const under = e.nativeEvent.contentOffset.y > titleHeight + 2;
+            if (under !== scrolled) setScrolled(under);
+          }}
+          scrollEventThrottle={32}
+          testID="games-list"
+          keyExtractor={(r) => (r.type === 'header' ? `h-${r.skill}` : r.type === 'game' ? r.mod.id : r.type)}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingBottom: space.xxxl, gap: space.md }}
+          initialNumToRender={8}
+          maxToRenderPerBatch={6}
+          windowSize={7}
         />
       </View>
     </SafeAreaView>
