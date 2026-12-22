@@ -80,7 +80,7 @@ export const ar: Widen<Dict> = {
     games: 'الألعاب',
     progress: 'التقدم',
     wellness: 'العافية',
-    profile: 'حسابي',
+    profile: 'ملفي',
   },
   onboarding: {
     slide1Title: 'ألعاب قصيرة، وتركيز حقيقي',
@@ -95,7 +95,7 @@ export const ar: Widen<Dict> = {
     goalFocusBody: 'البقاء مع شيء واحد مدة أطول',
     goalMemory: 'الذاكرة',
     goalMemoryBody: 'الاحتفاظ بما تراه وتقرؤه',
-    goalCalm: 'الهدوء',
+    goalCalm: 'التركيز العميق',
     goalCalmBody: 'تمارين بطيئة بلا استعجال',
     languageTitle: 'اختر اللغة',
     languageSubtitle: 'يمكنك تغييرها لاحقاً من الإعدادات.',
@@ -173,7 +173,7 @@ export const ar: Widen<Dict> = {
     noBadge: 'لا يوجد بعد',
     wellnessTitle: 'تهيئة للتركيز',
     wellnessBody: 'ثلاثة أنفاس هادئة ثم تمرين قصير',
-    profile: 'حسابك',
+    profile: 'ملفك',
     challengeDone: 'أنجزت التحدي',
   },
   training: {
@@ -440,7 +440,7 @@ export const ar: Widen<Dict> = {
   profile: {
     takeCheckin: 'ابدأ جولة البداية',
     resumeCheckin: 'أكمل جولة البداية',
-    title: 'حسابي',
+    title: 'ملفي',
     guest: 'على هذا الجهاز',
     nameLabel: 'الاسم (اختياري)',
     namePlaceholder: 'بماذا نناديك؟',

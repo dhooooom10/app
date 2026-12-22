@@ -200,7 +200,7 @@ describe('app flows', () => {
       await tick(200);
       expect(screen.toJSON()).toBeTruthy();
     }
-    expect(screen.getAllByText('حسابي').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('ملفي').length).toBeGreaterThan(0);
   });
 
   it('groups badges by tier, explains locked ones and shows real progress', async () => {
