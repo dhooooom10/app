@@ -1,6 +1,7 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
-import { useApp } from '@/state/store';
+import { toLocalDate } from '@/core/dates';
+import { recordResult, selectDerived, useApp } from '@/state/store';
 import { makeResult } from '@/test-utils/factories';
 import { setupApp, tick } from '@/test-utils/render';
 
@@ -51,6 +52,22 @@ describe('app flows', () => {
     await renderRouter('./src/app', { initialUrl: '/progress' });
     await tick(300);
     expect(screen.getByText('Your progress will appear here')).toBeTruthy();
+  });
+
+  it('shows each skill as a change from its starting point, not a bar out of 1000', async () => {
+    setupApp({ lang: 'en' });
+    const rt = (n: number, ms: number) => Array(n).fill(ms);
+    recordResult({ gameId: 'color-focus', context: 'assessment', level: 2, outcome: { correct: 5, total: 10, durationMs: 60_000, reactionTimesMs: rt(5, 1800) } });
+    recordResult({ gameId: 'color-focus', context: 'free', level: 4, outcome: { correct: 10, total: 10, durationMs: 60_000, reactionTimesMs: rt(10, 900) } });
+    const { score, baseline } = selectDerived(useApp.getState(), toLocalDate(Date.now())).scores.focus;
+    expect(score! - baseline!).toBeGreaterThan(0);
+    await renderRouter('./src/app', { initialUrl: '/progress' });
+    await tick(300);
+    expect(screen.getByTestId('skill-focus').props.accessibilityLabel).toContain(`${score! - baseline!} above your starting point`);
+    expect(within(screen.getByTestId('skill-focus')).getByText(String(score))).toBeTruthy();
+    expect(screen.queryByText(/out of 1000/)).toBeNull();
+    // Untrained skills say so instead of showing an empty bar.
+    expect(screen.getByTestId('skill-logic').props.accessibilityLabel).toContain('Not trained yet');
   });
 
   it('opens settings from profile and deletes all data', async () => {

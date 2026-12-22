@@ -236,7 +236,6 @@ export const en = {
     breakHint: 'You’ve trained a lot today. A screen break would be a great next step.',
   },
   progress: {
-    outOf: 'out of 1000',
     improvedBy: '+{n}',
     sessionsCompare: 'Sessions: {now} (previous period: {before})',
     title: 'Progress',

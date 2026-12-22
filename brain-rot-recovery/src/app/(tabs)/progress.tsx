@@ -11,7 +11,7 @@ import { getGame, isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { useApp } from '@/state/store';
 import { useTheme } from '@/theme';
-import { BarChart, Button, Card, EmptyState, Icon, LineChart, ProgressBar, Screen, SectionTitle, Segmented, Text } from '@/ui';
+import { BarChart, Button, Card, CategoryGlyph, EmptyState, Icon, LineChart, Screen, SectionTitle, Segmented, Text } from '@/ui';
 
 const BUCKETS: Record<Period, number> = { day: 7, week: 8, month: 6 };
 
@@ -82,14 +82,10 @@ export default function ProgressScreen() {
       {/* Overall score */}
       <Card tone="primary" style={{ gap: space.sm }} testID="progress-overall">
         <Text variant="label">{t('progress.overall')}</Text>
-        <View style={[styles.row, { gap: space.sm, alignItems: 'flex-end' }]}>
-          <Text variant="display" color={c.primary} style={{ writingDirection: 'ltr' }}>
-            {d.overall === null ? '—' : String(d.overall)}
-          </Text>
-          <Text variant="caption" muted style={{ marginBottom: 8 }}>
-            {t('progress.outOf')}
-          </Text>
-        </View>
+        {/* The number alone: "out of 1000" made a typical score look nearly empty. The hint keeps the scale honest. */}
+        <Text variant="display" color={c.primary} style={{ writingDirection: 'ltr', alignSelf: 'flex-start' }}>
+          {d.overall === null ? '—' : String(d.overall)}
+        </Text>
         <Text variant="caption" muted>
           {t('progress.overallHint')} {t('progress.basedOn', { count: scored })}
         </Text>
@@ -101,28 +97,40 @@ export default function ProgressScreen() {
         {SKILLS.map((s) => {
           const sc = d.scores[s];
           const delta = sc.score !== null && sc.baseline !== null ? sc.score - sc.baseline : null;
+          const rose = delta !== null && delta > 0;
+          // Change from the starting point, not a bar on 0-1000: a drop is stated as a neutral fact, never as a minus.
+          const change =
+            sc.score === null
+              ? t('progress.reasonUntrained')
+              : delta === null
+                ? t('progress.noBaseline')
+                : delta > 0
+                  ? t('progress.aboveBaseline', { n: delta })
+                  : delta === 0
+                    ? t('progress.atBaseline')
+                    : t('progress.belowBaseline', { start: sc.baseline ?? 0 });
           return (
-            <View key={s} style={{ gap: space.xs }} accessible accessibilityLabel={`${t(`skills.${s}`)}: ${sc.score ?? t('common.noData')}`} testID={`skill-${s}`}>
-              <View style={styles.row}>
-                <Text variant="label" style={{ flex: 1 }}>
-                  {t(`skills.${s}`)}
-                </Text>
-                <Text variant="label" color={c.skill[s]} style={{ writingDirection: 'ltr' }}>
-                  {sc.score === null ? '—' : String(sc.score)}
-                </Text>
+            <View
+              key={s}
+              style={[styles.row, { gap: space.md }]}
+              accessible
+              accessibilityLabel={`${t(`skills.${s}`)}: ${sc.score ?? t('common.noData')}. ${change}`}
+              testID={`skill-${s}`}
+            >
+              <View style={[styles.glyph, { backgroundColor: c.skillSoft[s] }]}>
+                <CategoryGlyph skill={s} size={22} color={c.skill[s]} stroke={2} />
               </View>
-              <ProgressBar value={(sc.score ?? 0) / 1000} color={c.skill[s]} />
-              <Text variant="caption" muted>
-                {sc.score === null
-                  ? t('progress.reasonUntrained')
-                  : delta !== null
-                    ? // A drop is stated as a neutral fact (the starting point), never as a minus.
-                      delta > 0
-                      ? t('progress.aboveBaseline', { n: delta })
-                      : delta === 0
-                        ? t('progress.atBaseline')
-                        : t('progress.belowBaseline', { start: sc.baseline ?? 0 })
-                    : t('progress.noBaseline')}
+              <View style={{ flex: 1, gap: space.xxs }}>
+                <Text variant="label">{t(`skills.${s}`)}</Text>
+                <View style={[styles.row, { gap: space.xs }]}>
+                  {rose ? <Icon name="trendUp" size={16} color={c.success} /> : null}
+                  <Text variant="caption" color={rose ? c.success : c.textMuted} style={{ flexShrink: 1 }}>
+                    {change}
+                  </Text>
+                </View>
+              </View>
+              <Text variant="number" color={sc.score === null ? c.textMuted : c.skill[s]} style={{ writingDirection: 'ltr' }}>
+                {sc.score === null ? '—' : String(sc.score)}
               </Text>
             </View>
           );
@@ -256,4 +264,5 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  glyph: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

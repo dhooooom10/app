@@ -285,7 +285,6 @@ export const ar: Widen<Dict> = {
     breakHint: 'تدرّبت كثيراً اليوم. استراحة من الشاشة ستكون خطوة رائعة الآن.',
   },
   progress: {
-    outOf: 'من 1000',
     improvedBy: '\u2066+{n}\u2069',
     sessionsCompare: 'الجلسات: {now} (الفترة السابقة: {before})',
     title: 'التقدم',
