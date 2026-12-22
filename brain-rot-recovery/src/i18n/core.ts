@@ -48,6 +48,8 @@ export function interpolate(template: string, params?: Params): string {
 }
 
 export function resolvePlural(lang: Lang, value: Plural, count: number): string {
+  // English has no grammatical zero, but a written zero form ("Not played yet") reads better than "0 times".
+  if (count === 0 && value.zero !== undefined) return value.zero;
   return value[pluralCategory(lang, count)] ?? value.other;
 }
 
