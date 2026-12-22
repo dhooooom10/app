@@ -1,9 +1,10 @@
 import { bucketLabel } from '../labels';
 
 describe('bucketLabel', () => {
-  it('uses the day of the month alone for Arabic day buckets, so it fits seven columns', () => {
-    expect(bucketLabel('2026-12-15', 'day', 'ar')).toBe('15');
-    expect(bucketLabel('2026-12-01', 'day', 'ar')).toBe('1');
+  it('uses a short weekday for Arabic day buckets too, without the article, so both languages read alike', () => {
+    expect(bucketLabel('2026-12-15', 'day', 'ar')).toBe('ثلاثاء');
+    expect(bucketLabel('2026-12-20', 'day', 'ar')).toBe('أحد');
+    expect(bucketLabel('2026-12-19', 'day', 'ar')).toBe('سبت');
   });
 
   it('uses a short weekday for English day buckets', () => {
