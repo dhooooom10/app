@@ -66,8 +66,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | skill.deep glyph on skillSoft.deep | `#E7DDC8` | `#322D22` | 10.15 | 3 | AA |
 | surface check on skill.deep | `#182030` | `#E7DDC8` | 12.09 | 3 | AA |
 | onSkillAction on skillAction.deep (category button) | `#0E1624` | `#E7DDC8` | 13.44 | 4.5 | AA |
-| tier.bronze text on surface | `#E59E77` | `#182030` | 7.37 | 4.5 | AA |
-| tier.bronze medal on tierSoft.bronze | `#E59E77` | `#412A1E` | 6.03 | 3 | AA |
+| tier.bronze text on surface | `#C18B64` | `#182030` | 5.55 | 4.5 | AA |
+| tier.bronze medal on tierSoft.bronze | `#C18B64` | `#412A1E` | 4.54 | 3 | AA |
 | tier.silver text on surface | `#C7D2DE` | `#182030` | 10.64 | 4.5 | AA |
 | tier.silver medal on tierSoft.silver | `#C7D2DE` | `#2C3136` | 8.57 | 3 | AA |
 | tier.gold text on surface | `#FCBE54` | `#182030` | 9.81 | 4.5 | AA |
@@ -145,8 +145,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | skill.deep glyph on skillSoft.deep | `#6A5742` | `#F0EBE0` | 5.78 | 3 | AA |
 | surface check on skill.deep | `#FEFDFB` | `#6A5742` | 6.76 | 3 | AA |
 | onSkillAction on skillAction.deep (category button) | `#FDFCF9` | `#6A5742` | 6.70 | 4.5 | AA |
-| tier.bronze text on surface | `#985535` | `#FEFDFB` | 5.60 | 4.5 | AA |
-| tier.bronze medal on tierSoft.bronze | `#985535` | `#FDE6DA` | 4.75 | 3 | AA |
+| tier.bronze text on surface | `#6B4127` | `#FEFDFB` | 8.57 | 4.5 | AA |
+| tier.bronze medal on tierSoft.bronze | `#6B4127` | `#FDE6DA` | 7.26 | 3 | AA |
 | tier.silver text on surface | `#5D646F` | `#FEFDFB` | 5.87 | 4.5 | AA |
 | tier.silver medal on tierSoft.silver | `#5D646F` | `#E8EBF1` | 5.00 | 3 | AA |
 | tier.gold text on surface | `#995B03` | `#FEFDFB` | 5.36 | 4.5 | AA |

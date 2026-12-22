@@ -119,7 +119,7 @@ const spec = {
     skillAction: { focus: [0.86, 0.15, 128], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.77, 0.13, 42], deep: [0.9, 0.03, 85] },
     onSkillAction: INK,
     // Badge tiers (achievements only): gold is the reward amber.
-    tier: { bronze: [0.76, 0.1, 50], silver: [0.86, 0.02, 250], gold: [0.84, 0.14, 78] },
+    tier: { bronze: [0.68, 0.085, 56], silver: [0.86, 0.02, 250], gold: [0.84, 0.14, 78] },
     tierSoft: { bronze: [0.31, 0.04, 50], silver: [0.31, 0.012, 250], gold: [0.32, 0.05, 78] },
     game: {
       red: [0.68, 0.19, 25],
@@ -163,7 +163,7 @@ const spec = {
     // In light, every filled button is a deep tone with light text (primary, category, wellness): one treatment.
     skillAction: { focus: [0.5, 0.13, 128], memory: [0.5, 0.17, 300], logic: [0.5, 0.13, 250], speed: [0.53, 0.12, 42], deep: [0.47, 0.04, 70] },
     onSkillAction: [0.99, 0.004, 90],
-    tier: { bronze: [0.52, 0.1, 45], silver: [0.5, 0.02, 262], gold: [0.53, 0.12, 65] },
+    tier: { bronze: [0.42, 0.07, 52], silver: [0.5, 0.02, 262], gold: [0.53, 0.12, 65] },
     tierSoft: { bronze: [0.94, 0.03, 50], silver: [0.94, 0.008, 262], gold: [0.94, 0.045, 80] },
     game: {
       red: [0.6, 0.2, 25],

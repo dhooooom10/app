@@ -62,6 +62,11 @@ describe.each<ColorScheme>(['dark', 'light'])('%s palette', (scheme) => {
     }
   });
 
+  it('keeps the bronze medal apart from the Speed colour and from gold', () => {
+    expect(oklabDistance(c.tier.bronze, c.skill.speed)).toBeGreaterThanOrEqual(0.1);
+    expect(oklabDistance(c.tier.bronze, c.tier.gold)).toBeGreaterThanOrEqual(0.1);
+  });
+
   it('fills every button of a theme the same way: bright with ink in dark, deep with light text in light', () => {
     const fillLum = [c.primary, c.wellness, ...SKILLS.map((s) => c.skillAction[s])].map(lum);
     const inkLum = [c.onPrimary, c.onWellness, c.onSkillAction].map(lum);

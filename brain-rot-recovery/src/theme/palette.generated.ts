@@ -189,7 +189,7 @@ export const darkScheme = {
   },
   onSkillAction: '#0E1624', // oklch(0.2 0.03 262)
   tier: {
-    bronze: '#E59E77', // oklch(0.76 0.1 50)
+    bronze: '#C18B64', // oklch(0.68 0.085 56)
     silver: '#C7D2DE', // oklch(0.86 0.02 250)
     gold: '#FCBE54', // oklch(0.84 0.14 78)
   },
@@ -265,7 +265,7 @@ export const lightScheme = {
   },
   onSkillAction: '#FDFCF9', // oklch(0.99 0.004 90)
   tier: {
-    bronze: '#985535', // oklch(0.52 0.1 45)
+    bronze: '#6B4127', // oklch(0.42 0.07 52)
     silver: '#5D646F', // oklch(0.5 0.02 262)
     gold: '#995B03', // oklch(0.53 0.118 65)
   },
