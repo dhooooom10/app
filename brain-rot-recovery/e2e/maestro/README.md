@@ -45,7 +45,7 @@ Do these by hand on one Android phone and one iPhone, and note the result in `re
 | Rest day | From a 2-day streak, skip one day (date +2), train. | Streak continues (one rest day is allowed) |
 | Streak breaks | From a streak, skip two days (date +3), open the app. | Streak resets quietly, no message about losing it |
 | Midnight | Leave the app open on Today at 23:59. | Within a minute after midnight, Today shows a new plan |
-| Open from a reminder | Turn on the training reminder, set it one minute ahead, lock the phone, wait, tap it. | The app opens on Today |
+| Open from a reminder | Turn on the training reminder, set it to the next quarter hour (the time moves in 15-minute steps), lock the phone, wait, tap it. | It arrives on time with no sound, and tapping it opens the app |
 | Largest text | System font size at maximum, then Settings → Text size → Largest. | No clipped buttons or overlapping text on Today, a game, results, Settings |
 | Rotation | Rotate while on Today and in a game. | Stays portrait (the app is locked to portrait) |
 | Tablet or foldable (Android 16) | On a tablet or an unfolded phone, rotate to landscape on Today, Games and in a game. | Android 16 ignores the portrait lock on screens 600dp and wider: content stays a centred column (at most 720 wide) and the game fits |
