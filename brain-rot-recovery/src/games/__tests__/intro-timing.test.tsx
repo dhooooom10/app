@@ -35,3 +35,14 @@ describe('game header', () => {
     expect(screen.queryByTestId('game-counter')).toBeNull();
   });
 });
+
+describe('Reaction intro', () => {
+  beforeEach(() => setupApp({ lang: 'en' }));
+
+  it('describes the no-go panel by its label, as the game shows it, and pictures it', async () => {
+    await renderUI(<GameShell gameId="reaction" level={4} context="free" onComplete={jest.fn()} onExit={jest.fn()} />);
+    expect(screen.getByText(/If it says “Don’t tap”, hold back/)).toBeTruthy();
+    expect(screen.queryByText(/red/)).toBeNull();
+    expect(screen.getByTestId('reaction-example')).toHaveTextContent(/Tap!.*Don’t tap/);
+  });
+});

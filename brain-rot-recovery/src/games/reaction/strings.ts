@@ -19,7 +19,7 @@ export const strings: { en: ReactionStrings; ar: ReactionStrings } = {
   en: {
     name: 'Reaction Test',
     tagline: 'React fast, but only when it’s time',
-    rule: 'Wait for green, then tap as fast as you can; never tap on red.',
+    rule: 'Wait for green, then tap as fast as you can. If it says “Don’t tap”, hold back.',
     wait: 'Wait…',
     tap: 'Tap!',
     dontTap: 'Don’t tap',
@@ -36,7 +36,7 @@ export const strings: { en: ReactionStrings; ar: ReactionStrings } = {
   ar: {
     name: 'اختبار رد الفعل',
     tagline: 'تفاعل بسرعة، لكن في الوقت المناسب فقط',
-    rule: 'انتظر اللون الأخضر ثم اضغط بأسرع ما يمكن، ولا تضغط أبداً على الأحمر.',
+    rule: 'انتظر اللون الأخضر ثم اضغط بأسرع ما يمكن، وإذا ظهر «لا تضغط» فلا تضغط.',
     wait: 'انتظر…',
     tap: 'اضغط!',
     dontTap: 'لا تضغط',

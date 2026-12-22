@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -8,7 +9,7 @@ import type { GameModule } from '../types';
 import { ReactionGame } from './ReactionGame';
 import { strings, type ReactionStrings } from './strings';
 
-/** Grey "wait" → green "tap". */
+/** Grey "wait", then either green "tap" or the "don't tap" panel, as in the game. */
 function Example() {
   const { c, radius } = useTheme();
   const { pick } = useT();
@@ -20,11 +21,17 @@ function Example() {
       </Text>
     </View>
   );
-  return (
+  const row = (end: ReactNode) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {box(c.surfaceAlt, c.textMuted, s.wait)}
       <Icon name="arrowRight" color={c.textMuted} />
-      {box(c.success, c.textInverse, s.tap)}
+      {end}
+    </View>
+  );
+  return (
+    <View style={{ gap: 10 }} testID="reaction-example">
+      {row(box(c.success, c.textInverse, s.tap))}
+      {row(box(c.miss, c.textInverse, s.dontTap))}
     </View>
   );
 }
