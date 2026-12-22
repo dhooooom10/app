@@ -89,6 +89,8 @@ const spec = {
     surface: [0.245, 0.032, 262],
     surfaceAlt: [0.29, 0.035, 262],
     border: [0.36, 0.03, 262],
+    // The empty part of a progress bar: visible on bg and on cards (about 1.6:1), but quieter than any control.
+    track: [0.38, 0.03, 262],
     // Non-text marks that must read at 3:1: pending plan segments, unselected radio outlines.
     trackStrong: [0.56, 0.03, 262],
     text: [0.96, 0.012, 90],
@@ -148,6 +150,7 @@ const spec = {
     surface: [0.995, 0.003, 90],
     surfaceAlt: [0.94, 0.01, 90],
     border: [0.88, 0.012, 90],
+    track: [0.84, 0.012, 90],
     trackStrong: [0.62, 0.012, 90],
     text: [0.24, 0.035, 262],
     textMuted: [0.46, 0.025, 262],
@@ -211,6 +214,9 @@ function pairs(s) {
     ['text on surface', h.text, h.surface, TEXT],
     ['text on surfaceAlt', h.text, h.surfaceAlt, TEXT],
     ['primary outline on surfaceAlt (selected segment)', h.primary, h.surfaceAlt, UI],
+    // Decorative: the value is always written beside the bar, so 1.5:1 keeps an empty bar from vanishing.
+    ['track on bg (empty progress bar)', h.track, h.bg, 1.5],
+    ['track on surface (empty progress bar)', h.track, h.surface, 1.5],
     ['trackStrong on bg (pending plan segments)', h.trackStrong, h.bg, UI],
     ['trackStrong on surface (unselected radio outline)', h.trackStrong, h.surface, UI],
     ['bg ink on text (selected chip)', h.bg, h.text, TEXT],
@@ -263,7 +269,7 @@ for (const name of ['dark', 'light']) {
   for (const p of pairs(schemes[name])) {
     const ok = p.ratio >= p.min;
     if (!ok) failed++;
-    md += `| ${p.name} | \`${p.fg}\` | \`${p.bg}\` | ${p.ratio.toFixed(2)} | ${p.min} | ${ok ? 'AA' : '**FAIL**'} |\n`;
+    md += `| ${p.name} | \`${p.fg}\` | \`${p.bg}\` | ${p.ratio.toFixed(2)} | ${p.min} | ${!ok ? '**FAIL**' : p.min < UI ? 'pass (decorative)' : 'AA'} |\n`;
   }
 }
 

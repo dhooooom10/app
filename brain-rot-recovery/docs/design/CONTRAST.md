@@ -10,6 +10,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | text on surface | `#F5F2E9` | `#182030` | 14.56 | 4.5 | AA |
 | text on surfaceAlt | `#F5F2E9` | `#222B3D` | 12.67 | 4.5 | AA |
 | primary outline on surfaceAlt (selected segment) | `#37D8C9` | `#222B3D` | 7.99 | 3 | AA |
+| track on bg (empty progress bar) | `#3A4353` | `#0E1624` | 1.82 | 1.5 | pass (decorative) |
+| track on surface (empty progress bar) | `#3A4353` | `#182030` | 1.64 | 1.5 | pass (decorative) |
 | trackStrong on bg (pending plan segments) | `#6B7587` | `#0E1624` | 3.90 | 3 | AA |
 | trackStrong on surface (unselected radio outline) | `#6B7587` | `#182030` | 3.51 | 3 | AA |
 | bg ink on text (selected chip) | `#0E1624` | `#F5F2E9` | 16.19 | 4.5 | AA |
@@ -32,7 +34,7 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | textMuted on wellnessSoft | `#BCB7A9` | `#153036` | 6.95 | 4.5 | AA |
 | wellness on wellnessSoft (icons, rings) | `#91D4E0` | `#153036` | 8.42 | 3 | AA |
 | onWellness on wellness (button) | `#0E1624` | `#91D4E0` | 10.96 | 4.5 | AA |
-| border vs bg (decorative, informative only) | `#353D4D` | `#0E1624` | 1.66 | 1 | AA |
+| border vs bg (decorative, informative only) | `#353D4D` | `#0E1624` | 1.66 | 1 | pass (decorative) |
 | skill.focus text on surface | `#B4E373` | `#182030` | 11.01 | 4.5 | AA |
 | onSkillBlock on skillBlock.focus | `#0E1624` | `#B4E373` | 12.23 | 4.5 | AA |
 | text on skillSoft.focus | `#F5F2E9` | `#293519` | 11.60 | 4.5 | AA |
@@ -99,6 +101,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | text on surface | `#161F30` | `#FEFDFB` | 16.23 | 4.5 | AA |
 | text on surfaceAlt | `#161F30` | `#EEEBE4` | 13.86 | 4.5 | AA |
 | primary outline on surfaceAlt (selected segment) | `#02736E` | `#EEEBE4` | 4.79 | 3 | AA |
+| track on bg (empty progress bar) | `#CDCAC2` | `#F9F7F1` | 1.53 | 1.5 | pass (decorative) |
+| track on surface (empty progress bar) | `#CDCAC2` | `#FEFDFB` | 1.61 | 1.5 | pass (decorative) |
 | trackStrong on bg (pending plan segments) | `#89867E` | `#F9F7F1` | 3.39 | 3 | AA |
 | trackStrong on surface (unselected radio outline) | `#89867E` | `#FEFDFB` | 3.58 | 3 | AA |
 | bg ink on text (selected chip) | `#F9F7F1` | `#161F30` | 15.40 | 4.5 | AA |
@@ -121,7 +125,7 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | textMuted on wellnessSoft | `#505866` | `#D6EDF2` | 5.89 | 4.5 | AA |
 | wellness on wellnessSoft (icons, rings) | `#246876` | `#D6EDF2` | 5.20 | 3 | AA |
 | onWellness on wellness (button) | `#FDFCF9` | `#246876` | 6.17 | 4.5 | AA |
-| border vs bg (decorative, informative only) | `#DAD7CF` | `#F9F7F1` | 1.34 | 1 | AA |
+| border vs bg (decorative, informative only) | `#DAD7CF` | `#F9F7F1` | 1.34 | 1 | pass (decorative) |
 | skill.focus text on surface | `#4D7002` | `#FEFDFB` | 5.68 | 4.5 | AA |
 | onSkillBlock on skillBlock.focus | `#0E1624` | `#B4E373` | 12.23 | 4.5 | AA |
 | text on skillSoft.focus | `#161F30` | `#E3F1D5` | 13.99 | 4.5 | AA |

@@ -78,6 +78,13 @@ describe.each<ColorScheme>(['dark', 'light'])('%s palette', (scheme) => {
     for (const v of Object.values(c.game)) expect(ratio(v, c.surface)).toBeGreaterThanOrEqual(3);
   });
 
+  it('keeps an empty progress bar visible on the page and on cards, but quieter than a control', () => {
+    for (const bg of [c.bg, c.surface]) {
+      expect(ratio(c.track, bg)).toBeGreaterThanOrEqual(1.5);
+      expect(ratio(c.track, bg)).toBeLessThan(ratio(c.trackStrong, bg));
+    }
+  });
+
   it('never uses pure black or pure white', () => {
     const all = JSON.stringify(c).toUpperCase();
     expect(all).not.toMatch(/#000000|#FFFFFF/);

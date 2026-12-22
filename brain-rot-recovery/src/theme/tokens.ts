@@ -22,6 +22,7 @@ export interface Palette {
   surfaceAlt: string;
   border: string;
   /** Non-text marks at 3:1 or more: pending plan segments, unselected radio outlines. */
+  track: string;
   trackStrong: string;
   text: string;
   textMuted: string;

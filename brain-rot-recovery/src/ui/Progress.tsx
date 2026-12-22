@@ -4,14 +4,15 @@ import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '@/theme';
 
 /** Horizontal progress bar. Fills from the reading start (right in Arabic). */
-export function ProgressBar({ value, color, height = 8, track }: { value: number; color?: string; height?: number; track?: string }) {
+export function ProgressBar({ value, color, height = 8, track, testID }: { value: number; color?: string; height?: number; track?: string; testID?: string }) {
   const { c } = useTheme();
   const v = Math.max(0, Math.min(1, value));
   return (
     <View
+      testID={testID}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
-      style={{ height, borderRadius: height, backgroundColor: track ?? c.surfaceAlt, overflow: 'hidden', flexDirection: 'row' }}
+      style={{ height, borderRadius: height, backgroundColor: track ?? c.track, overflow: 'hidden', flexDirection: 'row' }}
     >
       <View style={{ width: `${v * 100}%`, backgroundColor: color ?? c.primary, borderRadius: height }} />
     </View>
