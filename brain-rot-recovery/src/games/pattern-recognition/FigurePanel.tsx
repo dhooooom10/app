@@ -42,7 +42,7 @@ function FigurePanelBase({ figure, size }: { figure: Figure; size: number }) {
     <View style={{ width: size, height: size }}>
       {POSITIONS[figure.count].map(([x, y], i) => (
         <View key={i} style={{ position: 'absolute', left: x * size - m / 2, top: y * size - m / 2 }}>
-          <Shape kind={figure.kind} color={c.game[figure.color]} size={m} rotation={figure.rotation} scale={0.9} />
+          <Shape kind={figure.kind} color={c.figure[figure.color]} size={m} rotation={figure.rotation} scale={0.9} />
         </View>
       ))}
     </View>

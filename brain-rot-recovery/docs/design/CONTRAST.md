@@ -80,6 +80,11 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | game.teal shape on surface | `#29D5CD` | `#182030` | 8.92 | 3 | AA |
 | game.pink shape on surface | `#F476B7` | `#182030` | 6.31 | 3 | AA |
 | game.gray shape on surface | `#999FA8` | `#182030` | 6.12 | 3 | AA |
+| figure.blue shape on surface (Pattern Recognition) | `#71BFFF` | `#182030` | 8.23 | 3 | AA |
+| figure.orange shape on surface (Pattern Recognition) | `#FD923E` | `#182030` | 7.26 | 3 | AA |
+| figure.purple shape on surface (Pattern Recognition) | `#8B61E3` | `#182030` | 3.82 | 3 | AA |
+| figure.teal shape on surface (Pattern Recognition) | `#239382` | `#182030` | 4.32 | 3 | AA |
+| figure.red shape on surface (Pattern Recognition) | `#CB473F` | `#182030` | 3.50 | 3 | AA |
 
 ## Light
 
@@ -159,3 +164,8 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | game.teal shape on surface | `#079A94` | `#FEFDFB` | 3.41 | 3 | AA |
 | game.pink shape on surface | `#CD4290` | `#FEFDFB` | 4.32 | 3 | AA |
 | game.gray shape on surface | `#6D727B` | `#FEFDFB` | 4.76 | 3 | AA |
+| figure.blue shape on surface (Pattern Recognition) | `#0E5794` | `#FEFDFB` | 7.35 | 3 | AA |
+| figure.orange shape on surface (Pattern Recognition) | `#DC701C` | `#FEFDFB` | 3.24 | 3 | AA |
+| figure.purple shape on surface (Pattern Recognition) | `#9B61EA` | `#FEFDFB` | 3.90 | 3 | AA |
+| figure.teal shape on surface (Pattern Recognition) | `#26998E` | `#FEFDFB` | 3.43 | 3 | AA |
+| figure.red shape on surface (Pattern Recognition) | `#9E2320` | `#FEFDFB` | 7.61 | 3 | AA |

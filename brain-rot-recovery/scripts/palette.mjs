@@ -131,6 +131,15 @@ const spec = {
       pink: [0.73, 0.17, 350],
       gray: [0.7, 0.015, 262],
     },
+    // Pattern Recognition figures. Telling them apart is the task, so they stay apart (CIELAB distance 20 or more) for
+    // normal vision and under protanopia, deuteranopia and tritanopia (tested); blue is the Logic category colour.
+    figure: {
+      blue: [0.78, 0.12, 245],
+      orange: [0.76, 0.16, 55],
+      purple: [0.6, 0.19, 295],
+      teal: [0.6, 0.1, 180],
+      red: [0.58, 0.17, 27],
+    },
   },
   light: {
     bg: [0.975, 0.008, 90],
@@ -174,6 +183,13 @@ const spec = {
       teal: [0.62, 0.11, 190],
       pink: [0.6, 0.19, 350],
       gray: [0.55, 0.015, 262],
+    },
+    figure: {
+      blue: [0.45, 0.12, 250],
+      orange: [0.66, 0.16, 52],
+      purple: [0.62, 0.2, 300],
+      teal: [0.62, 0.1, 185],
+      red: [0.46, 0.16, 27],
     },
   },
 };
@@ -229,6 +245,7 @@ function pairs(s) {
     out.push([`tier.${k} medal on tierSoft.${k}`, h.tier[k], h.tierSoft[k], UI]);
   }
   for (const k of Object.keys(h.game)) out.push([`game.${k} shape on surface`, h.game[k], h.surface, UI]);
+  for (const k of Object.keys(h.figure)) out.push([`figure.${k} shape on surface (Pattern Recognition)`, h.figure[k], h.surface, UI]);
   return out.map(([name, fg, bg, min]) => ({ name, fg, bg, min, ratio: contrast(fg, bg) }));
 }
 

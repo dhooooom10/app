@@ -44,6 +44,7 @@ redirects to Today.
 | `skill`, `skillSoft`, `skillBlock` | Category colour for text, tints and flat blocks. `onSkillBlock` is the ink on a block. | More than one category colour as the accent of a screen. |
 | `skillAction`, `onSkillAction` | A filled button in a category screen. Dark: the bright block with ink, like the primary button. Light: the deep category tone with light text, like the primary and wellness buttons, so every filled button in a theme has one treatment. | Tiles and headers (they use `skillBlock`). |
 | `tier`, `tierSoft` | Bronze / silver / gold badges. Bronze is a dark copper, kept at least 0.1 (OKLab) from the Speed colour and from gold (tested). | Anything that is not an achievement. |
+| `figure` | Pattern Recognition figures (blue, orange, purple, teal, red). Each pair stays at least 20 apart in CIELAB for normal vision and under simulated protanopia, deuteranopia and tritanopia (`figure-colours.test.tsx`); blue is the Logic colour, so colour-free puzzles stay in the category. | Any other game (they use `game`). |
 
 One accent per screen: brand primary on Today and Library, the category colour inside a game and on its
 result, wellness inside Digital Wellness. Electric Purple is the Memory category colour.

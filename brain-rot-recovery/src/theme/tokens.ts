@@ -72,6 +72,8 @@ export interface Palette {
     pink: string;
     gray: string;
   };
+  /** Pattern Recognition figures: five colours that stay apart under the common colour-vision deficiencies (tested). */
+  figure: Record<'blue' | 'orange' | 'purple' | 'teal' | 'red', string>;
 }
 
 export const palettes: Record<ColorScheme, Palette> = {

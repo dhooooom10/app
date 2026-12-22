@@ -208,6 +208,13 @@ export const darkScheme = {
     pink: '#F476B7', // oklch(0.73 0.17 350)
     gray: '#999FA8', // oklch(0.7 0.015 262)
   },
+  figure: {
+    blue: '#71BFFF', // oklch(0.78 0.12 245)
+    orange: '#FD923E', // oklch(0.76 0.16 55)
+    purple: '#8B61E3', // oklch(0.6 0.19 295)
+    teal: '#239382', // oklch(0.6 0.1 180)
+    red: '#CB473F', // oklch(0.58 0.17 27)
+  },
 } as const;
 
 export const lightScheme = {
@@ -283,5 +290,12 @@ export const lightScheme = {
     teal: '#079A94', // oklch(0.62 0.106 190)
     pink: '#CD4290', // oklch(0.6 0.19 350)
     gray: '#6D727B', // oklch(0.55 0.015 262)
+  },
+  figure: {
+    blue: '#0E5794', // oklch(0.45 0.12 250)
+    orange: '#DC701C', // oklch(0.66 0.16 52)
+    purple: '#9B61EA', // oklch(0.62 0.2 300)
+    teal: '#26998E', // oklch(0.62 0.1 185)
+    red: '#9E2320', // oklch(0.46 0.16 27)
   },
 } as const;
