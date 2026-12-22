@@ -71,6 +71,16 @@ describe('app flows', () => {
     expect(screen.getByTestId('skill-logic').props.accessibilityLabel).toContain('Not trained yet');
   });
 
+  it('explains where progress lives when there is no account, with the policy one tap away', async () => {
+    setupApp({ lang: 'en' });
+    await renderRouter('./src/app', { initialUrl: '/account' });
+    await tick(300);
+    expect(screen.getByText('Your progress is saved on this device')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('account-privacy'));
+    await tick(300);
+    expect(screen).toHavePathname('/privacy');
+  });
+
   it('opens settings from profile and deletes all data', async () => {
     setupApp({ lang: 'en' });
     await renderRouter('./src/app', { initialUrl: '/profile' });

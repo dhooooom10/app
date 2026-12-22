@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
@@ -6,7 +7,7 @@ import { cloudConfig } from '@/features/cloud/supabase';
 import { useT } from '@/i18n';
 import { useApp } from '@/state/store';
 import { HIT, useTheme } from '@/theme';
-import { Button, Card, ConfirmDialog, Header, Icon, Screen, Text } from '@/ui';
+import { Button, Card, ConfirmDialog, EmptyState, Header, Icon, Screen, Text } from '@/ui';
 
 /** Optional account: email one-time code sign-in, sync, sign-out and account deletion. */
 export default function AccountScreen() {
@@ -38,7 +39,19 @@ export default function AccountScreen() {
   if (ageGroup === 'child') {
     body = <Notice icon="shield" text={t('account.childNotAllowed')} />;
   } else if (!cloudConfig() || !cloudAvailable()) {
-    body = <Notice icon="cloud" text={t('account.notConfigured')} />;
+    // No account in this version: a designed state that says where the progress lives, with the policy one tap away.
+    body = (
+      <EmptyState
+        art={
+          <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="shield" size={40} color={c.primary} />
+          </View>
+        }
+        title={t('account.localTitle')}
+        body={t('account.notConfigured')}
+        action={<Button label={t('settings.privacy')} variant="secondary" icon="info" onPress={() => router.push('/privacy')} testID="account-privacy" />}
+      />
+    );
   } else if (session) {
     body = (
       <>
