@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw
 NAVY = (0x0E, 0x16, 0x24)
 PAPER = (0xF9, 0xF7, 0xF1)
 # Category colours on dark (palette.generated.ts, dark.skill) and on light (light.skill).
-DARK = ['#37D8C9', '#BF9BFE', '#71BFFF', '#FC9382', '#E7DDC8']
-LIGHT = ['#02736E', '#7444B4', '#1666AA', '#B24133', '#6A5742']
+DARK = ['#B4E373', '#BF9BFE', '#71BFFF', '#FD9A73', '#E7DDC8']
+LIGHT = ['#4D7002', '#7444B4', '#1666AA', '#A4512E', '#6A5742']
 SS = 4  # supersampling
 
 

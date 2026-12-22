@@ -14,6 +14,18 @@ function ratio(a: string, b: string) {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 }
+/** Distance in OKLab (0 = same colour). About 0.1 and up reads as a different colour at a glance. */
+function oklabDistance(a: string, b: string) {
+  const lab = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  };
+  const [p, q] = [lab(a), lab(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
 
 describe.each<ColorScheme>(['dark', 'light'])('%s palette', (scheme) => {
   const c = palettes[scheme];
@@ -39,7 +51,22 @@ describe.each<ColorScheme>(['dark', 'light'])('%s palette', (scheme) => {
     for (const s of SKILLS) {
       expect(ratio(c.skill[s], c.surface)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(c.onSkillBlock, c.skillBlock[s])).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(c.onSkillAction, c.skillAction[s])).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('gives no category the primary colour, so a category tile never looks like the main button', () => {
+    for (const s of SKILLS) {
+      expect(oklabDistance(c.skillBlock[s], c.primary)).toBeGreaterThanOrEqual(0.1);
+      expect(oklabDistance(c.skill[s], c.primary)).toBeGreaterThanOrEqual(0.1);
+    }
+  });
+
+  it('fills every button of a theme the same way: bright with ink in dark, deep with light text in light', () => {
+    const fillLum = [c.primary, c.wellness, ...SKILLS.map((s) => c.skillAction[s])].map(lum);
+    const inkLum = [c.onPrimary, c.onWellness, c.onSkillAction].map(lum);
+    if (scheme === 'dark') expect(Math.min(...fillLum)).toBeGreaterThan(Math.max(...inkLum));
+    else expect(Math.max(...fillLum)).toBeLessThan(Math.min(...inkLum));
   });
 
   it('keeps game stimulus colours visible as shapes (3:1)', () => {

@@ -60,11 +60,12 @@ const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
 const LIGHTNESS = [0.97, 0.93, 0.87, 0.8, 0.72, 0.64, 0.55, 0.46, 0.36, 0.26];
 const FAMILIES = {
   navy: { h: 262, c: 0.045, note: 'Deep Navy: backgrounds, surfaces, text (neutral family)' },
-  teal: { h: 185, c: 0.13, note: 'Neural Teal: primary action, Focus category' },
+  teal: { h: 185, c: 0.13, note: 'Neural Teal: primary action (no category shares it)' },
+  lime: { h: 128, c: 0.15, note: 'Signal Lime: Focus category' },
   purple: { h: 300, c: 0.2, note: 'Electric Purple: Memory category, brand accent' },
   amber: { h: 78, c: 0.16, note: 'Energy Amber: rewards only (XP, streak, badges)' },
   azure: { h: 245, c: 0.14, note: 'Logic category' },
-  coral: { h: 30, c: 0.16, note: 'Speed category' },
+  coral: { h: 42, c: 0.15, note: 'Speed category (peach, so a low score never reads as an alarm)' },
   pearl: { h: 85, c: 0.035, note: 'Soft White / Deep Focus category' },
   mist: { h: 210, c: 0.08, note: 'Digital Wellness (cooler, calmer)' },
   rose: { h: 350, c: 0.08, note: 'Gentle "miss" colour for mistakes (never alarm red)' },
@@ -108,12 +109,15 @@ const spec = {
     wellnessBg: [0.205, 0.028, 228],
     onWellness: INK,
     // Category foreground on surfaces (labels, icons, progress).
-    skill: { focus: [0.8, 0.13, 185], memory: [0.76, 0.15, 300], logic: [0.78, 0.12, 245], speed: [0.77, 0.13, 30], deep: [0.9, 0.03, 85] },
+    skill: { focus: [0.86, 0.15, 128], memory: [0.76, 0.15, 300], logic: [0.78, 0.12, 245], speed: [0.78, 0.13, 42], deep: [0.9, 0.03, 85] },
     // Category tint behind small badges.
-    skillSoft: { focus: [0.31, 0.05, 190], memory: [0.3, 0.06, 300], logic: [0.3, 0.05, 245], speed: [0.3, 0.05, 30], deep: [0.3, 0.02, 85] },
+    skillSoft: { focus: [0.31, 0.05, 128], memory: [0.3, 0.06, 300], logic: [0.3, 0.05, 245], speed: [0.3, 0.05, 42], deep: [0.3, 0.02, 85] },
     // Flat saturated blocks (tiles, challenge card, game header) with ink on top.
-    skillBlock: { focus: [0.8, 0.13, 185], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.75, 0.14, 30], deep: [0.9, 0.03, 85] },
+    skillBlock: { focus: [0.86, 0.15, 128], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.77, 0.13, 42], deep: [0.9, 0.03, 85] },
     onSkillBlock: INK,
+    // A filled button in a category screen: in dark, the bright block with ink, like the primary button.
+    skillAction: { focus: [0.86, 0.15, 128], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.77, 0.13, 42], deep: [0.9, 0.03, 85] },
+    onSkillAction: INK,
     // Badge tiers (achievements only): gold is the reward amber.
     tier: { bronze: [0.76, 0.1, 50], silver: [0.86, 0.02, 250], gold: [0.84, 0.14, 78] },
     tierSoft: { bronze: [0.31, 0.04, 50], silver: [0.31, 0.012, 250], gold: [0.32, 0.05, 78] },
@@ -152,10 +156,13 @@ const spec = {
     wellnessSoft: [0.93, 0.025, 215],
     wellnessBg: [0.965, 0.012, 215],
     onWellness: [0.99, 0.004, 90],
-    skill: { focus: [0.5, 0.1, 190], memory: [0.5, 0.17, 300], logic: [0.5, 0.13, 250], speed: [0.53, 0.11, 35], deep: [0.47, 0.04, 70] },
-    skillSoft: { focus: [0.93, 0.035, 190], memory: [0.94, 0.035, 300], logic: [0.94, 0.03, 245], speed: [0.94, 0.03, 30], deep: [0.94, 0.015, 85] },
-    skillBlock: { focus: [0.8, 0.13, 185], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.75, 0.14, 30], deep: [0.88, 0.035, 85] },
+    skill: { focus: [0.5, 0.13, 128], memory: [0.5, 0.17, 300], logic: [0.5, 0.13, 250], speed: [0.53, 0.12, 42], deep: [0.47, 0.04, 70] },
+    skillSoft: { focus: [0.94, 0.04, 128], memory: [0.94, 0.035, 300], logic: [0.94, 0.03, 245], speed: [0.94, 0.03, 42], deep: [0.94, 0.015, 85] },
+    skillBlock: { focus: [0.86, 0.15, 128], memory: [0.72, 0.17, 300], logic: [0.76, 0.12, 245], speed: [0.77, 0.13, 42], deep: [0.88, 0.035, 85] },
     onSkillBlock: INK,
+    // In light, every filled button is a deep tone with light text (primary, category, wellness): one treatment.
+    skillAction: { focus: [0.5, 0.13, 128], memory: [0.5, 0.17, 300], logic: [0.5, 0.13, 250], speed: [0.53, 0.12, 42], deep: [0.47, 0.04, 70] },
+    onSkillAction: [0.99, 0.004, 90],
     tier: { bronze: [0.52, 0.1, 45], silver: [0.5, 0.02, 262], gold: [0.53, 0.12, 65] },
     tierSoft: { bronze: [0.94, 0.03, 50], silver: [0.94, 0.008, 262], gold: [0.94, 0.045, 80] },
     game: {
@@ -215,6 +222,7 @@ function pairs(s) {
     out.push([`textMuted on skillSoft.${k}`, h.textMuted, h.skillSoft[k], TEXT]);
     out.push([`skill.${k} glyph on skillSoft.${k}`, h.skill[k], h.skillSoft[k], UI]);
     out.push([`surface check on skill.${k}`, h.surface, h.skill[k], UI]);
+    out.push([`onSkillAction on skillAction.${k} (category button)`, h.onSkillAction, h.skillAction[k], TEXT]);
   }
   for (const k of Object.keys(h.tier)) {
     out.push([`tier.${k} text on surface`, h.tier[k], h.surface, TEXT]);

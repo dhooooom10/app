@@ -47,7 +47,7 @@ export function Button({
   const { c, radius, scheme } = useTheme();
   const palette = {
     primary: skill
-      ? { bg: c.skillBlock[skill], fg: c.onSkillBlock, border: c.skillBlock[skill] }
+      ? { bg: c.skillAction[skill], fg: c.onSkillAction, border: c.skillAction[skill] }
       : wellness
         ? { bg: c.wellness, fg: c.onWellness, border: c.wellness }
         : { bg: c.primary, fg: c.onPrimary, border: c.primary },

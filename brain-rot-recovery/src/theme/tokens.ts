@@ -24,7 +24,7 @@ export interface Palette {
   text: string;
   textMuted: string;
   textInverse: string;
-  /** Main action colour (Neural Teal). One accent per screen. */
+  /** Main action colour (Neural Teal). No category uses it, so a category tile never looks like a button. */
   primary: string;
   primarySoft: string;
   onPrimary: string;
@@ -55,6 +55,9 @@ export interface Palette {
   skillBlock: Record<Skill, string>;
   /** Ink that sits on any skillBlock. */
   onSkillBlock: string;
+  /** A filled button in a category screen. Dark: the bright block with ink; light: the deep tone with light text, like every light button. */
+  skillAction: Record<Skill, string>;
+  onSkillAction: string;
   /** Achievement tiers (badges only); gold is the reward amber. */
   tier: Record<BadgeTier, string>;
   tierSoft: Record<BadgeTier, string>;

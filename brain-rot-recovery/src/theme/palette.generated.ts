@@ -15,7 +15,7 @@ export const ramps = {
     '800': '#323D51', // oklch(0.36 0.037 262)
     '900': '#1D2431', // oklch(0.26 0.027 262)
   },
-  /** Neural Teal: primary action, Focus category */
+  /** Neural Teal: primary action (no category shares it) */
   teal: {
     '50': '#DAFEF8', // oklch(0.97 0.038 185)
     '100': '#BEF5ED', // oklch(0.93 0.057 185)
@@ -27,6 +27,19 @@ export const ramps = {
     '700': '#00665E', // oklch(0.46 0.081 185)
     '800': '#034741', // oklch(0.36 0.062 185)
     '900': '#012B27', // oklch(0.26 0.045 185)
+  },
+  /** Signal Lime: Focus category */
+  lime: {
+    '50': '#EDFBDC', // oklch(0.97 0.044 128)
+    '100': '#DBF1C2', // oklch(0.93 0.066 128)
+    '200': '#C3E09F', // oklch(0.87 0.092 128)
+    '300': '#A8CC79', // oklch(0.8 0.116 128)
+    '400': '#8CB451', // oklch(0.72 0.136 128)
+    '500': '#729C2B', // oklch(0.64 0.147 128)
+    '600': '#598005', // oklch(0.55 0.142 128)
+    '700': '#446401', // oklch(0.46 0.12 128)
+    '800': '#2E4600', // oklch(0.36 0.094 128)
+    '900': '#1A2A00', // oklch(0.26 0.068 128)
   },
   /** Electric Purple: Memory category, brand accent */
   purple: {
@@ -67,18 +80,18 @@ export const ramps = {
     '800': '#014069', // oklch(0.36 0.09 245)
     '900': '#012641', // oklch(0.26 0.064 245)
   },
-  /** Speed category */
+  /** Speed category (peach, so a low score never reads as an alarm) */
   coral: {
-    '50': '#FEF2F0', // oklch(0.97 0.013 30)
-    '100': '#FEE0DB', // oklch(0.93 0.034 30)
-    '200': '#FEC4BA', // oklch(0.87 0.068 30)
-    '300': '#FFA192', // oklch(0.8 0.114 30)
-    '400': '#F27E6D', // oklch(0.72 0.145 30)
-    '500': '#DB6150', // oklch(0.64 0.157 30)
-    '600': '#BD4334', // oklch(0.55 0.16 30)
-    '700': '#9B291D', // oklch(0.46 0.152 30)
-    '800': '#72130B', // oklch(0.36 0.13 30)
-    '900': '#470804', // oklch(0.26 0.094 30)
+    '50': '#FEF2EE', // oklch(0.97 0.014 42)
+    '100': '#FEE1D6', // oklch(0.93 0.036 42)
+    '200': '#FEC5B0', // oklch(0.87 0.072 42)
+    '300': '#FDA482', // oklch(0.8 0.116 42)
+    '400': '#EB855D', // oklch(0.72 0.136 42)
+    '500': '#D4693D', // oklch(0.64 0.147 42)
+    '600': '#B64C1B', // oklch(0.55 0.15 42)
+    '700': '#943501', // oklch(0.46 0.138 42)
+    '800': '#692401', // oklch(0.36 0.108 42)
+    '900': '#411300', // oklch(0.26 0.078 42)
   },
   /** Soft White / Deep Focus category */
   pearl: {
@@ -146,27 +159,35 @@ export const darkScheme = {
   wellnessBg: '#081A21', // oklch(0.205 0.028 228)
   onWellness: '#0E1624', // oklch(0.2 0.03 262)
   skill: {
-    focus: '#37D8C9', // oklch(0.8 0.13 185)
+    focus: '#B4E373', // oklch(0.86 0.15 128)
     memory: '#BF9BFE', // oklch(0.76 0.144 300)
     logic: '#71BFFF', // oklch(0.78 0.12 245)
-    speed: '#FC9382', // oklch(0.77 0.13 30)
+    speed: '#FD9A73', // oklch(0.78 0.13 42)
     deep: '#E7DDC8', // oklch(0.9 0.03 85)
   },
   skillSoft: {
-    focus: '#063836', // oklch(0.31 0.05 190)
+    focus: '#293519', // oklch(0.31 0.05 128)
     memory: '#332647', // oklch(0.3 0.06 300)
     logic: '#163045', // oklch(0.3 0.05 245)
-    speed: '#44241F', // oklch(0.3 0.05 30)
+    speed: '#432519', // oklch(0.3 0.05 42)
     deep: '#322D22', // oklch(0.3 0.02 85)
   },
   skillBlock: {
-    focus: '#37D8C9', // oklch(0.8 0.13 185)
+    focus: '#B4E373', // oklch(0.86 0.15 128)
     memory: '#B688FE', // oklch(0.72 0.17 300)
     logic: '#6BB9F8', // oklch(0.76 0.12 245)
-    speed: '#FA8978', // oklch(0.75 0.14 30)
+    speed: '#F99770', // oklch(0.77 0.13 42)
     deep: '#E7DDC8', // oklch(0.9 0.03 85)
   },
   onSkillBlock: '#0E1624', // oklch(0.2 0.03 262)
+  skillAction: {
+    focus: '#B4E373', // oklch(0.86 0.15 128)
+    memory: '#B688FE', // oklch(0.72 0.17 300)
+    logic: '#6BB9F8', // oklch(0.76 0.12 245)
+    speed: '#F99770', // oklch(0.77 0.13 42)
+    deep: '#E7DDC8', // oklch(0.9 0.03 85)
+  },
+  onSkillAction: '#0E1624', // oklch(0.2 0.03 262)
   tier: {
     bronze: '#E59E77', // oklch(0.76 0.1 50)
     silver: '#C7D2DE', // oklch(0.86 0.02 250)
@@ -214,27 +235,35 @@ export const lightScheme = {
   wellnessBg: '#EBF6F8', // oklch(0.965 0.012 215)
   onWellness: '#FDFCF9', // oklch(0.99 0.004 90)
   skill: {
-    focus: '#02736E', // oklch(0.5 0.086 190)
+    focus: '#4D7002', // oklch(0.5 0.13 128)
     memory: '#7444B4', // oklch(0.5 0.17 300)
     logic: '#1666AA', // oklch(0.5 0.13 250)
-    speed: '#A1523E', // oklch(0.53 0.11 35)
+    speed: '#A4512E', // oklch(0.53 0.12 42)
     deep: '#6A5742', // oklch(0.47 0.04 70)
   },
   skillSoft: {
-    focus: '#CEF0ED', // oklch(0.93 0.035 190)
+    focus: '#E3F1D5', // oklch(0.94 0.04 128)
     memory: '#EEE7FF', // oklch(0.94 0.033 300)
     logic: '#DBEEFE', // oklch(0.94 0.03 245)
-    speed: '#FFE4DF', // oklch(0.94 0.03 30)
+    speed: '#FEE5DC', // oklch(0.94 0.03 42)
     deep: '#F0EBE0', // oklch(0.94 0.015 85)
   },
   skillBlock: {
-    focus: '#37D8C9', // oklch(0.8 0.13 185)
+    focus: '#B4E373', // oklch(0.86 0.15 128)
     memory: '#B688FE', // oklch(0.72 0.17 300)
     logic: '#6BB9F8', // oklch(0.76 0.12 245)
-    speed: '#FA8978', // oklch(0.75 0.14 30)
+    speed: '#F99770', // oklch(0.77 0.13 42)
     deep: '#E2D6BE', // oklch(0.88 0.035 85)
   },
   onSkillBlock: '#0E1624', // oklch(0.2 0.03 262)
+  skillAction: {
+    focus: '#4D7002', // oklch(0.5 0.13 128)
+    memory: '#7444B4', // oklch(0.5 0.17 300)
+    logic: '#1666AA', // oklch(0.5 0.13 250)
+    speed: '#A4512E', // oklch(0.53 0.12 42)
+    deep: '#6A5742', // oklch(0.47 0.04 70)
+  },
+  onSkillAction: '#FDFCF9', // oklch(0.99 0.004 90)
   tier: {
     bronze: '#985535', // oklch(0.52 0.1 45)
     silver: '#5D646F', // oklch(0.5 0.02 262)

@@ -16,10 +16,10 @@ const icon = `data:image/png;base64,${fs.readFileSync(path.join(ROOT, 'assets/ic
 
 // Skill colours are the arcs of the icon; names are the app's own (src/i18n).
 const SKILLS = [
-  { color: '#37D8C9', ar: 'التركيز', en: 'Focus' },
+  { color: '#B4E373', ar: 'التركيز', en: 'Focus' },
   { color: '#BF9BFE', ar: 'الذاكرة', en: 'Memory' },
   { color: '#71BFFF', ar: 'المنطق', en: 'Logic' },
-  { color: '#FC9382', ar: 'سرعة المعالجة', en: 'Processing speed' },
+  { color: '#FD9A73', ar: 'سرعة المعالجة', en: 'Processing speed' },
   { color: '#E7DDC8', ar: 'التركيز العميق', en: 'Deep focus' },
 ];
 const COPY = {
