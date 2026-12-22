@@ -3,6 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 
 import type { Skill } from '@/core/types';
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 
 import { haptic } from './haptics';
@@ -17,10 +18,13 @@ import { Text } from './Text';
  *   speed  → double chevron      / diagonal lines
  *   deep   → moon over waves     / soft waves
  * The shape always travels with the colour, so a category is recognisable without colour.
+ * The speed chevrons point forward, which is left in Arabic, so they mirror with the reading direction.
  */
 function GlyphBase({ skill, size = 24, color, stroke = 2.2 }: { skill: Skill; size?: number; color: string; stroke?: number }) {
+  const { rtl } = useT();
+  const flip = skill === 'speed' && rtl;
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false} style={flip ? { transform: [{ scaleX: -1 }] } : undefined}>
       {skill === 'focus' ? (
         <>
           <Circle cx={12} cy={12} r={9} fill="none" stroke={color} strokeWidth={stroke} />
