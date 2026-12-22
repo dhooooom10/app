@@ -366,7 +366,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   column: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
-  introScroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: 8 },
+  // Top-anchored: the hero stays where it is when "How to play" opens or closes, and on a returning visit.
+  introScroll: { flexGrow: 1, justifyContent: 'flex-start', paddingVertical: 8 },
   hero: { overflow: 'hidden', minHeight: 132, justifyContent: 'flex-end' },
   heroGlyph: { position: 'absolute', top: 16, end: 16, opacity: 0.35 },
   track: { flexDirection: 'row', height: 4, marginBottom: 4 },
