@@ -1,0 +1,157 @@
+{
+ "source": "brain-rot-recovery/src/theme/palette.generated.ts + src/ui/CategoryArt.tsx",
+ "categories": {
+  "focus": {
+   "name_ar": "التركيز",
+   "name_en": "Focus",
+   "dark": {
+    "skill": "#37D8C9",
+    "soft": "#063836",
+    "block": "#37D8C9"
+   },
+   "light": {
+    "skill": "#02736E",
+    "soft": "#CEF0ED",
+    "block": "#37D8C9"
+   },
+   "on_block": "#0E1624",
+   "contrast": {
+    "dark_skill_on_bg": 10.21,
+    "dark_skill_on_soft": 7.27,
+    "ink_on_block_dark": 10.21,
+    "light_skill_on_bg": 5.33,
+    "light_skill_on_soft": 4.7,
+    "ink_on_block_light": 10.21
+   }
+  },
+  "memory": {
+   "name_ar": "الذاكرة",
+   "name_en": "Memory",
+   "dark": {
+    "skill": "#BF9BFE",
+    "soft": "#332647",
+    "block": "#B688FE"
+   },
+   "light": {
+    "skill": "#7444B4",
+    "soft": "#EEE7FF",
+    "block": "#B688FE"
+   },
+   "on_block": "#0E1624",
+   "contrast": {
+    "dark_skill_on_bg": 8.05,
+    "dark_skill_on_soft": 6.19,
+    "ink_on_block_dark": 6.85,
+    "light_skill_on_bg": 6.07,
+    "light_skill_on_soft": 5.42,
+    "ink_on_block_light": 6.85
+   }
+  },
+  "logic": {
+   "name_ar": "المنطق",
+   "name_en": "Logic",
+   "dark": {
+    "skill": "#71BFFF",
+    "soft": "#163045",
+    "block": "#6BB9F8"
+   },
+   "light": {
+    "skill": "#1666AA",
+    "soft": "#DBEEFE",
+    "block": "#6BB9F8"
+   },
+   "on_block": "#0E1624",
+   "contrast": {
+    "dark_skill_on_bg": 9.15,
+    "dark_skill_on_soft": 6.87,
+    "ink_on_block_dark": 8.56,
+    "light_skill_on_bg": 5.58,
+    "light_skill_on_soft": 5.03,
+    "ink_on_block_light": 8.56
+   }
+  },
+  "speed": {
+   "name_ar": "سرعة المعالجة",
+   "name_en": "Processing speed",
+   "dark": {
+    "skill": "#FC9382",
+    "soft": "#44241F",
+    "block": "#FA8978"
+   },
+   "light": {
+    "skill": "#A1523E",
+    "soft": "#FFE4DF",
+    "block": "#FA8978"
+   },
+   "on_block": "#0E1624",
+   "contrast": {
+    "dark_skill_on_bg": 8.31,
+    "dark_skill_on_soft": 6.35,
+    "ink_on_block_dark": 7.69,
+    "light_skill_on_bg": 5.17,
+    "light_skill_on_soft": 4.59,
+    "ink_on_block_light": 7.69
+   }
+  },
+  "deep": {
+   "name_ar": "التركيز العميق",
+   "name_en": "Deep focus",
+   "dark": {
+    "skill": "#E7DDC8",
+    "soft": "#322D22",
+    "block": "#E7DDC8"
+   },
+   "light": {
+    "skill": "#6A5742",
+    "soft": "#F0EBE0",
+    "block": "#E2D6BE"
+   },
+   "on_block": "#0E1624",
+   "contrast": {
+    "dark_skill_on_bg": 13.44,
+    "dark_skill_on_soft": 10.15,
+    "ink_on_block_dark": 13.44,
+    "light_skill_on_bg": 6.42,
+    "light_skill_on_soft": 5.78,
+    "ink_on_block_light": 12.59
+   }
+  }
+ },
+ "block_colour_separation_dark": {
+  "normal": {
+   "min_oklab_x100": 12.891698108466176,
+   "closest_pair": [
+    "focus",
+    "logic"
+   ]
+  },
+  "gray": {
+   "min_oklab_x100": 2.9872937336980177,
+   "closest_pair": [
+    "logic",
+    "speed"
+   ]
+  },
+  "protan": {
+   "min_oklab_x100": 5.592066152599826,
+   "closest_pair": [
+    "focus",
+    "deep"
+   ]
+  },
+  "deutan": {
+   "min_oklab_x100": 5.264260905057875,
+   "closest_pair": [
+    "memory",
+    "logic"
+   ]
+  },
+  "tritan": {
+   "min_oklab_x100": 5.829229530130003,
+   "closest_pair": [
+    "focus",
+    "logic"
+   ]
+  }
+ }
+}
