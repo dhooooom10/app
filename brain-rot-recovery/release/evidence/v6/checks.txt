@@ -1,0 +1,89 @@
+# Checks after the round-15 fixes (build bbb129f)
+
+$ npx tsc --noEmit
+exit 0
+
+$ EXPO_OFFLINE=1 npx expo lint
+(no output)
+exit 0
+
+$ npx jest
+Test Suites: 125 passed, 125 total
+Tests:       767 passed, 767 total
+Snapshots:   4 passed, 4 total
+
+# Browser checks on the final build (bbb129f), with the reviewer's own round-15 tools pointed at it (tools/)
+
+## Arabic measured as shaped (tools/arabic-shaped-browser.js)
+4452 renders (every title word and joined pair, 2 weights, 3 columns) at the largest size the estimate allows: 0 wrap or overflow.
+real / estimate, min / median / max: Arabic 1.000 / 1.000 / 1.000, Latin 0.964 / 0.998 / 1.002
+
+## Large text, 26 screens (tools/big16.js = reviewer's big15.js; runs ux15 big-A..D plus tools/big-E.json)
+450 screenshots, system 1.12 to 2.6, in-app 1.15 / 1.3, en + ar, 360 to 430 px. Words broken across lines: 0 (round 15 logs: 30 screenshots).
+Lines still flagged (all also in round 15):
+s112-en-360-light-10-today-scrolled.png ovX false trunc [] broken [] outside ["Logic","Processing speed","Deep focus"] 
+s112-en-360-light-29-premium-scrolled.png ovX false trunc [] broken [] outside ["Logic","Processing speed","Deep focus"] 
+s200-en-360-dark-27-play-critical.png ovX false trunc ["Round 1","Round 2","Round 3","Team A","Team B","Team C"] broken [] outside [] 
+a115-ar-360-light-10-today-scrolled.png ovX false trunc [] broken [] outside ["المنطق","السرعة","التركيز العميق"] 
+a115-ar-360-light-29-premium-scrolled.png ovX false trunc [] broken [] outside ["المنطق","السرعة","التركيز العميق"] 
+s112-ar-360-dark-10-today-scrolled.png ovX false trunc [] broken [] outside ["المنطق","سرعة المعالجة","التركيز العميق"] 
+s112-ar-360-dark-29-premium-scrolled.png ovX false trunc [] broken [] outside ["المنطق","سرعة المعالجة","التركيز العميق"] 
+s200-ar-360-light-27-play-critical.png ovX false trunc ["أسبوع 1","أسبوع 2","أسبوع 3","مقهى ب"] broken [] outside [] 
+s135-en-360-light-10-today-scrolled.png ovX false trunc [] broken [] outside ["Logic","Speed","Deep focus"] 
+s135-en-360-light-29-premium-scrolled.png ovX false trunc [] broken [] outside ["Logic","Speed","Deep focus"] 
+s260-en-360-dark-10-today-scrolled.png ovX false trunc [] broken [] outside ["Memory","Logic","Speed","Deep focus"] 
+s260-en-360-dark-27-play-critical.png ovX false trunc ["Week 1","Week 2","Week 3"] broken [] outside [] 
+a130-ar-360-dark-10-today-scrolled.png ovX false trunc [] broken [] outside ["المنطق","السرعة","التركيز العميق"] 
+a130-ar-360-dark-29-premium-scrolled.png ovX false trunc [] broken [] outside ["المنطق","السرعة","التركيز العميق"] 
+s260-ar-360-light-10-today-scrolled.png ovX false trunc [] broken [] outside ["الذاكرة","المنطق","السرعة","التركيز العميق"] 
+s260-ar-360-light-29-premium-scrolled.png ovX false trunc [] broken [] outside ["الذاكرة","المنطق","السرعة","التركيز العميق"] 
+s260-ar-360-light-27-play-critical.png ovX false trunc ["أسبوع 1","أسبوع 2","أسبوع 3","مقهى ب"] broken [] outside [] 
+s200c-ar-360-light-18-profile.png ovX false trunc ["ملفك الشخصي"] broken [] outside [] 
+  - outside: the skill tiles row, which scrolls sideways on purpose
+  - trunc in 27-play-critical: table cells on web; on a phone they use adjustsFontSizeToFit
+  - trunc «ملفك الشخصي» in 18-profile: off-screen element, same line in round 15
+
+## Warm-up, Achievements and focus session (tools/warm16.js, tools/focus16.js)
+en-375x667-fs2-in1-warmup.png broken [] overlap ["Breath 1 of 3 / Skip breathing"]
+en-375x667-fs2-in1-achievements.png broken [] overlap []
+en-375x667-fs1.786-in1-warmup.png broken [] overlap []
+en-375x667-fs1.786-in1-achievements.png broken [] overlap []
+en-360x640-fs1.786-in1-warmup.png broken [] overlap ["Breath 1 of 3 / Skip breathing"]
+en-360x640-fs1.786-in1-achievements.png broken [] overlap []
+en-360x640-fs2-in1-warmup.png broken [] overlap []
+en-360x640-fs2-in1-achievements.png broken [] overlap []
+ar-360x640-fs2-in1-warmup.png broken [] overlap []
+ar-360x640-fs2-in1-achievements.png broken [] overlap []
+en-375x667-fs2-in1.3-warmup.png broken [] overlap ["Breath 1 of 3 / Skip breathing"]
+en-375x667-fs2-in1.3-achievements.png broken [] overlap []
+en-360x800-fs2-in1-warmup.png broken [] overlap []
+en-360x800-fs2-in1-achievements.png broken [] overlap []
+ar-360x800-fs2-in1-warmup.png broken [] overlap []
+ar-360x800-fs2-in1-achievements.png broken [] overlap []
+en-360x800-fs2-in1.3-warmup.png broken [] overlap []
+en-360x800-fs2-in1.3-achievements.png broken [] overlap []
+en-390x844-fs2-in1.3-warmup.png broken [] overlap []
+en-390x844-fs2-in1.3-achievements.png broken [] overlap []
+en-360x640-fs2.6-in1-warmup.png broken [] overlap []
+en-360x640-fs2.6-in1-achievements.png broken [] overlap []
+en-360x640-fs2-in1-focus-session.png broken [] overlap ["Breathe in… and out / Pause","Breathe in… and out / End session"]
+en-375x667-fs2-in1-focus-session.png broken [] overlap []
+ar-360x640-fs2-in1-focus-session.png broken [] overlap []
+en-360x640-fs1.786-in1-focus-session.png broken [] overlap []
+en-360x640-fs2-in1.3-focus-session.png broken [] overlap ["Breathe in… and out / Pause","Breathe in… and out / End session"]
+en-360x800-fs2-in1-focus-session.png broken [] overlap []
+en-390x844-fs2-in1.3-focus-session.png broken [] overlap []
+Header/body overlap: 0 of 29 (round 15: 8 of 20). The remaining footer pairs are text below the scroll edge, hidden, not drawn over the button.
+
+## Today headlines (tools/headlines16.js = reviewer's headlines15.js, same headlineFor hook)
+renders 600 configs 50 (ar/en x 360/375/390/412/430 x system 1, 1.353, 2 and in-app 1.15, 1.3)
+broken words 0
+widest real piece / column 0.942
+drawn smaller than asked 0 Counter()
+default size, 3+ words: last two words kept together 120 of 120 {'ar': 60, 'en': 60}
+
+## Store screenshots
+0 page errors
+capture exit 0
+framed 28 screenshots into release/store/framed
+frame exit 0
