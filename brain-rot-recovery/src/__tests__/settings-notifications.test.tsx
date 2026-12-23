@@ -13,6 +13,8 @@ describe('Settings > Notifications', () => {
     await fireEvent.press(screen.getByTestId('settings-notifications'));
     await tick(300);
     expect(screen).toHavePathname('/reminders');
+    // Round 14 (P3): the row said Notifications and opened a screen titled Reminders.
+    expect(screen.getByRole('header', { name: 'Notifications' })).toBeTruthy();
     expect(screen.getByTestId('screen-reminders')).toContainElement(screen.getByTestId('reminder-training'));
     expect(screen.getByTestId('screen-reminders')).toContainElement(screen.getByTestId('reminder-break'));
     await fireEvent.press(screen.getByTestId('header-back'));
