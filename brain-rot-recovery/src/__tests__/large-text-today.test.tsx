@@ -87,6 +87,25 @@ describe('Today at large text, round 14', () => {
     }
   });
 
+  /** Round 15 (P3-1): at 2x on 360 x 640 the greeting, headline and minutes line still pushed Start training under the tab bar. */
+  it('puts the greeting beside the ring and leaves out the minutes line on a short phone', async () => {
+    let restore = await today({ height: 640, fontScale: 2 });
+    try {
+      expect(screen.getByTestId('today-ring-row')).toContainElement(node('today-ring'));
+      expect(screen.getByTestId('today-ring-row')).toContainElement(node('today-greeting'));
+      expect(screen.queryByTestId('today-minutes')).toBeNull();
+    } finally {
+      restore();
+    }
+    restore = await today({ height: 800, fontScale: 2 });
+    try {
+      expect(screen.queryByTestId('today-ring-row')).toBeNull();
+      expect(screen.getByTestId('today-minutes')).toBeTruthy();
+    } finally {
+      restore();
+    }
+  });
+
   /** P3: "Good afternoon, Alexan…" was cut on one line between 1.2x and 1.39x. */
   it("gives the greeting a second line from the app's Large size", async () => {
     for (const [textScale, lines] of [

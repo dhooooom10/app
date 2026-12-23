@@ -72,8 +72,10 @@ export default function TodayScreen() {
   const zoom = useTextZoom();
   const stacked = zoom >= HERO_STACK_AT;
   const ringBase = narrow ? 108 : 124;
-  // On a short phone (under 700 px) the stacked ring keeps its size, so Start training stays above the fold.
-  const ringSize = stacked && height >= 700 ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
+  // On a short phone (under 700 px) the stacked ring keeps its size, the greeting sits beside it and the minutes line
+  // (also on the training screen) is left out, so Start training stays above the fold (round 15, P3-1).
+  const compact = stacked && height < 700;
+  const ringSize = stacked && !compact ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
   // Beside the ring, the headline has the content width less the ring and the gap between them.
   const heroColumn = stacked ? contentWidth(width) : contentWidth(width) - ringSize - space.xl;
   const labelLines = useLabelLines();
@@ -96,6 +98,39 @@ export default function TodayScreen() {
     if (!plan) return;
     router.push({ pathname: '/game/[id]', params: { id: plan.slots[i].gameId, context: 'training', slot: String(i) } });
   };
+
+  const greetingText = (
+    <Text variant="caption" muted numberOfLines={labelLines} testID="today-greeting">
+      {name ? t('home.greetingNamed', { greeting, name }) : greeting}
+    </Text>
+  );
+  const ring = (
+    <SegmentRing
+      size={ringSize}
+      stroke={ringStroke}
+      testID="today-ring"
+      // Exercises not done yet sit on a neutral track: dimmed category tones read muddy on the dark navy.
+      // The next exercise shows a thin line of its category colour, so 0/4 reads as ready to start, not empty.
+      segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.trackStrong, done: prog?.done[i] ?? false, next: prog?.next === i }))}
+      accessibilityLabel={prog ? t('home.ringLabel', { done: prog.completed, total: prog.total }) : undefined}
+    >
+      {planDone ? (
+        <Icon name="check" size={40} color={c.primary} />
+      ) : (
+        // Done out of total, so an untouched day reads as "0/5" to start, not as a bare zero.
+        <Text
+          variant="number"
+          allowFontScaling={false}
+          style={{ writingDirection: 'ltr', fontSize: ringFigure, lineHeight: Math.round(ringFigure * RING_LINE) }}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          testID="today-ring-figure"
+        >
+          {ringText}
+        </Text>
+      )}
+    </SegmentRing>
+  );
 
   return (
     <Screen edges={['top']} testID="screen-today">
@@ -121,40 +156,21 @@ export default function TodayScreen() {
 
       {/* Hero: the ring closes as today's exercises are done, one segment per exercise in its category colour. */}
       <View style={[stacked ? styles.stack : styles.row, { gap: stacked ? space.lg : space.xl, marginTop: space.sm }]} testID="today-plan">
-        <SegmentRing
-          size={ringSize}
-          stroke={ringStroke}
-          testID="today-ring"
-          // Exercises not done yet sit on a neutral track: dimmed category tones read muddy on the dark navy.
-          // The next exercise shows a thin line of its category colour, so 0/4 reads as ready to start, not empty.
-          segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.trackStrong, done: prog?.done[i] ?? false, next: prog?.next === i }))}
-          accessibilityLabel={prog ? t('home.ringLabel', { done: prog.completed, total: prog.total }) : undefined}
-        >
-          {planDone ? (
-            <Icon name="check" size={40} color={c.primary} />
-          ) : (
-            // Done out of total, so an untouched day reads as "0/5" to start, not as a bare zero.
-            <Text
-              variant="number"
-              allowFontScaling={false}
-              style={{ writingDirection: 'ltr', fontSize: ringFigure, lineHeight: Math.round(ringFigure * RING_LINE) }}
-              importantForAccessibility="no"
-              accessibilityElementsHidden
-              testID="today-ring-figure"
-            >
-              {ringText}
-            </Text>
-          )}
-        </SegmentRing>
+        {compact ? (
+          <View style={[styles.row, { gap: space.lg }]} testID="today-ring-row">
+            {ring}
+            <View style={styles.flex}>{greetingText}</View>
+          </View>
+        ) : (
+          ring
+        )}
         <View style={[stacked ? null : styles.flex, { gap: space.xs }]} testID="today-hero-text">
-          <Text variant="caption" muted numberOfLines={labelLines} testID="today-greeting">
-            {name ? t('home.greetingNamed', { greeting, name }) : greeting}
-          </Text>
+          {compact ? null : greetingText}
           <Text variant="title" accessibilityRole="header" column={heroColumn} testID="today-headline">
             {headline}
           </Text>
-          {prog && !planDone ? (
-            <Text variant="caption" muted>
+          {prog && !planDone && !compact ? (
+            <Text variant="caption" muted testID="today-minutes">
               {t('home.minutesLeft', { count: Math.max(1, Math.round(leftSeconds / 60)) })}
             </Text>
           ) : null}
