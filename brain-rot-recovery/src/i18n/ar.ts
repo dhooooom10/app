@@ -144,7 +144,7 @@ export const ar: Widen<Dict> = {
       many: 'تبقّى {count} تمريناً',
       other: 'تبقّى {count} تمرين',
     },
-    viewPlan: 'عرض الخطة',
+    viewPlan: 'عرض التدريب',
     dailyChallenge: 'تحدي اليوم',
     weeklyChallenges: 'هذا الأسبوع',
     streak: {
@@ -446,7 +446,7 @@ export const ar: Widen<Dict> = {
     takeCheckin: 'ابدأ جولة البداية',
     resumeCheckin: 'أكمل جولة البداية',
     title: 'ملفي',
-    guest: 'على هذا الجهاز',
+    guest: 'ملفك الشخصي',
     nameSaved: 'تم الحفظ',
     nameLabel: 'الاسم (اختياري)',
     namePlaceholder: 'بماذا نناديك؟',

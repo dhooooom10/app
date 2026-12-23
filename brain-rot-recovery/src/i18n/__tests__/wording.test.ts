@@ -84,3 +84,21 @@ describe('English spelling', () => {
     expect(values.filter((v: string) => us.test(v))).toEqual([]);
   });
 });
+
+describe('labels match where they lead', () => {
+  const { en } = require('../en');
+  const { ar } = require('../ar');
+
+  it('the Today button that opens Daily training says training, not plan', () => {
+    expect(en.home.viewPlan).toBe('View training');
+    expect(ar.home.viewPlan).toBe('عرض التدريب');
+    expect(en.training.title).toBe('Daily training');
+    expect(ar.training.title).toBe('التدريب اليومي');
+  });
+
+  it('a profile without a name is called the profile, not a place', () => {
+    expect(en.profile.guest).toBe('Your profile');
+    expect(ar.profile.guest).toBe('ملفك الشخصي');
+  });
+});
+
