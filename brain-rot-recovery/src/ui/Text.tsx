@@ -1,9 +1,9 @@
 import { Text as RNText, StyleSheet, useWindowDimensions, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
 import { MAX_FONT_SCALE, useTheme, type TextVariant } from '@/theme';
-import { CONTENT_MAX_WIDTH, space, typeScale } from '@/theme/tokens';
+import { CONTENT_MAX_WIDTH, fontFamily, space, typeScale } from '@/theme/tokens';
 
-import { joinLastWordsIfFits, sizeForColumn } from './fit';
+import { joinLastWordsIfFits, sizeForColumn, type FontWeight } from './fit';
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
@@ -11,9 +11,15 @@ export interface AppTextProps extends TextProps {
   muted?: boolean;
   align?: TextStyle['textAlign'];
   center?: boolean;
-  /** Headlines only: the width in px the text has, when it is narrower than the screen's content column. */
+  /**
+   * The width in px the text has. Headlines (display, title) are always fitted, to the screen's content column unless
+   * this is given; any other variant is fitted when this is given (header titles, segmented options).
+   */
   column?: number;
 }
+
+/** The weight a font family draws in, for a style that overrides the variant's family (a selected option). */
+const WEIGHT_OF: Record<string, FontWeight> = Object.fromEntries(Object.entries(fontFamily).map(([w, f]) => [f, w as FontWeight]));
 
 /** Variants used for headlines: fitted to their column, so a word is never split across lines. */
 const HEADLINES = new Set<TextVariant>(['display', 'title']);
@@ -31,7 +37,7 @@ export function Text({ variant = 'body', color, muted, align, center, column, st
     { color: color ?? (muted ? theme.c.textMuted : theme.c.text), textAlign: center ? 'center' : (align ?? 'auto') },
     style,
   ];
-  if (HEADLINES.has(variant) && typeof children === 'string') {
+  if ((HEADLINES.has(variant) || column !== undefined) && typeof children === 'string') {
     return <Headline {...rest} variant={variant} text={children} column={column} textStyle={own} />;
   }
   return (
@@ -58,7 +64,7 @@ function Headline({
   const sys = rest.allowFontScaling === false ? 1 : Math.min(fontScale || 1, MAX_FONT_SCALE);
   const size = Number(flat.fontSize) * sys;
   const col = column ?? contentWidth(width);
-  const weight = typeScale[variant].family;
+  const weight = WEIGHT_OF[String(flat.fontFamily)] ?? typeScale[variant].family;
   const fitted = sizeForColumn(text, size, col, weight);
   const shrink =
     fitted < size ? { fontSize: fitted / sys, lineHeight: flat.lineHeight ? Math.round((Number(flat.lineHeight) * fitted) / size) : undefined } : null;

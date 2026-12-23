@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { HIT, useLabelLines, useTheme } from '@/theme';
+import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -22,6 +23,9 @@ export function Header({ title, onBack, backIcon = 'arrowLeft', backLabel, right
   const { t } = useT();
   // Long titles take a second line from the app's Large size instead of being cut off ("Daily traini…").
   const titleLines = useLabelLines();
+  // The title's own width, between the two buttons: a word wider than that shrinks the title instead of splitting.
+  const { width } = useWindowDimensions();
+  const titleColumn = Math.min(width, CONTENT_MAX_WIDTH) - 2 * space.sm - 2 * HIT;
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
     <View style={[styles.row, { paddingHorizontal: space.sm, minHeight: 56 }]}>
@@ -41,7 +45,7 @@ export function Header({ title, onBack, backIcon = 'arrowLeft', backLabel, right
       )}
       <View style={styles.title}>
         {title ? (
-          <Text variant="heading" numberOfLines={titleLines} center accessibilityRole="header">
+          <Text variant="heading" numberOfLines={titleLines} center accessibilityRole="header" column={titleColumn} testID="header-title">
             {title}
           </Text>
         ) : null}
