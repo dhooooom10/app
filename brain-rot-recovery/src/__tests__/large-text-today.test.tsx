@@ -6,6 +6,7 @@ import { updateSettings } from '@/state/store';
 import type { TextScale } from '@/state/models';
 import { setupApp, tick } from '@/test-utils/render';
 import { fitRingLines, RING_LINE } from '@/ui';
+import { emWidth, FIT_SAFETY, unbreakable } from '@/ui/fit';
 
 /**
  * Round 13 at large text (system size up to 2x on top of the in-app size): the Today ring moves above the headline and
@@ -75,6 +76,31 @@ describe('Today at large text, round 14', () => {
       const restore = await today({ textScale });
       try {
         expect(node('today-greeting').props.numberOfLines).toBe(lines);
+      } finally {
+        restore();
+      }
+    }
+  });
+
+  /** P2: "Processi / ng speed" in the fixed 112 px tile from 1.2x; at 2x "Memo / ry" and a split «المعالجة». */
+  it('grows the skill tiles with the text and keeps every word of their labels whole', async () => {
+    for (const [fontScale, width, speed] of [
+      [1, 112, 'Processing speed'],
+      [1.3, 146, 'Speed'],
+      [2, 179, 'Speed'],
+    ] as const) {
+      const restore = await today({ fontScale });
+      try {
+        expect(style('today-skill-speed').width).toBe(width);
+        expect(node('today-skill-speed-label').props.children).toBe(speed);
+        expect(node('today-skill-speed').props.accessibilityLabel).toBe('Processing speed');
+        for (const skill of ['focus', 'memory', 'logic', 'speed', 'deep'] as const) {
+          const label = node(`today-skill-${skill}-label`);
+          const px = (StyleSheet.flatten(label.props.style).fontSize as number) * Math.min(fontScale, 2);
+          for (const word of unbreakable(String(label.props.children))) {
+            expect(emWidth(word, 'semibold') * px * FIT_SAFETY).toBeLessThanOrEqual(width - 24);
+          }
+        }
       } finally {
         restore();
       }

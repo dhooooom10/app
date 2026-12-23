@@ -1,11 +1,12 @@
 import { Fragment, memo, useId, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 
 import type { Skill } from '@/core/types';
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { MAX_FONT_SCALE, SECOND_LINE_AT, useTextZoom, useTheme } from '@/theme';
 
+import { sizeForColumn } from './fit';
 import { haptic } from './haptics';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
@@ -160,8 +161,39 @@ const styles = StyleSheet.create({ center: { alignItems: 'center', justifyConten
  * Flat saturated category tile: colour, pattern, glyph and name. Ink on colour,
  * so it reads in both themes. The shape carries the meaning, not only the colour.
  */
-export function CategoryTile({ skill, label, onPress, width = 112, height = 124, testID }: { skill: Skill; label: string; onPress: () => void; width?: number; height?: number; testID?: string }) {
-  const { c, radius, space } = useTheme();
+/** How far skill tiles grow with the text: they sit in a row that scrolls sideways, so growing costs no layout. */
+export const TILE_GROW_MAX = 1.6;
+
+/**
+ * A skill tile. With larger text the tile grows (up to TILE_GROW_MAX), shows the short skill name when one is given
+ * ("Speed" for "Processing speed"), and its label shrinks only if a word would still not fit the tile whole.
+ */
+export function CategoryTile({
+  skill,
+  label,
+  shortLabel,
+  onPress,
+  width = 112,
+  height = 124,
+  testID,
+}: {
+  skill: Skill;
+  label: string;
+  shortLabel?: string;
+  onPress: () => void;
+  width?: number;
+  height?: number;
+  testID?: string;
+}) {
+  const { c, radius, space, type } = useTheme();
+  const zoom = useTextZoom();
+  const sys = Math.min(useWindowDimensions().fontScale || 1, MAX_FONT_SCALE);
+  const grow = Math.max(1, Math.min(zoom, TILE_GROW_MAX));
+  const w = Math.round(width * grow);
+  const shown = shortLabel && zoom >= SECOND_LINE_AT - 1e-6 ? shortLabel : label;
+  const base = type('label');
+  const size = Number(base.fontSize) * sys;
+  const fitted = sizeForColumn(shown, size, w - 2 * space.md, 'semibold');
   return (
     <PressableScale
       testID={testID}
@@ -171,12 +203,26 @@ export function CategoryTile({ skill, label, onPress, width = 112, height = 124,
         haptic.tap();
         onPress();
       }}
-      style={{ width, height, borderRadius: radius.lg, backgroundColor: c.skillBlock[skill], padding: space.md, justifyContent: 'space-between', overflow: 'hidden' }}
+      style={{
+        width: w,
+        height: Math.round(height * grow),
+        borderRadius: radius.lg,
+        backgroundColor: c.skillBlock[skill],
+        padding: space.md,
+        justifyContent: 'space-between',
+        overflow: 'hidden',
+      }}
     >
       <CategoryPattern skill={skill} color={c.onSkillBlock} opacity={0.16} />
       <CategoryGlyph skill={skill} size={32} color={c.onSkillBlock} />
-      <Text variant="label" color={c.onSkillBlock} numberOfLines={2} style={{ fontFamily: 'Plex-SemiBold' }}>
-        {label}
+      <Text
+        variant="label"
+        color={c.onSkillBlock}
+        numberOfLines={2}
+        style={[{ fontFamily: 'Plex-SemiBold' }, fitted < size ? { fontSize: fitted / sys, lineHeight: Math.round((Number(base.lineHeight) * fitted) / size) } : null]}
+        testID={testID ? `${testID}-label` : undefined}
+      >
+        {shown}
       </Text>
     </PressableScale>
   );

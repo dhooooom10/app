@@ -218,7 +218,7 @@ export default function TodayScreen() {
       <SectionTitle>{t('home.trainBySkill')}</SectionTitle>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.lg }} style={{ marginHorizontal: -space.lg }}>
         {SKILLS.map((s) => (
-          <CategoryTile key={s} skill={s} label={t(`skills.${s}`)} onPress={() => router.push({ pathname: '/games', params: { skill: s } })} testID={`today-skill-${s}`} />
+          <CategoryTile key={s} skill={s} label={t(`skills.${s}`)} shortLabel={t(`skillsShort.${s}`)} onPress={() => router.push({ pathname: '/games', params: { skill: s } })} testID={`today-skill-${s}`} />
         ))}
       </ScrollView>
 
