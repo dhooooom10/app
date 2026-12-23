@@ -6,8 +6,8 @@ import { setupApp, tick } from '@/test-utils/render';
 
 /**
  * Round 13 (P2) at large text: exercise labels, header titles and library game names were cut off on one line
- * ("Up next · Me…", "Daily traini…", "Distraction Chall…"); from 1.3x text they take a second line. At normal sizes they
- * stay on one line.
+ * ("Up next · Me…", "Daily traini…", "Distraction Chall…"); at large text they take a second line. At normal sizes they
+ * stay on one line. Round 14: the second line starts at the app's Large size (1.15x).
  */
 jest.setTimeout(30_000);
 
@@ -40,19 +40,27 @@ describe('labels at large text', () => {
     }
   });
 
-  it('gives them a second line from 1.3x text', async () => {
-    const restore = await training(1.6, 1.3);
-    try {
-      for (const l of labels()) expect(l.props.numberOfLines).toBe(2);
-      expect(screen.getByRole('header', { name: 'Daily training' }).props.numberOfLines).toBe(2);
-    } finally {
-      restore();
+  /** Round 14 (P2): at exactly 1.3x, the app's Extra large, "Exercise 4 · Deep fo…" was still cut (the rule was > 1.3). */
+  it("gives them a second line from the app's Large size (1.15x), Extra large (1.3x) included", async () => {
+    for (const [fontScale, textScale] of [
+      [1, 1.15],
+      [1, 1.3],
+      [1.6, 1.3],
+    ] as const) {
+      const restore = await training(fontScale, textScale);
+      try {
+        for (const l of labels()) expect(l.props.numberOfLines).toBe(2);
+        expect(screen.getByRole('header', { name: 'Daily training' }).props.numberOfLines).toBe(2);
+      } finally {
+        restore();
+      }
     }
   });
 
-  it('lets library game names take a second line from 1.3x text', async () => {
+  it('lets library game names take a second line at large text', async () => {
     for (const [fontScale, textScale, lines] of [
       [1, 1, 1],
+      [1, 1.3, 2],
       [1.6, 1.3, 2],
     ] as const) {
       const restore = await training(fontScale, textScale, '/games');

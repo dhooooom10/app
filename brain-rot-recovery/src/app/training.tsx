@@ -10,7 +10,7 @@ import { useToday } from '@/features/hooks';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { ensurePlan, entitlements, replacePlanSlot, useApp } from '@/state/store';
-import { HIT, useTextZoom, useTheme } from '@/theme';
+import { HIT, useLabelLines, useTheme } from '@/theme';
 import { Button, Card, CategoryGlyph, Header, Icon, ListItem, Screen, Text } from '@/ui';
 
 /** Outline width of the up-next card. */
@@ -20,8 +20,8 @@ const NEXT_BORDER = 2;
 export default function TrainingScreen() {
   const { t, pick } = useT();
   const { c, space, radius } = useTheme();
-  // One line at normal sizes, so the rows keep one rhythm; two from 1.3x text, so nothing is cut off.
-  const labelLines = useTextZoom() > 1.3 ? 2 : 1;
+  // One line at normal sizes, so the rows keep one rhythm; two from the app's Large size, so nothing is cut off.
+  const labelLines = useLabelLines();
   const day = useToday();
   const plan = useApp((s) => s.plans[day]);
   const results = useApp((s) => s.results);

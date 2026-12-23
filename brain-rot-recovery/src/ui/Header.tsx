@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { HIT, useTextZoom, useTheme } from '@/theme';
+import { HIT, useLabelLines, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -20,8 +20,8 @@ interface Props {
 export function Header({ title, onBack, backIcon = 'arrowLeft', backLabel, right, showBack = true }: Props) {
   const { space } = useTheme();
   const { t } = useT();
-  // Long titles take a second line from 1.3x text instead of being cut off ("Daily traini…").
-  const titleLines = useTextZoom() > 1.3 ? 2 : 1;
+  // Long titles take a second line from the app's Large size instead of being cut off ("Daily traini…").
+  const titleLines = useLabelLines();
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
     <View style={[styles.row, { paddingHorizontal: space.sm, minHeight: 56 }]}>

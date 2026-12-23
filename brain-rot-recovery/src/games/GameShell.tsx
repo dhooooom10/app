@@ -9,7 +9,7 @@ import { randomSeed } from '@/core/rng';
 import type { GameId, GameOutcome, PlayContext } from '@/core/types';
 import { useT } from '@/i18n';
 import { recordResult, selectDerived, useApp, type RecordSummary } from '@/state/store';
-import { HIT, useTextZoom, useTheme } from '@/theme';
+import { HIT, useLabelLines, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, ConfirmDialog, cue, Icon, Pill, Reveal, SegmentRing, Text } from '@/ui';
 import { haptic } from '@/ui/haptics';
@@ -40,8 +40,8 @@ type Phase = 'intro' | 'countdown' | 'playing' | 'saving';
 export function GameShell({ gameId, level, context, short = false, plan, eyebrow, onComplete, onExit }: ShellProps) {
   const theme = useTheme();
   const { c, space, radius } = theme;
-  // The game name takes a second line from 1.3x text instead of being cut off ("Pattern Recogn…").
-  const titleLines = useTextZoom() > 1.3 ? 2 : 1;
+  // The game name takes a second line from the app's Large size instead of being cut off ("Pattern Recogn…").
+  const titleLines = useLabelLines();
   const titlePad = Math.max(0, (HIT - (theme.type('label').lineHeight ?? 22)) / 2);
   const { t, pick } = useT();
   const mod = getGame(gameId);

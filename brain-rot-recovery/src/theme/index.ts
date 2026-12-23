@@ -42,6 +42,17 @@ export function useTextZoom(): number {
   return textScale * Math.min(fontScale || 1, MAX_FONT_SCALE);
 }
 
+/**
+ * From this text zoom, labels and titles that are cut to one line at normal sizes may take a second line. It covers
+ * the app's own Large (1.15) and Extra large (1.3) settings with the phone at its default size.
+ */
+export const SECOND_LINE_AT = 1.15;
+
+/** One line at normal text sizes, two from SECOND_LINE_AT. */
+export function useLabelLines(): number {
+  return useTextZoom() >= SECOND_LINE_AT - 1e-6 ? 2 : 1;
+}
+
 export const AccentSkillContext = createContext<Skill | null>(null);
 
 const accented = new Map<string, Palette>();

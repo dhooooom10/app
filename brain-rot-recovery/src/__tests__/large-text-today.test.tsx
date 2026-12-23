@@ -64,6 +64,24 @@ describe('Today at large text', () => {
   });
 });
 
+describe('Today at large text, round 14', () => {
+  /** P3: "Good afternoon, Alexan…" was cut on one line between 1.2x and 1.39x. */
+  it("gives the greeting a second line from the app's Large size", async () => {
+    for (const [textScale, lines] of [
+      [1, 1],
+      [1.15, 2],
+      [1.3, 2],
+    ] as const) {
+      const restore = await today({ textScale });
+      try {
+        expect(node('today-greeting').props.numberOfLines).toBe(lines);
+      } finally {
+        restore();
+      }
+    }
+  });
+});
+
 describe('figures inside rings', () => {
   it('keeps the wanted sizes when they fit (result ring at normal text)', () => {
     expect(

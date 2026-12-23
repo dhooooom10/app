@@ -11,7 +11,7 @@ import { registeredForSkill } from '@/games/registry';
 import type { BaseGameStrings, GameModule } from '@/games/types';
 import { useT, type TKey } from '@/i18n';
 import { currentLevel, entitlements, useApp } from '@/state/store';
-import { AccentSkillContext, HIT, useTextZoom, useTheme } from '@/theme';
+import { AccentSkillContext, HIT, useLabelLines, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, haptic, Icon, Pill, PressableScale, Text } from '@/ui';
 
@@ -300,8 +300,8 @@ const GameCard = memo(function GameCard({
 }) {
   const { t, pick } = useT();
   const { c, space, radius } = useTheme();
-  // Long names ("Distraction Challenge") take a second line from 1.3x text instead of being cut off.
-  const nameLines = useTextZoom() > 1.3 ? 2 : 1;
+  // Long names ("Distraction Challenge") take a second line from the app's Large size instead of being cut off.
+  const nameLines = useLabelLines();
   const s = pick(mod.strings);
   const skill = CATALOG[mod.id].skill;
   const minutes = Math.max(1, Math.round(CATALOG[mod.id].estSeconds / 60));

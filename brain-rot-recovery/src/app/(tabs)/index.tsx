@@ -18,7 +18,7 @@ import { BADGE_ICON, BADGE_TIER } from '@/features/badges';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT, type Translator } from '@/i18n';
 import { currentLevel, ensurePlan, entitlements, useApp } from '@/state/store';
-import { HIT, MAX_FONT_SCALE, useTextZoom, useTheme } from '@/theme';
+import { HIT, MAX_FONT_SCALE, useLabelLines, useTextZoom, useTheme } from '@/theme';
 import {
   BrandWordmark,
   Button,
@@ -72,6 +72,7 @@ export default function TodayScreen() {
   const stacked = zoom >= HERO_STACK_AT;
   const ringBase = narrow ? 108 : 124;
   const ringSize = stacked ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
+  const labelLines = useLabelLines();
   const ringStroke = narrow ? 12 : 13;
   const [ringFigure] = fitRingLines(ringSize, ringStroke, [
     { text: ringText, size: Number(type('number').fontSize) * Math.min(fontScale || 1, MAX_FONT_SCALE), em: 0.66 },
@@ -142,7 +143,7 @@ export default function TodayScreen() {
           )}
         </SegmentRing>
         <View style={[stacked ? null : styles.flex, { gap: space.xs }]} testID="today-hero-text">
-          <Text variant="caption" muted numberOfLines={stacked ? 2 : 1}>
+          <Text variant="caption" muted numberOfLines={labelLines} testID="today-greeting">
             {name ? t('home.greetingNamed', { greeting, name }) : greeting}
           </Text>
           <Text variant="title" accessibilityRole="header">
