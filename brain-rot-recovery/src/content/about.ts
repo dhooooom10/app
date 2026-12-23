@@ -9,7 +9,7 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'What MIND RESET is',
       body: [
-        'Short games for focus, memory, logic, speed and deep focus, with a short training for each day. Difficulty follows your own results, and every number on your progress screen comes from games you played.',
+        'Short games for focus, memory, logic, speed and deep focus, with a short training session each day. Difficulty follows your own results, and every number on your progress screen comes from games you played.',
       ],
     },
     {

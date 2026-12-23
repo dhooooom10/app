@@ -112,6 +112,13 @@ describe('check-in hyphen', () => {
     expect(text).not.toMatch(/check-in/i);
     expect(text.match(/check\u2011in/gi)?.length).toBeGreaterThanOrEqual(6);
   });
+
+  /** Round 15 (P3-4): a centred header ended on "Focus warm-" at 1.8x to 2x; "short- / video" broke at 1.35x. */
+  it('writes warm-up and short-video with a non-breaking hyphen', () => {
+    const text = JSON.stringify(en);
+    expect(text).not.toMatch(/warm-up|short-video/i);
+    expect(text.match(/warm\u2011up/gi)?.length).toBeGreaterThanOrEqual(4);
+  });
 });
 
 /** Round 13 (P3): one-line exercise labels were cut off ("Exercise 3 · Processing spe…"); they use short skill names. */
