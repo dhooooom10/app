@@ -27,6 +27,7 @@ export function ProgressRing({
   color,
   track,
   children,
+  testID,
 }: {
   value: number;
   size?: number;
@@ -34,13 +35,14 @@ export function ProgressRing({
   color?: string;
   track?: string;
   children?: React.ReactNode;
+  testID?: string;
 }) {
   const { c } = useTheme();
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View testID={testID} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={track ?? c.surfaceAlt} strokeWidth={stroke} fill="none" />
         <Circle

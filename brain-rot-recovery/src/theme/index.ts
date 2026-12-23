@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
-import { useColorScheme, type TextStyle } from 'react-native';
+import { useColorScheme, useWindowDimensions, type TextStyle } from 'react-native';
 import { create } from 'zustand';
 
 import type { Skill } from '@/core/types';
@@ -32,6 +32,16 @@ export interface Theme {
  * The category of the game on screen. Inside a game the one accent is the category colour, so `primary` (and its
  * soft tint and ink) take the category's button pair there: no game draws in the colour of the app's main button.
  */
+/** The system text size is honoured up to 2×, on top of the in-app size (WCAG 1.4.4: text resizes to 200%). */
+export const MAX_FONT_SCALE = 2;
+
+/** How much larger text is drawn than the design size: in-app size × system size (capped). */
+export function useTextZoom(): number {
+  const textScale = useApp((s) => s.settings.textScale);
+  const { fontScale } = useWindowDimensions();
+  return textScale * Math.min(fontScale || 1, MAX_FONT_SCALE);
+}
+
 export const AccentSkillContext = createContext<Skill | null>(null);
 
 const accented = new Map<string, Palette>();

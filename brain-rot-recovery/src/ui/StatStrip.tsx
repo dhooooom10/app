@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { useTextZoom, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -23,25 +23,32 @@ export interface Stat {
 /** `inset`: inside a card, only the top hairline is drawn and the card's own edge closes the strip. */
 export function StatStrip({ stats, testID, inset = false }: { stats: Stat[]; testID?: string; inset?: boolean }) {
   const { c, space } = useTheme();
+  // With large text (in-app × system 1.6 or more) the figures stack, one per row, instead of being cut off in columns.
+  const stacked = useTextZoom() >= STACK_AT;
   const figures = stats.filter((s) => !s.wide);
   const words = stats.filter((s) => s.wide);
   return (
     <View testID={testID} style={[styles.strip, inset && styles.inset, { borderColor: c.border }]}>
-      <View style={[styles.row, { paddingTop: space.md, paddingBottom: inset ? 0 : space.md }]}>
+      <View
+        testID={testID ? `${testID}-figures` : undefined}
+        style={[stacked ? styles.column : styles.row, { paddingTop: stacked ? 0 : space.md, paddingBottom: inset ? 0 : space.md }]}
+      >
         {figures.map((s, i) => (
           <View
             key={i}
             style={[
-              styles.cell,
-              { gap: space.sm, paddingHorizontal: space.md },
-              i === 0 ? { paddingStart: 0 } : { borderStartWidth: StyleSheet.hairlineWidth, borderColor: c.border },
+              stacked ? styles.stackedCell : styles.cell,
+              stacked
+                ? { gap: space.sm, paddingVertical: space.sm, ...(i === 0 ? null : { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.border }) }
+                : { gap: space.sm, paddingHorizontal: space.md },
+              stacked ? null : i === 0 ? { paddingStart: 0 } : { borderStartWidth: StyleSheet.hairlineWidth, borderColor: c.border },
             ]}
             accessible
             accessibilityLabel={s.accessibilityLabel ?? `${s.value} ${s.label}`}
           >
             {s.lead}
             <View style={styles.shrink}>
-              <Text variant="heading" numberOfLines={1} style={styles.nums}>
+              <Text variant="heading" numberOfLines={stacked ? undefined : 1} style={styles.nums}>
                 {s.value}
               </Text>
               <Text variant="caption" muted numberOfLines={2}>
@@ -71,10 +78,15 @@ export function StatStrip({ stats, testID, inset = false }: { stats: Stat[]; tes
   );
 }
 
+/** Text zoom at which the figures stack. */
+export const STACK_AT = 1.6;
+
 const styles = StyleSheet.create({
   strip: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   inset: { borderBottomWidth: 0, alignSelf: 'stretch' },
   row: { flexDirection: 'row' },
+  column: { flexDirection: 'column' },
+  stackedCell: { flexDirection: 'row', alignItems: 'center' },
   cell: { flex: 1, flexBasis: 0, flexDirection: 'row', alignItems: 'center' },
   wide: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
   shrink: { flexShrink: 1 },

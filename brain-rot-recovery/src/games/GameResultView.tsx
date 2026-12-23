@@ -8,7 +8,7 @@ import { BADGE_ICON, BADGE_TIER } from '@/features/badges';
 import { speedShare } from '@/features/resultView';
 import { useT, type TKey } from '@/i18n';
 import { useApp, type RecordSummary } from '@/state/store';
-import { useTheme } from '@/theme';
+import { useTextZoom, useTheme } from '@/theme';
 import { Button, CategoryGlyph, FADE_HEIGHT, Icon, Medal, PressableScale, ProgressRing, Reveal, ScrollFade, StatStrip, Text, type IconName } from '@/ui';
 
 import { getGame } from './registry';
@@ -46,6 +46,7 @@ export function GameResultView({
   const { t, pick } = useT();
   // Short phones (640 px tall) get a smaller ring and tighter rhythm, so the numbers sit above the fixed actions.
   const compact = useWindowDimensions().height < 700;
+  const ringGrow = Math.min(1.5, Math.max(1, useTextZoom()));
   const ageGroup = useApp((s) => s.profile.ageGroup);
   const relaxed = useApp((s) => s.settings.relaxedTimers);
   const r = summary.record;
@@ -105,11 +106,19 @@ export function GameResultView({
 
         <Reveal delay={STAGE}>
           <View style={[styles.panel, { backgroundColor: c.surface, borderRadius: radius.lg, padding: compact ? space.md : space.lg, gap: space.md }]}>
-            <ProgressRing value={r.accuracy} size={compact ? 112 : 132} stroke={compact ? 10 : 12} color={c.skill[skill]} track={c.skillSoft[skill]}>
-              <Text variant="display" testID="result-accuracy" style={styles.nums}>
+            {/* The ring grows with large text (up to 1.5×) and the figure shrinks to fit inside it rather than spill over. */}
+            <ProgressRing
+              value={r.accuracy}
+              size={Math.round((compact ? 112 : 132) * ringGrow)}
+              stroke={compact ? 10 : 12}
+              color={c.skill[skill]}
+              track={c.skillSoft[skill]}
+              testID="result-ring"
+            >
+              <Text variant="display" testID="result-accuracy" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.nums}>
                 {Math.round(r.accuracy * 100)}%
               </Text>
-              <Text variant="caption" muted>
+              <Text variant="caption" muted numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
                 {t('results.accuracy')}
               </Text>
             </ProgressRing>

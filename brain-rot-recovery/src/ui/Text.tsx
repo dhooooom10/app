@@ -1,6 +1,6 @@
 import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 
-import { useTheme, type TextVariant } from '@/theme';
+import { MAX_FONT_SCALE, useTheme, type TextVariant } from '@/theme';
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
@@ -15,7 +15,7 @@ export function Text({ variant = 'body', color, muted, align, center, style, ...
   const theme = useTheme();
   return (
     <RNText
-      maxFontSizeMultiplier={1.6}
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
       {...rest}
       style={[
         theme.type(variant),

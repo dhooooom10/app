@@ -18,3 +18,12 @@ jest.mock('expo-audio', () => ({
 // fetch in a test fails loudly.
 const blockedFetch = jest.fn(() => Promise.reject(new Error('Network access is not allowed in tests')));
 (globalThis as { fetch: unknown }).fetch = blockedFetch;
+
+// React Native's test window reports a system text size of 2×; a phone at its default size reports 1×. Tests of large
+// text set their own size (src/ui/__tests__/large-text.test.tsx).
+{
+  const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+  const w = Dimensions.get('window');
+  const s = Dimensions.get('screen');
+  Dimensions.set({ window: { ...w, fontScale: 1 }, screen: { ...s, fontScale: 1 } });
+}
