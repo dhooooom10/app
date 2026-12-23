@@ -79,14 +79,30 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | tier.gold text on surface | `#FCBE54` | `#182030` | 9.81 | 4.5 | AA |
 | tier.gold medal on tierSoft.gold | `#FCBE54` | `#412F13` | 7.70 | 3 | AA |
 | tier.gold label on tierSoft.gold (new badge) | `#FCBE54` | `#412F13` | 7.70 | 4.5 | AA |
+| game.red on bg (Colour Focus word) | `#FC575B` | `#0E1624` | 5.74 | 3 | AA |
 | game.red shape on surface | `#FC575B` | `#182030` | 5.17 | 3 | AA |
+| game.red shape on surfaceAlt | `#FC575B` | `#222B3D` | 4.49 | 3 | AA |
+| game.blue on bg (Colour Focus word) | `#6EB2FE` | `#0E1624` | 8.16 | 3 | AA |
 | game.blue shape on surface | `#6EB2FE` | `#182030` | 7.35 | 3 | AA |
+| game.blue shape on surfaceAlt | `#6EB2FE` | `#222B3D` | 6.39 | 3 | AA |
+| game.green on bg (Colour Focus word) | `#B2ED77` | `#0E1624` | 13.18 | 3 | AA |
 | game.green shape on surface | `#B2ED77` | `#182030` | 11.86 | 3 | AA |
+| game.green shape on surfaceAlt | `#B2ED77` | `#222B3D` | 10.31 | 3 | AA |
+| game.orange on bg (Colour Focus word) | `#F5A420` | `#0E1624` | 8.81 | 3 | AA |
 | game.orange shape on surface | `#F5A420` | `#182030` | 7.93 | 3 | AA |
-| game.purple shape on surface | `#894ED6` | `#182030` | 3.20 | 3 | AA |
+| game.orange shape on surfaceAlt | `#F5A420` | `#222B3D` | 6.90 | 3 | AA |
+| game.purple on bg (Colour Focus word) | `#9257E0` | `#0E1624` | 4.02 | 3 | AA |
+| game.purple shape on surface | `#9257E0` | `#182030` | 3.62 | 3 | AA |
+| game.purple shape on surfaceAlt | `#9257E0` | `#222B3D` | 3.15 | 3 | AA |
+| game.teal on bg (Colour Focus word) | `#3FF6FE` | `#0E1624` | 13.65 | 3 | AA |
 | game.teal shape on surface | `#3FF6FE` | `#182030` | 12.29 | 3 | AA |
+| game.teal shape on surfaceAlt | `#3FF6FE` | `#222B3D` | 10.69 | 3 | AA |
+| game.pink on bg (Colour Focus word) | `#D450B5` | `#0E1624` | 4.84 | 3 | AA |
 | game.pink shape on surface | `#D450B5` | `#182030` | 4.36 | 3 | AA |
+| game.pink shape on surfaceAlt | `#D450B5` | `#222B3D` | 3.79 | 3 | AA |
+| game.gray on bg (Colour Focus word) | `#AAAEB4` | `#0E1624` | 8.13 | 3 | AA |
 | game.gray shape on surface | `#AAAEB4` | `#182030` | 7.32 | 3 | AA |
+| game.gray shape on surfaceAlt | `#AAAEB4` | `#222B3D` | 6.36 | 3 | AA |
 | figure.blue shape on surface (Pattern Recognition) | `#71BFFF` | `#182030` | 8.23 | 3 | AA |
 | figure.orange shape on surface (Pattern Recognition) | `#FD923E` | `#182030` | 7.26 | 3 | AA |
 | figure.purple shape on surface (Pattern Recognition) | `#8B61E3` | `#182030` | 3.82 | 3 | AA |
@@ -170,14 +186,30 @@ WCAG 2.2: text needs 4.5:1, UI shapes and large text 3:1. Every pair below is ch
 | tier.gold text on surface | `#995B03` | `#FEFDFB` | 5.36 | 4.5 | AA |
 | tier.gold medal on tierSoft.gold | `#995B03` | `#FBE9CA` | 4.57 | 3 | AA |
 | tier.gold label on tierSoft.gold (new badge) | `#995B03` | `#FBE9CA` | 4.57 | 4.5 | AA |
-| game.red shape on surface | `#DE3B3D` | `#FEFDFB` | 4.30 | 3 | AA |
-| game.blue shape on surface | `#1961D4` | `#FEFDFB` | 5.58 | 3 | AA |
-| game.green shape on surface | `#1F6313` | `#FEFDFB` | 7.24 | 3 | AA |
-| game.orange shape on surface | `#D37E07` | `#FEFDFB` | 3.06 | 3 | AA |
+| game.red on bg (Colour Focus word) | `#DB3F42` | `#F9F7F1` | 4.08 | 3 | AA |
+| game.red shape on surface | `#DB3F42` | `#FEFDFB` | 4.30 | 3 | AA |
+| game.red shape on surfaceAlt | `#DB3F42` | `#EEEBE4` | 3.67 | 3 | AA |
+| game.blue on bg (Colour Focus word) | `#145DCF` | `#F9F7F1` | 5.61 | 3 | AA |
+| game.blue shape on surface | `#145DCF` | `#FEFDFB` | 5.91 | 3 | AA |
+| game.blue shape on surfaceAlt | `#145DCF` | `#EEEBE4` | 5.04 | 3 | AA |
+| game.green on bg (Colour Focus word) | `#0F5A09` | `#F9F7F1` | 7.88 | 3 | AA |
+| game.green shape on surface | `#0F5A09` | `#FEFDFB` | 8.31 | 3 | AA |
+| game.green shape on surfaceAlt | `#0F5A09` | `#EEEBE4` | 7.09 | 3 | AA |
+| game.orange on bg (Colour Focus word) | `#C57107` | `#F9F7F1` | 3.42 | 3 | AA |
+| game.orange shape on surface | `#C57107` | `#FEFDFB` | 3.60 | 3 | AA |
+| game.orange shape on surfaceAlt | `#C57107` | `#EEEBE4` | 3.07 | 3 | AA |
+| game.purple on bg (Colour Focus word) | `#600D86` | `#F9F7F1` | 10.32 | 3 | AA |
 | game.purple shape on surface | `#600D86` | `#FEFDFB` | 10.88 | 3 | AA |
-| game.teal shape on surface | `#3B9D82` | `#FEFDFB` | 3.26 | 3 | AA |
-| game.pink shape on surface | `#AE4C9C` | `#FEFDFB` | 4.79 | 3 | AA |
-| game.gray shape on surface | `#52555B` | `#FEFDFB` | 7.35 | 3 | AA |
+| game.purple shape on surfaceAlt | `#600D86` | `#EEEBE4` | 9.29 | 3 | AA |
+| game.teal on bg (Colour Focus word) | `#259681` | `#F9F7F1` | 3.40 | 3 | AA |
+| game.teal shape on surface | `#259681` | `#FEFDFB` | 3.59 | 3 | AA |
+| game.teal shape on surfaceAlt | `#259681` | `#EEEBE4` | 3.06 | 3 | AA |
+| game.pink on bg (Colour Focus word) | `#B051A3` | `#F9F7F1` | 4.31 | 3 | AA |
+| game.pink shape on surface | `#B051A3` | `#FEFDFB` | 4.54 | 3 | AA |
+| game.pink shape on surfaceAlt | `#B051A3` | `#EEEBE4` | 3.88 | 3 | AA |
+| game.gray on bg (Colour Focus word) | `#47494D` | `#F9F7F1` | 8.42 | 3 | AA |
+| game.gray shape on surface | `#47494D` | `#FEFDFB` | 8.87 | 3 | AA |
+| game.gray shape on surfaceAlt | `#47494D` | `#EEEBE4` | 7.58 | 3 | AA |
 | figure.blue shape on surface (Pattern Recognition) | `#0E5794` | `#FEFDFB` | 7.35 | 3 | AA |
 | figure.orange shape on surface (Pattern Recognition) | `#DC701C` | `#FEFDFB` | 3.24 | 3 | AA |
 | figure.purple shape on surface (Pattern Recognition) | `#9B61EA` | `#FEFDFB` | 3.90 | 3 | AA |

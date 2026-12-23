@@ -205,7 +205,7 @@ export const darkScheme = {
     blue: '#6EB2FE', // oklch(0.75 0.13 252)
     green: '#B2ED77', // oklch(0.88 0.16 131)
     orange: '#F5A420', // oklch(0.78 0.16 72)
-    purple: '#894ED6', // oklch(0.56 0.2 300)
+    purple: '#9257E0', // oklch(0.59 0.2 300)
     teal: '#3FF6FE', // oklch(0.89 0.14 199)
     pink: '#D450B5', // oklch(0.64 0.2 338)
     gray: '#AAAEB4', // oklch(0.75 0.01 262)
@@ -286,14 +286,14 @@ export const lightScheme = {
     gold: '#FBE9CA', // oklch(0.94 0.045 80)
   },
   game: {
-    red: '#DE3B3D', // oklch(0.6 0.2 25)
-    blue: '#1961D4', // oklch(0.52 0.19 260)
-    green: '#1F6313', // oklch(0.44 0.13 141)
-    orange: '#D37E07', // oklch(0.67 0.15 64)
+    red: '#DB3F42', // oklch(0.598 0.193 24)
+    blue: '#145DCF', // oklch(0.508 0.19 260)
+    green: '#0F5A09', // oklch(0.407 0.13 142)
+    orange: '#C57107', // oklch(0.629 0.143 62)
     purple: '#600D86', // oklch(0.38 0.18 311)
-    teal: '#3B9D82', // oklch(0.63 0.1 172)
-    pink: '#AE4C9C', // oklch(0.57 0.16 335)
-    gray: '#52555B', // oklch(0.45 0.01 262)
+    teal: '#259681', // oklch(0.608 0.103 177)
+    pink: '#B051A3', // oklch(0.583 0.159 333)
+    gray: '#47494D', // oklch(0.405 0.007 262)
   },
   figure: {
     blue: '#0E5794', // oklch(0.45 0.12 250)

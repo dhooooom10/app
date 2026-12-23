@@ -126,13 +126,14 @@ const spec = {
     tier: { bronze: [0.68, 0.085, 56], silver: [0.86, 0.02, 250], gold: [0.84, 0.14, 78] },
     tierSoft: { bronze: [0.31, 0.04, 50], silver: [0.31, 0.012, 250], gold: [0.32, 0.05, 78] },
     // Game stimuli. Telling them apart is often the task, so every pair stays at least 20 apart in CIELAB for normal
-    // vision and under protanopia, deuteranopia and tritanopia (tested); lightness carries what hue cannot.
+    // vision and under protanopia, deuteranopia and tritanopia (tested); lightness carries what hue cannot. Each also
+    // keeps 3:1 against the play background and both card surfaces (Colour Focus draws words in them).
     game: {
       red: [0.68, 0.2, 23],
       blue: [0.75, 0.13, 252],
       green: [0.88, 0.16, 131],
       orange: [0.78, 0.16, 72],
-      purple: [0.56, 0.2, 300],
+      purple: [0.59, 0.2, 300],
       teal: [0.89, 0.14, 199],
       pink: [0.64, 0.2, 338],
       gray: [0.75, 0.01, 262],
@@ -183,14 +184,14 @@ const spec = {
     tier: { bronze: [0.42, 0.07, 52], silver: [0.5, 0.02, 262], gold: [0.53, 0.12, 65] },
     tierSoft: { bronze: [0.94, 0.03, 50], silver: [0.94, 0.008, 262], gold: [0.94, 0.045, 80] },
     game: {
-      red: [0.6, 0.2, 25],
-      blue: [0.52, 0.19, 260],
-      green: [0.44, 0.13, 141],
-      orange: [0.67, 0.15, 64],
+      red: [0.598, 0.193, 24],
+      blue: [0.508, 0.19, 260],
+      green: [0.407, 0.13, 142],
+      orange: [0.629, 0.143, 62],
       purple: [0.38, 0.18, 311],
-      teal: [0.63, 0.1, 172],
-      pink: [0.57, 0.16, 335],
-      gray: [0.45, 0.01, 262],
+      teal: [0.608, 0.103, 177],
+      pink: [0.583, 0.159, 333],
+      gray: [0.405, 0.007, 262],
     },
     figure: {
       blue: [0.45, 0.12, 250],
@@ -259,7 +260,11 @@ function pairs(s) {
     // The new-badge card on the result screen writes its tier label in the tier colour on the soft tint.
     out.push([`tier.${k} label on tierSoft.${k} (new badge)`, h.tier[k], h.tierSoft[k], TEXT]);
   }
-  for (const k of Object.keys(h.game)) out.push([`game.${k} shape on surface`, h.game[k], h.surface, UI]);
+  for (const k of Object.keys(h.game)) {
+    out.push([`game.${k} on bg (Colour Focus word)`, h.game[k], h.bg, UI]);
+    out.push([`game.${k} shape on surface`, h.game[k], h.surface, UI]);
+    out.push([`game.${k} shape on surfaceAlt`, h.game[k], h.surfaceAlt, UI]);
+  }
   for (const k of Object.keys(h.figure)) out.push([`figure.${k} shape on surface (Pattern Recognition)`, h.figure[k], h.surface, UI]);
   return out.map(([name, fg, bg, min]) => ({ name, fg, bg, min, ratio: contrast(fg, bg) }));
 }
