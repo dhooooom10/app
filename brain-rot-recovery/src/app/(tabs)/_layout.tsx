@@ -6,10 +6,10 @@ import { useTextZoom, useTheme } from '@/theme';
 import { TabIcon, type TabIconName } from '@/ui';
 
 /**
- * Tab labels follow the text size up to 1.2x and the bar grows with them. Past that a label no longer fits a fifth of a
- * 360 px phone, so it stops growing instead of being cut off; screen readers read the full name either way.
+ * Tab labels follow the text size up to 1.1x and the bar grows with them. Past that "Progress" and "Wellness" no longer
+ * fit a fifth of a 360 px phone, so they stop growing instead of being cut off; screen readers read the full names.
  */
-export const TAB_LABEL_MAX = 1.2;
+export const TAB_LABEL_MAX = 1.1;
 
 const TAB_ICONS: Record<string, TabIconName> = {
   index: 'today',
