@@ -19,9 +19,19 @@ const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-
 const node = (id: string) => screen.getByTestId(id, { includeHiddenElements: true });
 const style = (id: string) => StyleSheet.flatten(node(id).props.style);
 
-async function today({ width = 360, fontScale = 1, textScale = 1 }: { width?: number; fontScale?: number; textScale?: TextScale }) {
+async function today({
+  width = 360,
+  height = 800,
+  fontScale = 1,
+  textScale = 1,
+}: {
+  width?: number;
+  height?: number;
+  fontScale?: number;
+  textScale?: TextScale;
+}) {
   const before = Dimensions.get('window');
-  Dimensions.set({ window: { ...before, width, fontScale }, screen: { ...before, width, fontScale } });
+  Dimensions.set({ window: { ...before, width, height, fontScale }, screen: { ...before, width, height, fontScale } });
   setupApp({ lang: 'en' });
   if (textScale !== 1) updateSettings({ textScale });
   await renderRouter('./src/app', { initialUrl: '/' });
@@ -66,6 +76,17 @@ describe('Today at large text', () => {
 });
 
 describe('Today at large text, round 14', () => {
+  /** P3: at 2x on a 360 x 640 phone the grown ring pushed Start training below the fold. */
+  it('keeps the stacked ring at its normal size on a short phone', async () => {
+    const restore = await today({ height: 640, fontScale: 2 });
+    try {
+      expect(style('today-plan').flexDirection).not.toBe('row');
+      expect(style('today-ring').width).toBe(108);
+    } finally {
+      restore();
+    }
+  });
+
   /** P3: "Good afternoon, Alexan…" was cut on one line between 1.2x and 1.39x. */
   it("gives the greeting a second line from the app's Large size", async () => {
     for (const [textScale, lines] of [

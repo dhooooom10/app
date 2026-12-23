@@ -65,14 +65,15 @@ export default function TodayScreen() {
   const greeting = t(hour < 12 ? 'home.morning' : hour < 18 ? 'home.afternoon' : 'home.evening');
   const planDone = !!prog && prog.next === null;
   // Under 380 px the ring gives the headline more room, so it wraps less.
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const narrow = width < 380;
   // From 1.4x text the ring moves above the headline and grows with the text: beside it, the text column was too
   // narrow for long words at large sizes ("wherev / er"). Its figure is sized from the ring's hole.
   const zoom = useTextZoom();
   const stacked = zoom >= HERO_STACK_AT;
   const ringBase = narrow ? 108 : 124;
-  const ringSize = stacked ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
+  // On a short phone (under 700 px) the stacked ring keeps its size, so Start training stays above the fold.
+  const ringSize = stacked && height >= 700 ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
   // Beside the ring, the headline has the content width less the ring and the gap between them.
   const heroColumn = stacked ? contentWidth(width) : contentWidth(width) - ringSize - space.xl;
   const labelLines = useLabelLines();
