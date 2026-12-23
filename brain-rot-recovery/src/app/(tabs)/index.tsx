@@ -24,6 +24,7 @@ import {
   Button,
   CategoryGlyph,
   CategoryTile,
+  contentWidth,
   fitRingLines,
   haptic,
   Icon,
@@ -72,6 +73,8 @@ export default function TodayScreen() {
   const stacked = zoom >= HERO_STACK_AT;
   const ringBase = narrow ? 108 : 124;
   const ringSize = stacked ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
+  // Beside the ring, the headline has the content width less the ring and the gap between them.
+  const heroColumn = stacked ? contentWidth(width) : contentWidth(width) - ringSize - space.xl;
   const labelLines = useLabelLines();
   const ringStroke = narrow ? 12 : 13;
   const [ringFigure] = fitRingLines(ringSize, ringStroke, [
@@ -146,7 +149,7 @@ export default function TodayScreen() {
           <Text variant="caption" muted numberOfLines={labelLines} testID="today-greeting">
             {name ? t('home.greetingNamed', { greeting, name }) : greeting}
           </Text>
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" column={heroColumn} testID="today-headline">
             {headline}
           </Text>
           {prog && !planDone ? (

@@ -23,14 +23,6 @@ export const HEADLINES: Record<'start' | 'going' | 'done', Lines> = {
 
 export function headlineFor(day: string, state: keyof typeof HEADLINES, lang: 'en' | 'ar'): string {
   const lines = HEADLINES[state][lang];
-  return noWidow(lines[hashSeed(`${state}:${day}`) % lines.length]);
-}
-
-/**
- * Joins the last two words with a no-break space, so a title that wraps never leaves one word alone
- * on its last line ("خطوة صغيرة / اليوم." becomes "خطوة / صغيرة اليوم.").
- */
-export function noWidow(text: string): string {
-  const words = text.trim().split(' ');
-  return words.length < 3 ? text : `${words.slice(0, -1).join(' ')}\u00A0${words[words.length - 1]}`;
+  // Plain spaces: the title keeps its last two words together only when they fit the column (ui/fit.ts).
+  return lines[hashSeed(`${state}:${day}`) % lines.length];
 }
