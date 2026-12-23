@@ -9,7 +9,7 @@ MIND RESET works fully offline. There is no sign-in, account or server, so no de
 
 How to reach each feature:
 1. First launch: choose a language, read three short intro screens, pick a goal and an age group, then take the 6-minute starting check-in or tap "Skip for now".
-2. Today tab: today's plan and the daily challenge.
+2. Today tab: today's training and the daily challenge.
 3. Games tab: all 28 games, filtered by skill and difficulty. Each game opens with "How to play"; pausing stops the timer.
 4. Progress tab: charts built only from games played on this device. It is empty until you play a game.
 5. Wellness tab: daily goal, a focus-session timer, a breathing warm-up and two optional reminders.
