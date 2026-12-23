@@ -122,15 +122,17 @@ export default function TodayScreen() {
       </View>
 
       {prog && !planDone ? (
-        <View style={[styles.row, { gap: space.sm }]}>
+        // Side by side while both labels fit on one line; otherwise (English at 360 px, large text) the secondary button
+        // wraps to a full-width line under the main one instead of squeezing "Start training" onto two lines.
+        <View style={[styles.row, { gap: space.sm, flexWrap: 'wrap' }]} testID="today-actions">
           <Button
             label={prog.completed === 0 ? t('home.startTraining') : t('home.continueTraining')}
             icon="play"
             onPress={() => openSlot(prog.next as number)}
-            style={{ flex: 1 }}
+            style={{ flexGrow: 1, minWidth: '55%' }}
             testID="today-start"
           />
-          <Button label={t('home.viewPlan')} variant="secondary" onPress={() => router.push('/training')} testID="today-view-plan" />
+          <Button label={t('home.viewPlan')} variant="secondary" onPress={() => router.push('/training')} style={{ flexGrow: 1 }} testID="today-view-plan" />
         </View>
       ) : planDone ? (
         <View style={[styles.row, { gap: space.md, backgroundColor: c.primarySoft, borderRadius: radius.lg, padding: space.lg }]} accessibilityLiveRegion="polite">
