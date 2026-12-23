@@ -53,7 +53,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   reduceMotion: false,
   relaxedTimers: false,
-  dailyGoalMinutes: 15,
+  // 10 minutes (4 exercises) by default: an easy first habit; 15 and 20 stay one tap away in Digital Wellness.
+  dailyGoalMinutes: 10,
   trainingReminder: { enabled: false, hour: 19, minute: 0 },
   screenBreakReminder: { enabled: false, hour: 21, minute: 30 },
 };

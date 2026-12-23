@@ -6,7 +6,8 @@ import { evaluate, pointsFor, resultIndex, xpFor } from '@/core/scoring';
 import type { GameId, GameOutcome } from '@/core/types';
 import { openNodeDriver } from '@/test-utils/nodeDriver';
 
-import { currentLevel, ensurePlan, initApp, recordFocusSession, recordResult, resetStoreForTests, selectDerived, updateProfile, useApp } from '../store';
+import { DEFAULT_SETTINGS } from '../models';
+import { currentLevel, ensurePlan, initApp, recordFocusSession, recordResult, resetStoreForTests, selectDerived, updateProfile, updateSettings, useApp } from '../store';
 
 /**
  * Guard for the visual redesign: freezes every number the app computes (scores,
@@ -57,6 +58,8 @@ describe('golden numbers (must not change with the redesign)', () => {
   it('a three-week history produces the same scores, levels, XP, streaks and badges', () => {
     initApp(openNodeDriver(), { language: 'en' });
     updateProfile({ ageGroup: 'adult', onboarded: true, assessmentDone: true, baselineLevels: { focus: 2, memory: 3, logic: 2, speed: 1, deep: 2 } });
+    // The history was recorded with a 15-minute goal (5 exercises a day); pinned so a new default does not move it.
+    updateSettings({ dailyGoalMinutes: 15 });
     const rng = createRng(2026);
     const daily: string[] = [];
     const plays: string[] = [];
@@ -107,5 +110,16 @@ describe('golden numbers (must not change with the redesign)', () => {
     expect(daily.join('\n')).toMatchSnapshot('daily');
     expect(plays.join('\n')).toMatchSnapshot('plays');
     expect(final).toMatchSnapshot('final');
+  });
+});
+
+describe('daily goal default', () => {
+  it('starts new players at 10 minutes, a plan of 4 exercises', () => {
+    expect(DEFAULT_SETTINGS.dailyGoalMinutes).toBe(10);
+    initApp(openNodeDriver(), { language: 'en' });
+    updateProfile({ ageGroup: 'adult', onboarded: true });
+    expect(useApp.getState().settings.dailyGoalMinutes).toBe(10);
+    expect(ensurePlan(toLocalDate(START)).slots).toHaveLength(4);
+    resetStoreForTests();
   });
 });
