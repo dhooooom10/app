@@ -125,15 +125,17 @@ const spec = {
     // Badge tiers (achievements only): gold is the reward amber.
     tier: { bronze: [0.68, 0.085, 56], silver: [0.86, 0.02, 250], gold: [0.84, 0.14, 78] },
     tierSoft: { bronze: [0.31, 0.04, 50], silver: [0.31, 0.012, 250], gold: [0.32, 0.05, 78] },
+    // Game stimuli. Telling them apart is often the task, so every pair stays at least 20 apart in CIELAB for normal
+    // vision and under protanopia, deuteranopia and tritanopia (tested); lightness carries what hue cannot.
     game: {
-      red: [0.68, 0.19, 25],
-      blue: [0.68, 0.16, 255],
-      green: [0.75, 0.17, 150],
-      orange: [0.79, 0.16, 60],
-      purple: [0.68, 0.19, 300],
-      teal: [0.79, 0.13, 190],
-      pink: [0.73, 0.17, 350],
-      gray: [0.7, 0.015, 262],
+      red: [0.68, 0.2, 23],
+      blue: [0.75, 0.13, 252],
+      green: [0.88, 0.16, 131],
+      orange: [0.78, 0.16, 72],
+      purple: [0.56, 0.2, 300],
+      teal: [0.89, 0.14, 199],
+      pink: [0.64, 0.2, 338],
+      gray: [0.75, 0.01, 262],
     },
     // Pattern Recognition figures. Telling them apart is the task, so they stay apart (CIELAB distance 20 or more) for
     // normal vision and under protanopia, deuteranopia and tritanopia (tested); blue is the Logic category colour.
@@ -182,13 +184,13 @@ const spec = {
     tierSoft: { bronze: [0.94, 0.03, 50], silver: [0.94, 0.008, 262], gold: [0.94, 0.045, 80] },
     game: {
       red: [0.6, 0.2, 25],
-      blue: [0.55, 0.17, 255],
-      green: [0.6, 0.16, 150],
-      orange: [0.65, 0.16, 58],
-      purple: [0.55, 0.2, 300],
-      teal: [0.62, 0.11, 190],
-      pink: [0.6, 0.19, 350],
-      gray: [0.55, 0.015, 262],
+      blue: [0.52, 0.19, 260],
+      green: [0.44, 0.13, 141],
+      orange: [0.67, 0.15, 64],
+      purple: [0.38, 0.18, 311],
+      teal: [0.63, 0.1, 172],
+      pink: [0.57, 0.16, 335],
+      gray: [0.45, 0.01, 262],
     },
     figure: {
       blue: [0.45, 0.12, 250],
