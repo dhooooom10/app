@@ -102,6 +102,17 @@ describe('labels match where they lead', () => {
   });
 });
 
+/** Round 13 (P2): at large text "check-" was left alone at a line end; the English word keeps its hyphen unbroken. */
+describe('check-in hyphen', () => {
+  const { en } = require('../en');
+
+  it('writes check-in with a non-breaking hyphen', () => {
+    const text = JSON.stringify(en);
+    expect(text).not.toMatch(/check-in/i);
+    expect(text.match(/check\u2011in/gi)?.length).toBeGreaterThanOrEqual(6);
+  });
+});
+
 /** Round 13 (P3): one-line exercise labels were cut off ("Exercise 3 · Processing spe…"); they use short skill names. */
 describe('short skill names', () => {
   const { en } = require('../en');
