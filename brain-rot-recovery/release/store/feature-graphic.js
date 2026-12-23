@@ -23,8 +23,8 @@ const SKILLS = [
   { color: '#E7DDC8', ar: 'التركيز العميق', en: 'Deep focus' },
 ];
 const COPY = {
-  ar: { dir: 'rtl', tagline: 'أعد تشغيل عقلك', line: '28 لعبة قصيرة وخطة يومية. دون إنترنت، ولا إعلانات.' },
-  en: { dir: 'ltr', tagline: 'Restart your mind', line: '28 short games and a daily plan. Offline, no ads.' },
+  ar: { dir: 'rtl', tagline: 'أعد تشغيل عقلك', line: '28 لعبة قصيرة وتدريب يومي. دون إنترنت، ولا إعلانات.' },
+  en: { dir: 'ltr', tagline: 'Restart your mind', line: '28 short games and daily training. Offline, no ads.' },
 };
 
 const html = (lang) => {
