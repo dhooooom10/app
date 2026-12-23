@@ -1,18 +1,21 @@
 import { View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Text } from '@/ui';
 
 import type { GameModule } from '../types';
+import { displayChar } from './engine';
 import { SustainedAttentionGame } from './SustainedAttentionGame';
 import { strings, type SustainedAttentionStrings } from './strings';
 
-/** A short stream with the target highlighted: K · B · X · M */
+/** A short stream with the target highlighted: K · B · X · M (in Arabic: ق · ا · س · ل, read from the right). */
 function Example() {
   const { c, radius } = useTheme();
+  const { lang } = useT();
   const chars = ['K', 'B', 'X', 'M'];
   return (
-    <View style={{ flexDirection: 'row', gap: 8, direction: 'ltr' }}>
+    <View style={{ flexDirection: 'row', gap: 8 }}>
       {chars.map((ch, i) => (
         <View
           key={i}
@@ -28,7 +31,7 @@ function Example() {
           }}
         >
           <Text variant="title" color={ch === 'X' ? c.primary : c.textMuted}>
-            {ch}
+            {displayChar(ch, lang)}
           </Text>
         </View>
       ))}

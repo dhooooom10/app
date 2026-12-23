@@ -7,12 +7,12 @@ import { Text, haptic } from '@/ui';
 
 import { Stage, useGameClock, useOnce } from '../kit';
 import type { GameProps } from '../types';
-import { makeStream, paramsFor, score, type Mode } from './engine';
+import { displayChar, makeStream, paramsFor, score, type Mode } from './engine';
 import { strings } from './strings';
 
 export function SustainedAttentionGame({ level, seed, timeScale, short, paused, area, onFinish, onProgress }: GameProps) {
   const { c, radius, space } = useTheme();
-  const { pick } = useT();
+  const { pick, lang } = useT();
   const s = pick(strings);
   const params = useMemo(() => paramsFor(level, short, timeScale), [level, short, timeScale]);
   const stream = useMemo(() => makeStream(params, seed), [params, seed]);
@@ -108,7 +108,7 @@ export function SustainedAttentionGame({ level, seed, timeScale, short, paused, 
                 accessibilityLiveRegion="polite"
                 style={{ fontSize: charSize, lineHeight: Math.round(charSize * 1.25), fontFamily: 'Plex-Bold', color: c.text, writingDirection: 'ltr' }}
               >
-                {stream[index].char}
+                {displayChar(stream[index].char, lang)}
               </Text>
             ) : (
               <View style={[styles.fixation, { backgroundColor: c.border }]} />

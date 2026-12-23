@@ -121,3 +121,17 @@ export function score(stream: Stimulus[], tapped: boolean[]): Score {
     accuracy: (hitRate + crRate) / 2,
   };
 }
+
+/**
+ * In Arabic the stream shows Arabic letters: the cue A is «ع», the target X is «س», and every filler letter has its own
+ * Arabic letter (never «ش» or «غ», which differ from the target or the cue only by dots). Only the display changes;
+ * the stream, the rules and the scoring are the same in both languages. Digits (the SART mode) stay as they are.
+ */
+const AR_LETTERS: Record<string, string> = {
+  A: 'ع',
+  X: 'س',
+  ...Object.fromEntries(LETTERS.map((ch, i) => [ch, 'ابجدرصطفقكلمنهويحتز'[i]])),
+};
+
+export const displayChar = (char: string, lang: 'ar' | 'en') => (lang === 'ar' ? (AR_LETTERS[char] ?? char) : char);
+

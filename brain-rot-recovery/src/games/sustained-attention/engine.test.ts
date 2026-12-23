@@ -1,4 +1,5 @@
-import { classify, isGo, makeStream, modeFor, paramsFor, score } from './engine';
+import { classify, displayChar, isGo, makeStream, modeFor, paramsFor, score } from './engine';
+import { strings } from './strings';
 
 describe('sustained-attention engine', () => {
   it('scales duration, pace and rule with level', () => {
@@ -91,3 +92,34 @@ describe('sustained-attention engine', () => {
     expect(sc.hits + sc.misses + sc.falseAlarms + sc.correctRejections).toBe(st.length);
   });
 });
+
+describe('sustained-attention letters in Arabic', () => {
+  const latin = [...'ABCDEFGHJKLMNPRSTUVXZ'];
+
+  it('shows the cue as «ع», the target as «س», and every other letter as an Arabic letter', () => {
+    expect(displayChar('A', 'ar')).toBe('ع');
+    expect(displayChar('X', 'ar')).toBe('س');
+    for (const ch of latin) expect(displayChar(ch, 'ar')).toMatch(/^[\u0621-\u064A]$/);
+  });
+
+  it('never shows a filler that looks like the cue or the target, or that differs from them only by dots', () => {
+    const fillers = latin.filter((ch) => ch !== 'A' && ch !== 'X').map((ch) => displayChar(ch, 'ar'));
+    for (const f of fillers) expect(['ع', 'س', 'غ', 'ش']).not.toContain(f);
+  });
+
+  it('keeps English, and digits in both languages, unchanged', () => {
+    for (const ch of latin) expect(displayChar(ch, 'en')).toBe(ch);
+    expect(displayChar('3', 'ar')).toBe('3');
+  });
+
+  it('a whole Arabic stream has no Latin letter, and the Arabic rules name the Arabic letters', () => {
+    for (const mode of ['x', 'ax'] as const) {
+      const stream = makeStream({ ...paramsFor(5, false, 1), mode }, 7);
+      expect(stream.map((s) => displayChar(s.char, 'ar')).join('')).not.toMatch(/[A-Z]/);
+    }
+    expect(strings.ar.ruleX).toContain('«س»');
+    expect(strings.ar.ruleAX).toContain('«ع»');
+    expect(`${strings.ar.ruleX}${strings.ar.ruleAX}`).not.toMatch(/[A-Z]/);
+  });
+});
+
