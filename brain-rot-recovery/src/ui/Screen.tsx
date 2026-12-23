@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
@@ -18,12 +18,10 @@ interface Props {
   testID?: string;
   /** Background override, e.g. the cooler Digital Wellness surface. */
   bg?: string;
-  /** For screens that open at a section (scrollTo). */
-  scrollRef?: Ref<ScrollViewInstance>;
 }
 
 /** Page container: safe areas, background, optional scroll, sticky header/footer. */
-export function Screen({ children, scroll = true, header, footer, edges = ['top', 'bottom'], contentStyle, bg, testID, scrollRef }: Props) {
+export function Screen({ children, scroll = true, header, footer, edges = ['top', 'bottom'], contentStyle, bg, testID }: Props) {
   const { c, space } = useTheme();
   const padding = { padding: space.lg, gap: space.lg };
   // The footer fade only shows while content really continues below the visible area (not over a card that
@@ -44,7 +42,6 @@ export function Screen({ children, scroll = true, header, footer, edges = ['top'
       </View>
       {scroll ? (
         <ScrollView
-          ref={scrollRef}
           style={styles.flex}
           contentContainerStyle={[styles.column, padding, { paddingBottom: space.xxxl }, contentStyle]}
           keyboardShouldPersistTaps="handled"

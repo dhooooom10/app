@@ -76,7 +76,7 @@ export default function SettingsScreen() {
         <ListItem
           icon="bell"
           title={t('settings.notifications')}
-          onPress={() => router.push({ pathname: '/(tabs)/wellness', params: { section: 'reminders', at: String(Date.now()) } })}
+          onPress={() => router.push('/reminders')}
           testID="settings-notifications"
         />
       </Card>

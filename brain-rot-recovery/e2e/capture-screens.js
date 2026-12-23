@@ -150,7 +150,7 @@ const ROUTES = [
         await page.mouse.wheel(0, SIZES[c.size].height * 0.8);
         await shot(name.replace(/^(\d+)/, (n) => String(Number(n) + 1)) + '-scrolled');
       }
-      // Settings > Notifications should land on the Wellness reminders (older builds have no such row).
+      // Settings > Notifications opens the reminders screen (older builds have no such row).
       if (name === '19-settings' && (await page.locator('[data-testid="settings-notifications"]').count())) {
         await page.locator('[data-testid="settings-notifications"]').first().click();
         await page.waitForTimeout(800);
