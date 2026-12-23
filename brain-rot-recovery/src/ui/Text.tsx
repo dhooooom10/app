@@ -10,18 +10,41 @@ export interface AppTextProps extends TextProps {
   center?: boolean;
 }
 
+/** Variants used for headlines: their last two words stay together, so a title never ends on a lone word. */
+const HEADLINES = new Set<TextVariant>(['display', 'title']);
+
+/** Longest pair of last words that is kept together: longer pairs could not fit on one line at large text sizes. */
+const MAX_JOINED = 16;
+
+/**
+ * Joins the last two words with a no-break space (U+00A0), so a headline never ends on one word alone. Only for three
+ * words or more, so the line can still break somewhere, and only when the pair is short enough to fit on a line.
+ */
+export function keepLastWordsTogether(text: string): string {
+  const words = text.trim().split(' ');
+  if (words.length < 3) return text;
+  const i = text.trimEnd().lastIndexOf(' ');
+  const pair = text.slice(text.lastIndexOf(' ', i - 1) + 1).trim();
+  return pair.length <= MAX_JOINED ? `${text.slice(0, i)}\u00A0${text.slice(i + 1)}` : text;
+}
+
 /** All text goes through here: font, scaled size, theme colour and a safe font-scale cap. */
-export function Text({ variant = 'body', color, muted, align, center, style, ...rest }: AppTextProps) {
+export function Text({ variant = 'body', color, muted, align, center, style, children, ...rest }: AppTextProps) {
   const theme = useTheme();
+  const headline = HEADLINES.has(variant);
   return (
     <RNText
       maxFontSizeMultiplier={MAX_FONT_SCALE}
+      lineBreakStrategyIOS={headline ? 'push-out' : undefined}
+      textBreakStrategy={headline ? 'balanced' : undefined}
       {...rest}
       style={[
         theme.type(variant),
         { color: color ?? (muted ? theme.c.textMuted : theme.c.text), textAlign: center ? 'center' : (align ?? 'auto') },
         style,
       ]}
-    />
+    >
+      {headline && typeof children === 'string' ? keepLastWordsTogether(children) : children}
+    </RNText>
   );
 }

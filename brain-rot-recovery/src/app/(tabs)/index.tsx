@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { headlineFor } from '@/content/messages';
@@ -46,6 +46,8 @@ export default function TodayScreen() {
   const hour = new Date().getHours();
   const greeting = t(hour < 12 ? 'home.morning' : hour < 18 ? 'home.afternoon' : 'home.evening');
   const planDone = !!prog && prog.next === null;
+  // Under 380 px the ring gives the headline more room, so it wraps less.
+  const narrow = useWindowDimensions().width < 380;
   const headline = headlineFor(day, planDone ? 'done' : prog && prog.completed > 0 ? 'going' : 'start', lang);
   const leftSeconds = plan && prog ? plan.slots.reduce((a, s, i) => (prog.done[i] ? a : a + CATALOG[s.gameId].estSeconds), 0) : 0;
 
@@ -87,8 +89,9 @@ export default function TodayScreen() {
       {/* Hero: the ring closes as today's exercises are done, one segment per exercise in its category colour. */}
       <View style={[styles.row, { gap: space.xl, marginTop: space.sm }]} testID="today-plan">
         <SegmentRing
-          size={124}
-          stroke={13}
+          size={narrow ? 108 : 124}
+          stroke={narrow ? 12 : 13}
+          testID="today-ring"
           // Exercises not done yet sit on a neutral track: dimmed category tones read muddy on the dark navy.
           // The next exercise shows a thin line of its category colour, so 0/4 reads as ready to start, not empty.
           segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.trackStrong, done: prog?.done[i] ?? false, next: prog?.next === i }))}

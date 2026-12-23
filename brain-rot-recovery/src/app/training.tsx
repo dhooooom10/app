@@ -84,7 +84,7 @@ export default function TrainingScreen() {
                     <CategoryGlyph skill={slot.skill} size={28} color={c.skill[slot.skill]} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text variant="caption" muted>
+                    <Text variant="caption" muted numberOfLines={1}>
                       {label}
                     </Text>
                     <Text variant="heading">{name(slot.gameId)}</Text>
@@ -92,7 +92,7 @@ export default function TrainingScreen() {
                   {swap}
                 </View>
                 {mod ? (
-                  <Text variant="caption" muted numberOfLines={2}>
+                  <Text variant="caption" muted numberOfLines={2} testID="training-next-tagline">
                     {pick(mod.strings).tagline}
                   </Text>
                 ) : null}
@@ -119,7 +119,7 @@ export default function TrainingScreen() {
                   {done ? <Icon name="check" color={c.success} /> : <CategoryGlyph skill={slot.skill} size={24} color={c.skill[slot.skill]} />}
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text variant="caption" muted>
+                  <Text variant="caption" muted numberOfLines={1}>
                     {label}
                   </Text>
                   <Text variant="label" color={done ? c.textMuted : c.text}>

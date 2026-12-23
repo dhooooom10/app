@@ -107,6 +107,7 @@ export function SegmentRing({
   track,
   children,
   accessibilityLabel,
+  testID,
 }: {
   /**
    * One segment per exercise: `color` when done, `pending` (or the track) until then. The `next` exercise also gets a
@@ -119,6 +120,7 @@ export function SegmentRing({
   track?: string;
   children?: ReactNode;
   accessibilityLabel?: string;
+  testID?: string;
 }) {
   const { c } = useTheme();
   const r = (size - stroke) / 2;
@@ -134,7 +136,7 @@ export function SegmentRing({
     return `M${cx + r * Math.cos(a0)} ${cx + r * Math.sin(a0)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a1)} ${cx + r * Math.sin(a1)}`;
   };
   return (
-    <View style={{ width: size, height: size }} accessible={!!accessibilityLabel} accessibilityRole={accessibilityLabel ? 'progressbar' : undefined} accessibilityLabel={accessibilityLabel}>
+    <View testID={testID} style={{ width: size, height: size }} accessible={!!accessibilityLabel} accessibilityRole={accessibilityLabel ? 'progressbar' : undefined} accessibilityLabel={accessibilityLabel}>
       <Svg width={size} height={size}>
         {n === 1 ? (
           <Circle cx={cx} cy={cx} r={r} stroke={segments[0]?.done ? segments[0].color : (segments[0]?.pending ?? track ?? c.surfaceAlt)} strokeWidth={stroke} fill="none" />
