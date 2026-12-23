@@ -124,10 +124,13 @@ export default function FocusSessionScreen() {
   const paused = session.pausedAt !== null;
 
   return (
+    // Centred while it fits; scrolls when large text makes it taller than the screen, instead of running under the
+    // header and the Pause button (round 15, P2-2: 2x text on a 640 px tall phone).
     <Screen
-      scroll={false}
       bg={c.wellnessBg}
       header={<Header title={t('focusSession.title')} showBack={false} />}
+      contentStyle={{ flexGrow: 1, justifyContent: 'center' }}
+      testID="screen-focus-running"
       footer={
         <View style={{ gap: space.sm }}>
           <Button
@@ -148,7 +151,7 @@ export default function FocusSessionScreen() {
         </View>
       }
     >
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
+      <View style={{ alignItems: 'center', gap: space.xl }}>
         <Text variant="heading" center>
           {paused ? t('game.paused') : t('focusSession.running')}
         </Text>

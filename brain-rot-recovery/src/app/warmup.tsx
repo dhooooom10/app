@@ -110,13 +110,16 @@ export default function WarmupScreen() {
   const inhale = step % 2 === 0;
   const breath = Math.min(BREATHS, Math.floor(step / 2) + 1);
   return (
+    // Centred while it fits; scrolls when large text makes it taller than the screen, instead of running under the
+    // header and the Skip button (round 15, P2-2: 2x text on a 640 to 667 px tall phone).
     <Screen
-      scroll={false}
       bg={c.wellnessBg}
       header={<Header title={t('warmup.title')} />}
       footer={<Button label={t('warmup.skipBreath')} variant="ghost" wellness onPress={() => setStage('exercise')} testID="warmup-skip" />}
+      contentStyle={{ flexGrow: 1, justifyContent: 'center' }}
+      testID="screen-warmup-breath"
     >
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
+      <View style={{ alignItems: 'center', gap: space.xl }}>
         <View style={{ gap: space.xs }}>
           <Text muted center>
             {t('warmup.intro')}
