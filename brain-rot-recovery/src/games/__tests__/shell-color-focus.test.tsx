@@ -1,10 +1,11 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AppState } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 
 import { GameShell } from '@/games/GameShell';
 import { answerFor, makeTrials, paramsFor } from '@/games/color-focus/engine';
 import { getRepo, useApp } from '@/state/store';
 import { layoutPlayArea, renderUI, setupApp, tick } from '@/test-utils/render';
+import { lightScheme } from '@/theme/palette.generated';
 
 jest.mock('@/core/rng', () => ({ ...jest.requireActual('@/core/rng'), randomSeed: () => 1234 }));
 
@@ -39,6 +40,14 @@ describe('GameShell + Color Focus (UI)', () => {
     expect(summary.record).toMatchObject({ gameId: 'color-focus', correct: 15, total: 20, accuracy: 0.75 });
     expect(getRepo().listResults()).toHaveLength(1);
     expect(useApp.getState().results).toHaveLength(1);
+  });
+
+  it('draws rounds still to play on the progress-track colour, so the dashes stay visible', async () => {
+    await renderUI(<GameShell gameId="color-focus" level={3} context="free" onComplete={jest.fn()} onExit={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('game-start'));
+    await tick(3000);
+    await layoutPlayArea();
+    expect(StyleSheet.flatten(screen.getByTestId('round-seg-5', { includeHiddenElements: true }).props.style).backgroundColor).toBe(lightScheme.track);
   });
 
   it('pauses when the app goes to the background and stays paused until Resume', async () => {

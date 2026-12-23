@@ -283,7 +283,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
                 size={168}
                 stroke={10}
                 gapDeg={10}
-                segments={[3, 2, 1].map((n) => ({ color: skillColor, pending: c.surfaceAlt, done: count <= n }))}
+                segments={[3, 2, 1].map((n) => ({ color: skillColor, pending: c.track, done: count <= n }))}
                 accessibilityLabel={t('game.countdownLabel', { n: Math.max(1, count) })}
               >
                 <Reveal key={count} rise={0} duration={theme.dur(250)}>
@@ -368,9 +368,13 @@ function RoundTrack({ done, total, color }: { done: number; total: number; color
       testID="round-track"
     >
       {segmented ? (
-        Array.from({ length: total }, (_, i) => <View key={i} style={[styles.seg, { backgroundColor: i < done ? color : c.surfaceAlt }]} />)
+        // Rounds still to play sit on the progress-track colour, as in every other progress bar: surfaceAlt was close to
+        // the play background and the dashes nearly disappeared.
+        Array.from({ length: total }, (_, i) => (
+          <View key={i} testID={`round-seg-${i}`} style={[styles.seg, { backgroundColor: i < done ? color : c.track }]} />
+        ))
       ) : (
-        <View style={[styles.seg, { backgroundColor: c.surfaceAlt }]}>
+        <View style={[styles.seg, { backgroundColor: c.track }]}>
           <View style={{ width: `${Math.min(100, (done / total) * 100)}%`, height: '100%', borderRadius: 2, backgroundColor: color }} />
         </View>
       )}
