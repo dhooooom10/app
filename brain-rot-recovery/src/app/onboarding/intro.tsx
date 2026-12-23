@@ -33,7 +33,8 @@ function SlideArt({ art }: { art: 'skills' | 'deep' | 'calm' }) {
     );
   }
   return (
-    <View style={{ flexDirection: 'row', gap: 8, height: 150, alignItems: 'center', direction: 'ltr' }}>
+    // The five categories in their usual order from the inline start (right in Arabic), as on every other screen.
+    <View style={{ flexDirection: 'row', gap: 8, height: 150, alignItems: 'center' }}>
       {SKILLS.map((s, i) => (
         <View
           key={s}
