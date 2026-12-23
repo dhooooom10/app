@@ -102,6 +102,7 @@ describe('labels match where they lead', () => {
   });
 });
 
+
 /** Round 13 (P2): at large text "check-" was left alone at a line end; the English word keeps its hyphen unbroken. */
 describe('check-in hyphen', () => {
   const { en } = require('../en');
@@ -125,5 +126,28 @@ describe('short skill names', () => {
     }
     expect(en.skillsShort.speed).toBe('Speed');
     expect(ar.skillsShort.speed).toBe('السرعة');
+  });
+});
+
+/** Round 13 (P3): Today says "View training" and opens "Daily training", so no screen calls it a plan any more. */
+describe('training, not plan', () => {
+  const { en } = require('../en');
+  const { ar } = require('../ar');
+  const values = (o: object): string[] => Object.values(o).flatMap((v) => (typeof v === 'string' ? [v] : values(v)));
+
+  it('never calls the daily training a plan', () => {
+    expect(values(en).filter((v) => /\bplan\b/i.test(v))).toEqual([]);
+    expect(values(ar).filter((v) => /خط(ة|ت)/.test(v))).toEqual([]);
+  });
+
+  it('writes skill names in sentence case', () => {
+    expect(values(en).filter((v) => v.includes('Deep Focus'))).toEqual([]);
+  });
+
+  it('names onboarding goals as outcomes, not as skill names', () => {
+    for (const lang of [en, ar]) {
+      const skills = Object.values(lang.skills);
+      for (const goal of [lang.onboarding.goalFocus, lang.onboarding.goalMemory, lang.onboarding.goalCalm]) expect(skills).not.toContain(goal);
+    }
   });
 });
