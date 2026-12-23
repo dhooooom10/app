@@ -1,6 +1,6 @@
 import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 
-import { MAX_FONT_SCALE, useTheme, type TextVariant } from '@/theme';
+import { MAX_FONT_SCALE, useTextZoom, useTheme, type TextVariant } from '@/theme';
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
@@ -15,6 +15,12 @@ const HEADLINES = new Set<TextVariant>(['display', 'title']);
 
 /** Longest pair of last words that is kept together: longer pairs could not fit on one line at large text sizes. */
 const MAX_JOINED = 16;
+
+/**
+ * Above this text zoom (in-app size times system size) the last words are no longer joined: a joined pair wider than
+ * the column would have to break inside a word ("wherev / er").
+ */
+export const JOIN_MAX_ZOOM = 1.2;
 
 /**
  * Joins the last two words with a no-break space (U+00A0), so a headline never ends on one word alone. Only for three
@@ -44,7 +50,12 @@ export function Text({ variant = 'body', color, muted, align, center, style, chi
         style,
       ]}
     >
-      {headline && typeof children === 'string' ? keepLastWordsTogether(children) : children}
+      {headline && typeof children === 'string' ? <Headline text={children} /> : children}
     </RNText>
   );
+}
+
+/** The headline string, with its last two words joined only at normal text sizes. */
+function Headline({ text }: { text: string }) {
+  return <>{useTextZoom() <= JOIN_MAX_ZOOM ? keepLastWordsTogether(text) : text}</>;
 }
