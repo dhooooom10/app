@@ -108,7 +108,7 @@ export default function TodayScreen() {
         </SegmentRing>
         <View style={{ flex: 1, gap: space.xs }}>
           <Text variant="caption" muted numberOfLines={1}>
-            {name ? `${greeting}، ${name}` : greeting}
+            {name ? t('home.greetingNamed', { greeting, name }) : greeting}
           </Text>
           <Text variant="title" accessibilityRole="header">
             {headline}

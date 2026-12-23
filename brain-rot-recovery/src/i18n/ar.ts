@@ -168,6 +168,7 @@ export const ar: Widen<Dict> = {
       other: 'بقيت {count} دقيقة تقريباً',
     },
     duration: { zero: 'أقل من دقيقة', one: 'دقيقة', two: 'دقيقتان', few: '{count} دقائق', many: '{count} دقيقة', other: '{count} دقيقة' },
+    greetingNamed: '{greeting}، {name}',
     ringLabel: 'خطة اليوم: أنجزت {done} من {total}',
     statLevel: 'الرتبة',
     statStreak: { zero: 'يوماً متتالياً', one: 'يوم متتالٍ', two: 'يومان متتاليان', few: 'أيام متتالية', many: 'يوماً متتالياً', other: 'يوم متتالٍ' },

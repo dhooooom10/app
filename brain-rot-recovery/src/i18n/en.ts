@@ -134,6 +134,7 @@ export const en = {
     trainBySkill: 'Train by skill',
     minutesLeft: { one: 'About 1 minute left', other: 'About {count} minutes left' },
     duration: { one: '1 min', other: '{count} min' },
+    greetingNamed: '{greeting}, {name}',
     ringLabel: 'Today’s plan: {done} of {total} done',
     statLevel: 'Rank',
     statStreak: { zero: 'days in a row', one: 'day in a row', other: 'days in a row' },
