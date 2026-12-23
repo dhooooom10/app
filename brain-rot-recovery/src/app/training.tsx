@@ -10,7 +10,7 @@ import { useToday } from '@/features/hooks';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { ensurePlan, entitlements, replacePlanSlot, useApp } from '@/state/store';
-import { HIT, useTheme } from '@/theme';
+import { HIT, useTextZoom, useTheme } from '@/theme';
 import { Button, Card, CategoryGlyph, Header, Icon, ListItem, Screen, Text } from '@/ui';
 
 /** Outline width of the up-next card. */
@@ -20,6 +20,8 @@ const NEXT_BORDER = 2;
 export default function TrainingScreen() {
   const { t, pick } = useT();
   const { c, space, radius } = useTheme();
+  // One line at normal sizes, so the rows keep one rhythm; two from 1.3x text, so nothing is cut off.
+  const labelLines = useTextZoom() > 1.3 ? 2 : 1;
   const day = useToday();
   const plan = useApp((s) => s.plans[day]);
   const results = useApp((s) => s.results);
@@ -62,7 +64,7 @@ export default function TrainingScreen() {
           const done = prog.done[i];
           const isNext = prog.next === i;
           const mod = isRegistered(slot.gameId) ? getGame(slot.gameId) : null;
-          const label = `${isNext ? t('training.upNext') : t('training.exercise', { n: i + 1 })} · ${t(`skills.${slot.skill}`)}`;
+          const label = `${isNext ? t('training.upNext') : t('training.exercise', { n: i + 1 })} · ${t(`skillsShort.${slot.skill}`)}`;
           const swap = (
             <Pressable
               onPress={() => setSwapIndex(i)}
@@ -84,7 +86,7 @@ export default function TrainingScreen() {
                     <CategoryGlyph skill={slot.skill} size={28} color={c.skill[slot.skill]} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text variant="caption" muted numberOfLines={1}>
+                    <Text variant="caption" muted numberOfLines={labelLines}>
                       {label}
                     </Text>
                     <Text variant="heading">{name(slot.gameId)}</Text>
@@ -120,7 +122,7 @@ export default function TrainingScreen() {
                   {done ? <Icon name="check" color={c.success} /> : <CategoryGlyph skill={slot.skill} size={24} color={c.skill[slot.skill]} />}
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text variant="caption" muted numberOfLines={1}>
+                  <Text variant="caption" muted numberOfLines={labelLines}>
                     {label}
                   </Text>
                   <Text variant="label" color={done ? c.textMuted : c.text}>

@@ -102,3 +102,17 @@ describe('labels match where they lead', () => {
   });
 });
 
+/** Round 13 (P3): one-line exercise labels were cut off ("Exercise 3 · Processing spe…"); they use short skill names. */
+describe('short skill names', () => {
+  const { en } = require('../en');
+  const { ar } = require('../ar');
+
+  it('has a short name for every skill, short enough for one line', () => {
+    for (const lang of [en, ar]) {
+      expect(Object.keys(lang.skillsShort).sort()).toEqual(['deep', 'focus', 'logic', 'memory', 'speed']);
+      for (const name of Object.values(lang.skillsShort) as string[]) expect(name.length).toBeLessThanOrEqual(14);
+    }
+    expect(en.skillsShort.speed).toBe('Speed');
+    expect(ar.skillsShort.speed).toBe('السرعة');
+  });
+});

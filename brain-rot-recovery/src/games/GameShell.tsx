@@ -9,7 +9,7 @@ import { randomSeed } from '@/core/rng';
 import type { GameId, GameOutcome, PlayContext } from '@/core/types';
 import { useT } from '@/i18n';
 import { recordResult, selectDerived, useApp, type RecordSummary } from '@/state/store';
-import { HIT, useTheme } from '@/theme';
+import { HIT, useTextZoom, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, ConfirmDialog, cue, Icon, Pill, Reveal, SegmentRing, Text } from '@/ui';
 import { haptic } from '@/ui/haptics';
@@ -40,6 +40,8 @@ type Phase = 'intro' | 'countdown' | 'playing' | 'saving';
 export function GameShell({ gameId, level, context, short = false, plan, eyebrow, onComplete, onExit }: ShellProps) {
   const theme = useTheme();
   const { c, space, radius } = theme;
+  // The game name takes a second line from 1.3x text instead of being cut off ("Pattern Recogn…").
+  const titleLines = useTextZoom() > 1.3 ? 2 : 1;
   const titlePad = Math.max(0, (HIT - (theme.type('label').lineHeight ?? 22)) / 2);
   const { t, pick } = useT();
   const mod = getGame(gameId);
@@ -152,7 +154,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
               <>
                 <View style={[styles.titleRow, { gap: space.xs }]}>
                   <CategoryGlyph skill={skill} size={16} color={skillColor} stroke={2} />
-                  <Text variant="label" numberOfLines={1} testID="game-header-title">
+                  <Text variant="label" numberOfLines={titleLines} style={styles.shrink} testID="game-header-title">
                     {strings.name}
                   </Text>
                 </View>
@@ -387,6 +389,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   column: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
+  shrink: { flexShrink: 1 },
   // Top-anchored: the hero stays where it is when "How to play" opens or closes, and on a returning visit.
   introScroll: { flexGrow: 1, justifyContent: 'flex-start', paddingVertical: 8 },
   hero: { overflow: 'hidden', minHeight: 132, justifyContent: 'flex-end' },

@@ -52,6 +52,8 @@ export const ar: Widen<Dict> = {
     errorTitle: 'حدث خطأ غير متوقع',
     errorBody: 'تقدمك المحفوظ بأمان. حاول مرة أخرى، أو أغلق التطبيق وافتحه من جديد.',
   },
+  // Short skill names for one-line labels ("Exercise 3 · Speed"); the full names stay everywhere else.
+  skillsShort: { focus: 'التركيز', memory: 'الذاكرة', logic: 'المنطق', speed: 'السرعة', deep: 'التركيز العميق' },
   skills: {
     focus: 'التركيز',
     memory: 'الذاكرة',

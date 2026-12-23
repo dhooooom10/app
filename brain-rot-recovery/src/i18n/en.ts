@@ -39,6 +39,8 @@ export const en = {
     errorTitle: 'Something went wrong',
     errorBody: 'Your saved progress is safe. Try again, or close the app and open it again.',
   },
+  // Short skill names for one-line labels ("Exercise 3 · Speed"); the full names stay everywhere else.
+  skillsShort: { focus: 'Focus', memory: 'Memory', logic: 'Logic', speed: 'Speed', deep: 'Deep focus' },
   skills: {
     focus: 'Focus',
     memory: 'Memory',
