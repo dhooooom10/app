@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Platform, View, type ViewProps } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { bootstrap, subscribeSystemPrefs } from '@/features/bootstrap';
+import { bootstrap, start, subscribeSystemPrefs } from '@/features/bootstrap';
 import { useT } from '@/i18n';
 import { useApp } from '@/state/store';
 import { useTheme } from '@/theme';
@@ -23,7 +23,7 @@ export default function RootLayout() {
   const status = useApp((s) => s.status);
 
   useEffect(() => {
-    bootstrap();
+    start();
     return subscribeSystemPrefs();
   }, []);
 

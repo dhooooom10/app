@@ -1,13 +1,19 @@
 import { reloadAppAsync } from 'expo';
-import { AccessibilityInfo, AppState } from 'react-native';
+import { AccessibilityInfo, AppState, Platform } from 'react-native';
 
-import { openExpoDriver } from '@/data/expoDriver';
+import { openExpoDriver, storageReady } from '@/data/expoDriver';
 import { applyDirection, deviceLanguage, type Lang } from '@/i18n';
 import { initApp, retryPendingWrites, updateSettings, useApp } from '@/state/store';
 import { useSystemPrefs } from '@/theme';
 
 import { loadSession, syncIfDue } from './cloud/account';
 import { configureNotifications } from './notifications';
+
+/** Starts the app: at once on Android and iOS; on the web once the database worker has loaded. */
+export function start(): void {
+  if (Platform.OS !== 'web') return bootstrap();
+  storageReady().then(bootstrap, bootstrap);
+}
 
 /** Opens the local database and applies language direction. Runs once at startup. */
 export function bootstrap(): void {
