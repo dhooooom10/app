@@ -113,7 +113,10 @@ export default function WellnessScreen() {
               { gap: space.md, paddingVertical: space.md, borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth, borderTopColor: c.border },
             ]}
           >
-            <Icon name={tip.icon} size={20} color={c.wellness} physical />
+            {/* Icons sit in a 40-wide column, like the break mark above, so all the text on this screen starts at one edge. */}
+            <View style={styles.tipIcon}>
+              <Icon name={tip.icon} size={20} color={c.wellness} physical />
+            </View>
             <Text style={styles.flex}>{t(tip.key)}</Text>
           </View>
         ))}
@@ -133,4 +136,5 @@ const styles = StyleSheet.create({
   panel: { alignSelf: 'stretch' },
   nums: { fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center' },
+  tipIcon: { width: 40, alignItems: 'center' },
 });

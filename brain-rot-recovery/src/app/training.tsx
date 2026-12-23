@@ -92,7 +92,8 @@ export default function TrainingScreen() {
                   {swap}
                 </View>
                 {mod ? (
-                  <Text variant="caption" muted numberOfLines={2} testID="training-next-tagline">
+                  // Starts under the title, not under the glyph tile, so the card has one text edge.
+                  <Text variant="caption" muted numberOfLines={2} style={{ paddingStart: HIT + space.md }} testID="training-next-tagline">
                     {pick(mod.strings).tagline}
                   </Text>
                 ) : null}
