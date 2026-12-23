@@ -64,3 +64,11 @@ describe('Critical Thinking example at large text', () => {
     }
   });
 });
+
+/** Round 15 (P3-2): at 2x "Shop / A" wrapped in the answer and «فصل ب» was cut; table names and columns stay whole. */
+describe('Critical Thinking labels', () => {
+  it('joins the words of every row name and column label with a no-break space', () => {
+    for (const lang of ['en', 'ar'] as const)
+      for (const ctx of Object.values(strings[lang].contexts)) for (const label of [...ctx.names, ...ctx.cols]) expect(label).not.toContain(' ');
+  });
+});
