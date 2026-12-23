@@ -35,11 +35,22 @@ export interface Theme {
 /** The system text size is honoured up to 2×, on top of the in-app size (WCAG 1.4.4: text resizes to 200%). */
 export const MAX_FONT_SCALE = 2;
 
-/** How much larger text is drawn than the design size: in-app size × system size (capped). */
+/**
+ * In-app size × system size never passes this. Beyond 2× (in-app Extra large on top of system 2×, 2.6×) words broke
+ * and titles were cut (round 15, P3-3); WCAG asks for 200%. At system 2× the in-app sizes therefore add nothing.
+ */
+export const MAX_TEXT_ZOOM = 2;
+
+/** The in-app size applied: the chosen one, lowered so that with the system size it stays within MAX_TEXT_ZOOM. */
+export function appliedTextScale(textScale: number, fontScale: number): number {
+  return Math.min(textScale, MAX_TEXT_ZOOM / Math.min(fontScale || 1, MAX_FONT_SCALE));
+}
+
+/** How much larger text is drawn than the design size: in-app size × system size, at most MAX_TEXT_ZOOM. */
 export function useTextZoom(): number {
   const textScale = useApp((s) => s.settings.textScale);
   const { fontScale } = useWindowDimensions();
-  return textScale * Math.min(fontScale || 1, MAX_FONT_SCALE);
+  return appliedTextScale(textScale, fontScale) * Math.min(fontScale || 1, MAX_FONT_SCALE);
 }
 
 /**
@@ -71,7 +82,11 @@ function paletteFor(scheme: ColorScheme, skill: Skill | null): Palette {
 export function useTheme(): Theme {
   const skill = useContext(AccentSkillContext);
   const pref = useApp((s) => s.settings.theme);
-  const textScale = useApp((s) => s.settings.textScale);
+  const { fontScale } = useWindowDimensions();
+  const textScale = appliedTextScale(
+    useApp((s) => s.settings.textScale),
+    fontScale,
+  );
   const arabic = useApp((s) => s.settings.language === 'ar');
   const appReduce = useApp((s) => s.settings.reduceMotion);
   const sysReduce = useSystemPrefs((s) => s.reduceMotion);
