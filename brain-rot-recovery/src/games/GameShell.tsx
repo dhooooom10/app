@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AchievementId } from '@/core/achievements';
@@ -9,9 +9,9 @@ import { randomSeed } from '@/core/rng';
 import type { GameId, GameOutcome, PlayContext } from '@/core/types';
 import { useT } from '@/i18n';
 import { recordResult, selectDerived, useApp, type RecordSummary } from '@/state/store';
-import { HIT, useLabelLines, useTheme } from '@/theme';
+import { HIT, SECOND_LINE_AT, useLabelLines, useTextZoom, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
-import { Button, CategoryGlyph, CategoryPattern, ConfirmDialog, cue, Icon, Pill, Reveal, SegmentRing, Text } from '@/ui';
+import { Button, CategoryGlyph, CategoryPattern, ConfirmDialog, contentWidth, cue, Icon, Pill, Reveal, SegmentRing, Text } from '@/ui';
 import { haptic } from '@/ui/haptics';
 
 import { GameSkillContext } from './kit/accent';
@@ -41,7 +41,13 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
   const theme = useTheme();
   const { c, space, radius } = theme;
   // The game name takes a second line from the app's Large size instead of being cut off ("Pattern Recogn…").
+  const zoom = useTextZoom();
   const titleLines = useLabelLines();
+  // Intro hero: at normal sizes the glyph sits beside the title (84 px kept free for it). From the app's Large size it
+  // moves above, so the game name has the hero's full width and long words ("Classification") stay whole.
+  const glyphAbove = zoom >= SECOND_LINE_AT - 1e-6;
+  const heroInner = contentWidth(useWindowDimensions().width) - 2 * space.lg;
+  const heroColumn = glyphAbove ? heroInner : heroInner - HERO_GLYPH_ROOM;
   const titlePad = Math.max(0, (HIT - (theme.type('label').lineHeight ?? 22)) / 2);
   const { t, pick } = useT();
   const mod = getGame(gameId);
@@ -197,15 +203,22 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
               <Reveal>
                 <View style={[styles.hero, { backgroundColor: c.skillBlock[skill], borderRadius: radius.xl, padding: space.lg, gap: space.xs }]}>
                   <CategoryPattern skill={skill} color={c.onSkillBlock} opacity={0.12} />
-                  <View style={styles.heroGlyph} accessible={false}>
-                    <CategoryGlyph skill={skill} size={72} color={c.onSkillBlock} stroke={1.6} />
+                  <View style={glyphAbove ? styles.heroGlyphAbove : styles.heroGlyph} accessible={false} testID="game-intro-glyph">
+                    <CategoryGlyph skill={skill} size={glyphAbove ? 56 : 72} color={c.onSkillBlock} stroke={1.6} />
                   </View>
                   {eyebrow ? (
-                    <Text variant="caption" color={c.onSkillBlock} style={{ fontFamily: 'Plex-SemiBold', marginEnd: 84 }}>
+                    <Text variant="caption" color={c.onSkillBlock} style={{ fontFamily: 'Plex-SemiBold', marginEnd: glyphAbove ? 0 : HERO_GLYPH_ROOM }}>
                       {eyebrow}
                     </Text>
                   ) : null}
-                  <Text variant="title" color={c.onSkillBlock} accessibilityRole="header" style={{ marginEnd: 84 }}>
+                  <Text
+                    variant="title"
+                    color={c.onSkillBlock}
+                    accessibilityRole="header"
+                    column={heroColumn}
+                    style={{ marginEnd: glyphAbove ? 0 : HERO_GLYPH_ROOM }}
+                    testID="game-intro-title"
+                  >
                     {strings.name}
                   </Text>
                   <Text variant="label" color={c.onSkillBlock}>
@@ -384,6 +397,9 @@ function RoundTrack({ done, total, color }: { done: number; total: number; color
   );
 }
 
+/** Room kept beside the intro title for the 72 px glyph (glyph and its 12 px gap). */
+const HERO_GLYPH_ROOM = 84;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
@@ -394,6 +410,7 @@ const styles = StyleSheet.create({
   introScroll: { flexGrow: 1, justifyContent: 'flex-start', paddingVertical: 8 },
   hero: { overflow: 'hidden', minHeight: 132, justifyContent: 'flex-end' },
   heroGlyph: { position: 'absolute', top: 16, end: 16, opacity: 0.35 },
+  heroGlyphAbove: { alignSelf: 'flex-end', opacity: 0.35, marginBottom: 8 },
   track: { flexDirection: 'row', height: 4, marginBottom: 4 },
   seg: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },

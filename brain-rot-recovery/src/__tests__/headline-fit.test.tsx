@@ -2,9 +2,11 @@ import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { HEADLINES, headlineFor } from '@/content/messages';
+import { GameShell } from '@/games/GameShell';
+import { registeredGames } from '@/games/registry';
 import type { TextScale } from '@/state/models';
 import { updateSettings } from '@/state/store';
-import { setupApp } from '@/test-utils/render';
+import { renderUI, setupApp } from '@/test-utils/render';
 import { contentWidth, Text } from '@/ui';
 import { emWidth, FIT_SAFETY, joinLastWordsIfFits, sizeForColumn, unbreakable } from '@/ui/fit';
 
@@ -101,6 +103,21 @@ describe('titles fitted to their column', () => {
     }
   });
 
+  it('never breaks a game name inside a word on its intro, at any width and text size', () => {
+    for (const game of registeredGames()) {
+      for (const lang of ['en', 'ar'] as const) {
+        const name = (game.strings as Record<'en' | 'ar', { name: string }>)[lang].name;
+        for (const width of [360, 430]) {
+          for (const [fs, ts] of ZOOMS) {
+            const col = introColumn(width, Math.min(fs, 2) * ts);
+            const { shown, px } = fitted(name, fs, ts, col);
+            expectWhole(shown, px, col, `${game.id} ${lang} ${width}px ${fs}x${ts}`);
+          }
+        }
+      }
+    }
+  });
+
   it('draws what the fitting rule says (the title component follows it)', async () => {
     for (const [text, lang, width, fs, ts, col] of [
       ['Your pace. Your minutes.', 'en', 360, 1, 1.3, todayColumn(360, 1.3)],
@@ -154,5 +171,40 @@ describe('titles fitted to their column', () => {
     );
     expect(screen.getByTestId('title').props.children).toBe('A small step\u00A0today.');
     expect(screen.getByTestId('body').props.children).toBe('A small step today.');
+  });
+});
+
+describe('game intro hero at large text', () => {
+  async function intro(fontScale: number, textScale: TextScale) {
+    const before = Dimensions.get('window');
+    Dimensions.set({ window: { ...before, width: 360, fontScale }, screen: { ...before, width: 360, fontScale } });
+    setupApp({ lang: 'en' });
+    if (textScale !== 1) updateSettings({ textScale });
+    const view = await renderUI(<GameShell gameId="shape-sort" level={2} context="free" onComplete={jest.fn()} onExit={jest.fn()} />);
+    const glyph = StyleSheet.flatten(screen.getByTestId('game-intro-glyph').props.style);
+    const title = screen.getByTestId('game-intro-title');
+    const out = { glyph, title: { text: String(title.props.children), style: StyleSheet.flatten(title.props.style) } };
+    await view.unmount();
+    Dimensions.set({ window: before, screen: before });
+    return out;
+  }
+
+  it('keeps the glyph beside the title at normal text', async () => {
+    const { glyph, title } = await intro(1, 1);
+    expect(glyph.position).toBe('absolute');
+    expect(title.style.marginEnd).toBe(84);
+  });
+
+  it("moves the glyph above the title from the app's Large size, so the name has the full width", async () => {
+    for (const [fs, ts] of [
+      [1, 1.15],
+      [1, 1.3],
+      [2, 1],
+    ] as const) {
+      const { glyph, title } = await intro(fs, ts);
+      expect(glyph.position).toBeUndefined();
+      expect(title.style.marginEnd).toBe(0);
+      expectWhole(title.text, (title.style.fontSize as number) * Math.min(fs, 2), introColumn(360, fs * ts), `shape-sort ${fs}x${ts}`);
+    }
   });
 });
