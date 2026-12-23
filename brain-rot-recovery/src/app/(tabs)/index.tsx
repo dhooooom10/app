@@ -90,7 +90,8 @@ export default function TodayScreen() {
           size={124}
           stroke={13}
           // Exercises not done yet sit on a neutral track: dimmed category tones read muddy on the dark navy.
-          segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.trackStrong, done: prog?.done[i] ?? false }))}
+          // The next exercise shows a thin line of its category colour, so 0/4 reads as ready to start, not empty.
+          segments={(plan?.slots ?? []).map((s, i) => ({ color: c.skill[s.skill], pending: c.trackStrong, done: prog?.done[i] ?? false, next: prog?.next === i }))}
           accessibilityLabel={prog ? t('home.ringLabel', { done: prog.completed, total: prog.total }) : undefined}
         >
           {planDone ? (

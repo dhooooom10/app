@@ -1,4 +1,4 @@
-import { memo, useId, type ReactNode } from 'react';
+import { Fragment, memo, useId, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 
@@ -108,8 +108,11 @@ export function SegmentRing({
   children,
   accessibilityLabel,
 }: {
-  /** One segment per exercise: `color` when done, `pending` (or the track) until then. */
-  segments: { color: string; done: boolean; pending?: string }[];
+  /**
+   * One segment per exercise: `color` when done, `pending` (or the track) until then. The `next` exercise also gets a
+   * thin line of its colour along the middle of its pending segment, so an untouched day shows where to start.
+   */
+  segments: { color: string; done: boolean; pending?: string; next?: boolean }[];
   size?: number;
   stroke?: number;
   gapDeg?: number;
@@ -136,7 +139,12 @@ export function SegmentRing({
         {n === 1 ? (
           <Circle cx={cx} cy={cx} r={r} stroke={segments[0]?.done ? segments[0].color : (segments[0]?.pending ?? track ?? c.surfaceAlt)} strokeWidth={stroke} fill="none" />
         ) : (
-          segments.map((s, i) => <Path key={i} d={arc(i)} stroke={s.done ? s.color : (s.pending ?? track ?? c.surfaceAlt)} strokeWidth={stroke} strokeLinecap="round" fill="none" />)
+          segments.map((s, i) => (
+            <Fragment key={i}>
+              <Path d={arc(i)} stroke={s.done ? s.color : (s.pending ?? track ?? c.surfaceAlt)} strokeWidth={stroke} strokeLinecap="round" fill="none" />
+              {s.next && !s.done ? <Path d={arc(i)} stroke={s.color} strokeWidth={Math.round(stroke * 0.4)} strokeLinecap="round" fill="none" /> : null}
+            </Fragment>
+          ))
         )}
       </Svg>
       <View style={[StyleSheet.absoluteFill, styles.center]}>{children}</View>
