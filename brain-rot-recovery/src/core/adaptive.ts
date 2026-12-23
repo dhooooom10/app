@@ -3,69 +3,59 @@ import { clamp, mean } from './scoring';
 import { MAX_LEVEL, MIN_LEVEL, type GameId, type ResultRecord, type Skill } from './types';
 
 /**
- * Adaptive difficulty.
+ * Adaptive difficulty: two in a row, up or down (the owner's 2-up / 2-down rule, approved 2026-12-23).
  *
- * Each game keeps a continuous level (1..10). After every play-through the level
- * moves by a small, bounded step that depends on:
- *  - accuracy and time (both folded into `performance`, see scoring.ts),
- *  - attempts/efficiency (games such as Memory Cards report flip efficiency as accuracy),
- *  - the difficulty already reached (steps shrink at high levels),
- *  - recent history (an average of the last plays prevents yo-yo jumps).
- * The level shown and played is the integer part.
+ * Each game keeps a level (1..10). Performance folds accuracy and, where it counts, time (see scoring.ts).
+ *  - Two strong results in a row (performance ≥ 0.85) raise the level by one.
+ *  - Two weak results in a row (performance < 0.55) lower it by one.
+ *  - A result in between is the comfortable zone: the level holds and either run starts again.
+ * One result on its own never moves the level, so a lucky or a bad round does not change what comes next, and
+ * after each step the count starts again. The level shown and played is the integer part.
  */
 export interface AdaptState {
   level: number;
   plays: number;
-  /** Last (up to) 3 performances, most recent last. */
-  recent: number[];
+  /** Strong results in a row (positive) or weak results in a row (negative) since the level last moved. */
+  run: number;
 }
 
-export const RECENT_WINDOW = 3;
-
 export const THRESHOLDS = {
-  promote: 0.85,
-  nudgeUp: 0.7,
-  hold: 0.55,
-  demote: 0.4,
+  strong: 0.85,
+  weak: 0.55,
 } as const;
+
+/** Results in a row that move the level. */
+export const RUN_TO_STEP = 2;
 
 export function playLevel(state: AdaptState): number {
   return clamp(Math.floor(state.level), MIN_LEVEL, MAX_LEVEL);
 }
 
 export function initialState(level: number): AdaptState {
-  return { level: clamp(level, MIN_LEVEL, MAX_LEVEL), plays: 0, recent: [] };
+  return { level: clamp(level, MIN_LEVEL, MAX_LEVEL), plays: 0, run: 0 };
 }
 
-/** How much the level changes after one play-through. */
+function nextRun(run: number, performance: number): number {
+  if (performance >= THRESHOLDS.strong) return run > 0 ? run + 1 : 1;
+  if (performance < THRESHOLDS.weak) return run < 0 ? run - 1 : -1;
+  return 0;
+}
+
+/** How much the level changes after one play-through: +1, -1 or 0. */
 export function levelDelta(state: AdaptState, performance: number): number {
-  const recent = [...state.recent, performance].slice(-RECENT_WINDOW);
-  const avg = mean(recent);
-  let delta: number;
-  if (performance >= THRESHOLDS.promote) {
-    // Two strong results in a row → a full level, otherwise half a level.
-    delta = recent.length >= 2 && avg >= THRESHOLDS.promote ? 1 : 0.5;
-  } else if (performance >= THRESHOLDS.nudgeUp) {
-    delta = 0.25;
-  } else if (performance >= THRESHOLDS.hold) {
-    delta = 0;
-  } else if (performance >= THRESHOLDS.demote) {
-    delta = -0.5;
-  } else {
-    // Many mistakes: step down a full level only if it is a pattern, not a one-off.
-    delta = recent.length >= 2 && avg < 0.5 ? -1 : -0.5;
-  }
-  // Climbing gets slower at the top of the scale.
-  if (delta > 0 && state.level >= 7) delta *= 0.5;
-  return delta;
+  const run = nextRun(state.run, performance);
+  if (run >= RUN_TO_STEP) return 1;
+  if (run <= -RUN_TO_STEP) return -1;
+  return 0;
 }
 
 export function applyResult(state: AdaptState, performance: number): AdaptState {
-  const next = clamp(state.level + levelDelta(state, performance), MIN_LEVEL, MAX_LEVEL);
+  const delta = levelDelta(state, performance);
+  const next = clamp(state.level + delta, MIN_LEVEL, MAX_LEVEL);
   return {
     level: Math.round(next * 100) / 100,
     plays: state.plays + 1,
-    recent: [...state.recent, performance].slice(-RECENT_WINDOW),
+    run: delta === 0 ? nextRun(state.run, performance) : 0,
   };
 }
 

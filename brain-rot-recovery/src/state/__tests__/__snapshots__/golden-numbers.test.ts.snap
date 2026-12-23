@@ -3,25 +3,25 @@
 exports[`golden numbers (must not change with the redesign) a three-week history produces the same scores, levels, XP, streaks and badges: daily 1`] = `
 "2026-11-02: xp=93+50 level=2 streak=1/1 overall=143 games=5 min=7.083333333333333 focusMin=20
 2026-11-03: xp=214+80 level=2 streak=2/2 overall=103 games=11 min=15.283333333333333 focusMin=20
-2026-11-04: xp=274+80 level=3 streak=3/3 overall=89 games=14 min=18.283333333333335 focusMin=20
-2026-11-05: xp=374+210 level=3 streak=4/4 overall=79 games=19 min=26.433333333333334 focusMin=20
-2026-11-06: xp=374+210 level=3 streak=4/4 overall=79 games=19 min=26.433333333333334 focusMin=20
-2026-11-07: xp=465+210 level=4 streak=5/5 overall=74 games=23 min=32.016666666666666 focusMin=45
-2026-11-08: xp=570+260 level=4 streak=6/6 overall=61 games=28 min=40.28333333333333 focusMin=45
-2026-11-09: xp=683+310 level=4 streak=7/7 overall=63 games=33 min=48.36666666666667 focusMin=45
-2026-11-10: xp=756+310 level=5 streak=8/8 overall=65 games=36 min=53.983333333333334 focusMin=45
-2026-11-11: xp=756+310 level=5 streak=8/8 overall=65 games=36 min=53.983333333333334 focusMin=45
-2026-11-12: xp=756+310 level=5 streak=8/8 overall=65 games=36 min=53.983333333333334 focusMin=45
-2026-11-13: xp=828+310 level=5 streak=1/8 overall=67 games=39 min=57.46666666666667 focusMin=45
-2026-11-14: xp=947+410 level=5 streak=2/8 overall=65 games=44 min=64.95 focusMin=45
-2026-11-15: xp=1097+510 level=6 streak=3/8 overall=79 games=50 min=74.5 focusMin=45
-2026-11-16: xp=1170+530 level=6 streak=4/8 overall=75 games=53 min=77.16666666666667 focusMin=45
-2026-11-17: xp=1303+630 level=6 streak=5/8 overall=84 games=58 min=84.66666666666667 focusMin=80
-2026-11-18: xp=1303+630 level=6 streak=5/8 overall=84 games=58 min=84.66666666666667 focusMin=80
-2026-11-19: xp=1413+650 level=6 streak=6/8 overall=87 games=62 min=91.45 focusMin=80
-2026-11-20: xp=1552+700 level=7 streak=7/8 overall=92 games=67 min=98.33333333333333 focusMin=80
-2026-11-21: xp=1688+800 level=7 streak=8/8 overall=91 games=72 min=103.76666666666667 focusMin=80
-2026-11-22: xp=1772+800 level=7 streak=9/9 overall=97 games=75 min=108.68333333333334 focusMin=120"
+2026-11-04: xp=274+80 level=3 streak=3/3 overall=96 games=14 min=18.283333333333335 focusMin=20
+2026-11-05: xp=374+210 level=3 streak=4/4 overall=84 games=19 min=26.433333333333334 focusMin=20
+2026-11-06: xp=374+210 level=3 streak=4/4 overall=84 games=19 min=26.433333333333334 focusMin=20
+2026-11-07: xp=465+210 level=4 streak=5/5 overall=82 games=23 min=32.016666666666666 focusMin=45
+2026-11-08: xp=570+260 level=4 streak=6/6 overall=69 games=28 min=40.28333333333333 focusMin=45
+2026-11-09: xp=683+310 level=4 streak=7/7 overall=79 games=33 min=48.36666666666667 focusMin=45
+2026-11-10: xp=756+310 level=5 streak=8/8 overall=81 games=36 min=53.983333333333334 focusMin=45
+2026-11-11: xp=756+310 level=5 streak=8/8 overall=81 games=36 min=53.983333333333334 focusMin=45
+2026-11-12: xp=756+310 level=5 streak=8/8 overall=81 games=36 min=53.983333333333334 focusMin=45
+2026-11-13: xp=828+310 level=5 streak=1/8 overall=87 games=39 min=57.46666666666667 focusMin=45
+2026-11-14: xp=947+410 level=5 streak=2/8 overall=81 games=44 min=64.95 focusMin=45
+2026-11-15: xp=1097+510 level=6 streak=3/8 overall=91 games=50 min=74.5 focusMin=45
+2026-11-16: xp=1170+530 level=6 streak=4/8 overall=83 games=53 min=77.16666666666667 focusMin=45
+2026-11-17: xp=1303+630 level=6 streak=5/8 overall=96 games=58 min=84.66666666666667 focusMin=80
+2026-11-18: xp=1303+630 level=6 streak=5/8 overall=96 games=58 min=84.66666666666667 focusMin=80
+2026-11-19: xp=1413+650 level=6 streak=6/8 overall=103 games=62 min=91.45 focusMin=80
+2026-11-20: xp=1552+700 level=7 streak=7/8 overall=112 games=67 min=98.33333333333333 focusMin=80
+2026-11-21: xp=1688+800 level=7 streak=8/8 overall=111 games=72 min=103.76666666666667 focusMin=80
+2026-11-22: xp=1772+800 level=7 streak=9/9 overall=113 games=75 min=108.68333333333334 focusMin=120"
 `;
 
 exports[`golden numbers (must not change with the redesign) a three-week history produces the same scores, levels, XP, streaks and badges: final 1`] = `
@@ -57,13 +57,13 @@ exports[`golden numbers (must not change with the redesign) a three-week history
     "focus-timer": 2,
     "logic-puzzles": 1,
     "memory-cards": 1,
-    "mental-math": 2,
+    "mental-math": 1,
     "mental-patience": 1,
     "missing-piece": 1,
     "moving-target": 1,
     "no-rush": 1,
     "number-compare": 1,
-    "number-memory": 1,
+    "number-memory": 2,
     "number-sequence": 1,
     "odd-one": 1,
     "pattern-recognition": 1,
@@ -80,10 +80,10 @@ exports[`golden numbers (must not change with the redesign) a three-week history
     "visual-memory": 3,
     "word-recall": 2,
   },
-  "overall": 97,
+  "overall": 113,
   "personalBests": {
     "color-focus": 84,
-    "critical-thinking": 94,
+    "critical-thinking": 113,
     "distraction": 103,
     "focus-timer": 96,
     "logic-puzzles": 100,
@@ -94,7 +94,7 @@ exports[`golden numbers (must not change with the redesign) a three-week history
     "moving-target": 100,
     "no-rush": 88,
     "number-compare": 61,
-    "number-memory": 89,
+    "number-memory": 107,
     "number-sequence": 86,
     "odd-one": 90,
     "pattern-recognition": 66,
@@ -108,8 +108,8 @@ exports[`golden numbers (must not change with the redesign) a three-week history
     "spot-difference": 87,
     "sustained-attention": 75,
     "symbol-match": 72,
-    "visual-memory": 111,
-    "word-recall": 83,
+    "visual-memory": 130,
+    "word-recall": 100,
   },
   "planDays": [
     "2026-11-02",
@@ -172,14 +172,14 @@ exports[`golden numbers (must not change with the redesign) a three-week history
       "baseline": null,
       "lastPlayed": "2026-11-22",
       "samples": 19,
-      "score": 93,
+      "score": 113,
       "skill": "logic",
     },
     "memory": {
       "baseline": null,
       "lastPlayed": "2026-11-22",
       "samples": 17,
-      "score": 108,
+      "score": 168,
       "skill": "memory",
     },
     "speed": {
@@ -204,19 +204,19 @@ exports[`golden numbers (must not change with the redesign) a three-week history
 `;
 
 exports[`golden numbers (must not change with the redesign) a three-week history produces the same scores, levels, XP, streaks and badges: plays 1`] = `
-"2026-11-02 distraction L2: score=50 perf=0.4133 xp=18 next=1 pb=false
-2026-11-02 visual-memory L3: score=53 perf=0.3750 xp=18 next=2 pb=false
-2026-11-02 critical-thinking L2: score=46 perf=0.3846 xp=18 next=1 pb=false
+"2026-11-02 distraction L2: score=50 perf=0.4133 xp=18 next=2 pb=false
+2026-11-02 visual-memory L3: score=53 perf=0.3750 xp=18 next=3 pb=false
+2026-11-02 critical-thinking L2: score=46 perf=0.3846 xp=18 next=2 pb=false
 2026-11-02 quick-decisions L1: score=37 perf=0.3675 xp=17 next=1 pb=false
 2026-11-02 focus-timer L2: score=72 perf=0.6000 xp=22 next=2 pb=false
 2026-11-03 color-focus L1: score=41 perf=0.4089 xp=18 next=1 pb=false
-2026-11-03 word-recall L2: score=40 perf=0.3333 xp=17 next=1 pb=false
+2026-11-03 word-recall L2: score=40 perf=0.3333 xp=17 next=2 pb=false
 2026-11-03 number-sequence L1: score=52 perf=0.5220 xp=20 next=1 pb=false
 2026-11-03 number-compare L1: score=34 perf=0.3370 xp=17 next=1 pb=false
 2026-11-03 sustained-attention L1: score=56 perf=0.5556 xp=21 next=1 pb=false
 2026-11-03 free odd-one L1: score=90 xp=28 next=1
 2026-11-04 spot-difference L1: score=49 perf=0.4895 xp=20 next=1 pb=false
-2026-11-04 number-memory L1: score=65 perf=0.6500 xp=23 next=1 pb=false
+2026-11-04 number-memory L2: score=78 perf=0.6500 xp=23 next=2 pb=false
 2026-11-04 mental-math L1: score=35 perf=0.3530 xp=17 next=1 pb=false
 2026-11-05 moving-target L1: score=64 perf=0.6429 xp=23 next=1 pb=false
 2026-11-05 sequence-memory L1: score=50 perf=0.5000 xp=20 next=1 pb=false
@@ -226,22 +226,22 @@ exports[`golden numbers (must not change with the redesign) a three-week history
 2026-11-07 selective-attention L1: score=64 perf=0.6379 xp=23 next=1 pb=false
 2026-11-07 spatial-memory L1: score=50 perf=0.5000 xp=20 next=1 pb=false
 2026-11-07 missing-piece L1: score=53 perf=0.5271 xp=21 next=1 pb=false
-2026-11-07 free distraction L1: score=86 xp=27 next=2
+2026-11-07 free distraction L2: score=103 xp=27 next=2
 2026-11-08 color-focus L1: score=46 perf=0.4589 xp=19 next=1 pb=true
 2026-11-08 memory-cards L1: score=74 perf=0.7368 xp=25 next=1 pb=false
 2026-11-08 pattern-recognition L1: score=50 perf=0.5003 xp=20 next=1 pb=false
 2026-11-08 shape-sort L1: score=49 perf=0.4918 xp=20 next=1 pb=false
 2026-11-08 no-rush L1: score=54 perf=0.5385 xp=21 next=1 pb=false
 2026-11-09 odd-one L1: score=58 perf=0.5784 xp=22 next=1 pb=false
-2026-11-09 visual-memory L2: score=76 perf=0.6316 xp=23 next=2 pb=true
-2026-11-09 critical-thinking L1: score=67 perf=0.6667 xp=23 next=1 pb=true
+2026-11-09 visual-memory L3: score=88 perf=0.6316 xp=23 next=3 pb=true
+2026-11-09 critical-thinking L2: score=80 perf=0.6667 xp=23 next=2 pb=true
 2026-11-09 reaction L1: score=52 perf=0.5224 xp=20 next=1 pb=false
 2026-11-09 mental-patience L1: score=76 perf=0.7647 xp=25 next=1 pb=false
 2026-11-10 spot-difference L1: score=68 perf=0.6840 xp=24 next=1 pb=true
-2026-11-10 word-recall L1: score=75 perf=0.7500 xp=25 next=1 pb=true
+2026-11-10 word-recall L2: score=90 perf=0.7500 xp=25 next=2 pb=true
 2026-11-10 number-sequence L1: score=71 perf=0.7127 xp=24 next=1 pb=true
 2026-11-13 moving-target L1: score=73 perf=0.7273 xp=25 next=1 pb=true
-2026-11-13 number-memory L1: score=64 perf=0.6429 xp=23 next=1 pb=false
+2026-11-13 number-memory L2: score=77 perf=0.6429 xp=23 next=2 pb=false
 2026-11-13 mental-math L1: score=72 perf=0.7165 xp=24 next=1 pb=true
 2026-11-14 selective-attention L1: score=63 perf=0.6278 xp=23 next=1 pb=false
 2026-11-14 sequence-memory L1: score=73 perf=0.7333 xp=25 next=1 pb=true
@@ -258,25 +258,25 @@ exports[`golden numbers (must not change with the redesign) a three-week history
 2026-11-16 memory-cards L1: score=67 perf=0.6667 xp=23 next=1 pb=false
 2026-11-16 pattern-recognition L1: score=66 perf=0.6595 xp=23 next=1 pb=true
 2026-11-17 odd-one L1: score=80 perf=0.7992 xp=26 next=1 pb=false
-2026-11-17 visual-memory L2: score=111 perf=0.9286 xp=29 next=3 pb=true
-2026-11-17 critical-thinking L1: score=82 perf=0.8235 xp=26 next=1 pb=true
+2026-11-17 visual-memory L3: score=130 perf=0.9286 xp=29 next=3 pb=true
+2026-11-17 critical-thinking L2: score=99 perf=0.8235 xp=26 next=2 pb=true
 2026-11-17 shape-sort L1: score=70 perf=0.6951 xp=24 next=1 pb=true
 2026-11-17 no-rush L1: score=88 perf=0.8750 xp=28 next=1 pb=true
 2026-11-19 spot-difference L1: score=87 perf=0.8670 xp=27 next=1 pb=true
-2026-11-19 word-recall L1: score=83 perf=0.8333 xp=27 next=2 pb=true
+2026-11-19 word-recall L2: score=100 perf=0.8333 xp=27 next=2 pb=true
 2026-11-19 number-sequence L1: score=86 perf=0.8600 xp=27 next=1 pb=true
-2026-11-19 free critical-thinking L1: score=94 xp=29 next=2
+2026-11-19 free critical-thinking L2: score=113 xp=29 next=2
 2026-11-20 moving-target L1: score=100 perf=1.0000 xp=30 next=1 pb=true
-2026-11-20 number-memory L1: score=89 perf=0.8889 xp=28 next=1 pb=true
+2026-11-20 number-memory L2: score=107 perf=0.8889 xp=28 next=2 pb=true
 2026-11-20 logic-puzzles L1: score=100 perf=1.0000 xp=30 next=1 pb=true
 2026-11-20 reaction L1: score=65 perf=0.6535 xp=23 next=1 pb=true
 2026-11-20 mental-patience L1: score=92 perf=0.9231 xp=28 next=1 pb=true
 2026-11-21 selective-attention L1: score=86 perf=0.8573 xp=27 next=1 pb=true
 2026-11-21 sequence-memory L1: score=85 perf=0.8462 xp=27 next=1 pb=true
-2026-11-21 mental-math L1: score=91 perf=0.9077 xp=28 next=2 pb=true
+2026-11-21 mental-math L1: score=91 perf=0.9077 xp=28 next=1 pb=true
 2026-11-21 symbol-match L1: score=72 perf=0.7225 xp=24 next=1 pb=true
 2026-11-21 read-remember L1: score=100 perf=1.0000 xp=30 next=1 pb=true
-2026-11-22 distraction L2: score=103 perf=0.8610 xp=27 next=2 pb=true
+2026-11-22 distraction L2: score=103 perf=0.8610 xp=27 next=2 pb=false
 2026-11-22 spatial-memory L1: score=90 perf=0.9000 xp=28 next=2 pb=true
 2026-11-22 missing-piece L1: score=94 perf=0.9385 xp=29 next=1 pb=true"
 `;
