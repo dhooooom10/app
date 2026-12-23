@@ -1,0 +1,65 @@
+MIND RESET 1.0.0, checks after the round-14 fixes (2026-12-23). App code at commit c822223. Screens, games, a11y, frame timing
+and store shots captured from 6a4251a; c822223 changes only the web startup (see "web startup" below), not what a screen shows.
+
+== tsc --noEmit ==
+exit 0, no output
+
+== expo lint ==
+exit 0, no problems
+
+== jest --ci (at c822223) ==
+Test Suites: 121 passed, 121 total
+Tests:       748 passed, 748 total
+Snapshots:   4 passed, 4 total
+
+== a11y audit (e2e/a11y-audit.js): ar/en x dark/light, onboarding, 16 screens at 100% and 130%, 5 games ==
+checks: 168
+no failing checks (full result: docs/redesign/a11y-report.json)
+
+== web frame timing (e2e/measure-fps.js) ==
+Today, idle                   60 fps  frames 122  long(>33ms) 0  worst 17 ms
+Breathing orb (in-breath)     60 fps  frames 181  long(>33ms) 0  worst 17 ms
+Moving targets                60 fps  frames 182  long(>33ms) 0  worst 17 ms
+Memory card flip              60 fps  frames 74  long(>33ms) 0  worst 17 ms
+Staged result reveal          60 fps  frames 91  long(>33ms) 0  worst 17 ms
+
+== games (e2e/capture-games.js ar, en) ==
+PASS 40, FAIL 0
+captured into /tmp/claude-0/s/344122413877/scratchpad/r15/games/ar; 0 page errors
+captured into /tmp/claude-0/s/344122413877/scratchpad/r15/games/en; 0 page errors
+
+== screens (e2e/capture-screens.js) ==
+normal: 225 screens, 0 page errors
+reduced motion: 225 screens, 1 page errors: "The SQLite web worker has not finished loading" on one cold load
+(ar-light-small, profile), which showed the startup error screen. Web-only race, fixed in c822223 (below).
+
+== web startup (race.js: cold loads at 6x CPU slowdown, 360x640, until the startup error screen or a screen appears) ==
+6a4251a dist-web: 15 cold loads at 6x CPU slowdown: 8 started, 7 startup error screen, 0 neither in 60 s.
+c822223: 15 cold loads at 6x CPU slowdown: 15 started, 0 startup error screen, 0 neither in 60 s. SQLite console errors: none
+Android and iOS open the database synchronously and do not take this path (src/features/__tests__/start.test.ts).
+
+== store screenshots (release/store/capture-store.js, frame-store.js) ==
+0 page errors
+framed 28 screenshots into release/store/framed
+
+== large text (simulated on the web build: Dimensions fontScale = globalThis.__FS, text scaled as on device) ==
+Game intros, all 28, with the round-14 reviewer's intro tool (360 px unless noted):
+z200 en 360 fs=2 inapp=1: 1 of 28 intros with issues
+    distraction: broken ["pop-ups."] trunc []
+z200 en 430 fs=2 inapp=1: 1 of 28 intros with issues
+    distraction: broken ["pop-ups."] trunc []
+z115 en 360 fs=1.15 inapp=1: 0 of 28 intros with issues
+z150 en 360 fs=1.5 inapp=1: 1 of 28 intros with issues
+    distraction: broken ["pop-ups."] trunc []
+("pop-ups." in the how-to text breaks after its hyphen, as hyphenated words do; it was in round 14's list and not a finding.
+ Round 14 found 15 broken intros at en 2x.)
+Today on consecutive days at 1.3x system text (headline picked by date):
+z130s en 360 fs=1.3: 4 headlines, 0 with issues
+z130s ar 360 fs=1.3: 4 headlines, 0 with issues
+11 screens x en and ar at 2x, 360 px: no word broken inside, nothing truncated, no horizontal scroll;
+horizontal chip rows reach past the screen on purpose (they scroll).
+Width estimate (src/ui/fit.ts) against browser layout with the app font: every title word and joined pair
+(357 pieces) x bold and semibold x columns 120/196/312, at the largest size the estimate allows:
+2142 checks, 0 wrap or overflow; widest real/column 0.972.
+Tools: release/evidence/v5/tools/ (race.js, today15.js, estimate15.js; their paths point to the session scratch build),
+plus the round-14 reviewer's intro14.js and big14.js.
