@@ -434,7 +434,7 @@ export const en = {
     dataBody: 'Your progress is stored on this device. Nothing is shared with advertisers.',
     deleteData: 'Delete all my data',
     deleteTitle: 'Delete all data?',
-    deleteBody: 'This permanently removes your results, plans and settings from this device.',
+    deleteBody: 'This permanently removes your results, daily training and settings from this device.',
     deleteConfirm: 'Delete',
     deleteFailed: 'Could not delete your data. Close the app, open it again and try once more.',
     about: 'About',
@@ -473,7 +473,7 @@ export const en = {
     freeTitle: 'Free',
     freeItems: 'Core games in every skill · Daily training · Basic progress',
     premiumTitle: 'Premium',
-    premiumItems: 'All games · More training plans · Advanced analytics · Extra challenges',
+    premiumItems: 'All games · More training options · Advanced analytics · Extra challenges',
     unavailable: 'Purchases are not available yet.',
   },
   privacy: {

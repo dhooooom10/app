@@ -2,7 +2,7 @@
  * In-app privacy policy (kept in sync with docs/privacy-policy.md).
  * Written for the behaviour of this codebase; review with counsel before publishing.
  */
-export const PRIVACY_UPDATED = '2026-12-21';
+export const PRIVACY_UPDATED = '2026-12-23';
 
 export interface PolicySection {
   heading: string;
@@ -28,7 +28,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'What is stored on your device',
       body: [
-        'Your exercise results (game, level, accuracy, time, date), focus-session times, your daily plans, your settings, your age group and an optional display name.',
+        'Your exercise results (game, level, accuracy, time, date), focus-session times, your daily training lists, your settings, your age group and an optional display name.',
         'The app only measures time spent inside this app. It does not read or monitor other apps, your browsing, contacts, photos or location.',
       ],
     },
@@ -85,7 +85,7 @@ export const privacyPolicy: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'ما يُحفظ على جهازك',
       body: [
-        'نتائج التمارين (اللعبة، المستوى، الدقة، الوقت، التاريخ)، وأوقات جلسات التركيز، وخططك اليومية، وإعداداتك، وفئتك العمرية، واسم عرض اختياري.',
+        'نتائج التمارين (اللعبة، المستوى، الدقة، الوقت، التاريخ)، وأوقات جلسات التركيز، وقوائم تدريبك اليومي، وإعداداتك، وفئتك العمرية، واسم عرض اختياري.',
         'يقيس التطبيق الوقت الذي تقضيه داخله فقط، ولا يقرأ التطبيقات الأخرى أو تصفحك أو جهات الاتصال أو الصور أو الموقع، ولا يراقبها.',
       ],
     },

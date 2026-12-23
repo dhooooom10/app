@@ -9,7 +9,7 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'What MIND RESET is',
       body: [
-        'Short games for focus, memory, logic, speed and deep focus, with a small plan for each day. Difficulty follows your own results, and every number on your progress screen comes from games you played.',
+        'Short games for focus, memory, logic, speed and deep focus, with a short training for each day. Difficulty follows your own results, and every number on your progress screen comes from games you played.',
       ],
     },
     {
@@ -37,7 +37,7 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     {
       heading: 'ما هو MIND RESET',
       body: [
-        'ألعاب قصيرة للتركيز والذاكرة والمنطق والسرعة والتركيز العميق، مع خطة صغيرة لكل يوم. تتبع الصعوبة نتائجك أنت، وكل رقم في شاشة التقدم مصدره ألعاب لعبتها فعلاً.',
+        'ألعاب قصيرة للتركيز والذاكرة والمنطق والسرعة والتركيز العميق، مع تدريب قصير لكل يوم. تتبع الصعوبة نتائجك أنت، وكل رقم في شاشة التقدم مصدره ألعاب لعبتها فعلاً.',
       ],
     },
     {

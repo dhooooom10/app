@@ -1,6 +1,6 @@
 # Privacy Policy, MIND RESET / سياسة الخصوصية، MIND RESET
 
-> Applies to MIND RESET 1.0 (no account, no sync). Rendered from `src/content/privacy.ts`, the text shown in the app. Last updated: 2026-12-21.
+> Applies to MIND RESET 1.0 (no account, no sync). Rendered from `src/content/privacy.ts`, the text shown in the app. Last updated: 2026-12-23.
 
 ## English
 
@@ -14,7 +14,7 @@ Nothing is sent to us. There is no account and no server, and the app sends none
 
 ### What is stored on your device
 
-Your exercise results (game, level, accuracy, time, date), focus-session times, your daily plans, your settings, your age group and an optional display name.
+Your exercise results (game, level, accuracy, time, date), focus-session times, your daily training lists, your settings, your age group and an optional display name.
 
 The app only measures time spent inside this app. It does not read or monitor other apps, your browsing, contacts, photos or location.
 
@@ -58,7 +58,7 @@ We will update this policy if the app’s data practices change, and show the da
 
 ### ما يُحفظ على جهازك
 
-نتائج التمارين (اللعبة، المستوى، الدقة، الوقت، التاريخ)، وأوقات جلسات التركيز، وخططك اليومية، وإعداداتك، وفئتك العمرية، واسم عرض اختياري.
+نتائج التمارين (اللعبة، المستوى، الدقة، الوقت، التاريخ)، وأوقات جلسات التركيز، وقوائم تدريبك اليومي، وإعداداتك، وفئتك العمرية، واسم عرض اختياري.
 
 يقيس التطبيق الوقت الذي تقضيه داخله فقط، ولا يقرأ التطبيقات الأخرى أو تصفحك أو جهات الاتصال أو الصور أو الموقع، ولا يراقبها.
 

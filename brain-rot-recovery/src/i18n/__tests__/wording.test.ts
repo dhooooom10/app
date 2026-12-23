@@ -135,9 +135,17 @@ describe('training, not plan', () => {
   const { ar } = require('../ar');
   const values = (o: object): string[] => Object.values(o).flatMap((v) => (typeof v === 'string' ? [v] : values(v)));
 
+  /** Round 14 (P3): "plans" stayed on About, Privacy, the delete dialog and the premium list. */
   it('never calls the daily training a plan', () => {
-    expect(values(en).filter((v) => /\bplan\b/i.test(v))).toEqual([]);
-    expect(values(ar).filter((v) => /خط(ة|ت)/.test(v))).toEqual([]);
+    const { aboutPage } = require('@/content/about');
+    const { privacyPolicy } = require('@/content/privacy');
+    for (const [lang, extra] of [
+      ['en', [aboutPage.en, privacyPolicy.en]],
+      ['ar', [aboutPage.ar, privacyPolicy.ar]],
+    ] as const) {
+      const all = [...values(lang === 'en' ? en : ar), ...extra.flatMap(values)];
+      expect(all.filter((v) => (lang === 'en' ? /\bplans?\b/i : /خط(ة|ت|ط)/).test(v))).toEqual([]);
+    }
   });
 
   it('writes skill names in sentence case', () => {
