@@ -8,8 +8,23 @@ import { BADGE_ICON, BADGE_TIER } from '@/features/badges';
 import { speedShare } from '@/features/resultView';
 import { useT, type TKey } from '@/i18n';
 import { useApp, type RecordSummary } from '@/state/store';
-import { useTextZoom, useTheme } from '@/theme';
-import { Button, CategoryGlyph, FADE_HEIGHT, Icon, Medal, PressableScale, ProgressRing, Reveal, ScrollFade, StatStrip, Text, type IconName } from '@/ui';
+import { MAX_FONT_SCALE, useTextZoom, useTheme } from '@/theme';
+import {
+  Button,
+  CategoryGlyph,
+  FADE_HEIGHT,
+  fitRingLines,
+  Icon,
+  Medal,
+  PressableScale,
+  ProgressRing,
+  Reveal,
+  RING_LINE,
+  ScrollFade,
+  StatStrip,
+  Text,
+  type IconName,
+} from '@/ui';
 
 import { getGame } from './registry';
 
@@ -42,14 +57,25 @@ export function GameResultView({
   /** A next game to offer, e.g. the next slot of today's plan. */
   suggestion?: { gameId: GameId; onPress: () => void };
 }) {
-  const { c, space, radius } = useTheme();
+  const { c, space, radius, type } = useTheme();
   const { t, pick } = useT();
   // Short phones (640 px tall) get a smaller ring and tighter rhythm, so the numbers sit above the fixed actions.
-  const compact = useWindowDimensions().height < 700;
+  const { height, fontScale } = useWindowDimensions();
+  const compact = height < 700;
   const ringGrow = Math.min(1.5, Math.max(1, useTextZoom()));
   const ageGroup = useApp((s) => s.profile.ageGroup);
   const relaxed = useApp((s) => s.settings.relaxedTimers);
   const r = summary.record;
+  // The ring grows with the text size, and its figures are sized from the hole so they never cross the ring at 2x.
+  const accuracyText = `${Math.round(r.accuracy * 100)}%`;
+  const sys = Math.min(fontScale || 1, MAX_FONT_SCALE);
+  const ringSize = Math.round((compact ? 112 : 132) * ringGrow);
+  const ringStroke = compact ? 10 : 12;
+  const [figure, label] = fitRingLines(ringSize, ringStroke, [
+    { text: accuracyText, size: Number(type('display').fontSize) * sys, em: 0.68 },
+    { text: t('results.accuracy'), size: Number(type('caption').fontSize) * sys, em: 0.56 },
+  ]);
+  const ring = { size: ringSize, stroke: ringStroke, figure, label };
   const meta = CATALOG[r.gameId];
   const skill = meta.skill;
   const name = pick(getGame(r.gameId).strings).name;
@@ -107,18 +133,24 @@ export function GameResultView({
         <Reveal delay={STAGE}>
           <View style={[styles.panel, { backgroundColor: c.surface, borderRadius: radius.lg, padding: compact ? space.md : space.lg, gap: space.md }]}>
             {/* The ring grows with large text (up to 1.5×) and the figure shrinks to fit inside it rather than spill over. */}
-            <ProgressRing
-              value={r.accuracy}
-              size={Math.round((compact ? 112 : 132) * ringGrow)}
-              stroke={compact ? 10 : 12}
-              color={c.skill[skill]}
-              track={c.skillSoft[skill]}
-              testID="result-ring"
-            >
-              <Text variant="display" testID="result-accuracy" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.nums}>
-                {Math.round(r.accuracy * 100)}%
+            <ProgressRing value={r.accuracy} size={ring.size} stroke={ring.stroke} color={c.skill[skill]} track={c.skillSoft[skill]} testID="result-ring">
+              <Text
+                variant="display"
+                testID="result-accuracy"
+                numberOfLines={1}
+                allowFontScaling={false}
+                style={[styles.nums, { fontSize: ring.figure, lineHeight: Math.round(ring.figure * RING_LINE) }]}
+              >
+                {accuracyText}
               </Text>
-              <Text variant="caption" muted numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+              <Text
+                variant="caption"
+                muted
+                numberOfLines={1}
+                allowFontScaling={false}
+                testID="result-accuracy-label"
+                style={{ fontSize: ring.label, lineHeight: Math.round(ring.label * RING_LINE) }}
+              >
                 {t('results.accuracy')}
               </Text>
             </ProgressRing>

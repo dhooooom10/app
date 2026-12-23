@@ -18,12 +18,28 @@ import { BADGE_ICON, BADGE_TIER } from '@/features/badges';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT, type Translator } from '@/i18n';
 import { currentLevel, ensurePlan, entitlements, useApp } from '@/state/store';
-import { HIT, useTheme } from '@/theme';
-import { BrandWordmark, Button, CategoryGlyph, CategoryTile, haptic, Icon, Medal, ProgressBar, Screen, SectionTitle, SegmentRing, StatStrip, Text } from '@/ui';
+import { HIT, MAX_FONT_SCALE, useTextZoom, useTheme } from '@/theme';
+import {
+  BrandWordmark,
+  Button,
+  CategoryGlyph,
+  CategoryTile,
+  fitRingLines,
+  haptic,
+  Icon,
+  Medal,
+  ProgressBar,
+  RING_LINE,
+  Screen,
+  SectionTitle,
+  SegmentRing,
+  StatStrip,
+  Text,
+} from '@/ui';
 
 export default function TodayScreen() {
   const { t, pick, lang } = useT();
-  const { c, space, radius } = useTheme();
+  const { c, space, radius, type } = useTheme();
   const day = useToday();
   const d = useDerived(day);
   const plan = useApp((s) => s.plans[day]);
@@ -40,6 +56,7 @@ export default function TodayScreen() {
   }, [plan, day]);
 
   const prog = plan ? planProgress(plan, results) : null;
+  const ringText = `${prog?.completed ?? 0}/${prog?.total ?? 0}`;
   const minutesToday = minutesOn(results, day);
   const daily = evaluateDaily(day, results);
   const weekly = evaluateWeekly(day, results, focusSessions);
@@ -47,7 +64,18 @@ export default function TodayScreen() {
   const greeting = t(hour < 12 ? 'home.morning' : hour < 18 ? 'home.afternoon' : 'home.evening');
   const planDone = !!prog && prog.next === null;
   // Under 380 px the ring gives the headline more room, so it wraps less.
-  const narrow = useWindowDimensions().width < 380;
+  const { width, fontScale } = useWindowDimensions();
+  const narrow = width < 380;
+  // From 1.4x text the ring moves above the headline and grows with the text: beside it, the text column was too
+  // narrow for long words at large sizes ("wherev / er"). Its figure is sized from the ring's hole.
+  const zoom = useTextZoom();
+  const stacked = zoom >= HERO_STACK_AT;
+  const ringBase = narrow ? 108 : 124;
+  const ringSize = stacked ? Math.round(ringBase * Math.min(1.5, zoom)) : ringBase;
+  const ringStroke = narrow ? 12 : 13;
+  const [ringFigure] = fitRingLines(ringSize, ringStroke, [
+    { text: ringText, size: Number(type('number').fontSize) * Math.min(fontScale || 1, MAX_FONT_SCALE), em: 0.66 },
+  ]);
   const headline = headlineFor(day, planDone ? 'done' : prog && prog.completed > 0 ? 'going' : 'start', lang);
   const leftSeconds = plan && prog ? plan.slots.reduce((a, s, i) => (prog.done[i] ? a : a + CATALOG[s.gameId].estSeconds), 0) : 0;
 
@@ -87,10 +115,10 @@ export default function TodayScreen() {
       </View>
 
       {/* Hero: the ring closes as today's exercises are done, one segment per exercise in its category colour. */}
-      <View style={[styles.row, { gap: space.xl, marginTop: space.sm }]} testID="today-plan">
+      <View style={[stacked ? styles.stack : styles.row, { gap: stacked ? space.lg : space.xl, marginTop: space.sm }]} testID="today-plan">
         <SegmentRing
-          size={narrow ? 108 : 124}
-          stroke={narrow ? 12 : 13}
+          size={ringSize}
+          stroke={ringStroke}
           testID="today-ring"
           // Exercises not done yet sit on a neutral track: dimmed category tones read muddy on the dark navy.
           // The next exercise shows a thin line of its category colour, so 0/4 reads as ready to start, not empty.
@@ -101,13 +129,20 @@ export default function TodayScreen() {
             <Icon name="check" size={40} color={c.primary} />
           ) : (
             // Done out of total, so an untouched day reads as "0/5" to start, not as a bare zero.
-            <Text variant="number" style={{ writingDirection: 'ltr' }} importantForAccessibility="no" accessibilityElementsHidden>
-              {`${prog?.completed ?? 0}/${prog?.total ?? 0}`}
+            <Text
+              variant="number"
+              allowFontScaling={false}
+              style={{ writingDirection: 'ltr', fontSize: ringFigure, lineHeight: Math.round(ringFigure * RING_LINE) }}
+              importantForAccessibility="no"
+              accessibilityElementsHidden
+              testID="today-ring-figure"
+            >
+              {ringText}
             </Text>
           )}
         </SegmentRing>
-        <View style={{ flex: 1, gap: space.xs }}>
-          <Text variant="caption" muted numberOfLines={1}>
+        <View style={[stacked ? null : styles.flex, { gap: space.xs }]} testID="today-hero-text">
+          <Text variant="caption" muted numberOfLines={stacked ? 2 : 1}>
             {name ? t('home.greetingNamed', { greeting, name }) : greeting}
           </Text>
           <Text variant="title" accessibilityRole="header">
@@ -361,7 +396,12 @@ function WeeklyRow({ status, reward, t }: { status: ChallengeStatus; reward: num
   );
 }
 
+/** Text zoom (in-app size times system size) from which the Today ring sits above the headline. */
+export const HERO_STACK_AT = 1.4;
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  stack: { alignItems: 'flex-start' },
+  flex: { flex: 1 },
   corner: { position: 'absolute', end: 16, top: 16, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });
