@@ -10,7 +10,7 @@ export default function RemindersScreen() {
   const { t } = useT();
   return (
     <Screen header={<Header title={t('settings.notifications')} />} testID="screen-reminders">
-      <RemindersCard />
+      <RemindersCard inSettings />
     </Screen>
   );
 }

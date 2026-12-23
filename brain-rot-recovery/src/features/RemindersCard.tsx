@@ -12,7 +12,9 @@ import { Button, Card, haptic, Icon, Text, ToggleRow, type IconName } from '@/ui
  * The two optional reminders (training, screen break) with their times. Shown in Digital Wellness and on its own
  * screen from Settings > Notifications, so both places change the same settings.
  */
-export function RemindersCard() {
+export function RemindersCard({ inSettings = false }: { inSettings?: boolean }) {
+  // In Settings it uses the Settings card and switch colours, as the other Settings cards do.
+  const wellness = !inSettings;
   const { t } = useT();
   const { c, space } = useTheme();
   const settings = useApp((s) => s.settings);
@@ -33,12 +35,12 @@ export function RemindersCard() {
   };
 
   return (
-    <Card tone="wellness" style={{ gap: space.xs }}>
+    <Card tone={wellness ? 'wellness' : 'surface'} style={{ gap: space.xs }} testID="reminders-card">
       <Text variant="caption" muted>
         {t('wellness.remindersBody')}
       </Text>
       <ToggleRow
-        wellness
+        wellness={wellness}
         icon="bell"
         title={t('wellness.trainingReminder')}
         value={settings.trainingReminder.enabled}
@@ -49,7 +51,7 @@ export function RemindersCard() {
         <TimeStepper pref={settings.trainingReminder} onChange={(h, m) => setReminder('trainingReminder', { hour: h, minute: m })} />
       ) : null}
       <ToggleRow
-        wellness
+        wellness={wellness}
         icon="moon"
         title={t('wellness.breakReminder')}
         subtitle={t('wellness.breakReminderBody')}
