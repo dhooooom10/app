@@ -1,9 +1,11 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { renderUI, setupApp, tick } from '@/test-utils/render';
 
 import { CriticalThinkingGame } from './CriticalThinkingGame';
 import { makeItems, paramsFor } from './engine';
+import { criticalThinking } from './index';
 import { strings } from './strings';
 import { itemText } from './text';
 
@@ -39,5 +41,26 @@ describe('CriticalThinkingGame (UI)', () => {
     expect(screen.getByTestId('ct-question')).toHaveTextContent(itemText(strings.ar, it));
     expect(screen.getByText('لا يمكن الجزم')).toBeTruthy();
     expect(screen.getByText(strings.ar.contexts[it.context].names[0])).toBeTruthy();
+  });
+});
+
+/** Round 14 (P3): at 2x the example cut "Shop A" to "Sho…" in its fixed 240 px table. */
+describe('Critical Thinking example at large text', () => {
+  const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+  it('widens with the text, up to 1.3x', async () => {
+    const Example = criticalThinking.Example as () => React.JSX.Element;
+    for (const [fontScale, width] of [
+      [1, 240],
+      [1.2, 288],
+      [2, 312],
+    ] as const) {
+      const before = Dimensions.get('window');
+      Dimensions.set({ window: { ...before, fontScale }, screen: { ...before, fontScale } });
+      setupApp({ lang: 'en' });
+      const view = await render(<Example />);
+      expect(StyleSheet.flatten(screen.getByTestId('ct-example').props.style).width).toBe(width);
+      await view.unmount();
+      Dimensions.set({ window: before, screen: before });
+    }
   });
 });
