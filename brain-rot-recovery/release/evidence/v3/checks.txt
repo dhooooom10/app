@@ -1,0 +1,39 @@
+MIND RESET 1.0.0, round 13 checks (2026-12-23), build at commit 1735fad
+
+== tsc --noEmit ==
+exit 0, no output
+
+== expo lint ==
+exit 0, no problems
+
+== jest --ci ==
+Test Suites: 117 passed, 117 total
+Tests:       718 passed, 718 total
+Snapshots:   4 passed, 4 total
+
+== a11y audit (e2e/a11y-audit.js): ar/en x dark/light, onboarding, 16 screens at 100% and 130%, 5 games ==
+checks: 168
+no failing checks (full result: docs/redesign/a11y-report.json)
+
+== web frame timing (e2e/measure-fps.js) ==
+Today, idle                   60 fps  frames 122  long(>33ms) 0  worst 17 ms
+Breathing orb (in-breath)     60 fps  frames 182  long(>33ms) 0  worst 17 ms
+Moving targets                60 fps  frames 182  long(>33ms) 0  worst 17 ms
+Memory card flip              60 fps  frames 74  long(>33ms) 0  worst 17 ms
+Staged result reveal          60 fps  frames 91  long(>33ms) 0  worst 17 ms
+
+== games (e2e/capture-games.js ar, en) ==
+PASS 40, FAIL 0
+captured into /tmp/claude-0/s/344122413877/scratchpad/r13/games/ar; 0 page errors
+captured into /tmp/claude-0/s/344122413877/scratchpad/r13/games/en; 0 page errors
+
+== screens (e2e/capture-screens.js) ==
+normal: 226 screens, exit 0; reduced motion: 226 screens, exit 0
+
+== store screenshots (release/store/capture-store.js, frame-store.js) ==
+0 page errors
+framed 28 screenshots into release/store/framed
+
+== Today buttons at 360/430 (boxes in px, 54 tall = one line) ==
+en 360: stacked, 328 and 328 wide, 54 tall
+en 430, ar 360, ar 430: side by side, 54 tall

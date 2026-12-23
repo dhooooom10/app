@@ -1,0 +1,42 @@
+MIND RESET 1.0.0, checks after the round-13 fixes (2026-12-23). App code at commit 67d2988; store shots and texts at 16a1bdd.
+
+== tsc --noEmit ==
+exit 0, no output
+
+== expo lint ==
+exit 0, no problems
+
+== jest --ci ==
+Test Suites: 121 passed, 121 total
+Tests:       737 passed, 737 total
+Snapshots:   4 passed, 4 total
+
+== a11y audit (e2e/a11y-audit.js): ar/en x dark/light, onboarding, 16 screens at 100% and 130%, 5 games ==
+checks: 168
+no failing checks (full result: docs/redesign/a11y-report.json)
+
+== web frame timing (e2e/measure-fps.js) ==
+Today, idle                   60 fps  frames 121  long(>33ms) 0  worst 17 ms
+Breathing orb (in-breath)     60 fps  frames 181  long(>33ms) 0  worst 17 ms
+Moving targets                60 fps  frames 182  long(>33ms) 0  worst 17 ms
+Memory card flip              60 fps  frames 74  long(>33ms) 0  worst 17 ms
+Staged result reveal          60 fps  frames 91  long(>33ms) 0  worst 17 ms
+
+== games (e2e/capture-games.js ar, en) ==
+PASS 40, FAIL 0
+captured into /tmp/claude-0/s/344122413877/scratchpad/r14/games/ar; 0 page errors
+captured into /tmp/claude-0/s/344122413877/scratchpad/r14/games/en; 0 page errors
+
+== screens (e2e/capture-screens.js) ==
+normal: 225 screens, 0 page errors
+reduced motion: 225 screens, 0 page errors
+
+== store screenshots (release/store/capture-store.js, frame-store.js) ==
+first run: the English pass timed out at the game start button while another browser job was running; rerun alone:
+0 page errors
+framed 28 screenshots into release/store/framed
+
+== large system text (simulated on the web build: Dimensions fontScale 1.6 and 2, text scaled as on device) ==
+19 screens x en 2x, en 1.6x, ar 2x at 360 px: no word broken inside, no horizontal scroll,
+no text cut off; horizontal chip rows reach past the screen on purpose (they scroll).
+Tab labels capped at 1.1x and ring figures sized from their rings are excluded from scaling, as on device.
