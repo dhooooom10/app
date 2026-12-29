@@ -1,0 +1,194 @@
+import { Hono, type Context, type MiddlewareHandler } from "hono";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { z } from "zod";
+import type { Me, Role } from "../../shared/api";
+import type { HonoEnv } from "../env";
+import { DUMMY_HASH, hashPassword, newToken, sha256, verifyPassword } from "../lib/crypto";
+import { sendMail } from "../lib/mail";
+import { AppError, audit, auditRaw, body, DAY, id, MINUTE, need } from "../lib/util";
+import { purgeTenant } from "../purge";
+
+const COOKIE = "nidaa_session";
+const SESSION_TTL = 14 * DAY;
+const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
+const password = z.string().min(10).max(200);
+const secure = (c: Context<HonoEnv>) => c.env.APP_URL.startsWith("https");
+
+async function limit(c: Context<HonoEnv>, key: string) {
+  const ip = c.req.header("cf-connecting-ip") ?? "local";
+  const both = await Promise.all([c.env.AUTH_LIMITER.limit({ key: `ip:${ip}` }), c.env.AUTH_LIMITER.limit({ key })]);
+  if (both.some((r) => !r.success)) throw new AppError("rate_limited", 429);
+}
+
+async function startSession(c: Context<HonoEnv>, userId: string, tenantId: string) {
+  const token = newToken();
+  const now = Date.now();
+  await c.env.DB.prepare("INSERT INTO sessions VALUES (?,?,?,?,?)").bind(sha256(token), userId, tenantId, now, now + SESSION_TTL).run();
+  setCookie(c, COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: SESSION_TTL / 1000 });
+}
+
+async function issueToken(c: Context<HonoEnv>, userId: string, purpose: "verify_email" | "reset_password", ttl: number) {
+  const token = newToken();
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=? AND purpose=?").bind(userId, purpose),
+    c.env.DB.prepare("INSERT INTO auth_tokens VALUES (?,?,?,?)").bind(sha256(token), userId, purpose, Date.now() + ttl),
+  ]);
+  return `${c.env.APP_URL}/${purpose === "verify_email" ? "verify" : "reset"}?token=${token}`;
+}
+
+async function consume(c: Context<HonoEnv>, token: string, purpose: string) {
+  const row = await c.env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash=? AND purpose=? AND expires_at>? RETURNING user_id")
+    .bind(sha256(token), purpose, Date.now()).first<{ user_id: string }>();
+  if (!row) throw new AppError("token_invalid", 400);
+  return row.user_id;
+}
+
+export const requireAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
+  const token = getCookie(c, COOKIE);
+  if (!token) throw new AppError("unauthenticated", 401);
+  const hash = sha256(token);
+  const s = await c.env.DB.prepare(
+    `SELECT s.user_id, s.tenant_id, s.expires_at, m.role, t.status, t.country, t.timezone FROM sessions s
+     JOIN memberships m ON m.user_id=s.user_id AND m.tenant_id=s.tenant_id
+     JOIN tenants t ON t.id=s.tenant_id WHERE s.token_hash=? AND s.expires_at>?`,
+  ).bind(hash, Date.now()).first<{ user_id: string; tenant_id: string; expires_at: number; role: Role; status: string; country: string; timezone: string }>();
+  if (!s) throw new AppError("unauthenticated", 401);
+  if (s.status !== "active" && c.req.method !== "GET" && c.req.path !== "/api/auth/logout") throw new AppError("tenant_suspended", 403);
+  if (!(await c.env.API_LIMITER.limit({ key: s.user_id })).success) throw new AppError("rate_limited", 429);
+  if (s.expires_at - Date.now() < SESSION_TTL / 2) {
+    await c.env.DB.prepare("UPDATE sessions SET expires_at=? WHERE token_hash=?").bind(Date.now() + SESSION_TTL, hash).run();
+    setCookie(c, COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: SESSION_TTL / 1000 });
+  }
+  c.set("auth", { userId: s.user_id, tenantId: s.tenant_id, role: s.role, sessionHash: hash, country: s.country, timezone: s.timezone });
+  await next();
+};
+
+export const publicAuth = new Hono<HonoEnv>()
+  .post("/register", async (c) => {
+    const b = await body(c, z.object({
+      name: z.string().trim().min(2).max(100), org: z.string().trim().min(2).max(120), email, password,
+      kind: z.enum(["company", "nonprofit", "individual", "education", "government"]), locale: z.enum(["ar", "en"]).default("ar"),
+    }));
+    await limit(c, `reg:${b.email}`);
+    if (await c.env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(b.email).first()) throw new AppError("email_taken", 409);
+    const hash = await hashPassword(b.password);
+    const [uid, tid, now] = [id(), id(), Date.now()];
+    await c.env.DB.batch([
+      c.env.DB.prepare("INSERT INTO tenants (id,name,kind,created_at) VALUES (?,?,?,?)").bind(tid, b.org, b.kind, now),
+      c.env.DB.prepare("INSERT INTO users (id,email,password_hash,name,locale,created_at) VALUES (?,?,?,?,?,?)").bind(uid, b.email, hash, b.name, b.locale, now),
+      c.env.DB.prepare("INSERT INTO memberships VALUES (?,?,'owner')").bind(tid, uid),
+    ]);
+    await startSession(c, uid, tid);
+    c.executionCtx.waitUntil((async () => sendMail(c.env, b.email, b.locale, "verify_email", await issueToken(c, uid, "verify_email", 2 * DAY)))());
+    await auditRaw(c.env, tid, uid, "tenant.created", tid);
+    return c.json({ ok: true }, 201);
+  })
+  .post("/login", async (c) => {
+    const b = await body(c, z.object({ email, password: z.string().max(200) }));
+    await limit(c, `login:${b.email}`);
+    const u = await c.env.DB.prepare(
+      "SELECT u.id, u.password_hash, m.tenant_id FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.email=? LIMIT 1",
+    ).bind(b.email).first<{ id: string; password_hash: string; tenant_id: string }>();
+    const ok = await verifyPassword(b.password, u?.password_hash ?? DUMMY_HASH);
+    if (!u || !ok) throw new AppError("bad_credentials", 401);
+    await startSession(c, u.id, u.tenant_id);
+    await auditRaw(c.env, u.tenant_id, u.id, "auth.login", null, null, c.req.header("cf-connecting-ip"));
+    return c.json({ ok: true });
+  })
+  .post("/forgot", async (c) => {
+    const b = await body(c, z.object({ email }));
+    await limit(c, `forgot:${b.email}`);
+    // الرد واحد سواء وُجد الحساب أم لا
+    c.executionCtx.waitUntil((async () => {
+      const u = await c.env.DB.prepare("SELECT id, locale FROM users WHERE email=?").bind(b.email).first<{ id: string; locale: string }>();
+      if (u) await sendMail(c.env, b.email, u.locale, "reset_password", await issueToken(c, u.id, "reset_password", 60 * MINUTE));
+    })());
+    return c.json({ ok: true });
+  })
+  .post("/reset", async (c) => {
+    const b = await body(c, z.object({ token: z.string().max(100), password }));
+    await limit(c, "reset");
+    const uid = await consume(c, b.token, "reset_password");
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE users SET password_hash=?, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?").bind(await hashPassword(b.password), Date.now(), uid),
+      c.env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(uid),
+    ]);
+    return c.json({ ok: true });
+  })
+  .post("/verify", async (c) => {
+    const b = await body(c, z.object({ token: z.string().max(100) }));
+    const uid = await consume(c, b.token, "verify_email");
+    await c.env.DB.prepare("UPDATE users SET email_verified_at=? WHERE id=?").bind(Date.now(), uid).run();
+    return c.json({ ok: true });
+  });
+
+export const account = new Hono<HonoEnv>()
+  .get("/me", async (c) => {
+    const a = c.get("auth");
+    const r = await c.env.DB.prepare(
+      `SELECT u.name, u.email, u.locale, u.email_verified_at, t.name tname, t.kind, t.country, t.timezone, t.status
+       FROM users u, tenants t WHERE u.id=? AND t.id=?`).bind(a.userId, a.tenantId).first<any>();
+    return c.json<Me>({
+      user: { id: a.userId, name: r.name, email: r.email, locale: r.locale, emailVerified: !!r.email_verified_at },
+      tenant: { id: a.tenantId, name: r.tname, kind: r.kind, country: r.country, timezone: r.timezone, status: r.status },
+      role: a.role,
+    });
+  })
+  .post("/auth/logout", async (c) => {
+    await c.env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(c.get("auth").sessionHash).run();
+    deleteCookie(c, COOKIE, { path: "/" });
+    return c.json({ ok: true });
+  })
+  .post("/auth/resend-verification", async (c) => {
+    const a = c.get("auth");
+    await limit(c, `verify:${a.userId}`);
+    const u = await c.env.DB.prepare("SELECT email, locale, email_verified_at FROM users WHERE id=?").bind(a.userId).first<any>();
+    if (!u.email_verified_at) await sendMail(c.env, u.email, u.locale, "verify_email", await issueToken(c, a.userId, "verify_email", 2 * DAY));
+    return c.json({ ok: true });
+  })
+  .patch("/me", async (c) => {
+    const b = await body(c, z.object({ name: z.string().trim().min(2).max(100).optional(), locale: z.enum(["ar", "en"]).optional() }));
+    await c.env.DB.prepare("UPDATE users SET name=COALESCE(?,name), locale=COALESCE(?,locale) WHERE id=?")
+      .bind(b.name ?? null, b.locale ?? null, c.get("auth").userId).run();
+    return c.json({ ok: true });
+  })
+  .post("/me/password", async (c) => {
+    const a = c.get("auth");
+    await limit(c, `pw:${a.userId}`);
+    const b = await body(c, z.object({ current: z.string().max(200), password }));
+    const u = await c.env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(a.userId).first<any>();
+    if (!(await verifyPassword(b.current, u.password_hash))) throw new AppError("wrong_password", 400);
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(await hashPassword(b.password), a.userId),
+      c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
+    ]);
+    await audit(c, "auth.password_changed");
+    return c.json({ ok: true });
+  })
+  .patch("/tenant", async (c) => {
+    const a = need(c, "admin");
+    const b = await body(c, z.object({
+      name: z.string().trim().min(2).max(120), country: z.string().regex(/^[A-Z]{2}$/),
+      timezone: z.string().max(60).refine((z) => { try { new Intl.DateTimeFormat("en", { timeZone: z }); return true; } catch { return false; } }),
+    }));
+    await c.env.DB.prepare("UPDATE tenants SET name=?, country=?, timezone=? WHERE id=?").bind(b.name, b.country, b.timezone, a.tenantId).run();
+    await audit(c, "tenant.updated");
+    return c.json({ ok: true });
+  })
+  .get("/audit", async (c) => {
+    const a = need(c, "admin");
+    const { results } = await c.env.DB.prepare(
+      `SELECT l.id, l.action, l.created_at createdAt, u.name userName FROM audit_logs l LEFT JOIN users u ON u.id=l.user_id
+       WHERE l.tenant_id=? ORDER BY l.created_at DESC LIMIT 100`).bind(a.tenantId).all();
+    return c.json(results);
+  })
+  .post("/tenant/delete", async (c) => {
+    const a = need(c, "owner");
+    await limit(c, `del:${a.tenantId}`);
+    const b = await body(c, z.object({ password: z.string().max(200) }));
+    const u = await c.env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(a.userId).first<any>();
+    if (!(await verifyPassword(b.password, u.password_hash))) throw new AppError("wrong_password", 400);
+    await purgeTenant(c.env, a.tenantId);
+    deleteCookie(c, COOKIE, { path: "/" });
+    return c.json({ ok: true });
+  });

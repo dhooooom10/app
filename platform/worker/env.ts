@@ -1,0 +1,14 @@
+import type { NumberSender } from "./sender";
+import type { Role } from "../shared/api";
+
+type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE";
+export type AppEnv = Omit<Env, Plain> & {
+  SENDER: DurableObjectNamespace<NumberSender>;
+  WEBHOOK_QUEUE: Queue<WebhookJob>;
+  GRAPH_VERSION: string;
+  MAIL_FROM: string;
+  RESEND_API_KEY?: string;
+};
+export interface WebhookJob { wabaId: string; field: string; value: any }
+export interface Auth { userId: string; tenantId: string; role: Role; sessionHash: string; country: string; timezone: string }
+export type HonoEnv = { Bindings: AppEnv; Variables: { auth: Auth } };

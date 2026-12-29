@@ -1,0 +1,9 @@
+# للتشغيل المحلي فقط. انسخه إلى .dev.vars (scripts/dev.mjs يفعل ذلك تلقائياً ويولّد مفتاحاً).
+# الوضع الافتراضي يستخدم محاكي Meta المحلي. للتجربة مع Meta الحقيقية استبدل القيم وأزل GRAPH_BASE_URL.
+APP_URL=http://localhost:8787
+META_APP_ID=1000000001
+META_CONFIG_ID=2000000002
+META_APP_SECRET=local-simulator-secret
+META_WEBHOOK_VERIFY_TOKEN=local-verify-token
+GRAPH_BASE_URL=http://localhost:4010
+TOKEN_KEY=REPLACE_WITH_32_BYTES_BASE64
