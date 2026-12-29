@@ -42,7 +42,9 @@ describe('release configuration', () => {
     // Non-personalized ads only: no tracking permission prompt on iPhone.
     expect(o.userTrackingUsageDescription).toBeUndefined();
     expect('NSUserTrackingUsageDescription' in (expo.ios.infoPlist ?? {})).toBe(false);
-    expect(expo.plugins).toContain('expo-iap');
+    // Purchases on Android always go through Google Play, whatever device is connected during a build.
+    const iap = (expo.plugins as unknown[]).find((p) => Array.isArray(p) && p[0] === 'expo-iap') as [string, { android: { store: string } }];
+    expect(iap[1].android.store).toBe('play');
   });
 
   it('sends Android submissions to internal testing as a draft, never straight to the public', () => {
