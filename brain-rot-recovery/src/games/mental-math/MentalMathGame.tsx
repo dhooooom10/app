@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { cue, Text } from '@/ui';
 
 import { Hint, Numpad, Stage, useGameClock, useOnce } from '../kit';
@@ -85,7 +85,7 @@ export function MentalMathGame({ level, seed, timeScale, short, paused, onFinish
           style={{
             fontSize: 44,
             lineHeight: 60,
-            fontFamily: 'Plex-Bold',
+            fontFamily: fontFamily.bold,
             color: c.text,
             writingDirection: problem.kind === 'expr' ? 'ltr' : undefined,
           }}

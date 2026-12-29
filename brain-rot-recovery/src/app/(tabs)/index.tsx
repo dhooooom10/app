@@ -18,7 +18,7 @@ import { BADGE_ICON, BADGE_TIER } from '@/features/badges';
 import { getGame, isRegistered } from '@/games/registry';
 import { useT, type Translator } from '@/i18n';
 import { currentLevel, ensurePlan, entitlements, useApp } from '@/state/store';
-import { HIT, MAX_FONT_SCALE, useLabelLines, useTextZoom, useTheme } from '@/theme';
+import { fontFamily, HIT, MAX_FONT_SCALE, useLabelLines, useTextZoom, useTheme } from '@/theme';
 import {
   BrandWordmark,
   Button,
@@ -364,7 +364,7 @@ function ChallengeBlock({
       <View style={[styles.corner, { backgroundColor: c.skillSoft[featured.skill] }]} accessible={false}>
         <CategoryGlyph skill={featured.skill} size={26} color={c.skill[featured.skill]} />
       </View>
-      <Text variant="caption" muted style={{ fontFamily: 'Plex-SemiBold', marginEnd: 64 }}>
+      <Text variant="caption" muted style={{ fontFamily: fontFamily.semibold, marginEnd: 64 }}>
         {t('home.dailyChallenge')}
       </Text>
       <Text variant="heading" accessibilityRole="header" style={{ marginEnd: 64 }}>

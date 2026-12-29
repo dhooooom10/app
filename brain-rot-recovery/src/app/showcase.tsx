@@ -8,7 +8,7 @@ import { useT } from '@/i18n';
 import { typeScale, useTheme, type TextVariant } from '@/theme';
 import {
   BreathOrb,
-  BrandRing,
+  BrandMark,
   BrandWordmark,
   Button,
   Card,
@@ -54,7 +54,7 @@ function ShowcaseBody() {
       <Section id="brand" title="Brand">
         <View style={[styles.row, { gap: space.lg }]}>
           <BrandWordmark size={22} />
-          <BrandRing size={40} stroke={5} />
+          <BrandMark size={40} />
         </View>
       </Section>
 

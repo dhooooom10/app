@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
 import type { GameModule } from '../types';
@@ -10,7 +10,7 @@ import { strings, type NumberMemoryStrings } from './strings';
 /** 4 · 7 · 2 → typed back as 472. */
 function Example() {
   const { c } = useTheme();
-  const digit = { fontSize: 28, lineHeight: 38, fontFamily: 'Plex-Bold', color: c.text } as const;
+  const digit = { fontSize: 28, lineHeight: 38, fontFamily: fontFamily.bold, color: c.text } as const;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, direction: 'ltr' }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>

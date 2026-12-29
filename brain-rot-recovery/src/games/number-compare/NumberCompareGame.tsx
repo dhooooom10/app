@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
 import { ChoiceButton, Hint, Stage, useGameAccent, useGameClock, type ChoiceState } from '../kit';
@@ -104,7 +104,7 @@ export function NumberCompareGame({ level, seed, timeScale, short, paused, area,
             minHeight={140}
             style={styles.card}
           >
-            <Text style={{ fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: 'Plex-Bold', color: c.text, writingDirection: 'ltr' }}>{v.text}</Text>
+            <Text style={{ fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: fontFamily.bold, color: c.text, writingDirection: 'ltr' }}>{v.text}</Text>
           </ChoiceButton>
         ))}
       </View>

@@ -1,26 +1,33 @@
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, View, type ViewProps } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { bootstrap, start, subscribeSystemPrefs } from '@/features/bootstrap';
 import { useT } from '@/i18n';
-import { useApp } from '@/state/store';
-import { useTheme } from '@/theme';
-import { Button, Text } from '@/ui';
+import { updateSettings, useApp } from '@/state/store';
+import { fontFamily, useTheme } from '@/theme';
+import { BrandSplash, Button, chooseSplash, Text } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    'Plex-Regular': require('../../assets/fonts/IBMPlexSansArabic_400Regular.ttf'),
-    'Plex-Medium': require('../../assets/fonts/IBMPlexSansArabic_500Medium.ttf'),
-    'Plex-SemiBold': require('../../assets/fonts/IBMPlexSansArabic_600SemiBold.ttf'),
-    'Plex-Bold': require('../../assets/fonts/IBMPlexSansArabic_700Bold.ttf'),
+    [fontFamily.regular]: require('../../assets/fonts/IBMPlexSansArabic_400Regular.ttf'),
+    [fontFamily.medium]: require('../../assets/fonts/IBMPlexSansArabic_500Medium.ttf'),
+    [fontFamily.semibold]: require('../../assets/fonts/IBMPlexSansArabic_600SemiBold.ttf'),
+    [fontFamily.bold]: require('../../assets/fonts/IBMPlexSansArabic_700Bold.ttf'),
   });
   const status = useApp((s) => s.status);
+  const onboarded = useApp((s) => s.profile.onboarded);
+  const reduceInApp = useApp((s) => s.settings.reduceMotion);
+  const sound = useApp((s) => s.settings.sound);
+  const revealSeen = useApp((s) => s.settings.revealSeen);
+  const reduceSystem = useReducedMotion();
+  const [splash, setSplash] = useState(true);
 
   useEffect(() => {
     start();
@@ -28,14 +35,29 @@ export default function RootLayout() {
   }, []);
 
   const ready = (fontsLoaded || !!fontError) && status !== 'loading';
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
+  // The logo animation: in full the first time the app opens, short after that, a fade with reduce motion. It is
+  // chosen once the stored settings are read (the database opens in milliseconds; the splash waits on its empty frame).
+  const variant = chooseSplash({ status, onboarded, revealSeen, reduceSystem, reduceInApp });
+  // Once seen (or skipped), the reveal does not come back: not on the next opening, and not after the reload that
+  // applies Arabic's layout direction when it is picked on the first screen.
+  const hideSplash = useCallback(() => {
+    setSplash(false);
+    if (variant === 'reveal') updateSettings({ revealSeen: true });
+  }, [variant]);
 
-  if (!ready) return null;
   return (
     <SafeAreaProvider>
-      {status === 'error' ? <StartupError /> : <AppStack />}
+      {ready ? status === 'error' ? <StartupError /> : <AppStack /> : null}
+      {splash ? (
+        <BrandSplash
+          variant={variant}
+          appReady={ready}
+          sound={sound}
+          onDone={hideSplash}
+          // The brand splash now covers the screen in the same colour, so the native one (background only) can go.
+          onLayout={() => SplashScreen.hideAsync().catch(() => {})}
+        />
+      ) : null}
     </SafeAreaProvider>
   );
 }

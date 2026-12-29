@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fixedColors, useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
 import { ChoiceButton, Hint, Shape, useGameClock, type ChoiceState } from '../kit';
@@ -32,7 +32,7 @@ function Notice({ text, now, bottom, reduceMotion }: { text: string; now: string
       ]}
     >
       <View style={[styles.noticeIcon, { backgroundColor: c.game.red }]}>
-        <Icon name="bell" size={16} color="#FFFFFF" />
+        <Icon name="bell" size={16} color={fixedColors.white} />
       </View>
       <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
         {text}
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 10,
     borderWidth: 1,
-    shadowColor: '#000',
+    shadowColor: fixedColors.shadow,
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },

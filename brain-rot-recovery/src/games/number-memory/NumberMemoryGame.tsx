@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Icon, Text } from '@/ui';
 
 import { Hint, Numpad, Stage, useGameClock, useOnce, useGameAccent } from '../kit';
@@ -132,7 +132,7 @@ export function NumberMemoryGame({ level, seed, timeScale, short, paused, onFini
           <Text
             testID="nm-digit"
             accessibilityLiveRegion="assertive"
-            style={{ fontSize: 88, lineHeight: 110, fontFamily: 'Plex-Bold', color: c.text, writingDirection: 'ltr', minWidth: 80, textAlign: 'center' }}
+            style={{ fontSize: 88, lineHeight: 110, fontFamily: fontFamily.bold, color: c.text, writingDirection: 'ltr', minWidth: 80, textAlign: 'center' }}
           >
             {visible >= 0 ? String(trial.digits[visible]) : ' '}
           </Text>

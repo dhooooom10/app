@@ -12,6 +12,11 @@
     "primaryColor": "#02736E",
     "ios": {
       "bundleIdentifier": "com.brainrotrecovery.app",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -42,7 +47,7 @@
     "android": {
       "package": "com.brainrotrecovery.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0E1624",
+        "backgroundColor": "#182030",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -86,12 +91,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/splash-blank.png",
           "imageWidth": 160,
           "resizeMode": "contain",
           "backgroundColor": "#F9F7F1",
           "dark": {
-            "image": "./assets/splash-icon-dark.png",
+            "image": "./assets/splash-blank.png",
             "backgroundColor": "#0E1624"
           }
         }

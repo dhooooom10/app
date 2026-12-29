@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Text } from '@/ui';
 
 import { ChoiceButton, Stage, useGameAccent } from '../kit';
@@ -76,7 +76,7 @@ export function NumberSequenceGame({ level, seed, timeScale, short, paused, area
             >
               <Text
                 testID={isGap ? 'sequence-gap' : undefined}
-                style={[styles.ltr, { fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: 'Plex-Bold', color: isGap ? accent.color : c.text }]}
+                style={[styles.ltr, { fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: fontFamily.bold, color: isGap ? accent.color : c.text }]}
               >
                 {show}
               </Text>

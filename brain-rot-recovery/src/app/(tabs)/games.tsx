@@ -11,7 +11,7 @@ import { registeredForSkill } from '@/games/registry';
 import type { BaseGameStrings, GameModule } from '@/games/types';
 import { useT, type TKey } from '@/i18n';
 import { currentLevel, entitlements, useApp } from '@/state/store';
-import { AccentSkillContext, HIT, useLabelLines, useTheme } from '@/theme';
+import { AccentSkillContext, fontFamily, HIT, useLabelLines, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, haptic, Icon, Pill, PressableScale, Text } from '@/ui';
 
@@ -259,7 +259,7 @@ const BandChip = memo(function BandChip({ label, active, onPress, testID }: { la
           backgroundColor: active ? c.text : 'transparent',
         }}
       >
-        <Text variant="caption" color={active ? c.bg : c.textMuted} style={active ? { fontFamily: 'Plex-SemiBold' } : undefined}>
+        <Text variant="caption" color={active ? c.bg : c.textMuted} style={active ? { fontFamily: fontFamily.semibold } : undefined}>
           {label}
         </Text>
       </View>
@@ -369,7 +369,7 @@ const GameCard = memo(function GameCard({
             {playsText}
           </Text>
           {best !== null ? (
-            <Text variant="caption" color={c.accent} style={{ fontFamily: 'Plex-SemiBold', marginStart: 'auto' }}>
+            <Text variant="caption" color={c.accent} style={{ fontFamily: fontFamily.semibold, marginStart: 'auto' }}>
               {t('games.best', { n: best })}
             </Text>
           ) : null}

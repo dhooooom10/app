@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { interpolate } from '@/i18n/core';
-import { HIT, useTheme } from '@/theme';
+import { fontFamily, HIT, useTheme } from '@/theme';
 import { Button, ConfirmDialog, Icon, Text } from '@/ui';
 
 import { Hint, Stage, useGameClock, useOnce } from '../kit';
@@ -136,7 +136,7 @@ export function MentalPatienceGame({ level, seed, timeScale, short, paused, area
         onPress={() => setSelected(i)}
         style={[styles.cell, { width: cellSize, height: cellSize, backgroundColor: bg, borderColor: isSel ? c.primary : 'transparent' }]}
       >
-        <Text style={{ fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: isGiven ? 'Plex-Bold' : 'Plex-Medium', color }}>{v ? String(v) : ''}</Text>
+        <Text style={{ fontSize, lineHeight: Math.round(fontSize * 1.3), fontFamily: isGiven ? fontFamily.bold : fontFamily.medium, color }}>{v ? String(v) : ''}</Text>
       </Pressable>
     );
   };

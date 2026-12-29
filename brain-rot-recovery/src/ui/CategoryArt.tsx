@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 
 import type { Skill } from '@/core/types';
 import { useT } from '@/i18n';
-import { MAX_FONT_SCALE, SECOND_LINE_AT, useTextZoom, useTheme } from '@/theme';
+import { fontFamily, MAX_FONT_SCALE, SECOND_LINE_AT, useTextZoom, useTheme } from '@/theme';
 
 import { sizeForColumn } from './fit';
 import { haptic } from './haptics';
@@ -219,7 +219,7 @@ export function CategoryTile({
         variant="label"
         color={c.onSkillBlock}
         numberOfLines={2}
-        style={[{ fontFamily: 'Plex-SemiBold' }, fitted < size ? { fontSize: fitted / sys, lineHeight: Math.round((Number(base.lineHeight) * fitted) / size) } : null]}
+        style={[{ fontFamily: fontFamily.semibold }, fitted < size ? { fontSize: fitted / sys, lineHeight: Math.round((Number(base.lineHeight) * fitted) / size) } : null]}
         testID={testID ? `${testID}-label` : undefined}
       >
         {shown}

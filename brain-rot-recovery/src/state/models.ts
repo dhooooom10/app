@@ -26,6 +26,8 @@ export interface Settings {
   dailyGoalMinutes: 10 | 15 | 20;
   trainingReminder: ReminderPref;
   screenBreakReminder: ReminderPref;
+  /** The full logo reveal has played to the end or been skipped; every later opening gets the short one. */
+  revealSeen: boolean;
 }
 
 /** What the person chose to work on at first run. Only changes suggestions and copy, never scoring. */
@@ -57,6 +59,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoalMinutes: 10,
   trainingReminder: { enabled: false, hour: 19, minute: 0 },
   screenBreakReminder: { enabled: false, hour: 21, minute: 30 },
+  revealSeen: false,
 };
 
 export const DEFAULT_PROFILE: Profile = {

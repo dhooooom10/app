@@ -28,16 +28,24 @@ export const duration = {
 /** Delay between items in a staged reveal. */
 export const stagger = 70;
 
+/** Control points of the named curves (CSS cubic-bezier), for code that evaluates a curve itself (the logo animation). */
+export const bezier = {
+  out: [0.25, 1, 0.5, 1],
+  outExpo: [0.16, 1, 0.3, 1],
+  inOut: [0.65, 0, 0.35, 1],
+  exit: [0.5, 0, 0.75, 0],
+} as const;
+
 /** Named cubic-bezier curves (CSS-equivalent values in comments). */
 export const curves = {
   /** ease-out-quart: default for anything that enters or responds. */
-  out: Easing.bezier(0.25, 1, 0.5, 1),
+  out: Easing.bezier(...bezier.out),
   /** ease-out-expo: decisive arrivals (result numbers, badge unlock). */
-  outExpo: Easing.bezier(0.16, 1, 0.3, 1),
+  outExpo: Easing.bezier(...bezier.outExpo),
   /** ease-in-out for things that move from A to B while visible. */
-  inOut: Easing.bezier(0.65, 0, 0.35, 1),
+  inOut: Easing.bezier(...bezier.inOut),
   /** ease-in-quart, only for things leaving. */
-  exit: Easing.bezier(0.5, 0, 0.75, 0),
+  exit: Easing.bezier(...bezier.exit),
   /** Slow sine for breathing and ambient pulses. */
   breathe: Easing.inOut(Easing.sin),
 } as const;

@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 
-import { useTheme } from '@/theme';
+import { fixedColors, useTheme } from '@/theme';
 
 import { useGameAccent } from '../kit/accent';
 
@@ -41,8 +41,8 @@ function GridViewBase({ grid, cell, hole, reveal }: Props) {
       return (
         <G key={`${r}-${col}`}>
           <Rect x={x + pad} y={y + pad} width={cell - 2 * pad} height={cell - 2 * pad} rx={cell * 0.12} fill={palette[v]} />
-          {v === 2 ? <Circle cx={cx} cy={cy} r={m} fill="#FFFFFF" /> : null}
-          {v === 3 ? <Polygon points={`${cx},${cy - m * 1.3} ${cx + m * 1.3},${cy} ${cx},${cy + m * 1.3} ${cx - m * 1.3},${cy}`} fill="#FFFFFF" /> : null}
+          {v === 2 ? <Circle cx={cx} cy={cy} r={m} fill={fixedColors.white} /> : null}
+          {v === 3 ? <Polygon points={`${cx},${cy - m * 1.3} ${cx + m * 1.3},${cy} ${cx},${cy + m * 1.3} ${cx - m * 1.3},${cy}`} fill={fixedColors.white} /> : null}
         </G>
       );
     }),

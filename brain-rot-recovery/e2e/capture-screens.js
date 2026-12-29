@@ -56,6 +56,8 @@ const ROUTES = [
     };
     return { tid, shot };
   };
+  // Every load opens with the animated logo (src/ui/BrandSplash.tsx); screens are captured once it has left.
+  const splashGone = (page) => page.locator('[data-testid="brand-splash"]').waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
   const contextFor = (c) =>
     browser.newContext({ viewport: SIZES[c.size], colorScheme: c.theme, reducedMotion: REDUCE ? 'reduce' : 'no-preference', locale: c.lang === 'ar' ? 'ar-SA' : 'en-US' });
 
@@ -66,6 +68,7 @@ const ROUTES = [
     watch(page);
     const { tid, shot } = helpers(page, path.join(OUT, `${c.lang}-${c.theme}-${c.size}`));
     await page.goto(base + '/');
+    await splashGone(page);
     await tid(c.lang === 'ar' ? 'lang-ar' : 'lang-en').waitFor({ timeout: 20_000 });
     await shot('01-onboarding-language');
     await tid(c.lang === 'ar' ? 'lang-ar' : 'lang-en').click();
@@ -87,10 +90,12 @@ const ROUTES = [
     await page.waitForTimeout(800);
     await shot('05-today-empty');
     await page.goto(base + '/progress');
+    await splashGone(page);
     // A full reload re-hydrates the store first; wait for the screen, not a fixed delay.
     await tid('screen-progress').waitFor({ timeout: 10_000 });
     await shot('06-progress-empty');
     await page.goto(base + '/game/memory-cards');
+    await splashGone(page);
     await tid('game-start').waitFor({ timeout: 10_000 });
     await shot('07-game-intro');
     await ctx.close();
@@ -104,6 +109,7 @@ const ROUTES = [
   const tid = (id) => page.locator(`[data-testid="${id}"]`).first();
   const visible = async (id) => (await tid(id).count()) > 0 && (await tid(id).isVisible().catch(() => false));
   await page.goto(base + '/');
+  await splashGone(page);
   await tid('lang-ar').click({ timeout: 20_000 });
   await tid('onboarding-language-next').click();
   for (let i = 0; i < 3; i++) await tid('onboarding-intro-next').click();
@@ -125,6 +131,7 @@ const ROUTES = [
   await helpers(page, path.join(OUT, 'ar-light-large')).shot('08-checkin-results');
   for (const id of ['memory-cards', 'number-compare']) {
     await page.goto(`${base}/game/${id}`);
+    await splashGone(page);
     await tid('game-start').click({ timeout: 10_000 });
     await autoplay(page);
   }
@@ -133,12 +140,14 @@ const ROUTES = [
     await page.setViewportSize(SIZES[c.size]);
     await page.emulateMedia({ colorScheme: c.theme, reducedMotion: REDUCE ? 'reduce' : 'no-preference' });
     await page.goto(base + '/settings');
+    await splashGone(page);
     await page.waitForTimeout(800);
     await page.locator(`[data-testid="settings-language"] >> text=${c.lang === 'ar' ? 'العربية' : 'English'}`).first().click();
     await page.waitForTimeout(800);
     const { shot } = helpers(page, path.join(OUT, `${c.lang}-${c.theme}-${c.size}`));
     for (const [name, route] of ROUTES) {
       await page.goto(base + route);
+      await splashGone(page);
       // A cold load renders nothing until fonts and data are ready (the native splash covers this), so wait for the screen.
       await page.locator('[data-testid^="screen-"]').first().waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(600);
@@ -158,6 +167,7 @@ const ROUTES = [
       }
     }
     await page.goto(`${base}/game/color-focus`);
+    await splashGone(page);
     await tid('game-start').click({ timeout: 10_000 });
     await page.waitForTimeout(3200);
     await shot('27-game-playing');

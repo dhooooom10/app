@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { interpolate } from '@/i18n/core';
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Button, Text } from '@/ui';
 
 import { ChoiceButton, Hint, Stage, useGameClock, useOnce, type ChoiceState } from '../kit';
@@ -91,7 +91,7 @@ export function WordRecallGame({ level, seed, timeScale, short, paused, onFinish
         <Text
           testID="wr-study"
           accessibilityLiveRegion="assertive"
-          style={{ fontSize: 40, lineHeight: 60, fontFamily: 'Plex-Bold', color: c.text, textAlign: 'center' }}
+          style={{ fontSize: 40, lineHeight: 60, fontFamily: fontFamily.bold, color: c.text, textAlign: 'center' }}
         >
           {showing >= 0 ? word(round.studied[showing]) : ' '}
         </Text>

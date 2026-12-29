@@ -5,8 +5,8 @@ import { Platform, View } from 'react-native';
 import { changeLanguage } from '@/features/bootstrap';
 import { makeTranslator, useT, type Lang } from '@/i18n';
 import { useApp } from '@/state/store';
-import { useTheme } from '@/theme';
-import { BrandRing, Button, OptionCard, Screen, Text } from '@/ui';
+import { typeScale, useTheme } from '@/theme';
+import { BrandMark, Button, OptionCard, Screen, Text, Wordmark } from '@/ui';
 
 /** First run, step 1: language (shown in both languages so everyone can read it). */
 export default function LanguageStep() {
@@ -46,10 +46,10 @@ export default function LanguageStep() {
     >
       <View style={[dir, { gap: space.lg }]}>
         <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxl }}>
-          <BrandRing size={76} stroke={8} />
-          <Text variant="title" center>
-            {t('common.appName')}
-          </Text>
+          <BrandMark size={76} />
+          <View accessible accessibilityRole="text" accessibilityLabel={t('common.appName')} style={{ height: typeScale.title.line, justifyContent: 'center' }}>
+            <Wordmark capHeight={19} />
+          </View>
           <Text muted center>
             {t('common.tagline')}
           </Text>

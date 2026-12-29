@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Text, haptic } from '@/ui';
 
 import { Stage, useGameClock, useOnce } from '../kit';
@@ -106,7 +106,7 @@ export function SustainedAttentionGame({ level, seed, timeScale, short, paused, 
               <Text
                 testID="sa-stimulus"
                 accessibilityLiveRegion="polite"
-                style={{ fontSize: charSize, lineHeight: Math.round(charSize * 1.25), fontFamily: 'Plex-Bold', color: c.text, writingDirection: 'ltr' }}
+                style={{ fontSize: charSize, lineHeight: Math.round(charSize * 1.25), fontFamily: fontFamily.bold, color: c.text, writingDirection: 'ltr' }}
               >
                 {displayChar(stream[index].char, lang)}
               </Text>

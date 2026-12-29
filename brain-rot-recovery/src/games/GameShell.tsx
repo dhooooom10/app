@@ -9,7 +9,7 @@ import { randomSeed } from '@/core/rng';
 import type { GameId, GameOutcome, PlayContext } from '@/core/types';
 import { useT } from '@/i18n';
 import { recordResult, selectDerived, useApp, type RecordSummary } from '@/state/store';
-import { HIT, SECOND_LINE_AT, useLabelLines, useTextZoom, useTheme } from '@/theme';
+import { fontFamily, HIT, SECOND_LINE_AT, useLabelLines, useTextZoom, useTheme } from '@/theme';
 import { CONTENT_MAX_WIDTH } from '@/theme/tokens';
 import { Button, CategoryGlyph, CategoryPattern, ConfirmDialog, contentWidth, cue, Icon, Pill, Reveal, SegmentRing, Text } from '@/ui';
 import { haptic } from '@/ui/haptics';
@@ -207,7 +207,7 @@ export function GameShell({ gameId, level, context, short = false, plan, eyebrow
                     <CategoryGlyph skill={skill} size={glyphAbove ? 56 : 72} color={c.onSkillBlock} stroke={1.6} />
                   </View>
                   {eyebrow ? (
-                    <Text variant="caption" color={c.onSkillBlock} style={{ fontFamily: 'Plex-SemiBold', marginEnd: glyphAbove ? 0 : HERO_GLYPH_ROOM }}>
+                    <Text variant="caption" color={c.onSkillBlock} style={{ fontFamily: fontFamily.semibold, marginEnd: glyphAbove ? 0 : HERO_GLYPH_ROOM }}>
                       {eyebrow}
                     </Text>
                   ) : null}

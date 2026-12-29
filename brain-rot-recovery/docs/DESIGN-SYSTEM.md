@@ -25,8 +25,10 @@ redirects to Today.
 | Name and tagline | `src/constants/brand.ts` | `APP_NAME = 'MIND RESET'`, tagline «أعد تشغيل عقلك». Bundle and package ids are frozen there (`STABLE_IDS`) and never change. |
 | Colours | `scripts/palette.mjs` → `src/theme/palette.generated.ts` | Written in OKLCH, exported as HEX ramps 50-900 plus semantic roles. Re-run `node scripts/palette.mjs` after any change; it fails if a contrast pair fails. |
 | Contrast table | `docs/design/CONTRAST.md` | Generated with the palette. Every pair passes (4.5:1 text, 3:1 UI). |
-| Tokens | `src/theme/tokens.ts` | Spacing, radius, elevation, type scale, `HIT` (48 dp). |
-| Motion | `src/theme/motion.ts` | Durations, curves, springs, press scale. |
+| Tokens | `src/theme/tokens.ts` | The one file every colour and font is read from: the palette (re-exported), `markColors` (the logo's colours), `fixedColors`, font families, type scale, spacing, radius, elevation, `HIT` (48 dp). No other file writes a colour or a font name (`src/theme/__tests__/single-source.test.ts`). |
+| Motion | `src/theme/motion.ts` | Durations, curves (and their `bezier` control points), springs, press scale. |
+| Logo | `src/ui/brandMark.json` | The mark, the small mark (40 px and below), the logo animation's geometry and timings, and the outlined wordmark and tagline. Made by `tools-mindreset/brand_app.py` from the brand files (`mind-reset-brand/`); do not edit by hand. |
+| App icon, splash image, favicon, notification icon | `scripts/gen-icons.py` | Draws them from `brandMark.json` in the palette's colours. Re-run after a change to either. |
 | Flash safety | `src/theme/flashSafety.ts` | Limits every blink to fewer than 3 per second (tested). |
 | Theme hook | `useTheme()` in `src/theme/index.ts` | `{ c, space, radius, motion, reduceMotion, type(), dur(), scheme, textScale }`. |
 
@@ -179,7 +181,23 @@ icons do not.
 
 ![Brand](design/components/ar-dark-brand.jpg) ![Brand](design/components/en-light-brand.jpg)
 
-`BrandWordmark` (MIND RESET is always Latin) and `BrandRing` (`src/ui/Brand.tsx`).
+`BrandMark` and `BrandWordmark` (`src/ui/Brand.tsx`): the MIND RESET mark, the former ring of skill strokes
+redrawn as a brain seen from above, in four strokes (Focus in the primary teal, Memory, Speed and Deep in their
+skill colours), and the wordmark as outlines (MIND in Medium, RESET in Light; always Latin). At 40 px and below the
+simplified mark is drawn. The full brand (lockups, colourways, misuse, motion, sound) is in the brand guide,
+`mind-reset-brand/guide/mind-reset-brand-guidelines.pdf`.
+
+**Opening (`src/ui/BrandSplash.tsx`).** The native splash shows the background only; the app then draws the animated
+logo over itself while it loads, so nothing waits on the animation.
+
+| Version | When | What | Length |
+|---|---|---|---|
+| reveal | first launch, until it has played to the end or been skipped once (`settings.revealSeen`; a reload to apply Arabic's direction does not replay it) | the former five-segment ring folds into the brain, the blue segment fades, the wordmark arrives; the sound logo plays (Sounds on, silent switch respected) | 1.45 s |
+| short | every later launch | the brain draws itself on, stroke after stroke | 0.48 s |
+| reduced | reduce motion (device or in-app) | the finished logo fades in (0.15 s) and holds still | 0.48 s |
+
+A tap skips to the end. The splash leaves when its animation is over and the app is ready; if the app needs longer, the
+finished logo stays. It follows the device's light or dark appearance, as the native splash does.
 
 ## Motion
 
@@ -211,6 +229,7 @@ icons do not.
 | round finished | light impact if accuracy ≥ 60% | three-note completion chime |
 | badge or personal best | success notification (the strongest) | a longer four-note chime |
 | starting a game | none | the category sound |
+| first launch of the app | none | the sound logo, with the logo animation |
 
 Sounds can be turned off in Settings, respect the phone's silent switch, and mix with other audio instead of
 pausing it. Haptics can be turned off too. Neither ever plays in Digital Wellness.

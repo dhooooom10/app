@@ -84,6 +84,20 @@ export const palettes: Record<ColorScheme, Palette> = {
   light: { ...lightScheme, overlay: 'rgba(14, 22, 36, 0.45)' },
 };
 
+/** The strokes of the MIND RESET mark: four that stay, and Logic, which only appears in the opening logo animation. */
+export type MarkStroke = 'focus' | 'memory' | 'speed' | 'deep' | 'logic';
+
+/**
+ * Colours of the mark, from the palette: the Focus stroke is the brand's Neural Teal (primary), the others take their
+ * skill colour. The app icon, splash and every drawing of the logo use these, so the mark follows the palette.
+ */
+export function markColors(c: Palette): Record<MarkStroke, string> {
+  return { focus: c.primary, memory: c.skill.memory, speed: c.skill.speed, deep: c.skill.deep, logic: c.skill.logic };
+}
+
+/** Colours that are the same in both schemes: white marks on game stimulus colours, and the ink of drop shadows. */
+export const fixedColors = { white: '#FFFFFF', shadow: '#000000' } as const;
+
 /** 4-pt spacing scale. Vary it for rhythm; not everything gets `lg`. */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 

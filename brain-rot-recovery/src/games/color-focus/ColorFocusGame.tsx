@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { fontFamily, useTheme } from '@/theme';
 import { Text } from '@/ui';
 
 import { ChoiceButton, Hint, Stage, useGameClock, type ChoiceState, useGameAccent } from '../kit';
@@ -105,7 +105,7 @@ export function ColorFocusGame({ level, seed, timeScale, short, paused, onFinish
     >
       <Text
         accessibilityLabel={`${s.colors[trial.word]}`}
-        style={{ fontSize: 52, lineHeight: 72, fontFamily: 'Plex-Bold', color: ink }}
+        style={{ fontSize: 52, lineHeight: 72, fontFamily: fontFamily.bold, color: ink }}
         testID="stroop-word"
       >
         {s.colors[trial.word]}
