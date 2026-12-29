@@ -149,7 +149,7 @@ describe('app flows', () => {
     expect(screen.getByText(/لا يغني عن الطبيب/)).toBeTruthy();
   });
 
-  it('version 1.0 is free: a direct link to Premium goes home', async () => {
+  it('with the free version switched off for the build, a direct link to the full version goes home', async () => {
     setupApp({ lang: 'en' });
     await renderRouter('./src/app', { initialUrl: '/premium' });
     await tick(300);

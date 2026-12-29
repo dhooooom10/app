@@ -18,6 +18,7 @@ export default function ProfileScreen() {
   const day = useToday();
   const d = useDerived(day);
   const profile = useApp((s) => s.profile);
+  const premiumActive = useApp((s) => s.premiumActive);
   const [name, setName] = useState(profile.displayName);
   const [focused, setFocused] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -127,7 +128,15 @@ export default function ProfileScreen() {
         <ListItem icon="trophy" title={t('profile.achievements')} subtitle={t('achievements.unlocked', { n: d.achievements.filter((a) => a.unlockedAt).length, total: d.achievements.length })} onPress={() => router.push('/achievements')} />
         <ListItem icon="settings" title={t('profile.settings')} onPress={() => router.push('/settings')} testID="profile-settings" />
         {cloudConfig() ? <ListItem icon="cloud" title={t('profile.account')} onPress={() => router.push('/account')} /> : null}
-        {PREMIUM_ENABLED ? <ListItem icon="crown" title={t('profile.premium')} onPress={() => router.push('/premium')} /> : null}
+        {PREMIUM_ENABLED ? (
+          <ListItem
+            icon="crown"
+            title={t('profile.premium')}
+            subtitle={premiumActive ? t('profile.premiumActive') : undefined}
+            onPress={() => router.push('/premium')}
+            testID="profile-premium"
+          />
+        ) : null}
         <ListItem icon="shield" title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
       </Card>
       <Text variant="caption" muted center>

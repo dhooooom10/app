@@ -11,6 +11,7 @@ import type { BuyResult, Offer, Owned } from './products';
 export type { BuyResult, Offer } from './products';
 export { PRODUCT_IDS } from './products';
 export const purchasesAvailable = iap.iapAvailable;
+export const rewardedAdsAvailable = ads.adsAvailable;
 
 /** How often the store is asked again while the app is open (it is always asked at launch). */
 const RECHECK_MS = 12 * 60 * 60 * 1000;
@@ -64,16 +65,20 @@ export function monetizationOnActive(now = Date.now()): void {
   if (now - lastCheck > RECHECK_MS) void iap.ownedPlans().then((owned) => applyOwned(owned, now));
 }
 
-export function loadOffers(): Promise<Offer[]> {
+// Each call connects first (once), so the paywall works even if it opens before launch has finished connecting.
+export async function loadOffers(): Promise<Offer[]> {
+  await iap.connect(onOwned);
   return iap.loadOffers();
 }
 
 export async function buyOffer(offer: Offer): Promise<BuyResult> {
+  await iap.connect(onOwned);
   return iap.buy(offer);
 }
 
-/** Returns true when a purchase was found and the full version is active. */
+/** Returns true when a purchase was found and the full version is active, null when the store could not be asked. */
 export async function restorePurchases(): Promise<boolean | null> {
+  await iap.connect(onOwned);
   const owned = await iap.restore();
   if (owned === null) return null;
   applyOwned(owned);

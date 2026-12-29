@@ -1,13 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { AchievementId } from '@/core/achievements';
 import { minutesOn } from '@/core/analytics';
-import { toLocalDate } from '@/core/dates';
+import { today, toLocalDate } from '@/core/dates';
+import { PREMIUM_ENABLED } from '@/core/entitlements';
+import { allowance, gate } from '@/core/monetization';
 import { planProgress } from '@/core/plan';
 import type { GameId, PlayContext } from '@/core/types';
+import { afterResult, onFreeGameStart } from '@/features/monetization';
 import { GameResultView, type ResultAction } from '@/games/GameResultView';
 import { GameShell } from '@/games/GameShell';
+import { GateView } from '@/games/GateView';
 import { isRegistered } from '@/games/registry';
 import { useT } from '@/i18n';
 import { currentLevel, ensurePlan, useApp, type RecordSummary } from '@/state/store';
@@ -35,6 +39,23 @@ export default function GameScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const level = useMemo(() => (valid ? currentLevel(id) : 1), [valid, id, round]);
 
+  // The free version (core/monetization): a buy opens the game at once; a yearly plan ending never stops a game midway.
+  const premiumNow = useApp((s) => s.premiumActive);
+  const [premium, setPremium] = useState(premiumNow);
+  if (premiumNow && !premium) setPremium(true);
+  const [extraGames, setExtraGames] = useState(0);
+  const verdict = useMemo(() => {
+    if (!valid) return { ok: true as const };
+    const s = useApp.getState();
+    return gate({ gameId: id, context, monetized: PREMIUM_ENABLED, premium, results: s.results, monetization: s.monetization, day: today() });
+    // Asked again for each new round ("Play again") and after a rewarded ad adds a game.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valid, id, context, premium, round, extraGames]);
+  const playing = valid && !done && verdict.ok;
+  useEffect(() => {
+    if (playing) onFreeGameStart(context);
+  }, [playing, round, context]);
+
   if (!valid) {
     return (
       <Screen>
@@ -42,6 +63,8 @@ export default function GameScreen() {
       </Screen>
     );
   }
+
+  if (!verdict.ok && !done) return <GateView reason={verdict.reason} onExtraGame={() => setExtraGames((n) => n + 1)} />;
 
   if (done) {
     const state = useApp.getState();
@@ -69,22 +92,28 @@ export default function GameScreen() {
     } else if (context === 'warmup') {
       actions.push({ label: t('common.done'), testID: 'result-done', onPress: () => router.back() });
     } else {
+      // Leaving a free game's result may show a full-screen ad first (every third free game, never on the install day).
       actions.push({
         label: t('results.playAgain'),
         testID: 'result-again',
-        onPress: () => {
-          setDone(null);
-          setRound((r) => r + 1);
-        },
+        onPress: () =>
+          afterResult(context, () => {
+            setDone(null);
+            setRound((r) => r + 1);
+          }),
       });
-      actions.push({ label: t('results.backToGames'), variant: 'secondary', onPress: () => router.back() });
+      actions.push({ label: t('results.backToGames'), variant: 'secondary', onPress: () => afterResult(context, () => router.back()) });
+      if (PREMIUM_ENABLED && !premiumNow) note = t('games.freeLeft', { count: allowance(state.results, state.monetization, today()).left });
       // Free play: if today's plan still has a game left, offer it, without pushing.
       const p = state.plans[day];
       const next = p ? planProgress(p, state.results).next : null;
       if (p && next !== null && p.slots[next].gameId !== id) {
         suggestion = {
           gameId: p.slots[next].gameId,
-          onPress: () => router.replace({ pathname: '/game/[id]', params: { id: p.slots[next].gameId, context: 'training', slot: String(next) } }),
+          onPress: () =>
+            afterResult(context, () =>
+              router.replace({ pathname: '/game/[id]', params: { id: p.slots[next].gameId, context: 'training', slot: String(next) } }),
+            ),
         };
       }
     }

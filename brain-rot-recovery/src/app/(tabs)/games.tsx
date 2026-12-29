@@ -4,7 +4,8 @@ import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CATALOG } from '@/core/catalog';
-import { isUnlocked } from '@/core/entitlements';
+import { isUnlocked, PREMIUM_ENABLED } from '@/core/entitlements';
+import { allowance } from '@/core/monetization';
 import { SKILLS, type GameId, type Skill } from '@/core/types';
 import { useDerived, useToday } from '@/features/hooks';
 import { registeredForSkill } from '@/games/registry';
@@ -55,6 +56,14 @@ export default function GamesScreen() {
   const d = useDerived(day);
   const premiumActive = useApp((s) => s.premiumActive);
   const ent = useMemo(() => entitlements({ ...useApp.getState(), premiumActive }), [premiumActive]);
+  // The free version: how many free games are left today (the daily training never counts).
+  const extra = useApp((s) => s.monetization.extra);
+  const freeLeft = useMemo(
+    () => (PREMIUM_ENABLED && !premiumActive ? allowance(useApp.getState().results, useApp.getState().monetization, day).left : null),
+    // d changes whenever a result is recorded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [premiumActive, day, d, extra],
+  );
 
   const rows = useMemo(() => {
     const b = BANDS.find((x) => x.id === band)!;
@@ -177,6 +186,11 @@ export default function GamesScreen() {
               <Text variant="caption" muted>
                 {t('games.subtitle')}
               </Text>
+              {freeLeft !== null ? (
+                <Text variant="caption" testID="games-free-left">
+                  {t('games.freeLeft', { count: freeLeft })}
+                </Text>
+              ) : null}
             </View>
           }
           stickyHeaderIndices={STICKY}

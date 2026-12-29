@@ -3,7 +3,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { PREMIUM_ENABLED } from '@/core/entitlements';
 import { changeLanguage } from '@/features/bootstrap';
+import { adPrivacyChoices, purchasesAvailable, restorePurchases } from '@/features/monetization';
 import { cancelAllReminders } from '@/features/notifications';
 import { useT, type Lang } from '@/i18n';
 import type { TextScale, ThemePref } from '@/state/models';
@@ -17,6 +19,8 @@ export default function SettingsScreen() {
   const settings = useApp((s) => s.settings);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const premiumActive = useApp((s) => s.premiumActive);
+  const [restore, setRestore] = useState<'restoring' | 'restored' | 'notFound' | 'storeError' | 'unavailable' | null>(null);
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
   return (
@@ -80,6 +84,35 @@ export default function SettingsScreen() {
           testID="settings-notifications"
         />
       </Card>
+
+      {PREMIUM_ENABLED ? (
+        <>
+          <SectionTitle>{t('settings.purchases')}</SectionTitle>
+          <Card style={{ gap: 0 }}>
+            <ListItem
+              icon="crown"
+              title={premiumActive ? t('premium.activeTitle') : t('limit.getFull')}
+              onPress={() => router.push('/premium')}
+              testID="settings-premium"
+            />
+            <ListItem
+              icon="refreshCw"
+              title={t('premium.restore')}
+              subtitle={restore ? t(`premium.${restore}`) : undefined}
+              onPress={async () => {
+                setRestore('restoring');
+                const found = await restorePurchases();
+                setRestore(found === null ? (purchasesAvailable ? 'storeError' : 'unavailable') : found ? 'restored' : 'notFound');
+              }}
+              testID="settings-restore"
+            />
+            {/* Google's consent form must stay reachable where the law requires it (EEA, UK, Switzerland). */}
+            {!premiumActive && adPrivacyChoices.needed() ? (
+              <ListItem icon="shield" title={t('settings.adPrivacy')} onPress={() => void adPrivacyChoices.open()} testID="settings-ad-privacy" />
+            ) : null}
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle>{t('settings.data')}</SectionTitle>
       <Card style={{ gap: space.md }}>
