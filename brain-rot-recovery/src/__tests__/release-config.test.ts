@@ -13,23 +13,43 @@ describe('release configuration', () => {
     expect(build.production.autoIncrement).toBe(true);
   });
 
-  it('has development, preview and production profiles, and purchases are off in every one', () => {
+  it('has development, preview and production profiles, and the free version with purchases and ads is on in every one (owner decision, 2026-12-29)', () => {
     expect(Object.keys(build).sort()).toEqual(['development', 'preview', 'production']);
     expect(build.development.developmentClient).toBe(true);
-    for (const profile of Object.values(build)) expect(profile.env?.EXPO_PUBLIC_PREMIUM_ENABLED).toBe('false');
+    for (const profile of Object.values(build)) expect(profile.env?.EXPO_PUBLIC_PREMIUM_ENABLED).toBe('true');
   });
 
-  it('sets no sync server or other public variables in any build', () => {
+  it('sets no sync server or other public variables in any build; ad unit IDs are the only other public values allowed', () => {
+    const allowed = [
+      'EXPO_PUBLIC_PREMIUM_ENABLED',
+      'EXPO_PUBLIC_ADMOB_INTERSTITIAL_IOS',
+      'EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID',
+      'EXPO_PUBLIC_ADMOB_REWARDED_IOS',
+      'EXPO_PUBLIC_ADMOB_REWARDED_ANDROID',
+    ];
     for (const profile of Object.values(build)) {
-      expect(Object.keys(profile.env ?? {})).toEqual(['EXPO_PUBLIC_PREMIUM_ENABLED']);
+      for (const key of Object.keys(profile.env ?? {})) expect(allowed).toContain(key);
     }
+  });
+
+  it("configures AdMob with app IDs in the right format, measurement held until consent, and Google's SKAdNetwork ID", () => {
+    const entry = (expo.plugins as unknown[]).find((p) => Array.isArray(p) && p[0] === 'react-native-google-mobile-ads') as [string, Record<string, unknown>];
+    const o = entry[1];
+    expect(o.androidAppId).toMatch(/^ca-app-pub-\d{16}~\d{10}$/);
+    expect(o.iosAppId).toMatch(/^ca-app-pub-\d{16}~\d{10}$/);
+    expect(o.delayAppMeasurementInit).toBe(true);
+    expect(o.skAdNetworkItems).toContain('cstr6suwn9.skadnetwork');
+    // Non-personalized ads only: no tracking permission prompt on iPhone.
+    expect(o.userTrackingUsageDescription).toBeUndefined();
+    expect('NSUserTrackingUsageDescription' in (expo.ios.infoPlist ?? {})).toBe(false);
+    expect(expo.plugins).toContain('expo-iap');
   });
 
   it('sends Android submissions to internal testing as a draft, never straight to the public', () => {
     expect(easJson.submit.production.android).toEqual({ track: 'internal', releaseStatus: 'draft' });
   });
 
-  it('blocks permissions the app does not need, including the advertising ID', () => {
+  it('blocks permissions the app does not need, including the advertising ID (ads are non-personalized)', () => {
     for (const p of [
       'com.google.android.gms.permission.AD_ID',
       'android.permission.CAMERA',
@@ -45,7 +65,7 @@ describe('release configuration', () => {
     expect(expo.android.permissions).toEqual([]);
   });
 
-  it('declares no tracking and no collected data to Apple, and the SQLite file and disk APIs', () => {
+  it("declares no tracking and no data collected by the app's own code (the ads SDK ships its own privacy manifest), and the SQLite file and disk APIs", () => {
     const pm = expo.ios.privacyManifests;
     expect(pm.NSPrivacyTracking).toBe(false);
     expect(pm.NSPrivacyTrackingDomains).toEqual([]);

@@ -27,3 +27,43 @@ const blockedFetch = jest.fn(() => Promise.reject(new Error('Network access is n
   const s = Dimensions.get('screen');
   Dimensions.set({ window: { ...w, fontScale: 1 }, screen: { ...s, fontScale: 1 } });
 }
+
+// Store purchases and ads are native: tests get stand-ins that record calls. Each test sets what the store returns.
+jest.mock('expo-iap', () => ({
+  ErrorCode: { UserCancelled: 'user-cancelled', Pending: 'pending', AlreadyOwned: 'already-owned' },
+  initConnection: jest.fn(() => Promise.resolve(true)),
+  purchaseUpdatedListener: jest.fn(() => ({ remove: jest.fn() })),
+  purchaseErrorListener: jest.fn(() => ({ remove: jest.fn() })),
+  fetchProducts: jest.fn(() => Promise.resolve([])),
+  getAvailablePurchases: jest.fn(() => Promise.resolve([])),
+  requestPurchase: jest.fn(() => Promise.resolve(null)),
+  finishTransaction: jest.fn(() => Promise.resolve()),
+  restorePurchases: jest.fn(() => Promise.resolve()),
+  deepLinkToSubscriptions: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('react-native-google-mobile-ads', () => {
+  const ad = () => ({
+    loaded: false,
+    load: jest.fn(),
+    show: jest.fn(() => Promise.resolve()),
+    addAdEventListener: jest.fn(() => jest.fn()),
+    removeAllListeners: jest.fn(),
+  });
+  const sdk = { setRequestConfiguration: jest.fn(() => Promise.resolve()), initialize: jest.fn(() => Promise.resolve([])) };
+  return {
+    __esModule: true,
+    default: () => sdk,
+    AdEventType: { LOADED: 'loaded', ERROR: 'error', CLOSED: 'closed' },
+    RewardedAdEventType: { LOADED: 'rewarded_loaded', EARNED_REWARD: 'rewarded_earned_reward' },
+    AdsConsent: {
+      gatherConsent: jest.fn(() => Promise.resolve({ canRequestAds: true, privacyOptionsRequirementStatus: 'NOT_REQUIRED' })),
+      showPrivacyOptionsForm: jest.fn(() => Promise.resolve({})),
+    },
+    AdsConsentPrivacyOptionsRequirementStatus: { REQUIRED: 'REQUIRED', NOT_REQUIRED: 'NOT_REQUIRED', UNKNOWN: 'UNKNOWN' },
+    MaxAdContentRating: { G: 'G', PG: 'PG', T: 'T', MA: 'MA' },
+    TestIds: { INTERSTITIAL: 'test-interstitial', REWARDED: 'test-rewarded' },
+    InterstitialAd: { createForAdRequest: jest.fn(ad) },
+    RewardedAd: { createForAdRequest: jest.fn(ad) },
+  };
+});

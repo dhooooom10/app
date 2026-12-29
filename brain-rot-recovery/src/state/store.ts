@@ -5,6 +5,7 @@ import { minutesOn } from '@/core/analytics';
 import { AGE_PROFILES, CATALOG, timeScaleFor } from '@/core/catalog';
 import { toLocalDate } from '@/core/dates';
 import { availableGames, PREMIUM_ENABLED } from '@/core/entitlements';
+import { addExtraPlay, EMPTY_MONETIZATION, entitlementActive, type Entitlement, type MonetizationState } from '@/core/monetization';
 import { generatePlan, slotsForGoal, swapSlot, type DailyPlan } from '@/core/plan';
 import { derive, type Derived } from '@/core/progress';
 import { evaluate, xpFor } from '@/core/scoring';
@@ -24,7 +25,10 @@ export interface AppState {
   results: ResultRecord[];
   focusSessions: FocusSessionRecord[];
   plans: Record<string, DailyPlan>;
+  /** The full version is active (bought or subscribed, as the store last confirmed). */
   premiumActive: boolean;
+  /** Purchases the store confirmed, and extra free games earned today (core/monetization). */
+  monetization: MonetizationState;
   /** A write to the device database failed (for example, storage is full) and is waiting to be retried. */
   saveFailed: boolean;
 }
@@ -38,6 +42,7 @@ const initial: AppState = {
   focusSessions: [],
   plans: {},
   premiumActive: false,
+  monetization: EMPTY_MONETIZATION,
   saveFailed: false,
 };
 
@@ -90,6 +95,7 @@ const KEY = {
   profile: 'profile',
   plan: (d: string) => `plan:${d}`,
   activeFocus: 'focus:active',
+  monetization: 'monetization',
 } as const;
 
 /** Opens the database, runs migrations and loads everything into memory. */
@@ -101,8 +107,11 @@ export function initApp(driver: SqlDriver, defaults?: Partial<Settings>): void {
     const profile = { ...DEFAULT_PROFILE, ...(repo.getKv<Partial<Profile>>(KEY.profile) ?? {}) };
     const plans: Record<string, DailyPlan> = {};
     for (const { key, value } of repo.listKv('plan:')) plans[key.slice(5)] = value as DailyPlan;
+    const monetization = { ...EMPTY_MONETIZATION, ...(repo.getKv<Partial<MonetizationState>>(KEY.monetization) ?? {}) };
     useApp.setState({
       status: 'ready',
+      monetization,
+      premiumActive: entitlementActive(monetization.entitlement, Date.now()),
       error: null,
       settings,
       profile,
@@ -132,6 +141,28 @@ export function updateProfile(patch: Partial<Profile>): void {
   const profile = { ...useApp.getState().profile, ...patch };
   useApp.setState({ profile });
   persist(KEY.profile, () => getRepo().setKv(KEY.profile, profile));
+}
+
+// ── Full version and free-play limits ──────────────────────────────────
+function saveMonetization(m: MonetizationState): void {
+  useApp.setState({ monetization: m, premiumActive: entitlementActive(m.entitlement, Date.now()) });
+  persist(KEY.monetization, () => getRepo().setKv(KEY.monetization, m));
+}
+
+/** Records what the store confirmed (null: nothing owned). */
+export function setEntitlement(entitlement: Entitlement | null): void {
+  saveMonetization({ ...useApp.getState().monetization, entitlement });
+}
+
+/** One more free game today, earned by watching a rewarded ad. */
+export function grantExtraPlay(day: string): void {
+  saveMonetization(addExtraPlay(useApp.getState().monetization, day));
+}
+
+/** Re-checks the stored plan against the clock (a yearly plan can end while the app is open). */
+export function refreshPremium(now = Date.now()): void {
+  const active = entitlementActive(useApp.getState().monetization.entitlement, now);
+  if (active !== useApp.getState().premiumActive) useApp.setState({ premiumActive: active });
 }
 
 export function ageProfile(state: AppState = useApp.getState()) {
@@ -302,7 +333,10 @@ export function wipeAllData(): boolean {
   // Nothing deleted may come back from a retry.
   pending.clear();
   const language = useApp.getState().settings.language;
+  // Purchases are not training data: the full version stays, and the store confirms it again at the next launch.
+  const monetization: MonetizationState = { ...EMPTY_MONETIZATION, entitlement: useApp.getState().monetization.entitlement };
   useApp.setState({
+    monetization,
     settings: { ...DEFAULT_SETTINGS, language },
     profile: DEFAULT_PROFILE,
     results: [],
@@ -311,6 +345,7 @@ export function wipeAllData(): boolean {
     saveFailed: false,
   });
   persist(KEY.settings, () => getRepo().setKv(KEY.settings, { ...DEFAULT_SETTINGS, language }));
+  if (monetization.entitlement) persist(KEY.monetization, () => getRepo().setKv(KEY.monetization, monetization));
   return true;
 }
 

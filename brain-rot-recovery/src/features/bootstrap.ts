@@ -7,6 +7,7 @@ import { initApp, retryPendingWrites, updateSettings, useApp } from '@/state/sto
 import { useSystemPrefs } from '@/theme';
 
 import { loadSession, syncIfDue } from './cloud/account';
+import { monetizationOnActive, startMonetization } from './monetization';
 import { configureNotifications } from './notifications';
 
 /** Starts the app: at once on Android and iOS; on the web once the database worker has loaded. */
@@ -26,6 +27,8 @@ export function bootstrap(): void {
     reloadAppAsync('layout-direction').catch(() => {});
   }
   configureNotifications();
+  // The free version's limits, purchases and ads (only when switched on for the build).
+  startMonetization();
   // Optional cloud sync: restore the session and sync quietly when due.
   loadSession()
     .then(() => syncIfDue())
@@ -44,6 +47,7 @@ export function subscribeSystemPrefs(): () => void {
     // Saves that failed (for example, storage was full) are retried when the app comes back.
     if (useApp.getState().saveFailed) retryPendingWrites();
     syncIfDue();
+    monetizationOnActive();
   });
   return () => {
     sub.remove();

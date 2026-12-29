@@ -9,7 +9,7 @@
       "distribution": "internal",
       "channel": "development",
       "env": {
-        "EXPO_PUBLIC_PREMIUM_ENABLED": "false"
+        "EXPO_PUBLIC_PREMIUM_ENABLED": "true"
       }
     },
     "preview": {
@@ -19,14 +19,14 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_PREMIUM_ENABLED": "false"
+        "EXPO_PUBLIC_PREMIUM_ENABLED": "true"
       }
     },
     "production": {
       "channel": "production",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_PREMIUM_ENABLED": "false"
+        "EXPO_PUBLIC_PREMIUM_ENABLED": "true"
       }
     }
   },
