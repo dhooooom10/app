@@ -66,10 +66,12 @@ function lockupSvg(height, { rtl = false } = {}) {
 /**
  * The mark and the wordmark without the tagline, as the app's BrandWordmark draws them
  * (mark 1.45 s, wordmark cap height 0.72 s, gap 8/15 s), with the mark `markSize` px tall.
+ * In Arabic the mark comes first from the right, as in the app and the brand's horizontal-rtl lockup.
  */
-function brandWordmarkHtml(markSize, color = c.text) {
+function brandWordmarkHtml(markSize, { rtl = false, color = c.text } = {}) {
   const s = markSize / 1.45;
-  return `<span style="display:inline-flex;align-items:center;gap:${((8 / 15) * s).toFixed(1)}px;direction:ltr">${markSvg(markSize)}${wordmarkSvg(+(0.72 * s).toFixed(2), color)}</span>`;
+  const parts = [markSvg(markSize), wordmarkSvg(+(0.72 * s).toFixed(2), color)];
+  return `<span style="display:inline-flex;align-items:center;gap:${((8 / 15) * s).toFixed(1)}px;direction:ltr">${(rtl ? parts.reverse() : parts).join('')}</span>`;
 }
 
 /** CategoryGlyph: the shape that travels with each skill colour, so a skill reads without colour. */

@@ -1,7 +1,8 @@
 /**
  * Store screenshots with a short title on each, in the app's identity: the raw captures in
- * screenshots/ (real app, real data, untouched) are placed whole on the icon's navy, under the
- * app name and a caption from listing.json. Same pixel size as the raw capture, JPEG, no alpha.
+ * screenshots/ (real app, real data, untouched) are placed whole on the app's dark background, under
+ * the mark and the outlined wordmark (as the app draws them, from brand-art.js, so the name keeps its
+ * typeface) and a caption from listing.json. Same pixel size as the raw capture, JPEG, no alpha.
  *
  *   NODE_PATH=<playwright> node release/store/capture-store.js   (first)
  *   NODE_PATH=<playwright> node release/store/frame-store.js
@@ -9,14 +10,13 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { ROOT, c, brandWordmarkHtml } = require('./brand-art');
 
-const ROOT = path.join(__dirname, '..', '..');
 const IN = path.join(__dirname, 'screenshots');
 const OUT = path.join(__dirname, 'framed');
 const listing = require('./listing.json');
 const font = (w) => `file://${path.join(ROOT, 'assets/fonts', `IBMPlexSansArabic_${w}.ttf`)}`;
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
-const icon = dataUrl(path.join(ROOT, 'assets/icon.png'), 'image/png');
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 
 // Canvas = the raw capture's size. `k` scales type and spacing from the 1320 px iPhone canvas.
@@ -29,19 +29,18 @@ const html = ({ width, height, k }, lang, caption, shot) => `<!doctype html>
 <html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><style>
 @font-face { font-family: Plex; font-weight: 600; src: url(${font('600SemiBold')}); }
 @font-face { font-family: Plex; font-weight: 700; src: url(${font('700Bold')}); }
-html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: #0E1624; }
+html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: ${c.bg}; }
 body { box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
   padding: ${110 * k}px ${80 * k}px ${96 * k}px; gap: ${64 * k}px;
-  font-family: Plex, Inter, 'Liberation Sans', sans-serif; color: #F4EFE4; text-align: center; }
-.brand { display: flex; align-items: center; gap: ${20 * k}px; font-weight: 600; font-size: ${34 * k}px; letter-spacing: 0.14em; color: #CFC6B4; }
-.brand img { width: ${76 * k}px; height: ${76 * k}px; }
+  font-family: Plex, Inter, 'Liberation Sans', sans-serif; color: ${c.text}; text-align: center; }
+.brand { display: flex; justify-content: center; }
 /* Two lines are kept for every caption, so the screen is the same size on every image. */
 h1 { margin: ${-28 * k}px 0 0; font-weight: 700; font-size: ${lang === 'ar' ? 96 * k : 88 * k}px; line-height: 1.3; height: 2.6em;
   display: flex; align-items: center; justify-content: center; text-wrap: balance; max-width: ${1120 * k}px; }
 .screen { flex: 1; min-height: 0; display: flex; justify-content: center; }
-.screen img { height: 100%; border-radius: ${64 * k}px; border: ${4 * k}px solid #2A3547; box-sizing: border-box; }
+.screen img { height: 100%; border-radius: ${64 * k}px; border: ${4 * k}px solid ${c.border}; box-sizing: border-box; }
 </style></head><body>
-<div class="brand"><img src="${icon}" alt=""><bdi>MIND RESET</bdi></div>
+<div class="brand" role="img" aria-label="MIND RESET">${brandWordmarkHtml(76 * k, { rtl: lang === 'ar' })}</div>
 <h1>${caption}</h1>
 <div class="screen"><img src="${shot}" alt=""></div>
 </body></html>`;
