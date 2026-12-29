@@ -112,7 +112,7 @@ if __name__ == "__main__":
     open(os.path.join(ROOT, "FILES.md"), "w", encoding="utf-8").write("\n".join(lines))
     zp = os.path.join(REPO, "mind-reset-brand.zip")
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in fl + ["README.md", "FILES.md"]:
+        for f in fl + ["README.md", "FILES.md", "HANDOFF-TO-APP-SESSION.md"]:
             p = os.path.join(ROOT, f)
             if os.path.exists(p):
                 z.write(p, os.path.join("mind-reset-brand", f))
