@@ -26,7 +26,9 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'Your data',
-      body: ['Your training stays on this device. No ads and no tracking. The privacy policy has the details.'],
+      body: ['Your training stays on this device, and nothing tracks you across other apps.'],
+      noAdsBody: ['There are no ads. The privacy policy has the details.'],
+      adsBody: ['The free version shows non-personalized ads; the full version has none. The privacy policy has the details.'],
     },
     {
       heading: 'Credits',
@@ -54,7 +56,9 @@ export const aboutPage: { en: PolicySection[]; ar: PolicySection[] } = {
     },
     {
       heading: 'بياناتك',
-      body: ['يبقى تدريبك على هذا الجهاز. لا إعلانات ولا تتبّع. التفاصيل في سياسة الخصوصية.'],
+      body: ['يبقى تدريبك على هذا الجهاز، ولا شيء يتتبّعك عبر التطبيقات الأخرى.'],
+      noAdsBody: ['لا توجد إعلانات. التفاصيل في سياسة الخصوصية.'],
+      adsBody: ['تعرض النسخة المجانية إعلانات غير مخصصة، ولا إعلانات في النسخة الكاملة. التفاصيل في سياسة الخصوصية.'],
     },
     {
       heading: 'شكر وتقدير',

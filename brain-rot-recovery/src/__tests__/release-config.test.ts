@@ -52,6 +52,9 @@ describe('release configuration', () => {
   it('blocks permissions the app does not need, including the advertising ID (ads are non-personalized)', () => {
     for (const p of [
       'com.google.android.gms.permission.AD_ID',
+      // Android's ad services: the advertising ID and interest topics, used for personalized ads.
+      'android.permission.ACCESS_ADSERVICES_AD_ID',
+      'android.permission.ACCESS_ADSERVICES_TOPICS',
       'android.permission.CAMERA',
       'android.permission.RECORD_AUDIO',
       'android.permission.ACCESS_FINE_LOCATION',

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
-import { privacyPolicy, PRIVACY_UPDATED } from '@/content/privacy';
+import { policyParagraphs, privacyPolicy, PRIVACY_UPDATED } from '@/content/privacy';
+import { PREMIUM_ENABLED } from '@/core/entitlements';
 import { cloudConfig } from '@/features/cloud/supabase';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -12,18 +13,16 @@ export default function PrivacyScreen() {
   const cloud = !!cloudConfig();
   return (
     <Screen header={<Header title={t('privacy.title')} />} testID="screen-privacy">
-      {pick(privacyPolicy)
-        .filter((s) => cloud || !s.cloud)
-        .map((s) => (
-          <View key={s.heading} style={{ gap: space.sm }}>
-            <Text variant="heading" accessibilityRole="header">
-              {s.heading}
-            </Text>
-            {[...s.body, ...(cloud ? (s.cloudBody ?? []) : (s.localBody ?? []))].map((p, i) => (
-              <Text key={i}>{p}</Text>
-            ))}
-          </View>
-        ))}
+      {policyParagraphs(pick(privacyPolicy), { cloud, monetized: PREMIUM_ENABLED }).map((s) => (
+        <View key={s.heading} style={{ gap: space.sm }}>
+          <Text variant="heading" accessibilityRole="header">
+            {s.heading}
+          </Text>
+          {s.paragraphs.map((p, i) => (
+            <Text key={i}>{p}</Text>
+          ))}
+        </View>
+      ))}
       <Text variant="caption" muted style={{ writingDirection: 'ltr' }}>
         {PRIVACY_UPDATED}
       </Text>

@@ -27,8 +27,8 @@ const SKILLS = [
   { key: 'deep', ar: 'التركيز العميق', en: 'Deep focus' },
 ];
 const COPY = {
-  ar: { dir: 'rtl', line: '28 لعبة قصيرة وتدريب يومي. دون إنترنت، ولا إعلانات.' },
-  en: { dir: 'ltr', tagline: 'Restart your mind', line: '28 short games and daily training. Offline, no ads.' },
+  ar: { dir: 'rtl', line: '28 لعبة قصيرة وتدريب يومي مجاني. تعمل دون إنترنت.' },
+  en: { dir: 'ltr', tagline: 'Restart your mind', line: '28 short games and free daily training. Works offline.' },
 };
 
 const html = (lang) => {

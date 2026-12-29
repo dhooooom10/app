@@ -10,6 +10,11 @@ maestro test e2e/maestro        # all flows
 maestro record e2e/maestro/03-play-and-result.yaml   # a video of one flow
 ```
 
+**Free version.** Every `eas.json` profile builds with the free version on (3 free games a day, 13 locked
+games, ads, purchases). A local `npx expo run:android` build has it off unless `EXPO_PUBLIC_PREMIUM_ENABLED=true`
+is set. Flows 01 to 15 were written for a build with it off: on an EAS build, `10-every-game` stops at the first
+locked game, and the flows that play games stop after three free games in a day. `16-free-version` needs it on.
+
 Every `id:` is a React Native `testID` from the app. `_onboard-en.yaml` and `_onboard-ar.yaml`
 are shared sub-flows.
 
@@ -30,6 +35,7 @@ are shared sub-flows.
 | 13-notifications | reminders off by default, on (system permission prompt), off again |
 | 14-delete-data | delete all data: cancel keeps everything, confirm returns to first run |
 | 15-help | Settings → Need help? in Arabic, emergency guidance first |
+| 16-free-version | free games left on Games, a locked game opens the paywall, the daily limit after three free games, training still opens |
 
 `_play-game.yaml` plays the game named in `env.GAME`. `src/__tests__/maestro-flows.test.ts` checks
 every flow statically on each test run: element ids exist in the app, sub-flows exist, deep links

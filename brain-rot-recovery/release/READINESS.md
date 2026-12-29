@@ -12,6 +12,8 @@
 
 **تحديث 2026-12-23 (بعد الجولة 15):** الجولة المستقلة الخامسة عشرة **87 / 100 بلا P0 ولا P1، وتجتاز البوابة**. ثم أُصلحت ملاحظاتها الثلاث P2 وأغلب P3 (الخط الكبير: قياس العربية بعد التشكيل، وأزرار الاختيار وعناوين الرأس، والتمرير في التنفس والتركيز، وحد 2× لحجم الخط معاً)، وفُحصت بأدوات المراجع نفسها على البناء النهائي: لا كلمة مكسورة في 450 لقطة. الفحوص على آخر commit (bbb129f): 767 اختباراً ناجحاً، و`tsc` و`expo lint` نظيفان (`evidence/v6/checks.txt`). القرار باقٍ «غير جاهز» بسبب البنود 1 إلى 5.
 
+**تحديث 2026-12-29 (فرع `monetization/v1`، لم يُدمج):** بقرارك صار التطبيق **مجانياً بإعلانات، مع نسخة كاملة** (اشتراك سنوي 12.99$ أو شراء دائم 24.99$) تزيل الإعلانات وتفتح الألعاب الـ13 المقفلة وترفع حد اللعب اليومي (التدريب + 3 ألعاب حرة في اليوم، وإعلان مكافأة اختياري للعبة إضافية). الإعلانات Google AdMob غير مخصصة فقط، ولا نافذة تتبع. تغيّرت سياسة الخصوصية وصفحة المتجر وإقرارات الخصوصية تبعاً لذلك. أُضيف البند 7 أدناه (حسابات الإعلانات والمشتريات)، والخطوات 19 إلى 26. **لا شيء من ذلك جُرّب على جهاز ولا في بيئة المتجر التجريبية.**
+
 الكود والمحتوى وإعدادات البناء وصفحة المتجر جاهزة ومختبرة على ما أمكن هنا: 767 اختباراً ناجحاً، وفحص الأنواع والـ lint بلا أخطاء، وصفر ثغرات عالية أو حرجة، ولا أسرار، ولا تحليلات، ولا ادعاءات صحية. ما يمنع النشر ليس عيباً معروفاً في الكود، بل **أدلة لا تُجمع إلا على جهاز حقيقي، وخطوات لا يقوم بها غيرك**.
 
 ### ما يوقف الإطلاق، بالترتيب
@@ -23,9 +25,10 @@
 | 3 | **بحث العلامة التجارية «MIND RESET»** | تطبيق «MindReset» قائم في المتجرين؛ قررت الإبقاء بعد البحث (الملاحظة 25) | أنت | الخطوة 1 |
 | 4 | **روابط عامة: سياسة الخصوصية، والدعم، والبريد** | المتجران يرفضان الصفحة بدونها (الملاحظة 23) | أنت | الخطوتان 6 و7 |
 | 5 | **الاختبار المغلق: 12 مختبراً 14 يوماً متتالية في Google Play** (إن كان حسابك شخصياً أُنشئ بعد 13 نوفمبر 2023)، وTestFlight بالتوازي | Google لا يفتح طلب الإنتاج قبله | أنت والمختبرون | الخطوات 12 إلى 15، و`TESTERS-GUIDE-ar.md` |
+| 7 | **الإعلانات والمشتريات:** حساب AdMob ومعرّفاته الحقيقية (التطبيق الآن بمعرّفات Google التجريبية)، ورسالة الموافقة لأوروبا، و`app-ads.txt`، ومنتجا الشراء في المتجرين، واتفاقية التطبيقات المدفوعة والحساب البنكي والضرائب، ثم تجربة الشراء والإعلانات على جهاز بحسابات الاختبار | بلا معرّفات حقيقية لا تظهر إعلانات في بناء المتجر، وبلا منتجات لا يمكن الشراء، والمراجعة ترفض شراءً لا يعمل | أنت | الخطوات 19 إلى 26 |
 | 6 | ✅ **عتبة مراجعة الواجهة (85 بلا P0/P1): تحققت.** آخر جولة مستقلة **87 / 100** بلا P0 ولا P1، وأدنى محور 8 (الجولات: 75 ثم 74، 79، 79، 80، 81، 83، 83، 86، 83، 85، 86، 85، 87، 87؛ 13 و14 لم تجتازا بسبب P1 أُصلحت)، وملاحظاتها P2 أُصلحت بعدها | أُغلق بعد اعتمادك مقترحات الواجهة | أنا | `docs/REDESIGN-REPORT.md` ← الجولة الخامسة عشرة، والبند 13 |
 
-**يصبح «جاهز للنشر»** حين تُغلق البنود 1 إلى 4 (البند 6 أُغلق)، فتبدأ البيتا (5)، ثم الإنتاج حسب `LAUNCH-PLAN-ar.md`.
+**يصبح «جاهز للنشر»** حين تُغلق البنود 1 إلى 4 و7 (البند 6 أُغلق)، فتبدأ البيتا (5)، ثم الإنتاج حسب `LAUNCH-PLAN-ar.md`.
 
 ### لا يوقف الإطلاق (قرارات اختيارية)
 
@@ -58,7 +61,7 @@
 | الحسابات | لا حسابات في 1.0؛ التطبيق دون اتصال بالكامل |
 | التحليلات وتقارير الانهيار | لا شيء في 1.0؛ لوحات الانهيار في المتجرين فقط |
 | المنصات | Android وiOS |
-| الربح | مجاني، بلا مشتريات ولا اشتراك |
+| الربح | ~~مجاني، بلا مشتريات ولا اشتراك~~ **(2026-12-29)** مجاني بإعلانات غير مخصصة، ونسخة كاملة باشتراك سنوي 12.99$ أو شراء دائم 24.99$. التدريب اليومي مجاني دائماً، و3 ألعاب حرة في اليوم، وإعلان مكافأة للعبة إضافية. إعلان بين الألعاب بعد كل ثالث لعبة حرة، لا أثناء اللعب ولا في التدريب أو التنفس أو التركيز، ولا في يوم التثبيت |
 | التحديث الفوري (OTA) | لا تحديث فوري في 1.0؛ كل إصلاح عبر المتجر |
 | iPad | iPhone فقط في 1.0 |
 | الاسم | إبقاء «MIND RESET»، بعد بحث علامة تجارية تجريه أنت قبل إنشاء صفحة التطبيق (2026-12-22) |
@@ -86,7 +89,7 @@
 | iOS Privacy Manifest | `NSPrivacyTracking: false`، ولا أنواع بيانات مجمّعة | `app.json` |
 | iPad | `supportsTablet: true` (صار `false` في المرحلة 5 بقرارك) | `app.json` |
 
-**المكتبات** (28 تشغيلية): expo وexpo-router وexpo-sqlite وexpo-notifications وexpo-audio وexpo-haptics وexpo-localization وexpo-font وexpo-secure-store وexpo-crypto وexpo-splash-screen وexpo-status-bar وexpo-system-ui وexpo-constants وexpo-linking وexpo-asset، مع react-native-reanimated وreact-native-worklets وreact-native-svg وreact-native-screens وreact-native-safe-area-context وreact-native-gesture-handler وreact-native-web وzustand. **لا مكتبة تحليلات أو إعلانات أو تتبع.**
+**المكتبات** (28 تشغيلية): expo وexpo-router وexpo-sqlite وexpo-notifications وexpo-audio وexpo-haptics وexpo-localization وexpo-font وexpo-secure-store وexpo-crypto وexpo-splash-screen وexpo-status-bar وexpo-system-ui وexpo-constants وexpo-linking وexpo-asset، مع react-native-reanimated وreact-native-worklets وreact-native-svg وreact-native-screens وreact-native-safe-area-context وreact-native-gesture-handler وreact-native-web وzustand. **لا مكتبة تحليلات أو تتبع.** منذ 2026-12-29 (فرع `monetization/v1`): `react-native-google-mobile-ads` (AdMob، طلبات غير مخصصة فقط) و`expo-iap` (StoreKit 2 وPlay Billing).
 
 ### 2. الوظائف والشاشات
 
@@ -165,7 +168,7 @@
 | صفحة «تحتاج مساعدة؟» في الإعدادات | ✅ أُضيفت | `src/app/help.tsx`، رابط من الإعدادات ← حول التطبيق. أولها: رقم الطوارئ المحلي وأقرب طوارئ؛ ثم التحدث مع طبيب أو مختص أو شخص موثوق؛ ثم السؤال عن خطوط المساعدة المحلية. **بلا أرقام ولا جهات مخترعة**، والاختبار يمنع أي رقم فيها. لقطات: `evidence/l1/*-3-help*.png` |
 | الجمهور 13+ | ✅ أُصلح | الأطفال لم تعد خياراً في البداية ولا في الملف (`SELECTABLE_AGE_GROUPS`)؛ القيمة `child` باقية في النوع حتى لا يتغير منطق التوقيت أو المستويات. سياسة الخصوصية: قسم «الأطفال» صار «العمر» ويذكر 13+. لقطات: `evidence/l1/*-1-age.png` |
 | سطر الدعم عند كلمات الأزمة | ✅ موجود | `src/core/safety.ts` و`SupportNote`؛ يعمل على الجهاز فقط ولا يرسل شيئاً؛ مختبر في `app-flow.test.tsx` |
-| لا أنماط مظلمة | ✅ | لا عدادات تنازلية، ولا «آخر فرصة»، ولا شراء (الشراء معطل)، ولا خلاصة لا نهائية. فحص نصي لكلمات الضغط والذنب في القاموسين: لا نتائج |
+| لا أنماط مظلمة | ✅ | لا عدادات تنازلية، ولا «آخر فرصة»، ولا خلاصة لا نهائية. منذ 2026-12-29: شاشة حد اللعب تعرض البدائل المجانية (إعلان اختياري، وتدريب اليوم) بجانب الشراء، والاشتراك يذكر التجديد التلقائي وطريقة الإلغاء، والاستعادة متاحة في الشاشة والإعدادات. فحص نصي لكلمات الضغط والذنب في القاموسين: لا نتائج |
 | السلسلة لا تعاقب | ✅ | `src/core/streak.ts`: يوم راحة واحد لا يكسر السلسلة؛ لا رسالة عند الانقطاع؛ مختبر في `achievements-streak.test.ts` |
 | الإشعارات اختيارية وغير مزعجة | ✅ | التذكيران معطلان افتراضياً (`src/state/models.ts`)، والإذن يُطلب عند التفعيل فقط، وكل تذكير مرة يومياً على الأكثر، دون صوت ولا شارة، ونصهما محايد |
 
@@ -279,7 +282,7 @@
 | البند | الحالة | الدليل |
 |---|---|---|
 | فحص الأسرار في المستودع وسجل git كاملاً | ✅ لا شيء | 68 commit وكل الفروع: صفر تطابق لـ12 نمط مفتاح (AWS، Google، GitHub، Slack، Stripe، OpenAI، مفاتيح خاصة، JWT، `EXPO_TOKEN`، `service_role`، كلمات مرور). `detect-secrets` على 931 نسخة ملف: 3,822 تنبيهاً كلها كاذبة (بصمات `integrity` في `package-lock.json`، وبصمة مخطط قاعدة البيانات، وتقرير Lighthouse). **لا مفتاح يحتاج إلغاءً.** `evidence/l4/secrets-scan.txt` |
-| متغيرات `EXPO_PUBLIC_*` | ✅ لا سر فيها | أربعة فقط: `PREMIUM_ENABLED` (`"false"`)، و`SHOWCASE` (للقطات فقط)، و`SUPABASE_URL` و`SUPABASE_ANON_KEY` (غير معرّفين في أي مكان). `release-config.test.ts` يمنع أي متغير آخر في `eas.json` |
+| متغيرات `EXPO_PUBLIC_*` | ✅ لا سر فيها | `PREMIUM_ENABLED` (`"true"` منذ 2026-12-29)، ومعرّفات وحدات AdMob `ADMOB_*` (عامة بطبيعتها، ليست أسراراً، ولم تُضف بعد)، و`SHOWCASE` (للقطات فقط)، و`SUPABASE_URL` و`SUPABASE_ANON_KEY` (غير معرّفين في أي مكان). `release-config.test.ts` يمنع أي متغير آخر في `eas.json` |
 | تخزين البيانات الحساسة | ✅ | لا بيانات حساسة في 1.0. `expo-secure-store` محجوز لجلسة المزامنة (معطلة). النتائج والإعدادات في SQLite داخل حاوية التطبيق |
 | HTTPS فقط | ✅ | لا اتصال شبكة في 1.0. المزامنة مستقبلاً `https://` فقط (`config.test.ts`، 4 اختبارات)، وiOS يمنع الاتصال غير المشفر (`NSAllowsArbitraryLoads: false` في `evidence/l4/native-config.txt`) |
 | لا سجلات في الإنتاج | ✅ | كل `console.warn` (3 مواضع) داخل `if (__DEV__)`، ولا `console.log` في `src` |
@@ -288,8 +291,8 @@
 | مكتبات غير مستخدمة | ✅ لا شيء يُحذف | `depcheck` أشار إلى `expo-splash-screen` و`expo-system-ui`، وكلتاهما مستخدمة. `react-native-gesture-handler` متطلب لـ `expo-router` فيبقى (البند 12) |
 | أقل الأذونات، وسبب كل إذن باللغتين | ✅ | Android: خمسة أذونات فقط، وواحد يُطلب من المستخدم (الإشعارات، عند تفعيل تذكير). الكاميرا والميكروفون والموقع والتخزين ومعرّف الإعلانات محذوفة صراحةً. iOS: لا يحتاج أي نص `UsageDescription`. الجدول والنصوص في `privacy-declarations.md` §4 |
 | سياسة خصوصية باللغتين تطابق الواقع | ✅ النص / ⚠️ الرابط | داخل التطبيق: الإعدادات ← الخصوصية. النسخة القابلة للنشر `docs/privacy-policy.md` تُولَّد من نفس المصدر، و`privacy-doc.test.ts` يفشل إذا اختلفتا أو ذُكر حساب أو مزامنة. **الرابط العام عليك**. السياسة تحيل الاستفسارات إلى «عنوان التواصل في صفحة المتجر»، فلا بريد مكتوب فيها |
-| Apple: App Privacy وملف الخصوصية | ✅ / ⚠️ | «Data Not Collected»، ولا تتبع. ملف الخصوصية تحقق منه بناء تجريبي و`release-config.test.ts`. ⚠️ صفحة رموز الأسباب لدى Apple لم تُقرأ آلياً؛ راجع الرمزين فيها، ثم «Generate Privacy Report» في Xcode بعد أول أرشيف |
-| Google: Data safety | ✅ / ⚠️ | «لا جمع ولا مشاركة»، ولا إعلانات، وكل شيء دون تسجيل دخول، والجمهور 13+. ⚠️ صفحة تعريفات Google لم تُقرأ من هذه البيئة؛ راجع تعريف «الجمع» قبل الإرسال |
+| Apple: App Privacy وملف الخصوصية | ⚠️ | ~~«Data Not Collected»~~ لم يعد صحيحاً منذ إضافة AdMob: الإجابات في `privacy-declarations.md` مسودة يجب مطابقتها مع صفحة Google (لم تُقرأ من هنا). ملف الخصوصية تحقق منه بناء تجريبي و`release-config.test.ts`. ⚠️ صفحة رموز الأسباب لدى Apple لم تُقرأ آلياً؛ راجع الرمزين فيها، ثم «Generate Privacy Report» في Xcode بعد أول أرشيف |
+| Google: Data safety | ⚠️ | ~~«لا جمع ولا مشاركة»~~ منذ 2026-12-29 مكتبة الإعلانات تجمع بيانات تقنية: مسودة في `privacy-declarations.md`، ويحتوي إعلانات، وكل شيء دون تسجيل دخول، والجمهور 13+. ⚠️ صفحة تعريفات Google لم تُقرأ من هذه البيئة؛ راجع تعريف «الجمع» قبل الإرسال |
 
 ### ملاحظات من المرحلة 4
 
@@ -340,7 +343,7 @@
 | **Google:** 64-bit | ✅ | `reactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64` (من prebuild) |
 | **Google:** صفحات الذاكرة 16 KB | ⚠️ بعد أول رفع | React Native 0.88 يدعمها. تحقق في Play Console ← App bundle explorer بعد رفع أول AAB |
 | **Google:** الشاشات الكبيرة (Android 16) | ✅ | Android 16 يتجاهل قفل الاتجاه على ≥ 600dp. أصلحت التمدد (`8974218`). https://developer.android.com/about/versions/16/behavior-changes-16 |
-| **Google:** IARC والجمهور والإعلانات | ✅ / خطوتك | الجمهور 13–15، 16–17، 18+. لا إعلانات. إجابات IARC في `release/store/age-rating.md` |
+| **Google:** IARC والجمهور والإعلانات | ✅ / خطوتك | الجمهور 13–15، 16–17، 18+. **يحتوي إعلانات** (منذ 2026-12-29)، وDigital purchases: نعم. إجابات IARC في `release/store/age-rating.md` |
 | **Google:** الاختبار المغلق للحسابات الشخصية الجديدة | ⚠️ خطوتك | إن كان حسابك الشخصي أُنشئ بعد 13 نوفمبر 2023: 12 مختبِراً على الأقل مشتركين في اختبار مغلق **14 يوماً متتالية** قبل طلب الإنتاج، والمراجعة عادة 7 أيام أو أقل. https://support.google.com/googleplay/android-developer/answer/14151465 (من نتيجة بحث؛ الصفحة لا تُفتح من هنا). الخطة في `LAUNCH-PLAN-ar.md` |
 | **Google:** صورة الميزة | ✅ (المرحلة 6) | 1024×500، JPEG أو PNG 24-bit دون شفافية. https://support.google.com/googleplay/android-developer/answer/9866151 (من نتيجة بحث) |
 
@@ -472,8 +475,8 @@
 
 | # | الخطوة | الرابط |
 |---|---|---|
-| 12 | **Play Console ← Create app:** الاسم من `listing.json`، واللغة الافتراضية العربية، App، Free. ثم **App content:** سياسة الخصوصية (الرابط)، App access (كل شيء متاح دون تسجيل: `review-notes.md`)، Ads: لا، Content rating (IARC: `age-rating.md`)، Target audience: 13–15 و16–17 و18+، Data safety (`privacy-declarations.md`)، Health apps (اقرأ القائمة وأجب بصدق: التطبيق ألعاب تركيز وتمرين تنفس، دون ادعاءات). ثم **Store listing:** النصوص، و`framed/android-phone/{ar,en}/`، و`feature-graphic-{ar,en}.png`، و`play-icon-512.png`، والفئة Education، وبريد التواصل | Target audience: https://support.google.com/googleplay/android-developer/answer/9867159 ✅، Data safety: https://support.google.com/googleplay/android-developer/answer/10787469 ✅، IARC: https://support.google.com/googleplay/android-developer/answer/9898843 ✅ |
-| 13 | **App Store Connect ← Apps ← + ← New App:** iOS، الاسم، اللغة الأساسية العربية، المعرّف `com.brainrotrecovery.app`، وSKU من اختيارك. ثم App Privacy: «Data Not Collected»؛ والتصنيف العمري (`age-rating.md`، واختر 13+ إن أُتيح)؛ والفئة Education؛ والسعر مجاني؛ ولقطات `framed/ios-6.9/ar` للعربية و`en` للإنجليزية؛ وملاحظات المراجع من `review-notes.md`؛ ورابط الدعم والخصوصية وحقوق النشر | https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app ✅، App Privacy: https://developer.apple.com/app-store/app-privacy-details/ ⚠️ |
+| 12 | **Play Console ← Create app:** الاسم من `listing.json`، واللغة الافتراضية العربية، App، Free. ثم **App content:** سياسة الخصوصية (الرابط)، App access (كل شيء متاح دون تسجيل: `review-notes.md`)، Ads: **نعم** (منذ 2026-12-29)، Content rating (IARC: `age-rating.md`)، Target audience: 13–15 و16–17 و18+، Data safety (`privacy-declarations.md`)، Health apps (اقرأ القائمة وأجب بصدق: التطبيق ألعاب تركيز وتمرين تنفس، دون ادعاءات). ثم **Store listing:** النصوص، و`framed/android-phone/{ar,en}/`، و`feature-graphic-{ar,en}.png`، و`play-icon-512.png`، والفئة Education، وبريد التواصل | Target audience: https://support.google.com/googleplay/android-developer/answer/9867159 ✅، Data safety: https://support.google.com/googleplay/android-developer/answer/10787469 ✅، IARC: https://support.google.com/googleplay/android-developer/answer/9898843 ✅ |
+| 13 | **App Store Connect ← Apps ← + ← New App:** iOS، الاسم، اللغة الأساسية العربية، المعرّف `com.brainrotrecovery.app`، وSKU من اختيارك. ثم App Privacy من `privacy-declarations.md` (لم يعد «Data Not Collected» منذ إضافة الإعلانات)؛ والتصنيف العمري (`age-rating.md`، واختر 13+ إن أُتيح)؛ والفئة Education؛ والسعر مجاني؛ ولقطات `framed/ios-6.9/ar` للعربية و`en` للإنجليزية؛ وملاحظات المراجع من `review-notes.md`؛ ورابط الدعم والخصوصية وحقوق النشر | https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app ✅، App Privacy: https://developer.apple.com/app-store/app-privacy-details/ ⚠️ |
 
 ### ز. البيتا (البند 5 في القرار)
 
@@ -489,3 +492,19 @@
 | 16 | **Google:** بعد 14 يوماً: Dashboard ← Apply for production، ثم إصدار Production بالدول حسب `LAUNCH-PLAN-ar.md` القسم 3 (لا نسبة في أول إصدار) | https://support.google.com/googleplay/android-developer/answer/14151465 ✅ |
 | 17 | **Apple:** اختر البناء في صفحة الإصدار، وفعّل «Manually release this version»، ثم Add for Review ← Submit. بعد القبول، انشره بالدول حسب الخطة | https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-for-review ⚠️ |
 | 18 | أول 14 يوماً والطوارئ: `LAUNCH-PLAN-ar.md` القسمان 4 و5. أي تحديث فوري (OTA) يحتاج قرارك، وهو غير مفعّل في 1.0 | — |
+
+### ط. الإعلانات والمشتريات (البند 7 في القرار؛ قبل الخطوتين 13 و14)
+
+لا مفاتيح سرية هنا: معرّفات AdMob ومعرّفات المنتجات عامة بطبيعتها وتظهر داخل التطبيق. لا تضع كلمة مرور أو مفتاح API في المستودع.
+
+| # | الخطوة | أين |
+|---|---|---|
+| 19 | **حساب AdMob** واربطه بالتطبيقين (Android وiOS) بعد نشرهما أو بإدخالهما يدوياً. أنشئ لكل منصة وحدتين: Interstitial وRewarded | https://admob.google.com/ ⚠️ |
+| 20 | ضع **معرّفي التطبيق** (`ca-app-pub-…~…`) في `app.json` ← إضافة `react-native-google-mobile-ads` بدل معرّفات Google التجريبية، و**معرّفات الوحدات الأربع** في `eas.json` ← `env` لملفي preview وproduction: `EXPO_PUBLIC_ADMOB_INTERSTITIAL_IOS`، `EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID`، `EXPO_PUBLIC_ADMOB_REWARDED_IOS`، `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID`. أو أرسلها لي لأضعها في commit مستقل. بناء التطوير يعرض إعلانات Google التجريبية دائماً؛ بناء المتجر بلا معرّفات لا يعرض إعلانات أصلاً | `src/features/monetization/ads.ts` |
+| 21 | في AdMob ← **Privacy & messaging**: أنشئ رسالة الموافقة الأوروبية (GDPR) وانشرها. بدونها لا تظهر نافذة الموافقة في أوروبا وقد لا تُعرض الإعلانات هناك | AdMob ⚠️ |
+| 22 | **`app-ads.txt`** على موقع المطوّر الذي تضعه في صفحة المتجر (السطر يعطيك إياه AdMob) | AdMob ← Apps ← app-ads.txt ⚠️ |
+| 23 | **App Store Connect:** وقّع **Paid Apps Agreement** وأكمل البنك والضرائب. ثم أنشئ مجموعة اشتراك «MIND RESET» فيها اشتراك `mindreset.pro.yearly` (سنة، 12.99$)، وشراء غير مستهلك `mindreset.pro.lifetime` (24.99$)، بالاسم والوصف بالعربية والإنجليزية ولقطة لشاشة النسخة الكاملة للمراجع. **أول شراء يُرسل مع إصدار من التطبيق** | https://developer.apple.com/help/app-store-connect/manage-subscriptions/offer-auto-renewable-subscriptions ⚠️ |
+| 24 | **Play Console:** ملف الدفع (Payments profile)، ثم Monetize ← Subscriptions: `mindreset.pro.yearly` بخطة أساسية سنوية تتجدد تلقائياً (12.99$)؛ وIn-app products: `mindreset.pro.lifetime` (24.99$). المنتجات لا تُنشأ قبل رفع بناء فيه إذن الشراء (الخطوة 14) | https://support.google.com/googleplay/android-developer/answer/140504 ⚠️ |
+| 25 | **حسابات الاختبار:** Sandbox Testers في App Store Connect، وLicense testing في Play Console. ثم على الجهاز: الشراء، والإلغاء، والاستعادة بعد حذف التطبيق، والدفع المعلّق، وحد الألعاب الثلاث، وإعلان المكافأة، والإعلان بعد ثالث لعبة في اليوم التالي للتثبيت. مسار `e2e/maestro/16-free-version.yaml` يغطي جزءاً منها | `release/store/review-notes.md` |
+| 26 | **صفحات الإعلان عن البيانات:** أكمل App Privacy وData safety من `privacy-declarations.md` **بعد** مطابقتها مع صفحتي Google (الرابطان في أول الملف) | `release/privacy-declarations.md` |
+

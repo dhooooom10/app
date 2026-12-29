@@ -27,7 +27,7 @@
 | `store/play-icon-512.png` | أيقونة 512×512 | Google Play ← App icon |
 | `store/age-rating.md` | إجابات استبيان التصنيف العمري (13+) | الاستبيان في المتجرين |
 | `store/review-notes.md` | ملاحظات للمراجع، وإجابة «App access» | Apple: App Review Information. Google: App access |
-| `privacy-declarations.md` | إجابات «App Privacy» و«Data safety»: لا جمع بيانات، ولا تتبع | المتجران |
+| `privacy-declarations.md` | إجابات «App Privacy» و«Data safety». منذ 2026-12-29 فيها بيانات مكتبة الإعلانات (مسودة تُطابق مع صفحة Google) | المتجران |
 | `privacy-policy.md` (في المستودع: `docs/privacy-policy.md`) | سياسة الخصوصية بالعربية والإنجليزية | انشرها على رابط عام، وضع الرابط في المتجرين |
 | `READINESS.md` | ما بقي قبل النشر، ولماذا | للمراجعة قبل أي رفع |
 | `LAUNCH-PLAN-ar.md` | خطة الإطلاق خطوة بخطوة | |

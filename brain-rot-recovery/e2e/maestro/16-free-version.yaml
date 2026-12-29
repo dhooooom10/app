@@ -1,0 +1,46 @@
+# The free version. Needs a build with the free version on (EXPO_PUBLIC_PREMIUM_ENABLED=true,
+# as in every eas.json profile), store sandbox accounts for prices, and runs on the install day,
+# so no full-screen ad appears. A locked game opens the paywall; after three free games, the
+# daily limit offers an ad, the full version and today's training; the training is never limited.
+appId: com.brainrotrecovery.app
+---
+- runFlow: _onboard-en.yaml
+- tapOn: "Games"
+- assertVisible:
+    id: "games-free-left"
+- takeScreenshot: 16-games-free-left
+- openLink: "brainrotrecovery://game/spot-difference"
+- assertVisible:
+    id: "gate-locked"
+- tapOn:
+    id: "gate-see-full"
+- assertVisible:
+    id: "screen-premium"
+- assertVisible:
+    id: "premium-benefits"
+- assertVisible:
+    id: "premium-restore"
+- takeScreenshot: 16-paywall
+- back
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: color-focus
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: odd-one
+- runFlow:
+    file: _play-game.yaml
+    env:
+      GAME: memory-cards
+- openLink: "brainrotrecovery://game/number-memory"
+- assertVisible:
+    id: "gate-limit"
+- assertVisible:
+    id: "gate-get-full"
+- takeScreenshot: 16-daily-limit
+- tapOn:
+    id: "gate-training"
+- assertVisible:
+    id: "screen-training"

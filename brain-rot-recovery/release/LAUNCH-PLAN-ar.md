@@ -16,7 +16,8 @@
 |---|---|
 | ربط المشروع بـ EAS | `npx eas-cli@latest init` (يضيف `projectId` إلى `app.json`؛ أرسل لي التغيير لأراجعه) |
 | مفاتيح التوقيع | أول `npx eas-cli@latest build --profile production` يسألك إنشاءها ويحفظها في EAS. لا تضعها في المستودع |
-| حساب Google Play | Play Console ← Create app (مجاني، Education)، ثم App content من `release/privacy-declarations.md` و`release/store/age-rating.md` |
+| حساب Google Play | Play Console ← Create app (مجاني مع مشتريات وإعلانات، Education)، ثم App content من `release/privacy-declarations.md` و`release/store/age-rating.md` |
+| الإعلانات والمشتريات | `release/READINESS.md` ← الخطوات 19 إلى 26 (AdMob، ومنتجا الشراء، والاتفاقيات، وحسابات الاختبار) |
 | حساب Apple | App Store Connect ← New App، بنفس المعرّف `com.brainrotrecovery.app` |
 | صفحة المتجر | من `release/store/` |
 
