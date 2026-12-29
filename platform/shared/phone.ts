@@ -24,6 +24,3 @@ export function normalizePhone(raw: unknown, country: string): string | null {
   return null;
 }
 
-export function formatPhone(e164: string): string {
-  return parsePhoneNumberFromString("+" + e164)?.formatInternational() ?? "+" + e164;
-}

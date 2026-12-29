@@ -1,0 +1,146 @@
+import type { ApiError } from "./api";
+import type { I18n } from "./i18n";
+import type { Check } from "../../shared/api";
+import type { Issue } from "../../shared/template";
+import { formatPhone } from "../../shared/phone-lite";
+
+type T = [ar: string, en: string];
+const ERR: Record<string, T> = {
+  network: ["تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.", "Couldn't reach the server. Check your connection and try again."],
+  server_error: ["حدث خطأ لدينا ولم تُنفَّذ العملية. أعد المحاولة بعد قليل.", "Something failed on our side and nothing was changed. Try again shortly."],
+  rate_limited: ["محاولات كثيرة متتالية. انتظر دقيقة ثم أعد المحاولة.", "Too many attempts. Wait a minute and try again."],
+  bad_credentials: ["البريد أو كلمة المرور غير صحيحة.", "The email or password is incorrect."],
+  wrong_password: ["كلمة المرور الحالية غير صحيحة.", "The current password is incorrect."],
+  email_taken: ["يوجد حساب بهذا البريد. سجّل الدخول أو استعد كلمة المرور.", "An account already uses this email. Sign in or reset the password."],
+  token_invalid: ["انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً.", "This link has expired or was already used. Request a new one."],
+  invalid_input: ["بعض الحقول غير مكتملة أو غير صحيحة. راجعها ثم أعد المحاولة.", "Some fields are missing or invalid. Review them and try again."],
+  forbidden: ["دورك في هذه الجهة لا يسمح بهذا الإجراء. اطلبه من مدير الحساب.", "Your role doesn't allow this. Ask the account admin."],
+  not_found: ["هذا العنصر غير موجود أو حُذف.", "This item doesn't exist or was deleted."],
+  tenant_suspended: ["الحساب موقوف. تواصل مع الدعم لإعادة تفعيله.", "This account is suspended. Contact support to restore it."],
+  email_unverified: ["أكّد بريدك الإلكتروني قبل إطلاق أول حملة. أرسلنا لك رابط التأكيد.", "Confirm your email before launching a campaign. We sent you a link."],
+  phone_invalid: ["رقم الجوال غير صحيح. اكتبه مع رمز الدولة، مثل ‎+966 5xxxxxxxx.", "This phone number isn't valid. Include the country code."],
+  group_exists: ["توجد مجموعة بهذا الاسم. اختر اسماً آخر.", "A group with this name exists. Choose another name."],
+  suppression_locked: ["طلب هذا المستلم إيقاف الرسائل بنفسه، فلا يمكن رفع المنع إلا إذا أرسل هو كلمة «اشتراك».", "This person opted out. Only they can undo it, by sending “subscribe”."],
+  file_type: ["نوع الملف غير مدعوم. المتاح: JPG وPNG وMP4 وPDF.", "Unsupported file. Use JPG, PNG, MP4 or PDF."],
+  file_too_large: ["الملف أكبر من الحد المسموح (الصور 5، الفيديو 16، المستندات 20 ميجابايت).", "The file is too large (images 5 MB, video 16 MB, documents 20 MB)."],
+  media_invalid: ["الملف المختار غير متاح. ارفعه من جديد.", "The selected file isn't available. Upload it again."],
+  template_locked: ["أُرسلت هذه الرسالة إلى Meta فلا يمكن تعديلها. انسخها وعدّل النسخة.", "This message was already sent to Meta. Duplicate it and edit the copy."],
+  template_in_use: ["هذه الرسالة مستخدمة في حملة، فلا يمكن حذفها.", "This message is used by a campaign and can't be deleted."],
+  template_positional: ["يستخدم هذا القالب متغيرات مرقّمة أُنشئت خارج المنصة، فلا يمكن نسخه هنا.", "This template uses numbered variables created elsewhere and can't be copied here."],
+  template_invalid: ["في الرسالة ملاحظات يجب إصلاحها قبل إرسالها للاعتماد.", "Fix the highlighted issues before submitting."],
+  wa_disconnected: ["حساب واتساب غير متصل. أعد ربطه من صفحة واتساب.", "The WhatsApp account isn't connected. Reconnect it first."],
+  wa_not_granted: ["لم تمنح Meta المنصةَ صلاحية هذا الحساب. أعد الربط ووافق على كل الصلاحيات المطلوبة.", "Meta didn't grant access to this account. Connect again and accept all requested permissions."],
+  wa_linked_elsewhere: ["هذا الحساب مرتبط بجهة أخرى في المنصة. افصله هناك أولاً.", "This account is linked to another organization here. Disconnect it there first."],
+  wa_no_phone: ["لا يوجد رقم في هذا الحساب. أعد الربط وأضف رقماً.", "This account has no phone number. Connect again and add one."],
+  wa_refresh_failed: ["تعذّر تحديث حالة الرقم من Meta. إن تكرر ذلك فأعد ربط الحساب.", "Couldn't refresh the number from Meta. If this repeats, reconnect the account."],
+  wa_register_failed: ["رفضت Meta تفعيل الرقم. إن كان التحقق بخطوتين مفعلاً عليه فأدخل رمزه.", "Meta rejected activation. If two-step verification is on, enter its PIN."],
+  campaign_state: ["تغيّرت حالة الحملة. حدّث الصفحة لترى آخر وضع.", "The campaign's state has changed. Refresh to see the latest."],
+  preflight_failed: ["لم تجتز الحملة الفحص. أصلح البنود المعلَّمة ثم أعد المحاولة.", "The campaign didn't pass the check. Fix the marked items and try again."],
+  schedule_past: ["موعد الإرسال مضى أو قريب جداً. اختر وقتاً لاحقاً.", "That time is in the past or too close. Pick a later one."],
+  plan_contacts: ["بلغت حد جهات الاتصال في باقتك.", "You've reached your plan's contact limit."],
+  plan_numbers: ["بلغت حد أرقام واتساب في باقتك.", "You've reached your plan's number limit."],
+  plan_storage: ["بلغت حد مساحة الملفات في باقتك.", "You've reached your plan's storage limit."],
+};
+const WITH_META: Record<string, T> = {
+  wa_connect_failed: ["لم يكتمل الربط مع Meta. أعد المحاولة، وإن تكرر الخطأ فراجع السبب", "Connecting to Meta failed. Try again. Reason"],
+  template_submit_failed: ["رفضت Meta استلام القالب", "Meta didn't accept the template"],
+  template_sync_failed: ["تعذّرت مزامنة القوالب من Meta", "Couldn't sync templates from Meta"],
+};
+export function errorText(i: I18n, e: unknown): string {
+  const x = e as ApiError;
+  const m = WITH_META[x.code];
+  if (m) return `${i.L(...m)}: ${x.detail?.message || x.detail?.code || "—"}`;
+  return i.L(...(ERR[x.code] ?? ERR.server_error!));
+}
+
+/** أسباب فشل الرسالة كما تعيدها Meta، بلغة يفهمها غير التقني. */
+const META: Record<number, T> = {
+  0: ["انتهت صلاحية الربط مع Meta", "The Meta connection expired"], 190: ["انتهت صلاحية الربط مع Meta", "The Meta connection expired"], 10: ["صلاحيات الربط غير كافية", "Missing Meta permissions"],
+  4: ["ضغط مؤقت على خدمة Meta", "Temporary Meta rate limit"], 80007: ["ضغط مؤقت على حساب واتساب", "Temporary account rate limit"], 130429: ["تجاوز سرعة الإرسال المسموحة مؤقتاً", "Sending too fast"],
+  368: ["قيّدت Meta الحساب لمخالفة السياسات", "Account restricted by Meta for policy"], 131031: ["قيّدت Meta الحساب", "Account locked by Meta"],
+  130472: ["استُبعد المستلم ضمن تجربة من Meta", "Recipient is part of a Meta experiment"], 130403: ["حظر المستلم رقمك", "The recipient blocked your number"],
+  131000: ["خطأ مؤقت لدى Meta", "Temporary Meta error"], 131026: ["الرقم ليس على واتساب أو لا يمكنه الاستلام", "Not on WhatsApp or can't receive messages"],
+  131042: ["توجد مشكلة في وسيلة الدفع لدى Meta", "Problem with the payment method at Meta"], 131047: ["مضى أكثر من 24 ساعة على آخر رد من المستلم", "Over 24 hours since the last reply"],
+  131048: ["قيّدت Meta الإرسال من الرقم لكثرة الحظر أو البلاغات", "Meta limited this number after blocks or reports"],
+  131049: ["لم تسلّمها Meta حفاظاً على تجربة المستلم", "Meta held it back to protect the recipient's experience"], 131066: ["لم تسلّمها Meta حفاظاً على تجربة المستلم", "Meta held it back to protect the recipient's experience"],
+  131050: ["أوقف المستلم الرسائل التسويقية", "The recipient stopped marketing messages"], 131056: ["رسائل كثيرة إلى المستلم نفسه", "Too many messages to this recipient"],
+  132000: ["عدد المتغيرات لا يطابق القالب", "Variables don't match the template"], 132001: ["القالب غير موجود أو غير معتمد", "Template missing or not approved"], 132012: ["صيغة المتغيرات لا تطابق القالب", "Variable format doesn't match"],
+  132015: ["أوقفت Meta القالب مؤقتاً لانخفاض جودته", "Template paused by Meta for low quality"], 132016: ["عطّلت Meta القالب نهائياً", "Template disabled by Meta"], 133010: ["الرقم غير مفعّل للإرسال", "The number isn't registered"],
+};
+export const metaReason = (i: I18n, code: number | null, detail?: string | null) =>
+  code !== null && META[code] ? i.L(...META[code]) : detail || i.L("سبب غير محدد من Meta", "Unspecified reason from Meta");
+
+export function campaignReason(i: I18n, r: string | null): string | null {
+  if (!r) return null;
+  if (r.startsWith("meta:")) return metaReason(i, Number(r.slice(5)));
+  const m: Record<string, T> = {
+    user: ["أوقفتها أنت", "Paused by you"], queued: ["تنتظر انتهاء حملة أخرى على الرقم نفسه", "Waiting for another campaign on this number"],
+    waiting_limit: ["بلغ الرقم حد Meta خلال 24 ساعة. تُستكمل تلقائياً عند توفر سعة", "Meta's 24-hour limit reached. It continues automatically when capacity frees up"],
+    failure_rate: ["أوقفناها تلقائياً لأن نسبة الفشل تجاوزت 30%. راجع جودة القائمة قبل الاستكمال", "Stopped automatically: over 30% of messages failed. Review the list before resuming"],
+    quality_red: ["انخفضت جودة الرقم لدى Meta", "The number's quality dropped at Meta"], template_not_approved: ["القالب لم يعد معتمداً لدى Meta", "The template is no longer approved"],
+    media_missing: ["ملف الرسالة غير متاح", "The media file is missing"], wa_disconnected: ["حساب واتساب غير متصل", "WhatsApp is disconnected"], wa_needs_reauth: ["انتهت صلاحية الربط مع Meta. أعد الربط ثم استكمل", "The Meta connection expired. Reconnect, then resume"],
+    wa_restricted: ["قيّدت Meta حساب واتساب", "Meta restricted the WhatsApp account"], tenant_suspended: ["الحساب موقوف", "The account is suspended"],
+    preflight_failed: ["لم تنطلق في موعدها لأنها لم تجتز الفحص. راجعها ثم أطلقها من جديد", "It didn't launch on schedule because the check failed. Review and launch again"],
+  };
+  return m[r] ? i.L(...m[r]) : null;
+}
+
+export const STATUS: Record<string, { t: T; tone: string }> = {
+  draft: { t: ["مسودة", "Draft"], tone: "" }, scheduled: { t: ["مجدولة", "Scheduled"], tone: "brand-b" }, running: { t: ["قيد الإرسال", "Sending"], tone: "info live" },
+  paused: { t: ["متوقفة", "Paused"], tone: "warn" }, completed: { t: ["اكتملت", "Completed"], tone: "good" }, cancelled: { t: ["ملغاة", "Cancelled"], tone: "" },
+};
+export const TPL_STATUS: Record<string, { t: T; tone: string }> = {
+  DRAFT: { t: ["مسودة", "Draft"], tone: "" }, PENDING: { t: ["قيد مراجعة Meta", "In Meta review"], tone: "warn" }, IN_APPEAL: { t: ["قيد الاعتراض", "In appeal"], tone: "warn" },
+  APPROVED: { t: ["معتمدة", "Approved"], tone: "good" }, REJECTED: { t: ["مرفوضة", "Rejected"], tone: "bad" }, PAUSED: { t: ["أوقفتها Meta", "Paused by Meta"], tone: "bad" }, DISABLED: { t: ["عطّلتها Meta", "Disabled by Meta"], tone: "bad" },
+};
+export const TPL_REASON: Record<string, T> = {
+  ABUSIVE_CONTENT: ["محتوى مسيء", "Abusive content"], INCORRECT_CATEGORY: ["التصنيف لا يناسب المحتوى", "Wrong category"], INVALID_FORMAT: ["صيغة غير صحيحة", "Invalid format"],
+  PROMOTIONAL: ["محتوى ترويجي لا يناسب التصنيف", "Promotional content"], SCAM: ["اشتبهت Meta بمحتوى احتيالي", "Flagged as scam"], TAG_CONTENT_MISMATCH: ["اللغة أو التصنيف لا يطابق النص", "Language or category mismatch"],
+};
+export const MSG_STATUS: Record<string, { t: T; tone: string }> = {
+  pending: { t: ["في الانتظار", "Waiting"], tone: "" }, sending: { t: ["يُرسل الآن", "Sending"], tone: "" }, unknown: { t: ["غير مؤكدة", "Unconfirmed"], tone: "warn" },
+  accepted: { t: ["قبلتها Meta", "Accepted by Meta"], tone: "brand-b" }, sent: { t: ["أُرسلت", "Sent"], tone: "brand-b" }, delivered: { t: ["وصلت", "Delivered"], tone: "good" }, read: { t: ["قُرئت", "Read"], tone: "info" },
+  failed: { t: ["فشلت", "Failed"], tone: "bad" }, skipped: { t: ["استُبعدت", "Skipped"], tone: "" }, cancelled: { t: ["ألغيت", "Cancelled"], tone: "" },
+};
+
+export function issueText(i: I18n, x: Issue): string {
+  const m: Record<string, T> = {
+    header_empty: ["اكتب نص العنوان أو احذف العنوان.", "Write the header text or remove the header."], header_one_var: ["العنوان يقبل متغيراً واحداً فقط.", "The header allows one variable only."],
+    media_missing: ["ارفع الملف الذي سيظهر أعلى الرسالة.", "Upload the file shown above the message."], too_long: [`تجاوز النص الحد المسموح (${x.value} حرفاً).`, `The text is over the ${x.value}-character limit.`],
+    body_empty: ["اكتب نص الرسالة.", "Write the message."], var_at_edge: ["لا تقبل Meta رسالة تبدأ أو تنتهي بمتغير. أضف كلمة قبله أو بعده.", "Meta rejects messages that start or end with a variable. Add a word around it."],
+    vars_adjacent: ["ضع كلمة بين كل متغيرين متجاورين.", "Put a word between adjacent variables."], too_many_newlines: ["اترك سطراً فارغاً واحداً كحد أقصى بين الفقرات.", "Leave at most one blank line between paragraphs."],
+    too_many_vars: [`الحد الأقصى ${x.value} متغيراً.`, `The limit is ${x.value} variables.`], var_name: [`اسم المتغير «${x.value}» غير مقبول. استخدم حروفاً إنجليزية صغيرة وأرقاماً و_ مثل event_name.`, `“${x.value}” isn't a valid variable name. Use lowercase English letters, digits and _.`],
+    example_missing: [`أضف مثالاً للمتغير «${x.value}»؛ تحتاجه Meta للمراجعة.`, `Add an example for “${x.value}”; Meta needs it for review.`], footer_var: ["التذييل لا يقبل متغيرات.", "The footer can't contain variables."],
+    too_many_buttons: ["عدد الأزرار أكبر من المسموح.", "Too many buttons."], button_text: [`نص الزر مطلوب ولا يتجاوز ${x.value} حرفاً.`, `Button text is required, up to ${x.value} characters.`],
+    button_url: ["رابط الزر غير صحيح. يبدأ بـ https://", "The button link isn't valid. Start with https://"], button_phone: ["رقم هاتف الزر غير صحيح.", "The button phone number isn't valid."], button_duplicate: ["لا تكرر نص الزر نفسه.", "Buttons can't share the same text."],
+  };
+  return i.L(...(m[x.code] ?? [x.code, x.code]));
+}
+
+export function checkText(i: I18n, c: Check): { title: string; help?: string } {
+  const v = typeof c.value === "number" ? i.n(c.value) : c.value;
+  const m: Record<string, [ar: string, en: string, arHelp?: string, enHelp?: string]> = {
+    number_ok: ["رقم واتساب متصل وجاهز", "WhatsApp number is ready"], number_missing: ["لم تختر رقم الإرسال", "No sending number selected"],
+    number_disconnected: ["حساب واتساب غير متصل", "WhatsApp is disconnected", "أعد ربطه من صفحة واتساب.", "Reconnect it from the WhatsApp page."], number_not_ready: ["الرقم غير مفعّل للإرسال بعد", "The number isn't active yet", "فعّله من صفحة واتساب.", "Activate it from the WhatsApp page."],
+    quality_red: ["جودة الرقم منخفضة لدى Meta", "Number quality is low", "الإرسال الآن قد يؤدي إلى تقييد الرقم. انتظر حتى تتحسن الجودة.", "Sending now may get the number restricted. Wait until it recovers."], quality_yellow: ["جودة الرقم متوسطة", "Number quality is medium", "أرسل لمن يتفاعل معك فقط وتجنّب التكرار.", "Send only to engaged people and avoid repetition."],
+    template_ok: [`الرسالة معتمدة من Meta: ${v}`, `Message approved by Meta: ${v}`], template_missing: ["لم تختر رسالة", "No message selected"],
+    template_not_approved: ["الرسالة غير معتمدة من Meta", "The message isn't approved by Meta", "تشترط Meta اعتماد الرسالة قبل إرسالها في حملة.", "Meta requires approval before a message can be used in a campaign."],
+    template_unsupported: ["تحتوي هذه الرسالة على عناصر لا تدعمها المنصة بعد", "This message uses elements we don't support yet"], template_other_account: ["الرسالة معتمدة لحساب واتساب آخر", "The message belongs to another WhatsApp account", "اختر رسالة تخص الرقم المحدد.", "Pick a message for the selected number."],
+    media_missing: ["ملف الرسالة غير مرفوع", "The media file is missing", "ارفعه في خطوة الرسالة.", "Upload it in the message step."],
+    audience_empty: ["لم تختر أي مستلم", "No recipients selected"], none_eligible: ["لا أحد من المختارين يمكن مراسلته", "Nobody selected can be messaged", "كل المختارين بلا موافقة مسجلة أو في قائمة المنع.", "Everyone selected lacks recorded consent or is on the block list."],
+    eligible: [`ستصل الحملة إلى ${typeof c.value === "number" ? i.count(c.value, ["لا أحد", "مستلم واحد", "مستلمَين", "# مستلمين", "# مستلماً", "# مستلم"], ["# recipient", "# recipients"]) : ""}`, `${typeof c.value === "number" ? recipientsEn(i, c.value) : ""} will receive this`],
+    overlap: [`${v} مكرر بين المجموعات، وسيستلم رسالة واحدة`, `${v} duplicated across groups; each gets one message`],
+    no_consent: [`${v} دون موافقة مسجلة، وسيُستبعدون`, `${v} without recorded consent will be excluded`, "سجّل مصدر موافقتهم في جهات الاتصال إن كانت متوفرة لديك.", "Record their consent source in Contacts if you have it."], suppressed: [`${v} في قائمة المنع، وسيُستبعدون`, `${v} on the block list will be excluded`],
+    test_too_many: [`الحملة التجريبية لا تتجاوز ${v} مستلمين`, `Test campaigns are limited to ${v} recipients`, "قلّل المستلمين أو حوّلها إلى حملة فعلية.", "Reduce the recipients or switch to a live campaign."],
+    var_unmapped: [`المتغير ${c.extra} غير مرتبط بأي بيانات`, `Variable ${c.extra} isn't linked to any data`, "اربطه في خطوة الرسالة.", "Link it in the message step."],
+    var_missing: [`المتغير ${c.extra} فارغ لدى ${v} من المستلمين`, `Variable ${c.extra} is empty for ${v} recipients`, "أضف قيمة بديلة تظهر عند غياب البيانات.", "Add a fallback value for missing data."], vars_ok: ["كل المتغيرات مكتملة", "All variables are complete"],
+    limit_ok: [c.value === -1 ? "رقمك بلا حد يومي لدى Meta" : `ضمن حد Meta: ${v} مستلم خلال 24 ساعة`, c.value === -1 ? "No daily limit at Meta" : `Within Meta's limit of ${v} recipients per 24 hours`],
+    limit_exceeded: [`المتاح الآن ${v} من حد Meta البالغ ${i.n(Number(c.extra))} خلال 24 ساعة`, `${v} available of Meta's ${i.n(Number(c.extra))} per 24 hours`, "سيُرسل المتاح أولاً، ثم تُستكمل الحملة تلقائياً مع توفر السعة.", "We'll send what's available, then continue automatically."],
+    number_busy: [`تُرسل الآن حملة أخرى على الرقم: ${c.extra}`, `Another campaign is sending on this number: ${c.extra}`, "ستبدأ هذه بعد انتهائها.", "This one starts when it finishes."],
+    plan_messages: [`المتبقي في باقتك هذا الشهر ${v} رسالة`, `${v} messages left in your plan this month`, "قلّل عدد المستلمين.", "Reduce the number of recipients."],
+  };
+  const x = m[c.code] ?? [c.code, c.code];
+  return { title: i.L(x[0], x[1]), help: x[2] && i.L(x[2], x[3]!) };
+}
+const recipientsEn = (i: I18n, v: number) => `${i.n(v)} recipient${v === 1 ? "" : "s"}`;
+export { formatPhone };

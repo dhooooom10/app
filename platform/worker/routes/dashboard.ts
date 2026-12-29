@@ -14,7 +14,7 @@ export const dashboard = new Hono<HonoEnv>().get("/", async (c) => {
     // الرسائل الفاشلة قد لا تُقبل أصلاً، لذا نحسبها بوقت الفشل
     c.env.DB.prepare(
       `SELECT SUM(accepted_at>=?1) sent, SUM(accepted_at>=?1 AND (delivered_at IS NOT NULL OR read_at IS NOT NULL)) delivered, SUM(accepted_at>=?1 AND read_at IS NOT NULL) "read",
-         SUM(status='failed' AND failed_at>=?1) failed, COUNT(DISTINCT CASE WHEN accepted_at>=?1 THEN phone END) recipients
+         SUM(status='failed' AND failed_at>=?1) failed, SUM(COALESCE(accepted_at>=?1,0) OR (status='failed' AND failed_at>=?1)) attempted, COUNT(DISTINCT CASE WHEN accepted_at>=?1 THEN phone END) recipients
        FROM campaign_messages WHERE tenant_id=?2`).bind(from, t).first<any>(),
     c.env.DB.prepare(
       `SELECT CAST((accepted_at+?1)/${DAY} AS INTEGER) d, COUNT(*) sent, SUM(delivered_at IS NOT NULL OR read_at IS NOT NULL) delivered, SUM(read_at IS NOT NULL) "read"
@@ -24,7 +24,7 @@ export const dashboard = new Hono<HonoEnv>().get("/", async (c) => {
   ]);
   const by = new Map(series.results.map((r) => [r.d, r]));
   return c.json({
-    days, sent: totals.sent ?? 0, delivered: totals.delivered ?? 0, read: totals.read ?? 0, failed: totals.failed ?? 0, recipients: totals.recipients ?? 0,
+    days, attempted: totals.attempted ?? 0, sent: totals.sent ?? 0, delivered: totals.delivered ?? 0, read: totals.read ?? 0, failed: totals.failed ?? 0, recipients: totals.recipients ?? 0,
     campaigns: camps.total, active: camps.active ?? 0, plan, used,
     series: Array.from({ length: days }, (_, i) => {
       const d = today - days + 1 + i, r = by.get(d);

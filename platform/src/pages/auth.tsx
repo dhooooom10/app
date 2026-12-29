@@ -1,0 +1,54 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { post } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import { errorText } from "../lib/messages";
+import { Button, Note, SelectField, TextField } from "../ui/kit";
+import { Bubble } from "../ui/preview";
+
+export function Auth() {
+  const i = useI18n(), mode = useLocation().pathname.slice(1) || "login", go = useNavigate(), qc = useQueryClient(), [q] = useSearchParams();
+  const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [ok, setOk] = useState<string | null>(null);
+  const once = useRef(false);
+  useEffect(() => { setErr(null); setOk(null); document.title = i.L("نداء", "Nidaa"); }, [mode, i.locale]);
+  useEffect(() => {
+    if (mode !== "verify" || once.current) return;
+    once.current = true;
+    post("/auth/verify", { token: q.get("token") ?? "" }).then(() => { qc.invalidateQueries({ queryKey: ["me"] }); setOk(i.L("تم تأكيد بريدك.", "Your email is confirmed.")); }, (e) => setErr(errorText(i, e)));
+  }, [mode]);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true); setErr(null);
+    try {
+      if (mode === "reset") { await post("/auth/reset", { token: q.get("token") ?? "", password: f.password }); setOk(i.L("حُفظت كلمة المرور الجديدة.", "Your new password is saved.")); }
+      else if (mode === "forgot") { await post("/auth/forgot", { email: f.email }); setOk(i.L("إن كان البريد مسجلاً فستصلك رسالة خلال دقائق.", "If that email is registered, a message will arrive within minutes.")); }
+      else { await post(`/auth/${mode}`, mode === "register" ? { ...f, locale: i.locale } : f); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
+    } catch (x) { setErr(errorText(i, x)); } finally { setBusy(false); }
+  };
+  const title: Record<string, string> = {
+    login: i.L("تسجيل الدخول", "Sign in"), register: i.L("إنشاء حساب", "Create an account"), forgot: i.L("استعادة كلمة المرور", "Reset your password"),
+    reset: i.L("كلمة مرور جديدة", "Choose a new password"), verify: i.L("تأكيد البريد", "Email confirmation"),
+  };
+  const pw = <TextField label={i.L("كلمة المرور", "Password")} name="password" type="password" required minLength={mode === "login" ? 1 : 10} autoComplete={mode === "login" ? "current-password" : "new-password"} hint={mode === "login" ? undefined : i.L("10 أحرف على الأقل", "At least 10 characters")} />;
+  return <div className="auth">
+    <section className="auth-side"><div className="row between"><span className="brand" style={{ padding: 0 }}><img src="/favicon.svg" alt="" />{i.L("نداء", "Nidaa")}</span>
+      <button type="button" className="btn btn-sm" style={{ color: "inherit", background: "#ffffff14", border: 0 }} lang={i.locale === "ar" ? "en" : "ar"} onClick={() => i.setLocale(i.locale === "ar" ? "en" : "ar")}>{i.locale === "ar" ? "English" : "العربية"}</button></div>
+      <h2>{i.L("رسالتك تصل باسم كل مستلم، ومن رقمك الرسمي", "Every message by name, from your own official number")}</h2>
+      <div className="demo"><Bubble d={{ headerType: "NONE", headerText: "", body: i.L("مرحباً {{name}}،\nيسعدنا دعوتك إلى *{{event}}* مساء {{date}}. ننتظر حضورك.", "Hello {{name}},\nYou're invited to *{{event}}* on {{date}}. We hope to see you."), footer: "", language: i.locale, buttons: [{ type: "QUICK_REPLY", text: i.L("سأحضر", "I'll be there") }, { type: "QUICK_REPLY", text: i.L("إيقاف الرسائل", "Stop messages") }], values: { name: i.L("نورة", "Noura"), event: i.L("افتتاح فرعنا الجديد", "our new branch opening"), date: i.L("الأحد", "Sunday") } }} /></div>
+    </section>
+    <main className="auth-form"><div className="stack-lg"><h1>{title[mode] ?? title.login}</h1>
+      {err && <Note tone="bad">{err}</Note>}{ok && <Note tone="good">{ok}</Note>}
+      {(mode === "verify" || ok) ? <Link className="btn btn-primary" to="/">{i.L("المتابعة إلى المنصة", "Continue")}</Link> :
+        <form className="stack" onSubmit={submit}>
+          {mode === "register" && <><TextField label={i.L("اسمك", "Your name")} name="name" required minLength={2} autoComplete="name" /><TextField label={i.L("اسم الجهة", "Organization name")} name="org" required minLength={2} autoComplete="organization" />
+            <SelectField label={i.L("نوع الجهة", "Organization type")} name="kind" defaultValue="company"><option value="company">{i.L("شركة أو مؤسسة تجارية", "Company")}</option><option value="nonprofit">{i.L("جمعية أو جهة غير ربحية", "Nonprofit")}</option><option value="education">{i.L("جهة تعليمية", "Education")}</option><option value="government">{i.L("جهة حكومية", "Government")}</option><option value="individual">{i.L("فرد", "Individual")}</option></SelectField></>}
+          {mode !== "reset" && <TextField label={i.L("البريد الإلكتروني", "Email")} name="email" type="email" required autoComplete="email" />}
+          {mode !== "forgot" && pw}
+          <Button type="submit" kind="primary" busy={busy}>{{ login: i.L("دخول", "Sign in"), register: i.L("إنشاء الحساب", "Create account"), forgot: i.L("إرسال رابط الاستعادة", "Send reset link"), reset: i.L("حفظ كلمة المرور", "Save password") }[mode]}</Button>
+        </form>}
+      <div className="stack tight">{mode === "login" ? <><Link to="/forgot">{i.L("نسيت كلمة المرور؟", "Forgot your password?")}</Link><span>{i.L("ليس لديك حساب؟ ", "New here? ")}<Link to="/register">{i.L("أنشئ حساباً", "Create an account")}</Link></span></> : !ok && mode !== "verify" && <Link to="/login">{i.L("لدي حساب، تسجيل الدخول", "I have an account, sign in")}</Link>}</div>
+    </div></main></div>;
+}

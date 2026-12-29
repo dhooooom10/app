@@ -1,0 +1,48 @@
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router";
+import { api, post } from "../lib/api";
+import { can, useAccounts, useCampaign, useMe, useTemplates, xlsx } from "../lib/data";
+import { recipients, useI18n } from "../lib/i18n";
+import { campaignReason, formatPhone, metaReason, MSG_STATUS, STATUS } from "../lib/messages";
+import { Badge, Button, Confirm, LoadError, Note, PageHead, Pager, Skeleton, useFail, useToast } from "../ui/kit";
+import { Track } from "../ui/track";
+
+interface Msg { id: string; phone: string; name: string; status: string; errorCode: number | null; errorDetail: string | null; acceptedAt: number | null; sentAt: number | null; deliveredAt: number | null; readAt: number | null; failedAt: number | null }
+export function CampaignPage() {
+  const { id } = useParams() as { id: string }, i = useI18n(), { L } = i, q = useCampaign(id), op = can(useMe().data, "operator"), qc = useQueryClient(), go = useNavigate(), fail = useFail(), toast = useToast();
+  const [busy, setBusy] = useState(""), [stop, setStop] = useState(false), [f, setF] = useState(""), [page, setPage] = useState(1), [text, setText] = useState(""), [term, setTerm] = useState("");
+  const tpl = useTemplates().data?.find((t) => t.id === q.data?.templateId), num = useAccounts().data?.flatMap((a) => a.numbers).find((n) => n.id === q.data?.numberId);
+  useEffect(() => { const t = setTimeout(() => { setTerm(text); setPage(1); }, 300); return () => clearTimeout(t); }, [text]);
+  const qs = new URLSearchParams({ ...(f && { status: f }), ...(term && { q: term }) });
+  const msgs = useQuery<{ items: Msg[]; total: number }>({ queryKey: ["msgs", id, qs.toString(), page, q.data?.counts], queryFn: () => api(`/campaigns/${id}/messages?${qs}&page=${page}`), placeholderData: keepPreviousData, enabled: !!q.data?.total });
+  if (q.error && !q.data) return <LoadError error={q.error} retry={() => q.refetch()} />;
+  if (!q.data) return <Skeleton h={420} />;
+  const c = q.data, k = c.counts!, s = STATUS[c.status]!;
+  if (c.status === "draft") return <Navigate to={`/campaigns/${id}/edit`} replace />;
+  const act = async (a: string) => { setBusy(a); try { await post(`/campaigns/${id}/${a}`); } catch (e) { fail(e); } finally { setBusy(""); setStop(false); for (const x of ["campaign", "campaigns", "dashboard"]) qc.invalidateQueries({ queryKey: [x] }); } };
+  const dup = async (live: boolean) => { setBusy("dup"); try { const r = await post(`/campaigns/${id}/duplicate`, { live, name: live ? c.name.replace(/\s*[(（](تجريبية|test)[)）]/i, "") : L(`${c.name} (نسخة)`, `${c.name} (copy)`).slice(0, 120) }); go(`/campaigns/${r.id}/edit`); } catch (e) { fail(e); } finally { setBusy(""); } };
+  const exportAll = async () => { setBusy("export"); try {
+    const rows: Msg[] = []; for (let p = 1; ; p++) { const r = await api(`/campaigns/${id}/messages?${qs}&size=1000&page=${p}`); rows.push(...r.items); if (rows.length >= r.total || !r.items.length) break; }
+    const t = (x: number | null) => (x ? i.date(x) : "");
+    await xlsx(c.name, [L("الجوال", "Phone"), L("الاسم", "Name"), L("الحالة", "Status"), L("سبب الفشل", "Failure reason"), L("أُرسلت", "Sent"), L("وصلت", "Delivered"), L("قُرئت", "Read")], rows.map((m) => [m.phone && "+" + m.phone, m.name, L(...MSG_STATUS[m.status]!.t), m.status === "failed" ? metaReason(i, m.errorCode, m.errorDetail) : "", t(m.sentAt ?? m.acceptedAt), t(m.deliveredAt), t(m.readAt)]));
+    toast("good", L("تم تنزيل التقرير", "Report downloaded"));
+  } catch (e) { fail(e); } finally { setBusy(""); } };
+  const done = k.total - k.pending, invalid = c.errors.find((e) => e.code === 131026)?.n ?? 0;
+  const filters: [string, string, number][] = [["", L("الكل", "All"), k.total], ["delivered", L("وصلت", "Delivered"), k.delivered], ["read", L("قُرئت", "Read"), k.read], ["failed", L("فشلت", "Failed"), k.failed], ["pending", L("في الانتظار", "Waiting"), k.pending], ["unknown", L("غير مؤكدة", "Unconfirmed"), k.unknown], ["skipped", L("استُبعدت", "Skipped"), k.skipped], ["cancelled", L("ألغيت", "Cancelled"), k.cancelled]];
+  const why = campaignReason(i, c.reason);
+  return <><PageHead title={<bdi>{c.name}</bdi>} sub={<span className="row"><Badge tone={s.tone}>{L(...s.t)}</Badge>{c.isTest && <Badge>{L("تجريبية", "Test")}</Badge>}{num && <span>{L("من ", "From ")}<bdi dir="ltr" className="num">{num.displayPhone}</bdi></span>}{tpl && <span>{L("رسالة: ", "Message: ")}<bdi>{tpl.title}</bdi></span>}</span>}>
+    {op && <>{c.status === "running" && <Button busy={busy === "pause"} onClick={() => act("pause")}><Pause size={18} aria-hidden />{L("إيقاف مؤقت", "Pause")}</Button>}{c.status === "paused" && <Button kind="primary" busy={busy === "resume"} onClick={() => act("resume")}><Play size={18} className="flip" aria-hidden />{L("استكمال الإرسال", "Resume")}</Button>}{["running", "paused", "scheduled"].includes(c.status) && <Button kind="bad" onClick={() => setStop(true)}>{L("إلغاء الحملة", "Cancel campaign")}</Button>}{["completed", "cancelled"].includes(c.status) && (c.isTest ? <Button kind="primary" busy={busy === "dup"} onClick={() => dup(true)}>{L("إنشاء الحملة الفعلية", "Create the live campaign")}</Button> : <Button busy={busy === "dup"} onClick={() => dup(false)}>{L("نسخ الحملة", "Duplicate")}</Button>)}</>}</PageHead>
+    {why && c.status !== "cancelled" && <Note tone={c.reason === "queued" || c.reason === "user" ? "info" : "warn"}>{why}.</Note>}
+    {c.status === "scheduled" ? <Note>{L("تنطلق ", "Starts ")}<strong>{i.date(c.scheduledAt!, { dateStyle: "full", timeStyle: "short", timeZone: c.timezone })}</strong>. {L("نعيد الفحص قبل الإرسال مباشرة.", "We check everything again right before sending.")}</Note> : <>
+      <section className="stack"><Track d={k} />
+        <div className="row between small muted"><span className="num" role="status">{c.status === "running" ? L(`عولج ${i.n(done)} من ${i.n(k.total)}`, `${i.n(done)} of ${i.n(k.total)} processed`) : L(`من أصل ${recipients(i, k.total)}`, `Out of ${recipients(i, k.total)}`)}</span><span>{L("بدأت ", "Started ")}{i.date(c.startedAt!)}{c.finishedAt && L("، وانتهت ", ", finished ") + i.date(c.finishedAt)}</span></div></section>
+      {k.unknown > 0 && <Note tone="warn">{L(`انقطع الاتصال بـ Meta أثناء إرسال ${i.n(k.unknown)}، فلا نعرف نتيجتها بعد. لا نعيد إرسالها حتى لا تصل مكررة، وتتحدث حالتها إن وصلنا إشعار من Meta.`, `The connection to Meta dropped while sending ${i.n(k.unknown)}, so the result isn't known. We don't resend them, to avoid duplicates. They update if Meta notifies us.`)}</Note>}
+      {c.errors.length > 0 && <section className="stack"><h2>{L("لماذا فشلت؟", "Why did messages fail?")}</h2><ul className="checks">{c.errors.map((e) => <li key={e.code} className="row between"><span>{metaReason(i, e.code)}</span><strong className="num">{i.n(e.n)}</strong></li>)}</ul>{invalid > 0 && <p className="small muted">{L("راجع الأرقام غير الموجودة على واتساب واحذفها من قوائمك؛ تكرار الإرسال إليها يضر بجودة رقمك.", "Remove numbers that aren't on WhatsApp from your lists. Repeated attempts hurt your number's quality.")}</p>}</section>}
+      <section className="stack"><div className="row between"><h2>{L("المستلمون", "Recipients")}</h2><Button small busy={busy === "export"} onClick={exportAll}><Download size={16} aria-hidden />{L("تصدير إلى Excel", "Export to Excel")}</Button></div>
+        <div className="row"><div className="seg" role="group" aria-label={L("تصفية", "Filter")}>{filters.filter(([v, , n]) => !v || n > 0).map(([v, t, n]) => <button key={v} type="button" aria-pressed={f === v} onClick={() => { setF(v); setPage(1); }}>{t} <span className="num muted small">{i.n(n)}</span></button>)}</div><input className="input grow" style={{ minWidth: 200 }} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={L("ابحث بالاسم أو الرقم", "Search by name or number")} aria-label={L("بحث", "Search")} /></div>
+        {msgs.error ? <LoadError error={msgs.error} retry={() => msgs.refetch()} /> : !msgs.data ? <Skeleton /> : <div className="table-wrap"><table className="cards-sm"><thead><tr><th>{L("المستلم", "Recipient")}</th><th>{L("الحالة", "Status")}</th><th>{L("آخر تحديث", "Last update")}</th></tr></thead><tbody>{msgs.data.items.map((m) => { const x = MSG_STATUS[m.status]!, at = m.readAt ?? m.deliveredAt ?? m.failedAt ?? m.sentAt ?? m.acceptedAt; return <tr key={m.id}><td><bdi style={{ fontWeight: 500 }}>{m.name || (m.phone ? L("بلا اسم", "No name") : L("بيانات محذوفة", "Deleted"))}</bdi><div className="small muted"><bdi dir="ltr" className="num">{m.phone && formatPhone(m.phone)}</bdi></div></td><td><Badge tone={x.tone}>{L(...x.t)}</Badge>{m.status === "failed" && <div className="small muted">{metaReason(i, m.errorCode, m.errorDetail)}</div>}</td><td className="muted small num">{at ? i.date(at) : "—"}</td></tr>; })}{!msgs.data.items.length && <tr><td colSpan={3} className="muted">{L("لا نتائج.", "No results.")}</td></tr>}</tbody></table></div>}
+        <Pager page={page} size={50} total={msgs.data?.total ?? 0} onPage={setPage} /></section></>}
+    {stop && <Confirm bad title={L("إلغاء الحملة؟", "Cancel the campaign?")} action={L("إلغاء الحملة", "Cancel campaign")} busy={busy === "cancel"} onClose={() => setStop(false)} onConfirm={() => act("cancel")}>{L("لن يُرسل ما بقي في الانتظار، ولا يمكن استكمالها بعد ذلك. ما وصل إلى المستلمين لا يُسحب.", "Waiting messages won't be sent and the campaign can't be resumed. Delivered messages can't be recalled.")}</Confirm>}</>;
+}
