@@ -7,8 +7,8 @@
       "dark": "#37D8C9",
       "light": "#02736E",
       "name": "Neural Teal",
-      "why_ar": "لون الفعل: الأزرار والتقدّم وفئة التركيز. هادئ وحيّ معاً، بعيد عن بنفسجي وأزرق تطبيقات الذكاء الاصطناعي، ويعطي 10.2:1 على الكحلي و5.3:1 بنسخته الداكنة على الفاتح.",
-      "why_en": "The colour of action: buttons, progress and the Focus category. Calm but alive, away from the purple-blue of AI apps, 10.2:1 on navy and 5.3:1 (dark tone) on paper."
+      "why_ar": "لون الفعل: الأزرار والتقدّم، وخط التركيز في الرمز. لا تأخذه أي فئة، فلا تبدو بطاقة فئة زراً. هادئ وحيّ معاً، بعيد عن بنفسجي وأزرق تطبيقات الذكاء الاصطناعي، ويعطي 10.2:1 على الكحلي و5.3:1 بنسخته الداكنة على الفاتح.",
+      "why_en": "The colour of action: buttons, progress and the Focus stroke of the mark. No category uses it, so a category tile never reads as a button. Calm but alive, away from the purple-blue of AI apps, 10.2:1 on navy and 5.3:1 (dark tone) on paper."
     },
     "ink": "#0E1624",
     "paper": "#F9F7F1",
@@ -23,16 +23,16 @@
       "dark": {
         "deep": "#E7DDC8",
         "focus": "#37D8C9",
-        "speed": "#FC9382",
+        "speed": "#FD9A73",
         "memory": "#BF9BFE"
       },
       "light": {
         "deep": "#6A5742",
         "focus": "#02736E",
-        "speed": "#A1523E",
+        "speed": "#A4512E",
         "memory": "#7444B4"
       },
-      "note": "The four strokes are four categories. Logic (azure) is not in the mark; it stays a category colour."
+      "note": "As the app's markColors(): the Focus stroke is Neural Teal (primary), Memory, Speed and Deep take their category colour. Logic (azure) is not in the mark; it stays a category colour."
     }
   },
   "ramps": {
@@ -118,6 +118,48 @@
       "900": {
         "hex": "#012B27",
         "oklch": "oklch(0.26 0.045 185)"
+      }
+    },
+    "lime": {
+      "50": {
+        "hex": "#EDFBDC",
+        "oklch": "oklch(0.97 0.044 128)"
+      },
+      "100": {
+        "hex": "#DBF1C2",
+        "oklch": "oklch(0.93 0.066 128)"
+      },
+      "200": {
+        "hex": "#C3E09F",
+        "oklch": "oklch(0.87 0.092 128)"
+      },
+      "300": {
+        "hex": "#A8CC79",
+        "oklch": "oklch(0.8 0.116 128)"
+      },
+      "400": {
+        "hex": "#8CB451",
+        "oklch": "oklch(0.72 0.136 128)"
+      },
+      "500": {
+        "hex": "#729C2B",
+        "oklch": "oklch(0.64 0.147 128)"
+      },
+      "600": {
+        "hex": "#598005",
+        "oklch": "oklch(0.55 0.142 128)"
+      },
+      "700": {
+        "hex": "#446401",
+        "oklch": "oklch(0.46 0.12 128)"
+      },
+      "800": {
+        "hex": "#2E4600",
+        "oklch": "oklch(0.36 0.094 128)"
+      },
+      "900": {
+        "hex": "#1A2A00",
+        "oklch": "oklch(0.26 0.068 128)"
       }
     },
     "purple": {
@@ -248,44 +290,44 @@
     },
     "coral": {
       "50": {
-        "hex": "#FEF2F0",
-        "oklch": "oklch(0.97 0.013 30)"
+        "hex": "#FEF2EE",
+        "oklch": "oklch(0.97 0.014 42)"
       },
       "100": {
-        "hex": "#FEE0DB",
-        "oklch": "oklch(0.93 0.034 30)"
+        "hex": "#FEE1D6",
+        "oklch": "oklch(0.93 0.036 42)"
       },
       "200": {
-        "hex": "#FEC4BA",
-        "oklch": "oklch(0.87 0.068 30)"
+        "hex": "#FEC5B0",
+        "oklch": "oklch(0.87 0.072 42)"
       },
       "300": {
-        "hex": "#FFA192",
-        "oklch": "oklch(0.8 0.114 30)"
+        "hex": "#FDA482",
+        "oklch": "oklch(0.8 0.116 42)"
       },
       "400": {
-        "hex": "#F27E6D",
-        "oklch": "oklch(0.72 0.145 30)"
+        "hex": "#EB855D",
+        "oklch": "oklch(0.72 0.136 42)"
       },
       "500": {
-        "hex": "#DB6150",
-        "oklch": "oklch(0.64 0.157 30)"
+        "hex": "#D4693D",
+        "oklch": "oklch(0.64 0.147 42)"
       },
       "600": {
-        "hex": "#BD4334",
-        "oklch": "oklch(0.55 0.16 30)"
+        "hex": "#B64C1B",
+        "oklch": "oklch(0.55 0.15 42)"
       },
       "700": {
-        "hex": "#9B291D",
-        "oklch": "oklch(0.46 0.152 30)"
+        "hex": "#943501",
+        "oklch": "oklch(0.46 0.138 42)"
       },
       "800": {
-        "hex": "#72130B",
-        "oklch": "oklch(0.36 0.13 30)"
+        "hex": "#692401",
+        "oklch": "oklch(0.36 0.108 42)"
       },
       "900": {
-        "hex": "#470804",
-        "oklch": "oklch(0.26 0.094 30)"
+        "hex": "#411300",
+        "oklch": "oklch(0.26 0.078 42)"
       }
     },
     "pearl": {
@@ -432,6 +474,14 @@
       "hex": "#353D4D",
       "oklch": "oklch(0.36 0.03 262)"
     },
+    "track": {
+      "hex": "#3A4353",
+      "oklch": "oklch(0.38 0.03 262)"
+    },
+    "trackStrong": {
+      "hex": "#6B7587",
+      "oklch": "oklch(0.56 0.03 262)"
+    },
     "text": {
       "hex": "#F5F2E9",
       "oklch": "oklch(0.96 0.012 90)"
@@ -510,8 +560,8 @@
     },
     "skill": {
       "focus": {
-        "hex": "#37D8C9",
-        "oklch": "oklch(0.8 0.13 185)"
+        "hex": "#B4E373",
+        "oklch": "oklch(0.86 0.15 128)"
       },
       "memory": {
         "hex": "#BF9BFE",
@@ -522,8 +572,8 @@
         "oklch": "oklch(0.78 0.12 245)"
       },
       "speed": {
-        "hex": "#FC9382",
-        "oklch": "oklch(0.77 0.13 30)"
+        "hex": "#FD9A73",
+        "oklch": "oklch(0.78 0.13 42)"
       },
       "deep": {
         "hex": "#E7DDC8",
@@ -532,8 +582,8 @@
     },
     "skillSoft": {
       "focus": {
-        "hex": "#063836",
-        "oklch": "oklch(0.31 0.05 190)"
+        "hex": "#293519",
+        "oklch": "oklch(0.31 0.05 128)"
       },
       "memory": {
         "hex": "#332647",
@@ -544,8 +594,8 @@
         "oklch": "oklch(0.3 0.05 245)"
       },
       "speed": {
-        "hex": "#44241F",
-        "oklch": "oklch(0.3 0.05 30)"
+        "hex": "#432519",
+        "oklch": "oklch(0.3 0.05 42)"
       },
       "deep": {
         "hex": "#322D22",
@@ -554,8 +604,8 @@
     },
     "skillBlock": {
       "focus": {
-        "hex": "#37D8C9",
-        "oklch": "oklch(0.8 0.13 185)"
+        "hex": "#B4E373",
+        "oklch": "oklch(0.86 0.15 128)"
       },
       "memory": {
         "hex": "#B688FE",
@@ -566,8 +616,8 @@
         "oklch": "oklch(0.76 0.12 245)"
       },
       "speed": {
-        "hex": "#FA8978",
-        "oklch": "oklch(0.75 0.14 30)"
+        "hex": "#F99770",
+        "oklch": "oklch(0.77 0.13 42)"
       },
       "deep": {
         "hex": "#E7DDC8",
@@ -578,10 +628,36 @@
       "hex": "#0E1624",
       "oklch": "oklch(0.2 0.03 262)"
     },
+    "skillAction": {
+      "focus": {
+        "hex": "#B4E373",
+        "oklch": "oklch(0.86 0.15 128)"
+      },
+      "memory": {
+        "hex": "#B688FE",
+        "oklch": "oklch(0.72 0.17 300)"
+      },
+      "logic": {
+        "hex": "#6BB9F8",
+        "oklch": "oklch(0.76 0.12 245)"
+      },
+      "speed": {
+        "hex": "#F99770",
+        "oklch": "oklch(0.77 0.13 42)"
+      },
+      "deep": {
+        "hex": "#E7DDC8",
+        "oklch": "oklch(0.9 0.03 85)"
+      }
+    },
+    "onSkillAction": {
+      "hex": "#0E1624",
+      "oklch": "oklch(0.2 0.03 262)"
+    },
     "tier": {
       "bronze": {
-        "hex": "#E59E77",
-        "oklch": "oklch(0.76 0.1 50)"
+        "hex": "#C18B64",
+        "oklch": "oklch(0.68 0.085 56)"
       },
       "silver": {
         "hex": "#C7D2DE",
@@ -608,36 +684,58 @@
     },
     "game": {
       "red": {
-        "hex": "#F75D59",
-        "oklch": "oklch(0.68 0.19 25)"
+        "hex": "#FC575B",
+        "oklch": "oklch(0.68 0.2 23)"
       },
       "blue": {
-        "hex": "#4C99F8",
-        "oklch": "oklch(0.68 0.16 255)"
+        "hex": "#6EB2FE",
+        "oklch": "oklch(0.75 0.13 252)"
       },
       "green": {
-        "hex": "#4BCB71",
-        "oklch": "oklch(0.75 0.17 150)"
+        "hex": "#B2ED77",
+        "oklch": "oklch(0.88 0.16 131)"
       },
       "orange": {
-        "hex": "#FFA24D",
-        "oklch": "oklch(0.79 0.148 60)"
+        "hex": "#F5A420",
+        "oklch": "oklch(0.78 0.16 72)"
       },
       "purple": {
-        "hex": "#AC77FA",
-        "oklch": "oklch(0.68 0.19 300)"
+        "hex": "#9257E0",
+        "oklch": "oklch(0.59 0.2 300)"
       },
       "teal": {
-        "hex": "#29D5CD",
-        "oklch": "oklch(0.79 0.13 190)"
+        "hex": "#3FF6FE",
+        "oklch": "oklch(0.89 0.14 199)"
       },
       "pink": {
-        "hex": "#F476B7",
-        "oklch": "oklch(0.73 0.17 350)"
+        "hex": "#D450B5",
+        "oklch": "oklch(0.64 0.2 338)"
       },
       "gray": {
-        "hex": "#999FA8",
-        "oklch": "oklch(0.7 0.015 262)"
+        "hex": "#AAAEB4",
+        "oklch": "oklch(0.75 0.01 262)"
+      }
+    },
+    "figure": {
+      "blue": {
+        "hex": "#71BFFF",
+        "oklch": "oklch(0.78 0.12 245)"
+      },
+      "orange": {
+        "hex": "#FD923E",
+        "oklch": "oklch(0.76 0.16 55)"
+      },
+      "purple": {
+        "hex": "#8B61E3",
+        "oklch": "oklch(0.6 0.19 295)"
+      },
+      "teal": {
+        "hex": "#239382",
+        "oklch": "oklch(0.6 0.1 180)"
+      },
+      "red": {
+        "hex": "#CB473F",
+        "oklch": "oklch(0.58 0.17 27)"
       }
     }
   },
@@ -657,6 +755,14 @@
     "border": {
       "hex": "#DAD7CF",
       "oklch": "oklch(0.88 0.012 90)"
+    },
+    "track": {
+      "hex": "#CDCAC2",
+      "oklch": "oklch(0.84 0.012 90)"
+    },
+    "trackStrong": {
+      "hex": "#89867E",
+      "oklch": "oklch(0.62 0.012 90)"
     },
     "text": {
       "hex": "#161F30",
@@ -736,8 +842,8 @@
     },
     "skill": {
       "focus": {
-        "hex": "#02736E",
-        "oklch": "oklch(0.5 0.086 190)"
+        "hex": "#4D7002",
+        "oklch": "oklch(0.5 0.13 128)"
       },
       "memory": {
         "hex": "#7444B4",
@@ -748,8 +854,8 @@
         "oklch": "oklch(0.5 0.13 250)"
       },
       "speed": {
-        "hex": "#A1523E",
-        "oklch": "oklch(0.53 0.11 35)"
+        "hex": "#A4512E",
+        "oklch": "oklch(0.53 0.12 42)"
       },
       "deep": {
         "hex": "#6A5742",
@@ -758,8 +864,8 @@
     },
     "skillSoft": {
       "focus": {
-        "hex": "#CEF0ED",
-        "oklch": "oklch(0.93 0.035 190)"
+        "hex": "#E3F1D5",
+        "oklch": "oklch(0.94 0.04 128)"
       },
       "memory": {
         "hex": "#EEE7FF",
@@ -770,8 +876,8 @@
         "oklch": "oklch(0.94 0.03 245)"
       },
       "speed": {
-        "hex": "#FFE4DF",
-        "oklch": "oklch(0.94 0.03 30)"
+        "hex": "#FEE5DC",
+        "oklch": "oklch(0.94 0.03 42)"
       },
       "deep": {
         "hex": "#F0EBE0",
@@ -780,8 +886,8 @@
     },
     "skillBlock": {
       "focus": {
-        "hex": "#37D8C9",
-        "oklch": "oklch(0.8 0.13 185)"
+        "hex": "#B4E373",
+        "oklch": "oklch(0.86 0.15 128)"
       },
       "memory": {
         "hex": "#B688FE",
@@ -792,8 +898,8 @@
         "oklch": "oklch(0.76 0.12 245)"
       },
       "speed": {
-        "hex": "#FA8978",
-        "oklch": "oklch(0.75 0.14 30)"
+        "hex": "#F99770",
+        "oklch": "oklch(0.77 0.13 42)"
       },
       "deep": {
         "hex": "#E2D6BE",
@@ -804,10 +910,36 @@
       "hex": "#0E1624",
       "oklch": "oklch(0.2 0.03 262)"
     },
+    "skillAction": {
+      "focus": {
+        "hex": "#4D7002",
+        "oklch": "oklch(0.5 0.13 128)"
+      },
+      "memory": {
+        "hex": "#7444B4",
+        "oklch": "oklch(0.5 0.17 300)"
+      },
+      "logic": {
+        "hex": "#1666AA",
+        "oklch": "oklch(0.5 0.13 250)"
+      },
+      "speed": {
+        "hex": "#A4512E",
+        "oklch": "oklch(0.53 0.12 42)"
+      },
+      "deep": {
+        "hex": "#6A5742",
+        "oklch": "oklch(0.47 0.04 70)"
+      }
+    },
+    "onSkillAction": {
+      "hex": "#FDFCF9",
+      "oklch": "oklch(0.99 0.004 90)"
+    },
     "tier": {
       "bronze": {
-        "hex": "#985535",
-        "oklch": "oklch(0.52 0.1 45)"
+        "hex": "#6B4127",
+        "oklch": "oklch(0.42 0.07 52)"
       },
       "silver": {
         "hex": "#5D646F",
@@ -834,36 +966,58 @@
     },
     "game": {
       "red": {
-        "hex": "#DE3B3D",
-        "oklch": "oklch(0.6 0.2 25)"
+        "hex": "#DB3F42",
+        "oklch": "oklch(0.598 0.193 24)"
       },
       "blue": {
-        "hex": "#1570D1",
-        "oklch": "oklch(0.55 0.17 255)"
+        "hex": "#145DCF",
+        "oklch": "oklch(0.508 0.19 260)"
       },
       "green": {
-        "hex": "#139948",
-        "oklch": "oklch(0.6 0.16 150)"
+        "hex": "#0F5A09",
+        "oklch": "oklch(0.407 0.13 142)"
       },
       "orange": {
-        "hex": "#D27306",
-        "oklch": "oklch(0.65 0.154 58)"
+        "hex": "#C57107",
+        "oklch": "oklch(0.629 0.143 62)"
       },
       "purple": {
-        "hex": "#864AD2",
-        "oklch": "oklch(0.55 0.2 300)"
+        "hex": "#600D86",
+        "oklch": "oklch(0.38 0.18 311)"
       },
       "teal": {
-        "hex": "#079A94",
-        "oklch": "oklch(0.62 0.106 190)"
+        "hex": "#259681",
+        "oklch": "oklch(0.608 0.103 177)"
       },
       "pink": {
-        "hex": "#CD4290",
-        "oklch": "oklch(0.6 0.19 350)"
+        "hex": "#B051A3",
+        "oklch": "oklch(0.583 0.159 333)"
       },
       "gray": {
-        "hex": "#6D727B",
-        "oklch": "oklch(0.55 0.015 262)"
+        "hex": "#47494D",
+        "oklch": "oklch(0.405 0.007 262)"
+      }
+    },
+    "figure": {
+      "blue": {
+        "hex": "#0E5794",
+        "oklch": "oklch(0.45 0.12 250)"
+      },
+      "orange": {
+        "hex": "#DC701C",
+        "oklch": "oklch(0.66 0.16 52)"
+      },
+      "purple": {
+        "hex": "#9B61EA",
+        "oklch": "oklch(0.62 0.2 300)"
+      },
+      "teal": {
+        "hex": "#26998E",
+        "oklch": "oklch(0.62 0.1 185)"
+      },
+      "red": {
+        "hex": "#9E2320",
+        "oklch": "oklch(0.46 0.16 27)"
       }
     }
   },
@@ -875,13 +1029,13 @@
       "shape_ar": "هدف بحلقات",
       "pattern": "rings",
       "pattern_ar": "حلقات",
-      "ramp": "teal",
-      "dark": "#37D8C9",
-      "light": "#02736E",
-      "blockDark": "#37D8C9",
-      "blockLight": "#37D8C9",
-      "softDark": "#063836",
-      "softLight": "#CEF0ED"
+      "ramp": "lime",
+      "dark": "#B4E373",
+      "light": "#4D7002",
+      "blockDark": "#B4E373",
+      "blockLight": "#B4E373",
+      "softDark": "#293519",
+      "softLight": "#E3F1D5"
     },
     "memory": {
       "ar": "الذاكرة",
@@ -921,12 +1075,12 @@
       "pattern": "diagonal lines",
       "pattern_ar": "خطوط مائلة",
       "ramp": "coral",
-      "dark": "#FC9382",
-      "light": "#A1523E",
-      "blockDark": "#FA8978",
-      "blockLight": "#FA8978",
-      "softDark": "#44241F",
-      "softLight": "#FFE4DF"
+      "dark": "#FD9A73",
+      "light": "#A4512E",
+      "blockDark": "#F99770",
+      "blockLight": "#F99770",
+      "softDark": "#432519",
+      "softLight": "#FEE5DC"
     },
     "deep": {
       "ar": "التركيز العميق",

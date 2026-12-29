@@ -1,6 +1,6 @@
 # ملفات الهوية · MIND RESET
 
-214 ملفاً في 10 مجلدات. كلها تُولَّد من `tools-mindreset/` (انظر أول سطر في كل مولّد). مرحلة الاستكشاف ومراجعة الاسم في `explorations/` و`research/`.
+222 ملفاً في 11 مجلدات. كلها تُولَّد من `tools-mindreset/` (انظر أول سطر في كل مولّد). مرحلة الاستكشاف ومراجعة الاسم في `explorations/` و`research/`.
 
 ## logo/ (50)
 
@@ -265,3 +265,16 @@
 | `guide/mind-reset-brand-guidelines.html` | مصدر الدليل (يفتح في المتصفح) |
 | `guide/mind-reset-brand-guidelines.pdf` | دليل الهوية، 21 صفحة |
 | `guide/tone-of-voice.md` | النبرة والكلمات، 18 مثالاً للواجهة، حدود الادعاءات، اسم المتجر |
+
+## app-v1/ (8)
+
+| الملف | المحتوى |
+|---|---|
+| `app-v1/README.md` | شرح المجلد |
+| `app-v1/before-after-ar-dark-large.jpg` | لقطات قبل/بعد من التطبيق نفسه (فرع brand/v1، نسخة الويب) |
+| `app-v1/before-after-ar-light-large.jpg` | لقطات قبل/بعد من التطبيق نفسه (فرع brand/v1، نسخة الويب) |
+| `app-v1/before-after-brand.jpg` | لقطات قبل/بعد من التطبيق نفسه (فرع brand/v1، نسخة الويب) |
+| `app-v1/before-after-en-dark-large.jpg` | لقطات قبل/بعد من التطبيق نفسه (فرع brand/v1، نسخة الويب) |
+| `app-v1/diff.json` | نسبة البكسلات المتغيّرة في كل شاشة بين قبل وبعد |
+| `app-v1/icons.jpg` | أيقونات التطبيق كما ستُبنى (iOS بمظاهره الثلاثة، وأندرويد، والويب، والإشعار) |
+| `app-v1/splash-frames.jpg` | إطارات شاشة البداية في التطبيق (الكاملة، والقصيرة، ولتقليل الحركة) |

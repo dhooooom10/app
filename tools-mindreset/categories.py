@@ -23,13 +23,13 @@ NAMES = {"focus": ("التركيز", "Focus"), "memory": ("الذاكرة", "Mem
          "speed": ("سرعة المعالجة", "Processing speed"), "deep": ("التركيز العميق", "Deep focus")}
 # palette.generated.ts
 DARK = dict(bg="#0E1624", surface="#182030", text="#F5F2E9",
-            skill=dict(focus="#37D8C9", memory="#BF9BFE", logic="#71BFFF", speed="#FC9382", deep="#E7DDC8"),
-            soft=dict(focus="#063836", memory="#332647", logic="#163045", speed="#44241F", deep="#322D22"),
-            block=dict(focus="#37D8C9", memory="#B688FE", logic="#6BB9F8", speed="#FA8978", deep="#E7DDC8"))
+            skill=dict(focus="#B4E373", memory="#BF9BFE", logic="#71BFFF", speed="#FD9A73", deep="#E7DDC8"),
+            soft=dict(focus="#293519", memory="#332647", logic="#163045", speed="#432519", deep="#322D22"),
+            block=dict(focus="#B4E373", memory="#B688FE", logic="#6BB9F8", speed="#F99770", deep="#E7DDC8"))
 LIGHT = dict(bg="#F9F7F1", surface="#FEFDFB", text="#161F30",
-             skill=dict(focus="#02736E", memory="#7444B4", logic="#1666AA", speed="#A1523E", deep="#6A5742"),
-             soft=dict(focus="#CEF0ED", memory="#EEE7FF", logic="#DBEEFE", speed="#FFE4DF", deep="#F0EBE0"),
-             block=dict(focus="#37D8C9", memory="#B688FE", logic="#6BB9F8", speed="#FA8978", deep="#E2D6BE"))
+             skill=dict(focus="#4D7002", memory="#7444B4", logic="#1666AA", speed="#A4512E", deep="#6A5742"),
+             soft=dict(focus="#E3F1D5", memory="#EEE7FF", logic="#DBEEFE", speed="#FEE5DC", deep="#F0EBE0"),
+             block=dict(focus="#B4E373", memory="#B688FE", logic="#6BB9F8", speed="#F99770", deep="#E2D6BE"))
 INK = "#0E1624"   # onSkillBlock, both schemes
 
 

@@ -5,23 +5,23 @@
    "name_ar": "التركيز",
    "name_en": "Focus",
    "dark": {
-    "skill": "#37D8C9",
-    "soft": "#063836",
-    "block": "#37D8C9"
+    "skill": "#B4E373",
+    "soft": "#293519",
+    "block": "#B4E373"
    },
    "light": {
-    "skill": "#02736E",
-    "soft": "#CEF0ED",
-    "block": "#37D8C9"
+    "skill": "#4D7002",
+    "soft": "#E3F1D5",
+    "block": "#B4E373"
    },
    "on_block": "#0E1624",
    "contrast": {
-    "dark_skill_on_bg": 10.21,
-    "dark_skill_on_soft": 7.27,
-    "ink_on_block_dark": 10.21,
-    "light_skill_on_bg": 5.33,
-    "light_skill_on_soft": 4.7,
-    "ink_on_block_light": 10.21
+    "dark_skill_on_bg": 12.23,
+    "dark_skill_on_soft": 8.76,
+    "ink_on_block_dark": 12.23,
+    "light_skill_on_bg": 5.39,
+    "light_skill_on_soft": 4.9,
+    "ink_on_block_light": 12.23
    }
   },
   "memory": {
@@ -74,23 +74,23 @@
    "name_ar": "سرعة المعالجة",
    "name_en": "Processing speed",
    "dark": {
-    "skill": "#FC9382",
-    "soft": "#44241F",
-    "block": "#FA8978"
+    "skill": "#FD9A73",
+    "soft": "#432519",
+    "block": "#F99770"
    },
    "light": {
-    "skill": "#A1523E",
-    "soft": "#FFE4DF",
-    "block": "#FA8978"
+    "skill": "#A4512E",
+    "soft": "#FEE5DC",
+    "block": "#F99770"
    },
    "on_block": "#0E1624",
    "contrast": {
-    "dark_skill_on_bg": 8.31,
-    "dark_skill_on_soft": 6.35,
-    "ink_on_block_dark": 7.69,
+    "dark_skill_on_bg": 8.67,
+    "dark_skill_on_soft": 6.62,
+    "ink_on_block_dark": 8.36,
     "light_skill_on_bg": 5.17,
-    "light_skill_on_soft": 4.59,
-    "ink_on_block_light": 7.69
+    "light_skill_on_soft": 4.6,
+    "ink_on_block_light": 8.36
    }
   },
   "deep": {
@@ -119,21 +119,21 @@
  },
  "block_colour_separation_dark": {
   "normal": {
-   "min_oklab_x100": 12.891698108466176,
+   "min_oklab_x100": 13.561338588100616,
    "closest_pair": [
     "focus",
-    "logic"
+    "deep"
    ]
   },
   "gray": {
-   "min_oklab_x100": 2.9872937336980177,
+   "min_oklab_x100": 0.6671764489930014,
    "closest_pair": [
     "logic",
     "speed"
    ]
   },
   "protan": {
-   "min_oklab_x100": 5.592066152599826,
+   "min_oklab_x100": 10.426742814055443,
    "closest_pair": [
     "focus",
     "deep"
@@ -147,10 +147,10 @@
    ]
   },
   "tritan": {
-   "min_oklab_x100": 5.829229530130003,
+   "min_oklab_x100": 7.323073898369152,
    "closest_pair": [
     "focus",
-    "logic"
+    "deep"
    ]
   }
  }

@@ -15,6 +15,7 @@ colours, icon field, category identities) and writes:
 import json
 import os
 import re
+import sys
 
 from fontTools.ttLib import TTFont
 
@@ -24,7 +25,7 @@ from color import contrast
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), "mind-reset-brand")
 OUT = os.path.join(ROOT, "tokens")
-APP = os.environ.get("MR_APP", "/tmp/claude-0/s/848717869348/scratchpad/appsrc/brain-rot-recovery")
+APP = os.environ.get("MR_APP") or sys.exit("Set MR_APP to the brain-rot-recovery folder of a brand/v1 checkout.")
 FONTS = os.path.join(HERE, "fonts")
 os.makedirs(OUT, exist_ok=True)
 
@@ -63,7 +64,7 @@ RAMPS, DARK, LIGHT = flat(P["ramps"]), flat(P["darkScheme"]), flat(P["lightSchem
 
 CATEGORIES = {
     "focus": dict(ar="التركيز", en="Focus", shape="concentric target", shape_ar="هدف بحلقات", pattern="rings",
-                  pattern_ar="حلقات", ramp="teal"),
+                  pattern_ar="حلقات", ramp="lime"),
     "memory": dict(ar="الذاكرة", en="Memory", shape="2×2 squares", shape_ar="أربعة مربعات", pattern="dot grid",
                    pattern_ar="شبكة نقاط", ramp="purple"),
     "logic": dict(ar="المنطق", en="Logic", shape="triangle", shape_ar="مثلث", pattern="triangle lattice",
@@ -74,16 +75,23 @@ CATEGORIES = {
                  pattern="soft waves", pattern_ar="موج هادئ", ramp="pearl"),
 }
 MARK_ORDER = ["deep", "focus", "speed", "memory"]       # the four strokes: upper-left, upper-right, lower-left, lower-right
+
+
+def mark_color(S, k):
+    """The app's markColors(): Focus in the primary teal (no category shares it), the others in their skill colour."""
+    return S["primary"] if k == "focus" else S["skill"][k]
+
 BRAND = {
     "primary": {"dark": DARK["primary"], "light": LIGHT["primary"], "name": "Neural Teal",
-                "why_ar": "لون الفعل: الأزرار والتقدّم وفئة التركيز. هادئ وحيّ معاً، بعيد عن بنفسجي وأزرق تطبيقات الذكاء الاصطناعي، "
+                "why_ar": "لون الفعل: الأزرار والتقدّم، وخط التركيز في الرمز. لا تأخذه أي فئة، فلا تبدو بطاقة فئة زراً. هادئ وحيّ معاً، بعيد عن بنفسجي وأزرق تطبيقات الذكاء الاصطناعي، "
                           "ويعطي 10.2:1 على الكحلي و5.3:1 بنسخته الداكنة على الفاتح.",
-                "why_en": "The colour of action: buttons, progress and the Focus category. Calm but alive, away from the "
+                "why_en": "The colour of action: buttons, progress and the Focus stroke of the mark. No category uses it, so a category tile never reads as a button. Calm but alive, away from the "
                           "purple-blue of AI apps, 10.2:1 on navy and 5.3:1 (dark tone) on paper."},
     "ink": DARK["bg"], "paper": LIGHT["bg"], "iconField": DARK["surface"],
     "reward": {"dark": DARK["accent"], "light": LIGHT["accent"], "name": "Energy Amber", "rule": "rewards only: XP, streaks, badges"},
-    "mark": {"dark": {k: DARK["skill"][k] for k in MARK_ORDER}, "light": {k: LIGHT["skill"][k] for k in MARK_ORDER},
-             "note": "The four strokes are four categories. Logic (azure) is not in the mark; it stays a category colour."},
+    "mark": {"dark": {k: mark_color(DARK, k) for k in MARK_ORDER}, "light": {k: mark_color(LIGHT, k) for k in MARK_ORDER},
+             "note": "As the app's markColors(): the Focus stroke is Neural Teal (primary), Memory, Speed and Deep take their "
+                     "category colour. Logic (azure) is not in the mark; it stays a category colour."},
 }
 
 
@@ -266,7 +274,7 @@ def contrast_rows():
             rows.append((mode, f"{k}: onSkillBlock on block", S["onSkillBlock"], S["skillBlock"][k], 4.5))
         field = BRAND["iconField"] if mode == "dark" else S["bg"]
         for k in MARK_ORDER:
-            rows.append((mode, f"mark stroke {k} on {'icon field' if mode == 'dark' else 'paper'}", S["skill"][k], field, 3.0))
+            rows.append((mode, f"mark stroke {k} on {'icon field' if mode == 'dark' else 'paper'}", mark_color(S, k), field, 3.0))
     return [(m, n, f, b, need, contrast(f, b)) for m, n, f, b, need in rows]
 
 
@@ -289,8 +297,8 @@ def lum_ink(hexc):
 
 
 def palette_page():
-    names = dict(navy="Deep Navy", teal="Neural Teal", purple="Electric Purple", amber="Energy Amber", azure="Azure · المنطق",
-                 coral="Coral · السرعة", pearl="Soft White · العميق", mist="Mist · العافية", rose="Rose · الخطأ اللطيف")
+    names = dict(navy="Deep Navy", teal="Neural Teal", lime="Signal Lime · التركيز", purple="Electric Purple · الذاكرة",
+                 amber="Energy Amber", azure="Azure · المنطق", coral="Peach · السرعة", pearl="Soft White · العميق", mist="Mist · العافية", rose="Rose · الخطأ اللطيف")
     rows = []
     for r, stops in RAMPS.items():
         cells = "".join(f'<div class="sw" style="background:{h};color:{lum_ink(h)}"><b>{k}</b><span>{h}</span></div>' for k, h in stops.items())

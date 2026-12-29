@@ -12,7 +12,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 ROOT = os.path.join(REPO, "mind-reset-brand")
-DELIVER = ["logo", "icon", "categories", "icons-ui", "illustration", "motion", "sound", "mockups", "tokens", "guide"]
+DELIVER = ["logo", "icon", "categories", "icons-ui", "illustration", "motion", "sound", "mockups", "tokens", "guide", "app-v1"]
 
 # (glob relative to mind-reset-brand, Arabic description). First match wins.
 RULES = [
@@ -74,6 +74,10 @@ RULES = [
     ("guide/mind-reset-brand-guidelines.html", "مصدر الدليل (يفتح في المتصفح)"),
     ("guide/tone-of-voice.md", "النبرة والكلمات، 18 مثالاً للواجهة، حدود الادعاءات، اسم المتجر"),
     ("guide/img/*", "صورة من صور الدليل"),
+    ("app-v1/before-after-*.jpg", "لقطات قبل/بعد من التطبيق نفسه (فرع brand/v1، نسخة الويب)"),
+    ("app-v1/splash-*.jpg", "إطارات شاشة البداية في التطبيق (الكاملة، والقصيرة، ولتقليل الحركة)"),
+    ("app-v1/diff.json", "نسبة البكسلات المتغيّرة في كل شاشة بين قبل وبعد"),
+    ("app-v1/icons.jpg", "أيقونات التطبيق كما ستُبنى (iOS بمظاهره الثلاثة، وأندرويد، والويب، والإشعار)"),
     ("*/README.md", "شرح المجلد"),
 ]
 

@@ -22,10 +22,10 @@ FONTS = os.path.join(HERE, "fonts")
 # palette.generated.ts
 SCHEMES = {
     "dark": dict(bg="#0E1624", line="#BCB7A9", faint="#323D51", text="#F5F2E9", amber="#FCBE54",
-                 skill=dict(focus="#37D8C9", memory="#BF9BFE", logic="#71BFFF", speed="#FC9382", deep="#E7DDC8"),
+                 skill=dict(focus="#B4E373", memory="#BF9BFE", logic="#71BFFF", speed="#FD9A73", deep="#E7DDC8"),
                  wbg="#081A21", mist=("#B0DEE6", "#6CB1BE", "#2C7E8B", "#03464F"), wnode="#91D4E0"),
     "light": dict(bg="#F9F7F1", line="#505866", faint="#DAD7CF", text="#161F30", amber="#995B03",
-                  skill=dict(focus="#02736E", memory="#7444B4", logic="#1666AA", speed="#A1523E", deep="#6A5742"),
+                  skill=dict(focus="#4D7002", memory="#7444B4", logic="#1666AA", speed="#A4512E", deep="#6A5742"),
                   wbg="#EBF6F8", mist=("#0D636F", "#2C7E8B", "#6CB1BE", "#B0DEE6"), wnode="#246876"),
 }
 

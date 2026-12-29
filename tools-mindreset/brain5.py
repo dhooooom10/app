@@ -20,8 +20,9 @@ from marks import INK
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # the app's skill colours (palette.generated.ts), dark and light schemes
-SKILL_DARK = dict(focus="#37D8C9", memory="#BF9BFE", logic="#71BFFF", speed="#FC9382", deep="#E7DDC8")
-SKILL_LIGHT = dict(focus="#02736E", memory="#7444B4", logic="#1666AA", speed="#A1523E", deep="#6A5742")
+# Mark colours = the app's markColors(): focus is the primary (Neural Teal), the others their skill colour.
+SKILL_DARK = dict(focus="#37D8C9", memory="#BF9BFE", logic="#71BFFF", speed="#FD9A73", deep="#E7DDC8")
+SKILL_LIGHT = dict(focus="#02736E", memory="#7444B4", logic="#1666AA", speed="#A4512E", deep="#6A5742")
 ORDER = ["focus", "memory", "logic", "speed", "deep"]
 
 

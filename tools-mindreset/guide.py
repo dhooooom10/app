@@ -44,7 +44,7 @@ def misuse_cells():
         ("لا تغلق الفجوات", thick),
         ("لا تُعِد الخط الخامس", five),
         ("لا تغيّر خط الاسم", f'<g transform="translate(18 0) scale(.64)">{ok}</g>{wm_bad}'),
-        ("لا تضعه على خلفية مزدحمة", f'<rect x="-10" y="-10" width="120" height="120" fill="url(#p)"/><defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#37D8C9"/><circle cx="5" cy="5" r="3" fill="#FC9382"/></pattern></defs>{ok}'),
+        ("لا تضعه على خلفية مزدحمة", f'<rect x="-10" y="-10" width="120" height="120" fill="url(#p)"/><defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#37D8C9"/><circle cx="5" cy="5" r="3" fill="#FD9A73"/></pattern></defs>{ok}'),
     ]
 
 
