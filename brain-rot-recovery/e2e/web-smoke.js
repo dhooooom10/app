@@ -13,7 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { serve } = require('./serve');
+const { serve, splashGone } = require('./serve');
 
 const [LANG = 'ar', SCHEME = 'light', SHOTS] = process.argv.slice(2);
 
@@ -46,9 +46,16 @@ const [LANG = 'ar', SCHEME = 'light', SHOTS] = process.argv.slice(2);
 
   try {
     await page.goto(BASE + '/');
+    await splashGone(page);
     await tid(LANG === 'ar' ? 'lang-ar' : 'lang-en').click({ timeout: 15_000 });
     await tid('onboarding-language-next').click();
     for (let i = 0; i < 3; i++) await tid('onboarding-intro-next').click();
+    // The goal step comes before the age step (as in capture-screens.js).
+    await page.locator('[data-testid="goal-focus"], [data-testid="age-adult"]').first().waitFor();
+    if (await tid('goal-focus').count()) {
+      await tid('goal-focus').click();
+      await tid('onboarding-goal-next').click();
+    }
     await tid('age-adult').click();
     await tid('onboarding-age-next').click();
     await tid('onboarding-assess').click();
@@ -65,12 +72,14 @@ const [LANG = 'ar', SCHEME = 'light', SHOTS] = process.argv.slice(2);
 
     for (const id of ['color-focus', 'no-rush', 'read-remember', 'mental-math']) {
       await page.goto(`${BASE}/game/${id}`);
+      await splashGone(page);
       await tid('game-start').click({ timeout: 10_000 });
       await autoplay(id);
       await shot('result-' + id);
     }
     for (const route of ['/', '/progress', '/games', '/training', '/wellness', '/profile', '/achievements', '/settings']) {
       await page.goto(BASE + route);
+      await splashGone(page);
       await page.waitForTimeout(1500);
       // Progress must show real numbers now, not the empty state.
       if (route === '/progress' && !(await visible('progress-overall'))) errors.push('progress shows no score after 9 results');
