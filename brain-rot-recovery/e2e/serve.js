@@ -36,4 +36,12 @@ async function autoplay(page, { until, maxMs = 150_000 } = {}) {
   return false;
 }
 
-module.exports = { serve, autoplay };
+/**
+ * Waits until the logo animation that opens the app has left the screen (up to 15 s). Call it after every
+ * page.goto() before a screenshot or a check: it covers the app for 0.5–1.5 s.
+ */
+function splashGone(page) {
+  return page.locator('[data-testid="brand-splash"]').waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
+}
+
+module.exports = { serve, autoplay, splashGone };

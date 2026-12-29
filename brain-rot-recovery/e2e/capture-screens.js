@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { serve, autoplay } = require('./serve');
+const { serve, autoplay, splashGone } = require('./serve');
 
 const OUT = process.argv[2];
 const REDUCE = process.argv.includes('--reduce-motion');
@@ -57,7 +57,6 @@ const ROUTES = [
     return { tid, shot };
   };
   // Every load opens with the animated logo (src/ui/BrandSplash.tsx); screens are captured once it has left.
-  const splashGone = (page) => page.locator('[data-testid="brand-splash"]').waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
   const contextFor = (c) =>
     browser.newContext({ viewport: SIZES[c.size], colorScheme: c.theme, reducedMotion: REDUCE ? 'reduce' : 'no-preference', locale: c.lang === 'ar' ? 'ar-SA' : 'en-US' });
 

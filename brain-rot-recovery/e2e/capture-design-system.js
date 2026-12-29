@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { serve } = require('./serve');
+const { serve, splashGone } = require('./serve');
 
 const OUT = process.argv[2];
 if (!OUT) throw new Error('usage: node e2e/capture-design-system.js <outDir> [ar|en] [--light]');
@@ -28,6 +28,7 @@ const SECTIONS = ['brand', 'colors', 'type', 'buttons', 'category', 'progress', 
   fs.mkdirSync(OUT, { recursive: true });
 
   await page.goto(base + '/');
+  await splashGone(page);
   await tid(`lang-${LANG}`).click({ timeout: 20_000 });
   await tid('onboarding-language-next').click();
   for (let i = 0; i < 3; i++) await tid('onboarding-intro-next').click();
@@ -38,6 +39,7 @@ const SECTIONS = ['brand', 'colors', 'type', 'buttons', 'category', 'progress', 
   await tid('screen-today').waitFor();
 
   await page.goto(`${base}/showcase`);
+  await splashGone(page);
   await tid('screen-showcase').waitFor({ timeout: 10_000 });
   await page.waitForTimeout(800);
   let n = 0;
