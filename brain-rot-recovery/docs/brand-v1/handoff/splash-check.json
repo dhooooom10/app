@@ -1,0 +1,121 @@
+{
+  "rows": [
+    {
+      "check": "first open",
+      "variant": "reveal",
+      "onScreenMs": 1720,
+      "afterTapMs": null,
+      "fps": 58,
+      "longFrames": 1,
+      "worstFrameMs": 67,
+      "shots": [
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-0000ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-0200ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-0450ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-0700ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-1000ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-1300ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-dark-1550ms.png"
+      ],
+      "expected": "reveal",
+      "pass": true
+    },
+    {
+      "check": "second open",
+      "variant": "short",
+      "onScreenMs": 617,
+      "afterTapMs": null,
+      "fps": 58,
+      "longFrames": 1,
+      "worstFrameMs": 33,
+      "shots": [
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/short-dark-0000ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/short-dark-0120ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/short-dark-0260ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/short-dark-0420ms.png"
+      ],
+      "expected": "short",
+      "pass": true
+    },
+    {
+      "check": "first open, light",
+      "variant": "reveal",
+      "onScreenMs": 1720,
+      "afterTapMs": null,
+      "fps": 58,
+      "longFrames": 1,
+      "worstFrameMs": 67,
+      "shots": [
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-light-0450ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reveal-light-1300ms.png"
+      ],
+      "expected": "reveal",
+      "pass": true
+    },
+    {
+      "check": "tap at 300 ms skips the reveal",
+      "variant": "reveal",
+      "onScreenMs": 641,
+      "afterTapMs": 265,
+      "fps": 54,
+      "longFrames": 1,
+      "worstFrameMs": 83,
+      "shots": [],
+      "expected": "reveal",
+      "pass": true
+    },
+    {
+      "check": "open after a skipped reveal",
+      "variant": "short",
+      "onScreenMs": 620,
+      "afterTapMs": null,
+      "fps": 60,
+      "longFrames": 0,
+      "worstFrameMs": 17,
+      "shots": [],
+      "expected": "short",
+      "pass": true
+    },
+    {
+      "check": "reduce motion, first open",
+      "variant": "reduced",
+      "onScreenMs": 622,
+      "afterTapMs": null,
+      "fps": 56,
+      "longFrames": 1,
+      "worstFrameMs": 67,
+      "shots": [
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reduced-dark-0000ms.png",
+        "/tmp/claude-0/s/344122413877/scratchpad/splash-check/reduced-dark-0300ms.png"
+      ],
+      "expected": "reduced",
+      "pass": true
+    },
+    {
+      "check": "first open, English browser",
+      "variant": "reveal",
+      "onScreenMs": 1724,
+      "afterTapMs": null,
+      "fps": 58,
+      "longFrames": 1,
+      "worstFrameMs": 83,
+      "shots": [],
+      "expected": "reveal",
+      "pass": true
+    },
+    {
+      "check": "opened again after picking Arabic",
+      "variant": "short",
+      "onScreenMs": 618,
+      "afterTapMs": null,
+      "fps": 57,
+      "longFrames": 1,
+      "worstFrameMs": 50,
+      "shots": [],
+      "expected": "short",
+      "pass": true,
+      "lang": "ar"
+    }
+  ],
+  "fail": []
+}

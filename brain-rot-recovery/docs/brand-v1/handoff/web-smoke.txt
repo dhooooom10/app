@@ -1,0 +1,9 @@
+# e2e/web-smoke.js on the brand/v1 web build (dist-web), 2026-12-29
+## Before the fix (script as received)
+flow failed: locator.click: Timeout 30000ms exceeded.
+before exit 1
+## After the fix
+web smoke (ar, light): passed
+ar light exit 0
+web smoke (en, dark): passed
+en dark exit 0

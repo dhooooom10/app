@@ -1,0 +1,108 @@
+# Native files from `EXPO_OFFLINE=1 npx expo prebuild --clean --no-install`, run in a scratch copy of brand/v1 at 3c68fd5 (2026-12-29).
+# The repository keeps no ios/ or android/ folder; these are what an EAS or local build would generate from app.json.
+
+## Android: launch screen (Android 12+ SplashScreen API)
+  <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo</item>
+    <item name="postSplashScreenTheme">@style/AppTheme</item>
+    <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+  </style>
+values/colors.xml:
+<resources>
+  <color name="splashscreen_background">#F9F7F1</color>
+  <color name="iconBackground">#182030</color>
+  <color name="colorPrimary">#02736E</color>
+  <color name="activityBackground">#F9F7F1</color>
+  <color name="notification_icon_color">#02736E</color>
+</resources>
+values-night/colors.xml:
+<resources>
+  <color name="splashscreen_background">#0E1624</color>
+</resources>
+No windowSplashScreenIconBackgroundColor, so no circle is drawn behind the icon.
+splashscreen_logo drawable-hdpi (432, 432) max alpha 0
+splashscreen_logo drawable-mdpi (288, 288) max alpha 0
+splashscreen_logo drawable-night-hdpi (432, 432) max alpha 0
+splashscreen_logo drawable-night-mdpi (288, 288) max alpha 0
+splashscreen_logo drawable-night-xhdpi (576, 576) max alpha 0
+splashscreen_logo drawable-night-xxhdpi (864, 864) max alpha 0
+splashscreen_logo drawable-night-xxxhdpi (1152, 1152) max alpha 0
+splashscreen_logo drawable-xhdpi (576, 576) max alpha 0
+splashscreen_logo drawable-xxhdpi (864, 864) max alpha 0
+splashscreen_logo drawable-xxxhdpi (1152, 1152) max alpha 0
+
+## Android: launcher icon
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+</adaptive-icon>
+## Android: notification icon
+android/app/src/main/res/drawable-hdpi/notification_icon.png
+android/app/src/main/res/drawable-mdpi/notification_icon.png
+android/app/src/main/res/drawable-xhdpi/notification_icon.png
+android/app/src/main/res/drawable-xxhdpi/notification_icon.png
+android/app/src/main/res/drawable-xxxhdpi/notification_icon.png
+AndroidManifest.xml:23:    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_icon_color"/>
+AndroidManifest.xml:24:    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/notification_icon"/>
+AndroidManifest.xml:25:    <meta-data android:name="expo.modules.notifications.default_notification_color" android:resource="@color/notification_icon_color"/>
+AndroidManifest.xml:26:    <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/notification_icon"/>
+
+## Android: window background (not new in brand/v1)
+7:    <item name="android:windowBackground">@color/activityBackground</item>
+activityBackground has no night value (app.json backgroundColor is one colour), so in dark mode the window behind the app is #F9F7F1.
+
+## iOS: app icon set
+{
+  "images": [
+    {
+      "filename": "App-Icon-1024x1024@1x.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024"
+    },
+    {
+      "filename": "App-Icon-dark-1024x1024@1x.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "filename": "App-Icon-tinted-1024x1024@1x.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "tinted"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "version": 1,
+    "author": "expo"
+  }
+}
+App-Icon-1024x1024@1x.png (1024, 1024) RGB alpha (255, 255) grayscale False
+App-Icon-dark-1024x1024@1x.png (1024, 1024) RGBA alpha (0, 255) grayscale False
+App-Icon-tinted-1024x1024@1x.png (1024, 1024) RGB alpha (255, 255) grayscale True
+
+## iOS: launch screen
+light #F9F7F1
+dark #0E1624
+SplashScreenLogo dark_image.png (160, 160) max alpha 0
+SplashScreenLogo dark_image@2x.png (320, 320) max alpha 0
+SplashScreenLogo dark_image@3x.png (480, 480) max alpha 0
+SplashScreenLogo image.png (160, 160) max alpha 0
+SplashScreenLogo image@2x.png (320, 320) max alpha 0
+SplashScreenLogo image@3x.png (480, 480) max alpha 0
