@@ -6,6 +6,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api, post } from "../lib/api";
 import { can, useMe } from "../lib/data";
 import { useI18n } from "../lib/i18n";
+import { brandName } from "../lib/brand";
 import { Logo } from "../ui/logo";
 import { Button, Note, useFail, useToast } from "../ui/kit";
 
@@ -21,13 +22,13 @@ export function Shell() {
   // رقم واتساب والاشتراك صفحتان داخل الإعدادات
   const part = "/" + at.pathname.split("/")[1], inSettings = ["/settings", "/whatsapp", "/billing"].includes(part), section = inSettings ? "/settings" : part;
   const tabs = [{ to: "/settings", t: i.L("الحساب والفريق", "Account and team") }, { to: "/whatsapp", t: i.L("رقم واتساب", "WhatsApp number") }, ...(can(me, "admin") ? [{ to: "/billing", t: i.L("الاشتراك والفواتير", "Plan and billing") }] : [])];
-  useEffect(() => { document.title = `${nav.find((n) => n.to === section)?.t ?? ""} · ${i.L("رَسِل", "RASEL")}`; }, [section, i.locale]);
+  useEffect(() => { document.title = `${nav.find((n) => n.to === section)?.t ?? ""} · ${brandName(i.locale)}`; }, [section, i.locale]);
   useEffect(() => { if (first.current) { first.current = false; return; } window.scrollTo(0, 0); main.current?.focus({ preventScroll: true }); }, [at.pathname]);
   const logout = useLogout();
   const lang = async () => { const l = i.locale === "ar" ? "en" : "ar"; i.setLocale(l); api("/me", { method: "PATCH", json: { locale: l } }).catch(() => {}); };
   return <div className="shell">
     <aside className="rail">
-      <NavLink to="/" className="brand"><Logo /></NavLink>
+      <NavLink to="/" className="brand"><Logo size={26} /></NavLink>
       <nav aria-label={i.L("الأقسام", "Sections")}>{nav.map(({ to, t, I }) => <Link key={to} to={to} className={section === to ? "active" : ""} aria-current={section === to ? "page" : undefined}>{section === to && <motion.span className="pill" layoutId="pill" transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }} />}<I size={20} aria-hidden /><span>{t}</span></Link>)}</nav>
       <div className="rail-foot">{me.platformAdmin && <NavLink to="/admin"><Gauge size={20} aria-hidden />{i.L("لوحة المالك", "Owner panel")}</NavLink>}<div className="trunc small" style={{ padding: "0 .75rem .25rem", opacity: 0.85 }} dir="auto" title={me.tenant.name}>{me.tenant.name}</div>
         <button type="button" onClick={lang} lang={i.locale === "ar" ? "en" : "ar"}><Languages size={20} aria-hidden />{i.locale === "ar" ? "English" : "العربية"}</button>

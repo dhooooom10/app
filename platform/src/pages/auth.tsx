@@ -5,6 +5,7 @@ import { post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { errorText } from "../lib/messages";
 import { Button, Note, SelectField, TextField } from "../ui/kit";
+import { brandName } from "../lib/brand";
 import { Logo } from "../ui/logo";
 import { Bubble } from "../ui/preview";
 
@@ -12,7 +13,7 @@ export function Auth() {
   const i = useI18n(), mode = useLocation().pathname.slice(1) || "login", go = useNavigate(), qc = useQueryClient(), [q] = useSearchParams();
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [ok, setOk] = useState<string | null>(null);
   const once = useRef(false);
-  useEffect(() => { setErr(null); setOk(null); document.title = i.L("رَسِل", "RASEL"); }, [mode, i.locale]);
+  useEffect(() => { setErr(null); setOk(null); document.title = brandName(i.locale); }, [mode, i.locale]);
   useEffect(() => {
     if (mode !== "verify" || once.current) return;
     once.current = true;

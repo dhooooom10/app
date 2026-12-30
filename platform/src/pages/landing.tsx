@@ -7,6 +7,7 @@ import type { Period, Plan } from "../../shared/billing";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Segmented, Skeleton } from "../ui/kit";
+import { brandName } from "../lib/brand";
 import { Logo, Mark } from "../ui/logo";
 import { Bubble } from "../ui/preview";
 import { Track } from "../ui/track";
@@ -38,7 +39,7 @@ function Scene() {
 export default function Landing() {
   const i = useI18n(), { L } = i, [period, setPeriod] = useState<Period>("month");
   const q = useQuery<{ plans: Plan[]; vatRate: number; supportEmail: string }>({ queryKey: ["public-plans"], queryFn: () => api("/public/plans"), staleTime: 300_000 }), d = q.data;
-  useEffect(() => { document.title = L("رَسِل | حملات واتساب عبر الربط الرسمي", "RASEL | WhatsApp campaigns on the official platform"); }, [i.locale]);
+  useEffect(() => { document.title = `${brandName(i.locale)} | ${L("رسائلك تصل بذكاء", "Your messages, delivered smartly")}`; }, [i.locale]);
   const nav = [["#how", L("طريقة العمل", "How it works")], ["#features", L("المزايا", "Features")], ["#pricing", L("الأسعار", "Pricing")], ["#faq", L("الأسئلة", "FAQ")]] as const;
   const start = <Link className="btn btn-primary btn-lg" to="/register">{L("ابدأ الآن", "Start now")}</Link>;
   const free = d?.plans.find((p) => p.isFree), paid = d?.plans.filter((p) => !p.isFree) ?? [];
@@ -49,7 +50,7 @@ export default function Landing() {
     [L("راجع وأرسل", "Review and send"), L("الآن أو في موعد تحدده، ثم تابع كل رسالة حتى تُسلَّم.", "Now or on schedule, then follow each message until it's delivered.")],
   ];
   const faq = [
-    [L("هل يستخدم رَسِل واتساب ويب؟", "Does RASEL use WhatsApp Web?"), L("لا. الإرسال كله عبر WhatsApp Business Platform الرسمية من Meta، لذلك تلزم موافقة المستلمين وقوالب معتمدة، وتسري حدود Meta على رقمك.", "No. Everything is sent through Meta's official WhatsApp Business Platform, so recipient consent, approved templates and Meta's limits apply.")],
+    [L("هل تعتمد المنصة على واتساب ويب؟", "Does the platform use WhatsApp Web?"), L("لا. الإرسال كله عبر WhatsApp Business Platform الرسمية من Meta، لذلك تلزم موافقة المستلمين وقوالب معتمدة، وتسري حدود Meta على رقمك.", "No. Everything is sent through Meta's official WhatsApp Business Platform, so recipient consent, approved templates and Meta's limits apply.")],
     [L("هل أحتاج رقماً جديداً؟", "Do I need a new number?"), L("يمكنك استخدام رقم جديد أو رقم يعمل على تطبيق واتساب للأعمال إذا كان مؤهلاً لدى Meta. تظهر لك الخيارات أثناء الربط.", "Use a new number, or one on the WhatsApp Business app if Meta considers it eligible. You'll see the options while connecting.")],
     [L("كم تكلفة الرسائل؟", "What do messages cost?"), L("تدفع للمنصة اشتراكاً ثابتاً، وتدفع رسوم الرسائل لـ Meta مباشرة بحسب بلد المستلم ونوع الرسالة. لا نضيف عليها شيئاً.", "You pay us a fixed subscription and pay message fees to Meta directly, based on country and message type. We add nothing on top.")],
     [L("كم يستغرق اعتماد القالب؟", "How long does approval take?"), L("غالباً دقائق، وقد يمتد إلى 24 ساعة أو أكثر. القرار لدى Meta، ونعرض لك سبب الرفض إن حدث.", "Often minutes, sometimes 24 hours or more. Meta decides, and we show you the reason if it's rejected.")],
@@ -68,7 +69,7 @@ export default function Landing() {
     <header className="land-top"><Link to="/" className="brand"><Logo size={32} /></Link><nav aria-label={L("أقسام الصفحة", "Page sections")}>{nav.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
       <div className="row nowrap"><button type="button" className="icon-btn" aria-label={i.locale === "ar" ? "English" : "العربية"} onClick={() => i.setLocale(i.locale === "ar" ? "en" : "ar")}><Languages size={20} /></button><Link className="btn btn-quiet" to="/login">{L("دخول", "Sign in")}</Link><Link className="btn btn-primary not-sm" to="/register">{L("ابدأ الآن", "Start now")}</Link></div></header>
     <main>
-      <section className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L("رَسِل منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.", "RASEL sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.")}</p>
+      <section className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L("رَسِل واتساب منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.", "RASEL WhatsApp sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.")}</p>
         <div className="row">{start}<a className="btn btn-quiet btn-lg" href="#how">{L("شاهد طريقة العمل", "See how it works")}</a></div>{free && <p className="small muted">{L("تبدأ مجاناً، دون بطاقة بنكية.", "Start free, no card needed.")}</p>}</div><Scene /></section>
 
       <section id="how" className="wrap"><h2>{L("من ملف Excel إلى رسالة مقروءة", "From a spreadsheet to a read message")}</h2><ol className="how">{how.map(([t, s], k) => <li key={t}><span className="num" aria-hidden>{i.n(k + 1)}</span><h3>{t}</h3><p>{s}</p></li>)}</ol></section>
@@ -89,6 +90,6 @@ export default function Landing() {
       <section id="faq" className="wrap faq"><h2>{L("أسئلة قبل أن تبدأ", "Before you start")}</h2><div>{faq.map(([a, b]) => <details key={a}><summary>{a}</summary><p>{b}</p></details>)}</div></section>
       <section className="wrap last"><h2>{L("رسالتك القادمة تستحق أن تصل", "Your next message deserves to arrive")}</h2><p>{L("أنشئ حسابك، واربط رقمك، وجرّب حملة على أرقامك أولاً.", "Create an account, connect your number, and try a campaign on your own phones first.")}</p>{start}</section>
     </main>
-    <footer className="land-foot"><Logo size={26} /><p className="small muted grow">{L("رَسِل منصة مستقلة تستخدم WhatsApp Business Platform، وليست تابعة لـ Meta أو واتساب ولا معتمدة منهما. واتساب علامة تجارية لشركة WhatsApp LLC.", "RASEL is an independent platform that uses the WhatsApp Business Platform. It isn't affiliated with or endorsed by Meta or WhatsApp. WhatsApp is a trademark of WhatsApp LLC.")}</p>{d?.supportEmail && <a className="small" href={`mailto:${d.supportEmail}`}><bdi>{d.supportEmail}</bdi></a>}</footer>
+    <footer className="land-foot"><Logo size={26} /><p className="small muted grow">{L("رَسِل واتساب منصة مستقلة تستخدم WhatsApp Business Platform، وليست تابعة لـ Meta أو واتساب ولا معتمدة منهما. واتساب علامة تجارية لشركة WhatsApp LLC.", "RASEL WhatsApp is an independent platform that uses the WhatsApp Business Platform. It isn't affiliated with or endorsed by Meta or WhatsApp. WhatsApp is a trademark of WhatsApp LLC.")}</p>{d?.supportEmail && <a className="small" href={`mailto:${d.supportEmail}`}><bdi>{d.supportEmail}</bdi></a>}</footer>
   </div>;
 }

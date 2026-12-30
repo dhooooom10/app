@@ -3,6 +3,8 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { approvedTemplate, boot, connect, importRows, until, type Client, type Rig } from "../integration/harness";
 import { launch, shots } from "./browser";
 
+/** القص الصامت: عنصر يتجاوز حافة حاويته دون أن يظهر تمرير أفقي. */
+const cut = (page: any) => page.evaluate(() => [...document.querySelectorAll(".rail, .topbar, .land-top, .land-foot, .auth-side")].flatMap((box) => { const b = box.getBoundingClientRect(); return b.width ? [...box.querySelectorAll(".logo, .logo svg, .btn, .icon-btn")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < b.left || r.right > b.right || r.right > innerWidth); }).map((e) => `${box.className}: ${e.className?.baseVal ?? e.className}`) : []; }));
 let rig: Rig, browser: Browser, c: Client, report = "", tpl = "";
 beforeAll(async () => {
   [rig, browser] = await Promise.all([boot(8850), launch()]);
@@ -27,7 +29,7 @@ test.concurrent.each([["ar", "rtl"], ["en", "ltr"]] as const)("كل الصفحا
   const wrong: string[] = [];
   await page.goto(rig.base); await page.locator(".plans").waitFor(); expect(await page.locator("html").getAttribute("dir")).toBe(dir);
   for (const width of [320, 390, 768, 1024, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 860 }); const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) wrong.push(`landing @${width}: +${over}`);
+    await page.setViewportSize({ width, height: 860 }); const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) wrong.push(`landing @${width}: +${over}`); for (const c of await cut(page)) wrong.push(`landing @${width} ${c}`);
     if (shots && (width === 390 || width === 1280)) { await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/${lang}-${width}-landing.png`, fullPage: true }); }
   }
   await page.goto(rig.base + "/login");
@@ -40,7 +42,7 @@ test.concurrent.each([["ar", "rtl"], ["en", "ltr"]] as const)("كل الصفحا
     for (const width of [320, 390, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 860 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      if (over > 0) wrong.push(`${path} @${width}: +${over}`);
+      if (over > 0) wrong.push(`${path} @${width}: +${over}`); for (const c of await cut(page)) wrong.push(`${path} @${width} ${c}`);
       if (shots && (width === 390 || (width === 1280 && lang === "en"))) await page.screenshot({ path: `${shots}/${lang}-${width}-${name}.png`, fullPage: true });
     }
   }

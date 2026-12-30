@@ -24,3 +24,4 @@ html:has(.land) { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 .land-foot { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding: 1.5rem max(1.25rem, calc((100% - 1080px) / 2)); } .land-foot .grow { flex-basis: 18rem; }
 @media (max-width: 900px) { .hero, .faq, .feat { grid-template-columns: minmax(0, 1fr); } .feat:nth-child(even) > :first-child { order: 0; } .how { grid-template-columns: 1fr 1fr; } .land-top nav { display: none; } }
 @media (max-width: 560px) { .how { grid-template-columns: 1fr; gap: 1.5rem; } .not-sm { display: none; } .band .wrap { grid-template-columns: 1fr; gap: 1.25rem; } .land-top .btn { padding-inline: .5rem; } }
+@media (max-width: 420px) { .land-top { gap: .25rem; padding-inline: 1rem; } .land-top .logo { zoom: .78; } }

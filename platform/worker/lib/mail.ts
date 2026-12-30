@@ -2,8 +2,8 @@ import type { AppEnv } from "../env";
 
 const COPY = {
   verify_email: {
-    ar: ["تأكيد بريدك في رَسِل", "اضغط الزر لتأكيد بريدك الإلكتروني.", "تأكيد البريد"],
-    en: ["Confirm your email for RASEL", "Use the button below to confirm your email address.", "Confirm email"],
+    ar: ["تأكيد بريدك في رَسِل واتساب", "اضغط الزر لتأكيد بريدك الإلكتروني.", "تأكيد البريد"],
+    en: ["Confirm your email for RASEL WhatsApp", "Use the button below to confirm your email address.", "Confirm email"],
   },
   reset_password: {
     ar: ["إعادة تعيين كلمة المرور", "طُلب تعيين كلمة مرور جديدة لحسابك. إن لم تطلب ذلك فتجاهل الرسالة. الرابط صالح لساعة واحدة.", "تعيين كلمة مرور جديدة"],
