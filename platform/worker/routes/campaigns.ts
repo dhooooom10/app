@@ -138,6 +138,16 @@ export async function preflight(env: AppEnv, tenantId: string, cam: Campaign, li
             (SELECT COUNT(*) FROM campaign_messages m JOIN campaigns k ON k.id=m.campaign_id WHERE m.tenant_id=?1 AND k.status IN ('running','paused') AND m.status IN ('pending','sending')) n`,
   ).bind(tenantId, monthStart()).first<any>();
   if (month.n + r.eligible > limits.messages_per_month) add("plan_messages", "block", Math.max(0, limits.messages_per_month - month.n));
+  if (!cam.isTest && limits.campaigns_per_month !== null) {
+    const m = await env.DB.prepare("SELECT COUNT(*) n FROM campaigns WHERE tenant_id=? AND is_test=0 AND started_at>=?").bind(tenantId, monthStart()).first<any>();
+    if (m.n >= limits.campaigns_per_month) add("plan_campaigns", "block", limits.campaigns_per_month);
+  }
+  if (cam.scheduledAt !== null && !limits.scheduling) add("plan_scheduling", "block");
+  if (num) {
+    // بعد خفض الباقة تبقى الأرقام مرتبطة، ويُرسل من الأقدم ضمن الحد
+    const m = await env.DB.prepare("SELECT COUNT(*) n FROM wa_numbers n JOIN wa_accounts a ON a.id=n.account_id WHERE n.tenant_id=? AND a.status='connected' AND (n.created_at<? OR (n.created_at=? AND n.id<?))").bind(tenantId, num.created_at, num.created_at, num.id).first<any>();
+    if (m.n >= limits.numbers) add("plan_number", "block", limits.numbers);
+  }
 
   return {
     audience: r.total, eligible: r.eligible, overlap, noConsent: r.no_consent, suppressed: r.suppressed, limit, limitUsed,

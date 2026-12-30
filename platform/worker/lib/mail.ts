@@ -11,8 +11,10 @@ const COPY = {
   },
 } as const;
 
-export async function sendMail(env: AppEnv, to: string, locale: string, kind: keyof typeof COPY, url: string) {
-  const [subject, text, cta] = COPY[kind][locale === "en" ? "en" : "ar"];
+export const sendMail = (env: AppEnv, to: string, locale: string, kind: keyof typeof COPY, url: string) => notice(env, to, locale, kind, COPY[kind][locale === "en" ? "en" : "ar"], url);
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!).replace(/\n/g, "<br>");
+export async function notice(env: AppEnv, to: string, locale: string, kind: string, [subject, text, cta]: readonly [string, string, string], url: string) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) {
     // لا نسجل الرابط إلا محلياً: ظهوره في سجلات الإنتاج يعادل تسريب صلاحية الدخول.
     if (new URL(env.APP_URL).hostname === "localhost") console.log(`[mail:${kind}] ${url}`);
@@ -20,7 +22,7 @@ export async function sendMail(env: AppEnv, to: string, locale: string, kind: ke
     return;
   }
   const dir = locale === "en" ? "ltr" : "rtl";
-  const html = `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1d1a1c"><p>${text}</p><p><a href="${url}" style="display:inline-block;background:#6b1d52;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${cta}</a></p></div>`;
+  const html = `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1d1a1c"><p>${esc(text)}</p><p><a href="${url}" style="display:inline-block;background:#6b1d52;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${esc(cta)}</a></p></div>`;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },

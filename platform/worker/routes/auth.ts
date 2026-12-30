@@ -5,6 +5,7 @@ import type { Me, Role } from "../../shared/api";
 import type { HonoEnv } from "../env";
 import { DUMMY_HASH, hashPassword, newToken, sha256, verifyPassword } from "../lib/crypto";
 import { sendMail } from "../lib/mail";
+import { planOf } from "../lib/plan";
 import { AppError, audit, auditRaw, body, DAY, id, MINUTE, need } from "../lib/util";
 import { purgeTenant } from "../purge";
 
@@ -42,6 +43,16 @@ async function consume(c: Context<HonoEnv>, token: string, purpose: string) {
   if (!row) throw new AppError("token_invalid", 400);
   return row.user_id;
 }
+
+async function inviteOf(c: Context<HonoEnv>, token: string) {
+  const r = await c.env.DB.prepare("SELECT i.email, i.role, i.tenant_id tenantId, t.name org FROM invites i JOIN tenants t ON t.id=i.tenant_id WHERE i.token_hash=? AND i.expires_at>?").bind(sha256(token), Date.now()).first<{ email: string; role: Role; tenantId: string; org: string }>();
+  if (!r) throw new AppError("token_invalid", 400);
+  return r;
+}
+
+/** مالك المنصة: بريده في إعدادات الخادم ومؤكد. */
+export const isPlatformAdmin = (env: HonoEnv["Bindings"], u: { email: string; email_verified_at: number | null }) =>
+  !!u.email_verified_at && (env.PLATFORM_ADMINS ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean).includes(u.email);
 
 export const requireAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
   const token = getCookie(c, COOKIE);
@@ -115,6 +126,28 @@ export const publicAuth = new Hono<HonoEnv>()
     ]);
     return c.json({ ok: true });
   })
+  .post("/invite", async (c) => {
+    const b = await body(c, z.object({ token: z.string().max(100) }));
+    await limit(c, "invite");
+    return c.json(await inviteOf(c, b.token));
+  })
+  .post("/join", async (c) => {
+    const b = await body(c, z.object({ token: z.string().max(100), name: z.string().trim().min(2).max(100), password, locale: z.enum(["ar", "en"]).default("ar") }));
+    await limit(c, "join");
+    const i = await inviteOf(c, b.token);
+    if (await c.env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(i.email).first()) throw new AppError("email_taken", 409);
+    const uid = id(), now = Date.now(), hash = await hashPassword(b.password), th = sha256(b.token);
+    // وصول الرابط إلى البريد يثبت ملكيته. الشرط على الدعوة داخل المعاملة يمنع استخدامها مرتين.
+    const r = await c.env.DB.batch([
+      c.env.DB.prepare("INSERT INTO users (id,email,password_hash,name,locale,email_verified_at,created_at) SELECT ?,email,?,?,?,?,? FROM invites WHERE token_hash=? AND expires_at>?").bind(uid, hash, b.name, b.locale, now, now, th, now),
+      c.env.DB.prepare("INSERT INTO memberships SELECT tenant_id,?,role FROM invites WHERE token_hash=? AND expires_at>?").bind(uid, th, now),
+      c.env.DB.prepare("DELETE FROM invites WHERE token_hash=?").bind(th),
+    ]);
+    if (!r[1]!.meta.changes) throw new AppError("token_invalid", 400);
+    await startSession(c, uid, i.tenantId);
+    await auditRaw(c.env, i.tenantId, uid, "team.joined", uid);
+    return c.json({ ok: true }, 201);
+  })
   .post("/verify", async (c) => {
     const b = await body(c, z.object({ token: z.string().max(100) }));
     const uid = await consume(c, b.token, "verify_email");
@@ -128,10 +161,12 @@ export const account = new Hono<HonoEnv>()
     const r = await c.env.DB.prepare(
       `SELECT u.name, u.email, u.locale, u.email_verified_at, t.name tname, t.kind, t.country, t.timezone, t.status
        FROM users u, tenants t WHERE u.id=? AND t.id=?`).bind(a.userId, a.tenantId).first<any>();
+    const plan = await planOf(c.env, a.tenantId);
     return c.json<Me>({
       user: { id: a.userId, name: r.name, email: r.email, locale: r.locale, emailVerified: !!r.email_verified_at },
       tenant: { id: a.tenantId, name: r.tname, kind: r.kind, country: r.country, timezone: r.timezone, status: r.status },
-      role: a.role,
+      role: a.role, platformAdmin: isPlatformAdmin(c.env, r),
+      plan: { nameAr: plan.nameAr, nameEn: plan.nameEn, state: plan.state, endsAt: plan.endsAt, scheduling: plan.limits.scheduling },
     });
   })
   .post("/auth/logout", async (c) => {

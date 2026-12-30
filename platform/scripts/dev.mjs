@@ -3,10 +3,15 @@ import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { startSimulator } from "../mock/meta.mjs";
+import { startMoyasar } from "../mock/moyasar.mjs";
 
 if (!existsSync(".dev.vars") || readFileSync(".dev.vars", "utf8").includes("REPLACE_WITH")) {
   writeFileSync(".dev.vars", readFileSync(".dev.vars.example", "utf8").replace("REPLACE_WITH_32_BYTES_BASE64", randomBytes(32).toString("base64")));
 }
+// ملف أُنشئ في إصدار أقدم: نضيف ما استجد من القيم الافتراضية دون المساس بما فيه
+const have = readFileSync(".dev.vars", "utf8");
+const added = readFileSync(".dev.vars.example", "utf8").split("\n").filter((l) => /^\w+=/.test(l) && !l.includes("REPLACE_WITH") && !l.startsWith("GRAPH_BASE_URL") && !new RegExp(`^${l.split("=")[0]}=`, "m").test(have));
+if (added.length && !have.includes("MOYASAR_SECRET_KEY")) writeFileSync(".dev.vars", `${have.trimEnd()}\n${added.join("\n")}\n`);
 const vars = Object.fromEntries(readFileSync(".dev.vars", "utf8").split("\n").filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const run = (cmd, args) => spawn("npx", [cmd, ...args], { stdio: "inherit" });
 mkdirSync(".wrangler", { recursive: true });
@@ -16,6 +21,10 @@ if (spawnSync("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--local"],
 if (vars.GRAPH_BASE_URL?.includes("localhost:4010")) {
   await startSimulator({ port: 4010, webhookUrl: "http://localhost:8787/webhooks/meta", appId: vars.META_APP_ID, secret: vars.META_APP_SECRET, stateFile: ".wrangler/sim-templates.json" });
   console.log("Meta simulator: http://localhost:4010");
+}
+if (vars.MOYASAR_BASE_URL?.includes("localhost:4020")) {
+  await startMoyasar({ port: 4020, webhookUrl: "http://localhost:8787/webhooks/moyasar", key: vars.MOYASAR_SECRET_KEY, secret: vars.MOYASAR_WEBHOOK_SECRET });
+  console.log("Moyasar simulator: http://localhost:4020");
 }
 const kids = [run("vite", ["build", "--watch", "--mode", "development"]), run("wrangler", ["dev", "--port", "8787"])];
 // wrangler المحلي لا يطلق المؤقتات، فنستدعيها هنا كل دقيقة كما تفعل Cloudflare

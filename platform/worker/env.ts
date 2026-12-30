@@ -8,7 +8,12 @@ export type AppEnv = Omit<Env, Plain> & {
   GRAPH_VERSION: string;
   MAIL_FROM: string;
   RESEND_API_KEY?: string;
+  MOYASAR_BASE_URL: string;
+  MOYASAR_SECRET_KEY?: string;
+  MOYASAR_WEBHOOK_SECRET?: string;
+  /** بريد مالك المنصة، ويمكن أكثر من بريد بفواصل. لا يُمنح هذا الدور من داخل المنصة. */
+  PLATFORM_ADMINS?: string;
 };
 export interface WebhookJob { wabaId: string; field: string; value: any }
 export interface Auth { userId: string; tenantId: string; role: Role; sessionHash: string; country: string; timezone: string }
-export type HonoEnv = { Bindings: AppEnv; Variables: { auth: Auth } };
+export type HonoEnv = { Bindings: AppEnv; Variables: { auth: Auth; adminEmail: string } };

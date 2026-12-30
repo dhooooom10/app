@@ -18,19 +18,23 @@ export function Auth() {
     post("/auth/verify", { token: q.get("token") ?? "" }).then(() => { qc.invalidateQueries({ queryKey: ["me"] }); setOk(i.L("تم تأكيد بريدك.", "Your email is confirmed.")); }, (e) => setErr(errorText(i, e)));
   }, [mode]);
 
+  const token = q.get("token") ?? "", [inv, setInv] = useState<{ email: string; org: string } | null>(null);
+  useEffect(() => { if (mode === "join") post("/auth/invite", { token }).then(setInv, (e) => setErr(errorText(i, e))); }, [mode]);
+
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true); setErr(null);
     try {
       if (mode === "reset") { await post("/auth/reset", { token: q.get("token") ?? "", password: f.password }); setOk(i.L("حُفظت كلمة المرور الجديدة.", "Your new password is saved.")); }
+      else if (mode === "join") { await post("/auth/join", { token, name: f.name, password: f.password, locale: i.locale }); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
       else if (mode === "forgot") { await post("/auth/forgot", { email: f.email }); setOk(i.L("إن كان البريد مسجلاً فستصلك رسالة خلال دقائق.", "If that email is registered, a message will arrive within minutes.")); }
       else { await post(`/auth/${mode}`, mode === "register" ? { ...f, locale: i.locale } : f); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
     } catch (x) { setErr(errorText(i, x)); } finally { setBusy(false); }
   };
   const title: Record<string, string> = {
     login: i.L("تسجيل الدخول", "Sign in"), register: i.L("إنشاء حساب", "Create an account"), forgot: i.L("استعادة كلمة المرور", "Reset your password"),
-    reset: i.L("كلمة مرور جديدة", "Choose a new password"), verify: i.L("تأكيد البريد", "Email confirmation"),
+    reset: i.L("كلمة مرور جديدة", "Choose a new password"), verify: i.L("تأكيد البريد", "Email confirmation"), join: inv ? i.L(`الانضمام إلى ${inv.org}`, `Join ${inv.org}`) : i.L("قبول الدعوة", "Accept invitation"),
   };
   const pw = <TextField label={i.L("كلمة المرور", "Password")} name="password" type="password" required minLength={mode === "login" ? 1 : 10} autoComplete={mode === "login" ? "current-password" : "new-password"} hint={mode === "login" ? undefined : i.L("10 أحرف على الأقل", "At least 10 characters")} />;
   return <div className="auth">
@@ -41,13 +45,14 @@ export function Auth() {
     </section>
     <main className="auth-form"><div className="stack-lg"><h1>{title[mode] ?? title.login}</h1>
       {err && <Note tone="bad">{err}</Note>}{ok && <Note tone="good">{ok}</Note>}
-      {(mode === "verify" || ok) ? <Link className="btn btn-primary" to="/">{i.L("المتابعة إلى المنصة", "Continue")}</Link> :
+      {(mode === "verify" || ok || (mode === "join" && !inv)) ? <Link className="btn btn-primary" to="/">{i.L("المتابعة إلى المنصة", "Continue")}</Link> :
         <form className="stack" onSubmit={submit}>
           {mode === "register" && <><TextField label={i.L("اسمك", "Your name")} name="name" required minLength={2} autoComplete="name" /><TextField label={i.L("اسم الجهة", "Organization name")} name="org" required minLength={2} autoComplete="organization" />
             <SelectField label={i.L("نوع الجهة", "Organization type")} name="kind" defaultValue="company"><option value="company">{i.L("شركة أو مؤسسة تجارية", "Company")}</option><option value="nonprofit">{i.L("جمعية أو جهة غير ربحية", "Nonprofit")}</option><option value="education">{i.L("جهة تعليمية", "Education")}</option><option value="government">{i.L("جهة حكومية", "Government")}</option><option value="individual">{i.L("فرد", "Individual")}</option></SelectField></>}
-          {mode !== "reset" && <TextField label={i.L("البريد الإلكتروني", "Email")} name="email" type="email" required autoComplete="email" />}
+          {mode === "join" && <><p className="muted">{i.L("ستدخل بالبريد ", "You'll sign in with ")}<bdi>{inv?.email}</bdi></p><TextField label={i.L("اسمك", "Your name")} name="name" required minLength={2} autoComplete="name" /></>}
+          {!["reset", "join"].includes(mode) && <TextField label={i.L("البريد الإلكتروني", "Email")} name="email" type="email" required autoComplete="email" />}
           {mode !== "forgot" && pw}
-          <Button type="submit" kind="primary" busy={busy}>{{ login: i.L("دخول", "Sign in"), register: i.L("إنشاء الحساب", "Create account"), forgot: i.L("إرسال رابط الاستعادة", "Send reset link"), reset: i.L("حفظ كلمة المرور", "Save password") }[mode]}</Button>
+          <Button type="submit" kind="primary" busy={busy}>{{ login: i.L("دخول", "Sign in"), register: i.L("إنشاء الحساب", "Create account"), join: i.L("إنشاء حسابي والانضمام", "Create my account and join"), forgot: i.L("إرسال رابط الاستعادة", "Send reset link"), reset: i.L("حفظ كلمة المرور", "Save password") }[mode]}</Button>
         </form>}
       <div className="stack tight">{mode === "login" ? <><Link to="/forgot">{i.L("نسيت كلمة المرور؟", "Forgot your password?")}</Link><span>{i.L("ليس لديك حساب؟ ", "New here? ")}<Link to="/register">{i.L("أنشئ حساباً", "Create an account")}</Link></span></> : !ok && mode !== "verify" && <Link to="/login">{i.L("لدي حساب، تسجيل الدخول", "I have an account, sign in")}</Link>}</div>
     </div></main></div>;

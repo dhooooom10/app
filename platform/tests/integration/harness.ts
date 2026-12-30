@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { createHmac } from "node:crypto";
 // @ts-expect-error ملف JS للتطوير
 import { startSimulator } from "../../mock/meta.mjs";
+// @ts-expect-error ملف JS للتطوير
+import { startMoyasar } from "../../mock/moyasar.mjs";
 
 export const SECRET = "test-secret";
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -14,7 +16,8 @@ export async function until<T>(f: () => Promise<T | false | null | undefined>, m
 }
 
 /** خادم wrangler حقيقي (workerd + D1 + R2 + Queues + DO) بقاعدة بيانات مؤقتة، ومحاكي Meta بجانبه. */
-export async function boot(port: number) {
+/** limits: حدود الباقة المجانية في هذا الاختبار؛ واسعة ما لم يكن الاختبار عن الحدود نفسها. */
+export async function boot(port: number, opts: { realLimits?: boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "nidaa-"));
   const base = `http://localhost:${port}`, graph = `http://localhost:${port + 1000}`;
   const sql = (q: string) => {
@@ -24,20 +27,25 @@ export async function boot(port: number) {
   };
   const m = spawnSync("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", dir], { encoding: "utf8" });
   if (m.status) throw new Error(m.stderr + m.stdout);
+  if (!opts.realLimits) sql(`UPDATE plans SET limits='{"users":5,"numbers":2,"contacts":25000,"messages_per_month":20000,"campaigns_per_month":null,"storage_mb":200,"scheduling":true}' WHERE id='early'`);
   const sim = await startSimulator({ port: port + 1000, webhookUrl: `${base}/webhooks/meta`, appId: "1", secret: SECRET, approveAfter: 200, statusDelay: 150 });
-  const vars = { APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
+  const pay = await startMoyasar({ port: port + 3000, webhookUrl: `${base}/webhooks/moyasar`, key: "sk_test_x", secret: SECRET });
+  const admin = `owner-${port}@example.test`;
+  const vars = { MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
   let log = "";
   const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false",
     ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { detached: true });
   p.stdout!.on("data", (d) => (log += d)); p.stderr!.on("data", (d) => (log += d));
   await until(async () => (await fetch(`${base}/api/me`).catch(() => null))?.status === 401, 50_000).catch(() => { throw new Error(log); });
 
+  let ips = 0;
   const client = () => {
+    const ip = `10.0.0.${++ips}`; // محدّد المعدل يعمل لكل عنوان
     let cookie = "";
     const call = async (method: string, path: string, data?: unknown, headers: Record<string, string> = {}) => {
       const raw = data instanceof Uint8Array;
       const r = await fetch(base + path, {
-        method, headers: { origin: base, cookie, ...(data !== undefined && !raw && { "content-type": "application/json" }), "cf-connecting-ip": "1.1.1.1", ...headers },
+        method, headers: { origin: base, cookie, ...(data !== undefined && !raw && { "content-type": "application/json" }), "cf-connecting-ip": ip, ...headers },
         body: data === undefined ? undefined : raw ? (data as any) : JSON.stringify(data),
       });
       const set = r.headers.get("set-cookie"); if (set) cookie = set.split(";")[0]!;
@@ -47,8 +55,8 @@ export async function boot(port: number) {
     return { get: (p: string) => call("GET", p), post: (p: string, d: unknown = {}, h?: Record<string, string>) => call("POST", p, d, h), put: (p: string, d: unknown) => call("PUT", p, d), del: (p: string) => call("DELETE", p), call };
   };
   let n = 0;
-  const signup = async (org: string) => {
-    const c = client(); const email = `u${++n}-${port}@example.test`;
+  const signup = async (org: string, as?: string) => {
+    const c = client(); const email = as ?? `u${n + 1}-${port}@example.test`; n++;
     const r = await c.post("/api/auth/register", { name: "مستخدم اختبار", org, email, password: "correct horse battery", kind: "company", locale: "ar" });
     if (r.status !== 201) throw new Error(r.text);
     const token = await until(async () => [...log.matchAll(/\[mail:verify_email\] \S*token=(\S+)/g)][n - 1]?.[1]);
@@ -61,10 +69,10 @@ export async function boot(port: number) {
     return fetch(`${base}/webhooks/meta`, { method: "POST", body, headers: { "x-hub-signature-256": "sha256=" + createHmac("sha256", secret).update(body).digest("hex") } });
   };
   return {
-    base, graph, sim, sql, client, signup, hook, log: () => log,
+    base, graph, sim, pay, admin, sql, client, signup, hook, log: () => log,
     cron: () => fetch(`${base}/cdn-cgi/handler/scheduled?cron=*+*+*+*+*`),
     simctl: (b: unknown) => fetch(`${graph}/_sim`, { method: "POST", body: JSON.stringify(b) }),
-    stop: () => { try { process.kill(-p.pid!); } catch { /* انتهى */ } sim.server.closeAllConnections(); sim.close(); rmSync(dir, { recursive: true, force: true }); },
+    stop: () => { try { process.kill(-p.pid!); } catch { /* انتهى */ } sim.server.closeAllConnections(); sim.close(); pay.server.closeAllConnections(); pay.close(); rmSync(dir, { recursive: true, force: true }); },
   };
 }
 export type Rig = Awaited<ReturnType<typeof boot>>;

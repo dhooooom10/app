@@ -3,7 +3,7 @@ import { CircleCheck, Circle } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../lib/api";
-import { useAccounts, useCampaigns, useMe, useTemplates } from "../lib/data";
+import { can, useAccounts, useCampaigns, useMe, useTemplates } from "../lib/data";
 import { recipients, useI18n } from "../lib/i18n";
 import { campaignReason, STATUS } from "../lib/messages";
 import { ActivityChart } from "../ui/chart";
@@ -44,7 +44,8 @@ export function Dashboard() {
           {active.map((c) => <Link key={c.id} to={`/campaigns/${c.id}`} className="stack tight" style={{ color: "inherit", textDecoration: "none" }}><div className="row between nowrap"><span className="trunc" style={{ fontWeight: 500 }}>{c.name}</span><Badge tone={STATUS[c.status]!.tone}>{i.L(...STATUS[c.status]!.t)}</Badge></div>{c.status === "scheduled" ? <span className="small muted">{i.date(c.scheduledAt!)}</span> : <Bar thin d={c.counts!} />}{c.reason && <span className="small muted">{campaignReason(i, c.reason)}</span>}</Link>)}</section>
         <section><div className="row between"><h2>{i.L("واتساب", "WhatsApp")}</h2><Link to="/whatsapp" className="small">{i.L("إدارة", "Manage")}</Link></div>
           {numbers.length ? numbers.map(({ n, a }) => <div key={n.id} className="row between"><bdi dir="ltr" className="num">{n.displayPhone}</bdi><NumberState account={a} number={n} /></div>) : <p className="muted">{i.L("لا يوجد رقم مرتبط بعد.", "No number connected yet.")}</p>}</section>
-        <section><div className="row between"><h2>{i.L("استخدام الباقة", "Plan usage")}</h2><Badge tone="brand-b">{i.L(d.plan.nameAr, d.plan.nameEn)}</Badge></div>
+        <section><div className="row between"><h2>{i.L("الاشتراك", "Subscription")}</h2>{can(me, "admin") && <Link to="/billing" className="small">{i.L("إدارة", "Manage")}</Link>}</div>
+          <p>{i.L(`باقة ${d.plan.nameAr}`, `${d.plan.nameEn} plan`)}{d.plan.state === "active" && d.plan.endsAt && <span className="muted">{i.L("، التجديد قبل ", ", renew by ")}{i.date(d.plan.endsAt, { dateStyle: "long" })}</span>}</p>
           {meter(i.L("رسائل هذا الشهر", "Messages this month"), d.used.messages, d.plan.limits.messages_per_month)}{meter(i.L("جهات الاتصال", "Contacts"), d.used.contacts, d.plan.limits.contacts)}
           <p className="muted small">{i.L("رسوم رسائل واتساب منفصلة عن باقتك، وتدفعها مباشرة إلى Meta.", "WhatsApp message fees are separate from your plan and paid directly to Meta.")}</p></section>
       </aside>

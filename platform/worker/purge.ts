@@ -1,7 +1,7 @@
 import type { AppEnv } from "./env";
 import { DAY } from "./lib/util";
 
-/** حذف كل بيانات العميل (حق المحو في نظام حماية البيانات الشخصية). */
+/** حذف كل بيانات العميل (حق المحو في نظام حماية البيانات الشخصية). تبقى الفواتير الصادرة وحدها لأنها سجل محاسبي للبائع. */
 export async function purgeTenant(env: AppEnv, tenantId: string) {
   for (;;) {
     const list = await env.MEDIA.list({ prefix: `${tenantId}/`, limit: 500 });
@@ -13,7 +13,7 @@ export async function purgeTenant(env: AppEnv, tenantId: string) {
   const del = (t: string) => env.DB.prepare(`DELETE FROM ${t} WHERE tenant_id=?`).bind(tenantId);
   await env.DB.batch([
     ...["campaign_messages", "campaigns", "templates", "media", "wa_numbers", "wa_accounts", "group_members", "groups", "contacts",
-      "suppressions", "imports", "audit_logs", "integration_logs", "sessions", "memberships"].map(del),
+      "suppressions", "imports", "payments", "coupon_redemptions", "subscriptions", "orders", "invites", "audit_logs", "integration_logs", "sessions", "memberships"].map(del),
     env.DB.prepare("DELETE FROM tenants WHERE id=?").bind(tenantId),
     env.DB.prepare("DELETE FROM users WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(orphan)),
   ]);
@@ -24,6 +24,7 @@ export async function retention(env: AppEnv, now = Date.now()) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM auth_tokens WHERE expires_at<?").bind(now),
+    env.DB.prepare("DELETE FROM invites WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM integration_logs WHERE created_at<?").bind(now - 90 * DAY),
     env.DB.prepare("DELETE FROM audit_logs WHERE created_at<?").bind(now - 730 * DAY),
     env.DB.prepare(

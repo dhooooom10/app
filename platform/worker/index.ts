@@ -9,6 +9,10 @@ import { contacts, groups, imports, suppressions } from "./routes/contacts";
 import { dashboard } from "./routes/dashboard";
 import { media } from "./routes/media";
 import { templates } from "./routes/templates";
+import { admin } from "./routes/admin";
+import { billing, paymentWebhook } from "./routes/billing";
+import { team } from "./routes/team";
+import { reconcile, remind } from "./billing/core";
 import { whatsapp } from "./routes/whatsapp";
 import { consume, webhooks } from "./webhooks";
 
@@ -24,6 +28,7 @@ app.onError((e, c) => {
 app.notFound((c) => c.json({ error: { code: "not_found" } }, 404));
 
 app.route("/webhooks", webhooks);
+app.route("/webhooks", paymentWebhook);
 
 // حماية CSRF: كل طلب يغيّر بيانات يجب أن يأتي من نطاق المنصة نفسه (إضافة إلى SameSite=Lax).
 app.use("/api/*", async (c, next) => {
@@ -43,9 +48,12 @@ app.route("/api/imports", imports);
 app.route("/api/media", media);
 app.route("/api/templates", templates);
 app.route("/api/campaigns", campaigns);
+app.route("/api/billing", billing);
+app.route("/api/team", team);
+app.route("/api/admin", admin);
 
 /** كل دقيقة: إطلاق الحملات المجدولة، وإيقاظ أي مُرسِل لديه عمل (شبكة أمان إن ضاع التنبيه). */
-async function everyMinute(env: AppEnv) {
+async function everyMinute(env: AppEnv, tick: Date) {
   const now = Date.now();
   const due = (await env.DB.prepare("SELECT * FROM campaigns WHERE status='scheduled' AND scheduled_at<=? LIMIT 20").bind(now).all<any>()).results;
   for (const r of due) {
@@ -63,11 +71,14 @@ async function everyMinute(env: AppEnv) {
   }
   const busy = (await env.DB.prepare("SELECT DISTINCT number_id n FROM campaigns WHERE status='running' AND (reason IS NULL OR reason='queued')").all<{ n: string }>()).results;
   await Promise.all(busy.map((b) => env.SENDER.get(env.SENDER.idFromName(b.n)).ensure(b.n)));
-  if (new Date(now).getUTCHours() === 0 && new Date(now).getUTCMinutes() === 0) await retention(env, now);
+  await reconcile(env, now).catch((e) => console.error("reconcile_failed", e));
+  // نقارن بموعد المؤقت لا بالساعة، فلا يضيع العمل إن تأخر التنفيذ إلى الدقيقة التالية
+  if (tick.getUTCMinutes() === 5) await remind(env, now);
+  if (tick.getUTCHours() === 0 && tick.getUTCMinutes() === 0) await retention(env, now);
 }
 
 export default {
   fetch: app.fetch,
   queue: (batch, env) => consume(batch as MessageBatch<WebhookJob>, env as unknown as AppEnv),
-  scheduled: (_e, env, ctx) => ctx.waitUntil(everyMinute(env as unknown as AppEnv)),
+  scheduled: (e, env, ctx) => ctx.waitUntil(everyMinute(env as unknown as AppEnv, new Date(e.scheduledTime))),
 } satisfies ExportedHandler<Env>;

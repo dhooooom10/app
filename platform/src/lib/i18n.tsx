@@ -7,7 +7,10 @@ function make(locale: Locale) {
   const tag = locale === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB";
   const nf = new Intl.NumberFormat(tag), pr = new Intl.PluralRules("ar");
   const n = (v: number) => nf.format(v);
+  const cur = (d: number) => new Intl.NumberFormat(tag, { style: "currency", currency: "SAR", minimumFractionDigits: d, maximumFractionDigits: 2 }), whole = cur(0), exact = cur(2);
   return {
+    /** مبلغ مخزّن بالهللة. */
+    money: (h: number) => (h % 100 ? exact : whole).format(h / 100), money2: (h: number) => exact.format(h / 100),
     locale, dir: locale === "ar" ? "rtl" : "ltr",
     L: (ar: string, en: string) => (locale === "ar" ? ar : en),
     n,

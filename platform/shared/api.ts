@@ -13,6 +13,8 @@ export interface Me {
   user: { id: string; name: string; email: string; locale: string; emailVerified: boolean };
   tenant: { id: string; name: string; kind: string; country: string; timezone: string; status: string };
   role: Role;
+  platformAdmin: boolean;
+  plan: { nameAr: string; nameEn: string; state: "free" | "active" | "grace" | "expired"; endsAt: number | null; scheduling: boolean };
 }
 export interface WaNumber {
   id: string; accountId: string; displayPhone: string; verifiedName: string; nameStatus: string | null;

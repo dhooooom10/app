@@ -6,4 +6,10 @@ META_CONFIG_ID=2000000002
 META_APP_SECRET=local-simulator-secret
 META_WEBHOOK_VERIFY_TOKEN=local-verify-token
 GRAPH_BASE_URL=http://localhost:4010
+# محاكي Moyasar المحلي. للتجربة مع Moyasar في وضع الاختبار ضع مفتاح sk_test_ وأزل MOYASAR_BASE_URL.
+MOYASAR_BASE_URL=http://localhost:4020/v1
+MOYASAR_SECRET_KEY=sk_test_local_simulator
+MOYASAR_WEBHOOK_SECRET=local-payment-secret
+# من يسجّل بهذا البريد ويؤكده يرى لوحة مالك المنصة
+PLATFORM_ADMINS=owner@example.test
 TOKEN_KEY=REPLACE_WITH_32_BYTES_BASE64

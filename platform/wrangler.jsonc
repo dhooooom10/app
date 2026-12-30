@@ -34,13 +34,15 @@
   ],
 
   // قيم عامة غير سرية. الأسرار تُضاف عبر: npx wrangler secret put <NAME>
-  //   META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN, TOKEN_KEY, RESEND_API_KEY
+  //   META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN, TOKEN_KEY, RESEND_API_KEY,
+  //   MOYASAR_SECRET_KEY, MOYASAR_WEBHOOK_SECRET, PLATFORM_ADMINS
   "vars": {
     "APP_URL": "https://example.com",
     "META_APP_ID": "",
     "META_CONFIG_ID": "",
     "GRAPH_BASE_URL": "https://graph.facebook.com",
     "GRAPH_VERSION": "v27.0",
-    "MAIL_FROM": ""
+    "MAIL_FROM": "",
+    "MOYASAR_BASE_URL": "https://api.moyasar.com/v1"
   }
 }

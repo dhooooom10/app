@@ -17,7 +17,7 @@ const ERR: Record<string, T> = {
   forbidden: ["دورك في هذه الجهة لا يسمح بهذا الإجراء. اطلبه من مدير الحساب.", "Your role doesn't allow this. Ask the account admin."],
   not_found: ["هذا العنصر غير موجود أو حُذف.", "This item doesn't exist or was deleted."],
   tenant_suspended: ["الحساب موقوف. تواصل مع الدعم لإعادة تفعيله.", "This account is suspended. Contact support to restore it."],
-  email_unverified: ["أكّد بريدك الإلكتروني قبل إطلاق أول حملة. أرسلنا لك رابط التأكيد.", "Confirm your email before launching a campaign. We sent you a link."],
+  email_unverified: ["أكّد بريدك الإلكتروني أولاً من الرابط الذي أرسلناه إليك.", "Confirm your email first using the link we sent you."],
   phone_invalid: ["رقم الجوال غير صحيح. اكتبه مع رمز الدولة، مثل ‎+966 5xxxxxxxx.", "This phone number isn't valid. Include the country code."],
   group_exists: ["توجد مجموعة بهذا الاسم. اختر اسماً آخر.", "A group with this name exists. Choose another name."],
   suppression_locked: ["طلب هذا المستلم إيقاف الرسائل بنفسه، فلا يمكن رفع المنع إلا إذا أرسل هو كلمة «اشتراك».", "This person opted out. Only they can undo it, by sending “subscribe”."],
@@ -37,13 +37,31 @@ const ERR: Record<string, T> = {
   campaign_state: ["تغيّرت حالة الحملة. حدّث الصفحة لترى آخر وضع.", "The campaign's state has changed. Refresh to see the latest."],
   preflight_failed: ["لم تجتز الحملة الفحص. أصلح البنود المعلَّمة ثم أعد المحاولة.", "The campaign didn't pass the check. Fix the marked items and try again."],
   schedule_past: ["موعد الإرسال مضى أو قريب جداً. اختر وقتاً لاحقاً.", "That time is in the past or too close. Pick a later one."],
-  plan_contacts: ["بلغت حد جهات الاتصال في باقتك.", "You've reached your plan's contact limit."],
-  plan_numbers: ["بلغت حد أرقام واتساب في باقتك.", "You've reached your plan's number limit."],
-  plan_storage: ["بلغت حد مساحة الملفات في باقتك.", "You've reached your plan's storage limit."],
+  plan_contacts: ["بلغت حد جهات الاتصال في باقتك. احذف ما لا تحتاجه أو اختر باقة أكبر.", "You've reached your plan's contact limit. Remove some or choose a larger plan."],
+  plan_numbers: ["بلغت حد أرقام واتساب في باقتك. اختر باقة أكبر لإضافة رقم آخر.", "You've reached your plan's number limit. Choose a larger plan to add one."],
+  plan_storage: ["بلغت حد مساحة الملفات في باقتك. اختر باقة أكبر للمتابعة.", "You've reached your plan's storage limit. Choose a larger plan to continue."],
+  plan_users: ["بلغت عدد المستخدمين في باقتك، بما فيه الدعوات المعلّقة. اختر باقة أكبر لإضافة زميل.", "Your plan's seats are full, including pending invitations. Choose a larger plan to add someone."],
+  invite_taken: ["لهذا البريد حساب في المنصة. استخدم بريداً آخر للدعوة.", "This email already has an account here. Invite a different address."],
+  payments_unavailable: ["الدفع الإلكتروني غير متاح حالياً. تواصل مع الدعم.", "Online payment isn't available right now. Contact support."],
+  payment_gateway: ["تعذّر الاتصال ببوابة الدفع. أعد المحاولة بعد قليل.", "Couldn't reach the payment gateway. Try again shortly."],
+  already_paid: ["دفعت هذا الاشتراك للتو. حدّث الصفحة لتراه.", "You've just paid for this. Refresh to see it."],
+  checkout_busy: ["توجد عملية دفع أخرى قيد الإنشاء لحسابك. أعد المحاولة بعد دقيقة.", "Another checkout is being created for your account. Try again in a minute."],
+  price_changed: ["تغيّر المبلغ منذ عرضته. راجع السعر الجديد ثم أكمل.", "The amount has changed. Review the new price, then continue."],
+  plan_unavailable: ["هذه الباقة غير متاحة للشراء. اختر باقة أخرى.", "This plan isn't available. Choose another."],
+  subscription_queued: ["دفعت مدة قادمة بالفعل. يمكنك التجديد أو تغيير الباقة بعد أن تبدأ.", "You already have a paid period coming up. You can renew or switch once it starts."],
+  credit_exceeds: ["رصيد باقتك الحالية أكبر من سعر هذه المدة. اختر الاشتراك السنوي.", "Your remaining credit is larger than this price. Choose yearly billing."],
+  coupon_invalid: ["هذا الرمز غير صحيح أو أُوقف.", "This code isn't valid or was turned off."], coupon_used: ["استخدمت هذه القسيمة من قبل.", "You've already used this coupon."],
+  coupon_not_started: ["لم يبدأ عرض هذه القسيمة بعد.", "This coupon isn't active yet."], coupon_expired: ["انتهت صلاحية هذه القسيمة.", "This coupon has expired."],
+  coupon_exhausted: ["اكتمل عدد المستفيدين من هذه القسيمة.", "This coupon has reached its limit."], coupon_not_eligible: ["هذه القسيمة مخصصة لجهات محددة، وحسابك ليس منها.", "This coupon is reserved for specific organizations."],
+  coupon_plan: ["لا تشمل هذه القسيمة الباقة المختارة.", "This coupon doesn't cover the selected plan."], coupon_min: ["قيمة هذه المدة أقل من الحد الأدنى للقسيمة.", "This price is below the coupon's minimum."],
+  coupon_exists: ["يوجد رمز مطابق. اختر رمزاً آخر.", "This code already exists. Choose another."], own_account: ["لا يمكنك إيقاف حسابك أنت.", "You can't suspend your own account."],
+  refund_invalid: ["المبلغ أكبر من المتبقي القابل للاسترداد، أو أن الطلب غير مدفوع.", "The amount exceeds what can be refunded, or the order isn't paid."],
+  refund_unknown: ["لم نتلقَّ تأكيداً من بوابة الدفع. راجع العملية في لوحة Moyasar قبل المحاولة مرة أخرى.", "The gateway didn't confirm. Check the payment in Moyasar before trying again."],
 };
 const WITH_META: Record<string, T> = {
   wa_connect_failed: ["لم يكتمل الربط مع Meta. أعد المحاولة، وإن تكرر الخطأ فراجع السبب", "Connecting to Meta failed. Try again. Reason"],
   template_submit_failed: ["رفضت Meta استلام القالب", "Meta didn't accept the template"],
+  refund_rejected: ["رفضت بوابة الدفع الاسترداد", "The gateway rejected the refund"],
   template_sync_failed: ["تعذّرت مزامنة القوالب من Meta", "Couldn't sync templates from Meta"],
 };
 export function errorText(i: I18n, e: unknown): string {
@@ -137,10 +155,21 @@ export function checkText(i: I18n, c: Check): { title: string; help?: string } {
     limit_ok: [c.value === -1 ? "رقمك بلا حد يومي لدى Meta" : `ضمن حد Meta: ${v} مستلم خلال 24 ساعة`, c.value === -1 ? "No daily limit at Meta" : `Within Meta's limit of ${v} recipients per 24 hours`],
     limit_exceeded: [`المتاح الآن ${v} من حد Meta البالغ ${i.n(Number(c.extra))} خلال 24 ساعة`, `${v} available of Meta's ${i.n(Number(c.extra))} per 24 hours`, "سيُرسل المتاح أولاً، ثم تُستكمل الحملة تلقائياً مع توفر السعة.", "We'll send what's available, then continue automatically."],
     number_busy: [`تُرسل الآن حملة أخرى على الرقم: ${c.extra}`, `Another campaign is sending on this number: ${c.extra}`, "ستبدأ هذه بعد انتهائها.", "This one starts when it finishes."],
-    plan_messages: [`المتبقي في باقتك هذا الشهر ${v} رسالة`, `${v} messages left in your plan this month`, "قلّل عدد المستلمين.", "Reduce the number of recipients."],
+    plan_messages: [`المتبقي في باقتك هذا الشهر ${v} رسالة`, `${v} messages left in your plan this month`, "قلّل عدد المستلمين أو اختر باقة أكبر.", "Reduce the recipients or choose a larger plan."],
+    plan_campaigns: [`أطلقت ${v} حملة هذا الشهر، وهذا حد باقتك`, `You've launched ${v} campaigns this month, your plan's limit`, "اختر باقة أكبر أو انتظر بداية الشهر.", "Choose a larger plan or wait for next month."],
+    plan_scheduling: ["الجدولة غير متاحة في باقتك", "Scheduling isn't included in your plan", "اختر الإرسال الآن أو باقة تشمل الجدولة.", "Send now, or choose a plan with scheduling."],
+    plan_number: [`تسمح باقتك بالإرسال من ${v} رقم فقط`, `Your plan allows sending from ${v} number(s)`, "اختر رقمك الأقدم أو باقة أكبر.", "Use your oldest number or choose a larger plan."],
   };
   const x = m[c.code] ?? [c.code, c.code];
   return { title: i.L(x[0], x[1]), help: x[2] && i.L(x[2], x[3]!) };
 }
 const recipientsEn = (i: I18n, v: number) => `${i.n(v)} recipient${v === 1 ? "" : "s"}`;
 export { formatPhone };
+
+const N: Record<string, T> = { mada: ["مدى", "mada"], visa: ["فيزا", "Visa"], master: ["ماستركارد", "Mastercard"], amex: ["أمريكان إكسبرس", "Amex"], unionpay: ["يونيون باي", "UnionPay"], applepay: ["Apple Pay", "Apple Pay"], samsungpay: ["Samsung Pay", "Samsung Pay"], stcpay: ["STC Pay", "STC Pay"], card: ["بطاقة", "Card"] };
+export const methodText = (i: I18n, m: string | null) => (m ? i.L(...(N[m] ?? [m, m])) : "—");
+export const PAY_STATUS: Record<string, { t: T; tone: string }> = {
+  pending: { t: ["بانتظار الدفع", "Awaiting payment"], tone: "warn" }, paid: { t: ["مدفوعة", "Paid"], tone: "good" }, failed: { t: ["مرفوضة", "Declined"], tone: "bad" }, refunded: { t: ["مستردة", "Refunded"], tone: "" }, voided: { t: ["ملغاة", "Voided"], tone: "" },
+  cancelled: { t: ["ملغاة", "Cancelled"], tone: "" }, expired: { t: ["انتهت مهلتها", "Expired"], tone: "" },
+};
+export const SUB_STATE: Record<string, { t: T; tone: string }> = { free: { t: ["مجاني", "Free"], tone: "" }, active: { t: ["سارٍ", "Active"], tone: "good" }, grace: { t: ["في المهلة", "Grace period"], tone: "warn" }, expired: { t: ["منتهٍ", "Expired"], tone: "bad" }, suspended: { t: ["موقوف", "Suspended"], tone: "bad" } };
