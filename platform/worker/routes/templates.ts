@@ -3,7 +3,7 @@ import { z } from "zod";
 import { LIMITS, validateTemplate, type TemplateContent } from "../../shared/template";
 import type { AppEnv, HonoEnv } from "../env";
 import { toTemplate } from "../lib/rows";
-import { AppError, audit, body, id, logIntegration, need, notFound } from "../lib/util";
+import { AppError, audit, body, id, logIntegration, need, notFound, room } from "../lib/util";
 import { graph, MetaError } from "../meta/client";
 import { fromMetaTemplate, toMetaTemplate } from "../meta/templates";
 import { accountToken } from "./whatsapp";
@@ -17,7 +17,7 @@ const button = z.discriminatedUnion("type", [
 const schema = z.object({
   title: z.string().trim().min(1).max(120), language: z.enum(["ar", "en", "en_US"]), category: z.enum(["MARKETING", "UTILITY"]),
   headerType: z.enum(["NONE", "TEXT", "IMAGE", "VIDEO", "DOCUMENT"]), headerText: text(200), headerMediaId: z.string().max(64).nullable(),
-  body: text(4000), footer: text(200), buttons: z.array(button).max(LIMITS.buttonsTotal), examples: z.record(z.string().max(60), text(500)),
+  body: text(4000), footer: text(200), buttons: z.array(button).max(LIMITS.buttonsTotal), examples: z.record(z.string().max(60), text(500)).refine((e) => Object.keys(e).length <= 30),
 });
 
 export async function syncTemplates(env: AppEnv, tenantId: string, accountId: string, wabaId: string, token: string) {
@@ -83,6 +83,7 @@ export const templates = new Hono<HonoEnv>()
     const { tenantId } = need(c, "operator");
     const b = await body(c, schema);
     if (b.headerMediaId) await ownMedia(c.env, tenantId, b.headerMediaId, b.headerType);
+    await room(c.env, tenantId, "templates", 500);
     const tid = id(), now = Date.now();
     await c.env.DB.prepare(
       `INSERT INTO templates (id,tenant_id,title,language,category,header_type,header_text,header_media_id,body,footer,buttons,examples,created_at,updated_at)
@@ -104,6 +105,7 @@ export const templates = new Hono<HonoEnv>()
     const { tenantId } = need(c, "operator");
     const t = await get(c.env, tenantId, c.req.param("id"));
     if (!t.named && /\{\{\s*\d/.test(t.body)) throw new AppError("template_positional", 409);
+    await room(c.env, tenantId, "templates", 500);
     const nid = id(), now = Date.now();
     const b = await body(c, z.object({ title: z.string().trim().min(1).max(120) }));
     await c.env.DB.prepare(

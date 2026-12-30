@@ -46,6 +46,7 @@ export const billing = new Hono<HonoEnv>()
   .post("/checkout", async (c) => {
     const a = need(c, "admin");
     const b = await body(c, pick.extend({ total: z.number().int() }));
+    if (b.coupon && !(await c.env.AUTH_LIMITER.limit({ key: `coupon:${a.tenantId}` })).success) throw new AppError("rate_limited", 429);
     const r = await checkout(c.env, a, b.planId, b.period, b.coupon ?? null, b.total).catch((e) => { throw e instanceof PaymentError ? new AppError("payment_gateway", 502) : e; });
     await audit(c, "billing.checkout", r.orderId, { plan: b.planId, period: b.period, total: b.total });
     return c.json(r);

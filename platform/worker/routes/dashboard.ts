@@ -15,7 +15,7 @@ export const dashboard = new Hono<HonoEnv>().get("/", async (c) => {
     c.env.DB.prepare(
       `SELECT SUM(accepted_at>=?1) sent, SUM(accepted_at>=?1 AND (delivered_at IS NOT NULL OR read_at IS NOT NULL)) delivered, SUM(accepted_at>=?1 AND read_at IS NOT NULL) "read",
          SUM(status='failed' AND failed_at>=?1) failed, SUM(COALESCE(accepted_at>=?1,0) OR (status='failed' AND failed_at>=?1)) attempted, COUNT(DISTINCT CASE WHEN accepted_at>=?1 THEN phone END) recipients
-       FROM campaign_messages WHERE tenant_id=?2`).bind(from, t).first<any>(),
+       FROM campaign_messages WHERE tenant_id=?2 AND (accepted_at>=?1 OR failed_at>=?1)`).bind(from, t).first<any>(),
     c.env.DB.prepare(
       `SELECT CAST((accepted_at+?1)/${DAY} AS INTEGER) d, COUNT(*) sent, SUM(delivered_at IS NOT NULL OR read_at IS NOT NULL) delivered, SUM(read_at IS NOT NULL) "read"
        FROM campaign_messages WHERE tenant_id=?2 AND accepted_at>=?3 GROUP BY d`).bind(off, t, from).all<any>(),

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { normalizePhone } from "../../shared/phone";
+import { normalizePhone, readPhone } from "../../shared/phone";
 import { cleanParam, extractVars, renderText, validateTemplate, type TemplateContent } from "../../shared/template";
 import { normalizeText, optIntent } from "../../shared/text";
 import { localToUtc, tzOffset, utcToLocal } from "../../shared/time";
 import { fromMetaTemplate, toMetaTemplate, toSendPayload } from "../../worker/meta/templates";
 import { classify } from "../../worker/meta/errors";
+import { cell, tidy, uniqueNames } from "../../src/lib/sheet";
+import { monthStart } from "../../worker/lib/plan";
 import { decrypt, encrypt, hashPassword, verifyPassword } from "../../worker/lib/crypto";
 
 const T: TemplateContent = {
@@ -20,6 +22,34 @@ describe("phone", () => {
   ])("%s", (raw, out) => expect(normalizePhone(raw, "SA")).toBe(out));
   it.each(["", "abc", "12345", "05512", "0551234567890123", null, "966051234567x99"])("rejects %s", (raw) => expect(normalizePhone(raw, "SA")).toBeNull());
 });
+
+describe("phone check", () => {
+  it("لا يخلط رقم الترتيب برقم الهاتف، ويعلّم ما فُهم دولياً دون +", () => {
+    expect(normalizePhone("جوال 2: 0551234567", "SA")).toBeNull();
+    expect(readPhone("971501234567", "SA")).toMatchObject({ country: "AE", guessed: true });
+    expect(readPhone("+971501234567", "SA")).toMatchObject({ guessed: false });
+    expect(readPhone("00971501234567", "SA")).toMatchObject({ guessed: false });
+    expect(readPhone("966551234567", "SA")).toMatchObject({ country: "SA", guessed: false, noWhatsapp: false });
+    expect(readPhone("0112345678", "SA")).toMatchObject({ noWhatsapp: true });
+  });
+});
+
+describe("sheet", () => {
+  it("الوقت وحده دون سنة 1899", () => {
+    expect(cell(new Date(Date.UTC(1899, 11, 31, 10, 30)))).toBe("10:30");
+    expect(cell(new Date(Date.UTC(2027, 0, 5)))).toBe("2027-01-05"); expect(cell(new Date(Date.UTC(2027, 0, 5, 17, 5)))).toBe("2027-01-05 17:05");
+  });
+  it("يتجاوز عنوان الكشف والصفوف الفارغة ويحفظ أرقام الصفوف", () => {
+    const t = tidy([["كشف المدعوين", null], [null, null], ["الاسم", "الجوال"], ["سارة", 551234567], [null, null], ["نورة", "123"]], "SA");
+    expect(t).toEqual({ rows: [["الاسم", "الجوال"], ["سارة", "551234567"], ["نورة", "123"]], nums: [3, 4, 6] });
+    expect(tidy([["0551234567"], ["0551234568", "x"]], "SA").rows.length).toBe(2);
+    expect(uniqueNames(["ملاحظات", "ملاحظات", "المدينة", "ملاحظات"])).toEqual(["ملاحظات", "ملاحظات 2", "المدينة", "ملاحظات 3"]);
+  });
+});
+
+describe("شهر الاستهلاك", () => it("يبدأ بتوقيت الرياض", () => {
+  expect(monthStart(Date.UTC(2026, 11, 31, 21, 30))).toBe(Date.UTC(2026, 11, 31, 21)); expect(monthStart(Date.UTC(2026, 11, 31, 20, 59))).toBe(Date.UTC(2026, 10, 30, 21));
+}));
 
 describe("text", () => {
   it("normalizes arabic", () => expect(normalizeText("  أَحْمَدُ  المكتبــة ٣")).toBe("احمد المكتبه 3"));

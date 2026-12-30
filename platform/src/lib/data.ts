@@ -13,7 +13,7 @@ export const useTemplates = () => useQuery<Template[]>({
   refetchInterval: (q) => (q.state.data?.some((t) => t.status === "PENDING") ? 5000 : false),
 });
 const live = (c: Campaign) => c.status === "running" && c.reason !== "waiting_limit";
-export const useCampaigns = () => useQuery<Campaign[]>({ queryKey: ["campaigns"], queryFn: () => api("/campaigns"), refetchInterval: (q) => (q.state.data?.some(live) ? 3000 : 30_000) });
+export const useCampaigns = () => useQuery<Campaign[]>({ queryKey: ["campaigns"], queryFn: () => api("/campaigns"), refetchInterval: (q) => (q.state.data?.some(live) ? 8000 : 30_000) });
 export type CampaignDetail = Campaign & { preflight: Preflight | null; errors: { code: number | null; n: number }[]; buttons: { text: string; n: number }[] };
 export const useCampaign = (id: string) => useQuery<CampaignDetail>({
   queryKey: ["campaign", id], queryFn: () => api(`/campaigns/${id}`),

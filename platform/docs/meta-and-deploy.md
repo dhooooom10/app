@@ -4,12 +4,14 @@
 
 ## 1. ما تفعله عند Meta
 
+هذا ملخص. الخطوات كاملة مع نصوص المراجعة والتصوير في [meta-paper.md](meta-paper.md).
+
 1. أنشئ محفظة تجارية (Business Portfolio) باسم منشأتك وأكمل **توثيق النشاط التجاري**.
 2. أنشئ تطبيقاً من نوع Business وأضف منتج WhatsApp، وسجّل بصفة **Tech Provider**.
 3. اطلب **Advanced Access** لصلاحيتي `whatsapp_business_management` و`whatsapp_business_messaging`. تطلب المراجعة تسجيلاً مصوراً لإنشاء قالب وإرسال رسالة.
 4. من Facebook Login for Business أنشئ إعداد Embedded Signup واحتفظ برقمه (**Configuration ID**).
 5. أضف نطاقك (HTTPS) إلى Allowed domains وValid OAuth redirect URIs.
-6. أضف رابط سياسة الخصوصية ورابط تعليمات حذف البيانات. **هاتان الصفحتان غير موجودتين في المنصة**، ويجب أن يعتمد نصهما صاحب المنشأة.
+6. أضف روابط `/privacy` و`/terms` و`/data-deletion`. نصها مسودة يجب أن يعتمدها صاحب المنشأة.
 
 قبل اكتمال المراجعة يمكنك تجربة الربط بحسابات مضافة إلى التطبيق بدور مطوّر أو مختبِر.
 

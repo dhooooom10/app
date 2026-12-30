@@ -1,3 +1,4 @@
+import { BRAND } from "../../shared/brand";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { HonoEnv } from "../env";
@@ -29,9 +30,10 @@ export const team = new Hono<HonoEnv>()
     enforce(used.users + 1, limits.users, "plan_users");
     if (!(await c.env.AUTH_LIMITER.limit({ key: `invite:${a.tenantId}` })).success) throw new AppError("rate_limited", 429);
     const token = newToken(), iid = id(), now = Date.now();
-    await c.env.DB.prepare("INSERT INTO invites VALUES (?,?,?,?,?,?,?)").bind(iid, sha256(token), a.tenantId, b.email, b.role, now + 7 * DAY, now).run();
+    const r = await c.env.DB.prepare("INSERT INTO invites SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE (SELECT COUNT(*) FROM memberships WHERE tenant_id=?3)+(SELECT COUNT(*) FROM invites WHERE tenant_id=?3 AND expires_at>?7)<?8").bind(iid, sha256(token), a.tenantId, b.email, b.role, now + 7 * DAY, now, limits.users).run();
+    if (!r.meta.changes) throw new AppError("plan_users", 403, { max: limits.users });
     const org = u.org.slice(0, 80);
-    await notice(c.env, b.email, "ar", "invite", [`دعوة للانضمام إلى ${org}`, `دعاك ${u.name} للعمل على حملات ${org} في رَسِل واتساب. الرابط صالح 7 أيام.\n${u.name} invited you to ${org} on RASEL. The link is valid for 7 days.`, "قبول الدعوة | Accept"], `${c.env.APP_URL}/join?token=${token}`);
+    await notice(c.env, b.email, "ar", "invite", [`دعوة للانضمام إلى ${org}`, `دعاك ${u.name} للعمل على حملات ${org} في ${BRAND.ar}. الرابط صالح 7 أيام.\n${u.name} invited you to ${org} on ${BRAND.en}. The link is valid for 7 days.`, "قبول الدعوة | Accept"], `${c.env.APP_URL}/join?token=${token}`);
     await audit(c, "team.invited", iid, { role: b.role });
     return c.json({ id: iid }, 201);
   })

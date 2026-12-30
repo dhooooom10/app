@@ -10,10 +10,10 @@ import { metaReason } from "../lib/messages";
 import { Button, Empty, LoadError, PageHead, Segmented, Skeleton, useFail } from "../ui/kit";
 import { Num } from "../ui/track";
 
-type K = "accepted" | "delivered" | "read" | "replied" | "failed" | "stopped";
+type K = "accepted" | "delivered" | "read" | "replied" | "failed" | "stopped" | "attempted";
 type Row = Record<K, number> & { id: string; name: string; to?: string; sub?: string; n: number };
 /** المقام المناسب لكل نسبة: ما قبلته Meta، أو كل ما حاولنا إرساله للفشل. */
-const base = (r: Record<K, number>, k: K) => (k === "failed" ? r.accepted + r.failed : r.accepted), rate = (r: Record<K, number>, k: K) => (base(r, k) ? Math.min(1, r[k] / base(r, k)) : 0);
+const base = (r: Record<K, number>, k: K) => (k === "failed" ? r.attempted : r.accepted), rate = (r: Record<K, number>, k: K) => (base(r, k) ? Math.min(1, r[k] / base(r, k)) : 0);
 
 export default function Reports() {
   const i = useI18n(), { L } = i, fail = useFail(), op = can(useMe().data, "operator"), [days, setDays] = useState("30"), [num, setNum] = useState(""), [by, setBy] = useState<"campaign" | "template" | "number">("campaign"), [sort, setSort] = useState<K | "">("");
@@ -23,7 +23,7 @@ export default function Reports() {
   const rows: Row[] = [];
   for (const r of d?.rows ?? []) {
     const id = by === "campaign" ? r.id : (by === "template" ? r.templateId : r.numberId) ?? "none", x = rows.find((y) => y.id === id);
-    if (x) { for (const k of ["accepted", "delivered", "read", "replied", "failed", "stopped"] as K[]) x[k] += r[k]; x.n++; }
+    if (x) { for (const k of ["accepted", "delivered", "read", "replied", "failed", "stopped", "attempted"] as K[]) x[k] += r[k]; x.n++; }
     else rows.push({ ...r, id, n: 1, ...(by === "campaign" ? { to: `/campaigns/${r.id}`, sub: i.date(r.startedAt, { dateStyle: "medium" }) } : by === "template" ? { name: tpls.find((t) => t.id === id)?.title ?? L("قالب محذوف", "Removed template"), to: `/messages/${id}` } : { name: nameOf(id), to: "/whatsapp" }) });
   }
   if (sort) rows.sort((a, b) => (sort === "accepted" ? b.accepted - a.accepted : rate(b, sort) - rate(a, sort)));

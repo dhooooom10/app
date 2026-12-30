@@ -15,10 +15,11 @@ const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 const password = z.string().min(10).max(200);
 const secure = (c: Context<HonoEnv>) => c.env.APP_URL.startsWith("https");
 
-async function limit(c: Context<HonoEnv>, key: string) {
-  const ip = c.req.header("cf-connecting-ip") ?? "local";
-  const both = await Promise.all([c.env.AUTH_LIMITER.limit({ key: `ip:${ip}` }), c.env.AUTH_LIMITER.limit({ key })]);
-  if (both.some((r) => !r.success)) throw new AppError("rate_limited", 429);
+/** عنوان الزائر. في IPv6 نأخذ الشبكة /64 لأن المشترك الواحد يملكها كلها. */
+const ipOf = (c: Context<HonoEnv>) => { const ip = c.req.header("cf-connecting-ip") ?? "local"; return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip; };
+/** حد العنوان أولاً. المفتاح الثاني يخص عنواناً أو مستخدماً بعينه، فلا يستطيع زائر أن يستهلك حد غيره. */
+async function limit(c: Context<HonoEnv>, key?: string) {
+  if (!(await c.env.AUTH_LIMITER.limit({ key: `ip:${ipOf(c)}` })).success || (key && !(await c.env.AUTH_LIMITER.limit({ key })).success)) throw new AppError("rate_limited", 429);
 }
 
 async function startSession(c: Context<HonoEnv>, userId: string, tenantId: string) {
@@ -37,12 +38,16 @@ async function issueToken(c: Context<HonoEnv>, userId: string, purpose: "verify_
   return `${c.env.APP_URL}/${purpose === "verify_email" ? "verify" : "reset"}?token=${token}`;
 }
 
-async function consume(c: Context<HonoEnv>, token: string, purpose: string) {
-  const row = await c.env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash=? AND purpose=? AND expires_at>? RETURNING user_id")
-    .bind(sha256(token), purpose, Date.now()).first<{ user_id: string }>();
+async function consume(c: Context<HonoEnv>, token: string, purpose: string, userId: string | null = null) {
+  const row = await c.env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash=?1 AND purpose=?2 AND expires_at>?3 AND (?4 IS NULL OR user_id=?4) RETURNING user_id")
+    .bind(sha256(token), purpose, Date.now(), userId).first<{ user_id: string }>();
   if (!row) throw new AppError("token_invalid", 400);
   return row.user_id;
 }
+
+/** رسالة من النوع نفسه أُرسلت قبل أقل من دقيقتين: لا نكررها، فلا يُغرق بريد أحد. */
+const fresh = (c: Context<HonoEnv>, userId: string, purpose: string, ttl: number) =>
+  c.env.DB.prepare("SELECT 1 FROM auth_tokens WHERE user_id=? AND purpose=? AND expires_at>?").bind(userId, purpose, Date.now() + ttl - 2 * MINUTE).first();
 
 async function inviteOf(c: Context<HonoEnv>, token: string) {
   const r = await c.env.DB.prepare("SELECT i.email, i.role, i.tenant_id tenantId, t.name org FROM invites i JOIN tenants t ON t.id=i.tenant_id WHERE i.token_hash=? AND i.expires_at>?").bind(sha256(token), Date.now()).first<{ email: string; role: Role; tenantId: string; org: string }>();
@@ -96,7 +101,9 @@ export const publicAuth = new Hono<HonoEnv>()
   })
   .post("/login", async (c) => {
     const b = await body(c, z.object({ email, password: z.string().max(200) }));
-    await limit(c, `login:${b.email}`);
+    await limit(c, `login:${b.email}:${ipOf(c)}`);
+    // حد أوسع للبريد نفسه من كل العناوين: يبطئ التخمين الموزع دون أن يقفل الحساب على صاحبه بسهولة
+    if (!(await c.env.API_LIMITER.limit({ key: `login:${b.email}` })).success) throw new AppError("rate_limited", 429);
     const u = await c.env.DB.prepare(
       "SELECT u.id, u.password_hash, m.tenant_id FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.email=? LIMIT 1",
     ).bind(b.email).first<{ id: string; password_hash: string; tenant_id: string }>();
@@ -108,17 +115,17 @@ export const publicAuth = new Hono<HonoEnv>()
   })
   .post("/forgot", async (c) => {
     const b = await body(c, z.object({ email }));
-    await limit(c, `forgot:${b.email}`);
+    await limit(c);
     // الرد واحد سواء وُجد الحساب أم لا
     c.executionCtx.waitUntil((async () => {
       const u = await c.env.DB.prepare("SELECT id, locale FROM users WHERE email=?").bind(b.email).first<{ id: string; locale: string }>();
-      if (u) await sendMail(c.env, b.email, u.locale, "reset_password", await issueToken(c, u.id, "reset_password", 60 * MINUTE));
+      if (u && !(await fresh(c, u.id, "reset_password", 60 * MINUTE))) await sendMail(c.env, b.email, u.locale, "reset_password", await issueToken(c, u.id, "reset_password", 60 * MINUTE));
     })());
     return c.json({ ok: true });
   })
   .post("/reset", async (c) => {
     const b = await body(c, z.object({ token: z.string().max(100), password }));
-    await limit(c, "reset");
+    await limit(c);
     const uid = await consume(c, b.token, "reset_password");
     await c.env.DB.batch([
       c.env.DB.prepare("UPDATE users SET password_hash=?, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?").bind(await hashPassword(b.password), Date.now(), uid),
@@ -128,12 +135,12 @@ export const publicAuth = new Hono<HonoEnv>()
   })
   .post("/invite", async (c) => {
     const b = await body(c, z.object({ token: z.string().max(100) }));
-    await limit(c, "invite");
+    await limit(c);
     return c.json(await inviteOf(c, b.token));
   })
   .post("/join", async (c) => {
     const b = await body(c, z.object({ token: z.string().max(100), name: z.string().trim().min(2).max(100), password, locale: z.enum(["ar", "en"]).default("ar") }));
-    await limit(c, "join");
+    await limit(c);
     const i = await inviteOf(c, b.token);
     if (await c.env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(i.email).first()) throw new AppError("email_taken", 409);
     const uid = id(), now = Date.now(), hash = await hashPassword(b.password), th = sha256(b.token);
@@ -147,12 +154,6 @@ export const publicAuth = new Hono<HonoEnv>()
     await startSession(c, uid, i.tenantId);
     await auditRaw(c.env, i.tenantId, uid, "team.joined", uid);
     return c.json({ ok: true }, 201);
-  })
-  .post("/verify", async (c) => {
-    const b = await body(c, z.object({ token: z.string().max(100) }));
-    const uid = await consume(c, b.token, "verify_email");
-    await c.env.DB.prepare("UPDATE users SET email_verified_at=? WHERE id=?").bind(Date.now(), uid).run();
-    return c.json({ ok: true });
   });
 
 export const account = new Hono<HonoEnv>()
@@ -169,6 +170,13 @@ export const account = new Hono<HonoEnv>()
       plan: { nameAr: plan.nameAr, nameEn: plan.nameEn, state: plan.state, endsAt: plan.endsAt, scheduling: plan.limits.scheduling },
     });
   })
+  // يلزم الدخول بالحساب نفسه: من سجّل ببريد غيره لا يستفيد من ضغط صاحب البريد على الرابط
+  .post("/auth/verify", async (c) => {
+    const a = c.get("auth"), b = await body(c, z.object({ token: z.string().max(100) }));
+    await consume(c, b.token, "verify_email", a.userId);
+    await c.env.DB.prepare("UPDATE users SET email_verified_at=? WHERE id=?").bind(Date.now(), a.userId).run();
+    return c.json({ ok: true });
+  })
   .post("/auth/logout", async (c) => {
     await c.env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(c.get("auth").sessionHash).run();
     deleteCookie(c, COOKIE, { path: "/" });
@@ -178,7 +186,7 @@ export const account = new Hono<HonoEnv>()
     const a = c.get("auth");
     await limit(c, `verify:${a.userId}`);
     const u = await c.env.DB.prepare("SELECT email, locale, email_verified_at FROM users WHERE id=?").bind(a.userId).first<any>();
-    if (!u.email_verified_at) await sendMail(c.env, u.email, u.locale, "verify_email", await issueToken(c, a.userId, "verify_email", 2 * DAY));
+    if (!u.email_verified_at && !(await fresh(c, a.userId, "verify_email", 2 * DAY))) await sendMail(c.env, u.email, u.locale, "verify_email", await issueToken(c, a.userId, "verify_email", 2 * DAY));
     return c.json({ ok: true });
   })
   .patch("/me", async (c) => {

@@ -29,8 +29,8 @@ export function Dashboard() {
     {op && <Link className="btn btn-primary btn-lg" to="/campaigns/new"><Plus size={20} aria-hidden />{L("إنشاء حملة جديدة", "Create a campaign")}</Link>}</PageHead>;
   if (!loaded) return <>{head}<Skeleton h={120} /><Skeleton h={300} /></>;
   const figs = [
-    { t: L("الحملات المرسلة", "Campaigns sent"), v: d.launched, s: L("منذ البداية", "All time"), to: "/campaigns" }, { t: L("إجمالي الرسائل", "Total messages"), v: d.attempted, s: L("في هذه الفترة", "In this period"), to: "/reports" },
-    { t: L("رسائل ناجحة", "Successful"), v: d.delivered, s: L(`${i.pct(d.delivered, d.attempted)} تم تسليمها`, `${i.pct(d.delivered, d.attempted)} delivered`), to: "/reports", dot: "var(--s-delivered)" }, { t: L("رسائل فاشلة", "Failed"), v: d.failed, s: d.failed ? L("اعرف الأسباب", "See why") : L("لا إخفاقات", "None"), to: "/reports", dot: "var(--s-failed)" },
+    { t: L("الحملات المرسلة", "Campaigns sent"), v: d.launched, s: L("منذ البداية", "All time"), to: "/campaigns" }, { t: L("إجمالي الرسائل", "Total messages"), v: d.attempted, s: L("في هذه الفترة، مع التجريبية", "This period, tests included"), to: "/reports" },
+    { t: L("رسائل ناجحة", "Successful"), v: d.delivered, s: L(`${i.pct(d.delivered, d.sent)} تم تسليمها`, `${i.pct(d.delivered, d.sent)} delivered`), to: "/reports", dot: "var(--s-delivered)" }, { t: L("رسائل فاشلة", "Failed"), v: d.failed, s: d.failed ? L("اعرف الأسباب", "See why") : L("لا إخفاقات", "None"), to: "/reports", dot: "var(--s-failed)" },
     { t: L("جهات الاتصال", "Contacts"), v: d.used.contacts, s: L(`من ${i.n(d.plan.limits.contacts)} في باقتك`, `of ${i.n(d.plan.limits.contacts)} in your plan`), to: "/contacts" },
   ];
   const wa = <section className="stack tight"><div className="row between"><h2>{L("حساب واتساب", "WhatsApp account")}</h2>{numbers.length > 0 && <Link to="/whatsapp" className="small">{L("إدارة", "Manage")}</Link>}</div>

@@ -50,10 +50,10 @@ export async function exchangeCode(env: AppEnv, code: string): Promise<string> {
   return r.access_token;
 }
 
-/** الحسابات التي منح العميل تطبيقنا صلاحية عليها فعلاً، بحسب Meta لا بحسب المتصفح. */
-export async function grantedAccounts(env: AppEnv, token: string): Promise<string[]> {
+/** الحسابات التي منح العميل تطبيقنا صلاحية عليها فعلاً، بحسب Meta لا بحسب المتصفح، وموعد انتهاء الصلاحية إن وُجد. */
+export async function grantedAccounts(env: AppEnv, token: string): Promise<{ ids: string[]; expiresAt: number | null }> {
   const { data } = await graph<{ data: any }>(env, null, "debug_token", { query: { input_token: token, access_token: appToken(env) } });
-  if (!data?.is_valid || String(data.app_id) !== env.META_APP_ID) return [];
+  if (!data?.is_valid || String(data.app_id) !== env.META_APP_ID) return { ids: [], expiresAt: null };
   const scopes: any[] = data.granular_scopes ?? [];
   const ids = (name: string): string[] | null => {
     const s = scopes.find((x) => x.scope === name);
@@ -61,8 +61,7 @@ export async function grantedAccounts(env: AppEnv, token: string): Promise<strin
   };
   const manage = ids("whatsapp_business_management");
   const send = ids("whatsapp_business_messaging");
-  if (!manage || !send) return [];
-  return manage.filter((x) => send.includes(x) || send.length === 0);
+  return { ids: manage && send ? manage.filter((x) => send.includes(x) || send.length === 0) : [], expiresAt: data.expires_at ? data.expires_at * 1000 : null };
 }
 
 export interface MetaPhone {

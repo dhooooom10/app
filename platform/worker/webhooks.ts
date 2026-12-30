@@ -146,6 +146,6 @@ function opt(db: D1Database, tenantId: string, phone: string, intent: "stop" | "
     ? [db.prepare("INSERT INTO suppressions VALUES (?,?,?,?) ON CONFLICT(tenant_id,phone) DO UPDATE SET reason=excluded.reason, created_at=excluded.created_at").bind(tenantId, phone, reason, at),
        db.prepare("UPDATE contacts SET consent='revoked', consent_at=? WHERE tenant_id=? AND phone=?").bind(at, tenantId, phone)]
     // عودة بطلب المستلم نفسه: ترفع المنع وتسجل موافقة جديدة بمصدرها. أحداث أقدم من طلب الإيقاف تُتجاهل.
-    : [db.prepare("UPDATE contacts SET consent='granted', consent_source='whatsapp', consent_at=?1 WHERE tenant_id=?2 AND phone=?3 AND EXISTS (SELECT 1 FROM suppressions WHERE tenant_id=?2 AND phone=?3 AND reason IN ('opt_out','meta_opt_out') AND created_at<=?1)").bind(at, tenantId, phone),
-       db.prepare("DELETE FROM suppressions WHERE tenant_id=? AND phone=? AND reason IN ('opt_out','meta_opt_out') AND created_at<=?").bind(tenantId, phone, at)];
+    : [db.prepare("UPDATE contacts SET consent='granted', consent_source='whatsapp', consent_at=?1 WHERE tenant_id=?2 AND phone=?3 AND EXISTS (SELECT 1 FROM suppressions WHERE tenant_id=?2 AND phone=?3 AND reason IN ('opt_out','meta_opt_out','revoked') AND created_at<=?1)").bind(at, tenantId, phone),
+       db.prepare("DELETE FROM suppressions WHERE tenant_id=? AND phone=? AND reason IN ('opt_out','meta_opt_out','revoked') AND created_at<=?").bind(tenantId, phone, at)];
 }

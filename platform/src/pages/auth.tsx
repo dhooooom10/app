@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { post } from "../lib/api";
+import { ApiError, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { errorText } from "../lib/messages";
 import { Button, Note, SelectField, TextField } from "../ui/kit";
-import { brandName } from "../lib/brand";
+import { brandName } from "../../shared/brand";
 import { Logo } from "../ui/logo";
 import { Bubble } from "../ui/preview";
 
@@ -17,8 +17,12 @@ export function Auth() {
   useEffect(() => {
     if (mode !== "verify" || once.current) return;
     once.current = true;
-    post("/auth/verify", { token: q.get("token") ?? "" }).then(() => { qc.invalidateQueries({ queryKey: ["me"] }); setOk(i.L("تم تأكيد بريدك.", "Your email is confirmed.")); }, (e) => setErr(errorText(i, e)));
+    post("/auth/verify", { token: q.get("token") ?? "" }).then(() => { qc.invalidateQueries({ queryKey: ["me"] }); setOk(i.L("تم تأكيد بريدك.", "Your email is confirmed.")); }, (e) => {
+      // الرابط يُفتح غالباً من تطبيق البريد حيث لا توجد جلسة: يدخل ثم يكتمل التأكيد تلقائياً
+      if (e instanceof ApiError && e.status === 401) go(`/login?verify=${encodeURIComponent(q.get("token") ?? "")}`, { replace: true }); else setErr(errorText(i, e));
+    });
   }, [mode]);
+  const pending = mode === "login" ? q.get("verify") : null;
 
   const token = q.get("token") ?? "", [inv, setInv] = useState<{ email: string; org: string } | null>(null);
   useEffect(() => { if (mode === "join") post("/auth/invite", { token }).then(setInv, (e) => setErr(errorText(i, e))); }, [mode]);
@@ -31,7 +35,7 @@ export function Auth() {
       if (mode === "reset") { await post("/auth/reset", { token: q.get("token") ?? "", password: f.password }); setOk(i.L("حُفظت كلمة المرور الجديدة.", "Your new password is saved.")); }
       else if (mode === "join") { await post("/auth/join", { token, name: f.name, password: f.password, locale: i.locale }); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
       else if (mode === "forgot") { await post("/auth/forgot", { email: f.email }); setOk(i.L("إن كان البريد مسجلاً فستصلك رسالة خلال دقائق.", "If that email is registered, a message will arrive within minutes.")); }
-      else { await post(`/auth/${mode}`, mode === "register" ? { ...f, locale: i.locale } : f); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
+      else { await post(`/auth/${mode}`, mode === "register" ? { ...f, locale: i.locale } : f); if (pending) { once.current = false; return go(`/verify?token=${encodeURIComponent(pending)}`); } await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
     } catch (x) { setErr(errorText(i, x)); } finally { setBusy(false); }
   };
   const title: Record<string, string> = {
@@ -46,7 +50,7 @@ export function Auth() {
       <div className="demo"><Bubble d={{ headerType: "NONE", headerText: "", body: i.L("مرحباً {{name}}،\nيسعدنا دعوتك إلى *{{event}}* مساء {{date}}. ننتظر حضورك.", "Hello {{name}},\nYou're invited to *{{event}}* on {{date}}. We hope to see you."), footer: "", language: i.locale, buttons: [{ type: "QUICK_REPLY", text: i.L("سأحضر", "I'll be there") }, { type: "QUICK_REPLY", text: i.L("إيقاف الرسائل", "Stop messages") }], values: { name: i.L("نورة", "Noura"), event: i.L("افتتاح فرعنا الجديد", "our new branch opening"), date: i.L("الأحد", "Sunday") } }} /></div>
     </section>
     <main className="auth-form"><div className="stack-lg"><h1>{title[mode] ?? title.login}</h1>
-      {err && <Note tone="bad">{err}</Note>}{ok && <Note tone="good">{ok}</Note>}
+      {err && <Note tone="bad">{err}</Note>}{ok && <Note tone="good">{ok}</Note>}{pending && <Note>{i.L("ادخل بحسابك لإكمال تأكيد البريد.", "Sign in to finish confirming your email.")}</Note>}
       {(mode === "verify" || ok || (mode === "join" && !inv)) ? <Link className="btn btn-primary" to="/">{i.L("المتابعة إلى المنصة", "Continue")}</Link> :
         <form className="stack" onSubmit={submit}>
           {mode === "register" && <><TextField label={i.L("اسمك", "Your name")} name="name" required minLength={2} autoComplete="name" /><TextField label={i.L("اسم الجهة", "Organization name")} name="org" required minLength={2} autoComplete="organization" />
@@ -55,6 +59,7 @@ export function Auth() {
           {!["reset", "join"].includes(mode) && <TextField label={i.L("البريد الإلكتروني", "Email")} name="email" type="email" required autoComplete="email" />}
           {mode !== "forgot" && pw}
           <Button type="submit" kind="primary" busy={busy}>{{ login: i.L("دخول", "Sign in"), register: i.L("إنشاء الحساب", "Create account"), join: i.L("إنشاء حسابي والانضمام", "Create my account and join"), forgot: i.L("إرسال رابط الاستعادة", "Send reset link"), reset: i.L("حفظ كلمة المرور", "Save password") }[mode]}</Button>
+          {["register", "join"].includes(mode) && <p className="small muted">{i.L("بإنشاء الحساب توافق على ", "By creating an account you agree to the ")}<Link to="/terms">{i.L("الشروط", "terms")}</Link>{i.L(" و", " and ")}<Link to="/privacy">{i.L("سياسة الخصوصية", "privacy policy")}</Link>.</p>}
         </form>}
       <div className="stack tight">{mode === "login" ? <><Link to="/forgot">{i.L("نسيت كلمة المرور؟", "Forgot your password?")}</Link><span>{i.L("ليس لديك حساب؟ ", "New here? ")}<Link to="/register">{i.L("أنشئ حساباً", "Create an account")}</Link></span></> : !ok && mode !== "verify" && <Link to="/login">{i.L("لدي حساب، تسجيل الدخول", "I have an account, sign in")}</Link>}</div>
     </div></main></div>;

@@ -22,7 +22,9 @@
   "queues": {
     "producers": [{ "binding": "WEBHOOK_QUEUE", "queue": "rasel-webhooks" }],
     "consumers": [
-      { "queue": "rasel-webhooks", "max_batch_size": 50, "max_batch_timeout": 1, "max_retries": 8, "retry_delay": 10, "dead_letter_queue": "rasel-webhooks-dlq" }
+      { "queue": "rasel-webhooks", "max_batch_size": 50, "max_batch_timeout": 1, "max_retries": 8, "retry_delay": 10, "dead_letter_queue": "rasel-webhooks-dlq" },
+      // ما فشل ثماني مرات (قاعدة متوقفة مثلاً) يُعاد كل ساعة لأربعة أيام: طلب إيقاف ضائع مخالفة لا عطل
+      { "queue": "rasel-webhooks-dlq", "max_batch_size": 10, "max_batch_timeout": 30, "max_retries": 96, "retry_delay": 3600 }
     ]
   },
   "durable_objects": { "bindings": [{ "name": "SENDER", "class_name": "NumberSender" }] },

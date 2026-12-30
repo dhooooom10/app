@@ -26,8 +26,12 @@ export const media = new Hono<HonoEnv>()
     const mid = id();
     const key = `${tenantId}/${mid}.${t.ext}`;
     const base = (c.req.query("name") ?? "file").replace(/\.[^.]*$/, "").replace(/[\\/:*?"<>|\x00-\x1f]/g, "").trim().slice(0, 80) || "file";
-    await c.env.MEDIA.put(key, buf, { httpMetadata: { contentType: t.mime } });
-    await c.env.DB.prepare("INSERT INTO media VALUES (?,?,?,?,?,?,?,?)").bind(mid, tenantId, key, t.kind, t.mime, buf.byteLength, `${base}.${t.ext}`, Date.now()).run();
+    // المساحة تُحجز في القاعدة قبل الرفع، فلا تتجاوز الملفات المتزامنة الحد
+    const row = await c.env.DB.prepare("INSERT INTO media SELECT ?1,?2,?3,?4,?5,?6,?7,?8 WHERE (SELECT COALESCE(SUM(size),0) FROM media WHERE tenant_id=?2)+?6<=?9")
+      .bind(mid, tenantId, key, t.kind, t.mime, buf.byteLength, `${base}.${t.ext}`, Date.now(), limits.storage_mb * MB).run();
+    if (!row.meta.changes) throw new AppError("plan_storage", 403, { max: limits.storage_mb * MB });
+    try { await c.env.MEDIA.put(key, buf, { httpMetadata: { contentType: t.mime } }); }
+    catch (e) { await c.env.DB.prepare("DELETE FROM media WHERE id=? AND tenant_id=?").bind(mid, tenantId).run(); throw e; }
     return c.json({ id: mid, kind: t.kind, fileName: `${base}.${t.ext}`, size: buf.byteLength }, 201);
   })
   .get("/:id", async (c) => {

@@ -3,7 +3,7 @@ import type { AppEnv } from "./env";
 import { DAY, logIntegration, MINUTE } from "./lib/util";
 import { toTemplate } from "./lib/rows";
 import { graph, MetaError } from "./meta/client";
-import { accountStatusFor, backoff, BENIGN, classify, MAX_ATTEMPTS } from "./meta/errors";
+import { accountStatusFor, backoff, BENIGN, classify, PARAMS, MAX_ATTEMPTS } from "./meta/errors";
 import { toSendPayload } from "./meta/templates";
 import { limitUsage } from "./lib/capacity";
 import { accountToken, refreshNumber } from "./routes/whatsapp";
@@ -148,12 +148,17 @@ export class NumberSender extends DurableObject<AppEnv> {
     const results: Result[] = [];
     let halt: { code: number; detail: string } | null = null, slow = false;
     const undone = new Set(todo);
+    let proven: Promise<boolean> | undefined;
+    // قيمة معيبة عند مستلم واحد لا توقف حملة وصلت إلى غيره
+    const onlyHim = async (code: number) => PARAMS.has(code) && (results.some((r) => r.kind === "ok") ||
+      (await (proven ??= db.prepare("SELECT 1 FROM campaign_messages WHERE campaign_id=? AND status IN ('accepted','sent','delivered','read') LIMIT 1").bind(cam.id).first().then(Boolean))));
+    const own = new Set<string>();
     await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
       for (let m = todo.shift(); m && !halt; m = todo.shift()) {
         const r = await send(m);
         undone.delete(m);
         results.push(r);
-        if (r.kind === "error" && classify(r.code) === "pause") halt = { code: r.code, detail: r.detail };
+        if (r.kind === "error" && classify(r.code) === "pause") if (await onlyHim(r.code)) own.add(m.id); else halt = { code: r.code, detail: r.detail };
         if (r.kind === "error" && [4, 80007, 130429].includes(r.code)) slow = true;
       }
     }));
@@ -172,7 +177,7 @@ export class NumberSender extends DurableObject<AppEnv> {
       } else if (r.kind === "unknown") {
         st.push(db.prepare("UPDATE campaign_messages SET status='unknown', error_detail=? WHERE id=? AND status='sending'").bind(r.detail.slice(0, 300), r.m.id));
       } else {
-        const a = classify(r.code);
+        const a = own.has(r.m.id) ? "fail" : classify(r.code);
         if (a === "pause") requeue(r.m.id);
         else if (a === "retry" && r.m.attempts < MAX_ATTEMPTS) {
           st.push(db.prepare("UPDATE campaign_messages SET status=CASE WHEN (SELECT status FROM campaigns WHERE id=campaign_id)='cancelled' THEN 'cancelled' ELSE 'pending' END, next_attempt_at=?, error_code=? WHERE id=? AND status='sending'").bind(now + backoff(r.m.attempts), r.code, r.m.id));

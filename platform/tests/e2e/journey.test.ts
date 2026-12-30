@@ -241,3 +241,34 @@ test("ملف Excel من 5,000 صف من المتصفح", async () => {
 }, 70_000);
 
 test("لا أخطاء في وحدة تحكم المتصفح", () => { expect(problems).toEqual([]); });
+
+test("ملف كما يصل من العميل: عنوان فوق الأعمدة ووقت ورقم دولي مشكوك فيه، وانقطاع أثناء الحفظ", async () => {
+  const S = (value: string) => ({ value, type: String }), many = Array.from({ length: 700 }, (_, k) => [S(`ضيف ${k}`), S(`05${64_000_000 + k}`), null]);
+  const buffer = await writeXlsx([[S("كشف المدعوين")], [], [S("الاسم"), S("الجوال"), S("الوقت")],
+    [S("سلمى"), S("0561110001"), { value: new Date(Date.UTC(1899, 11, 31, 10, 30)), type: Date, format: "hh:mm" }], [], [S("خطأ"), S("5512345678")], [S("ناصر"), S("971501234567")], ...many] as any).toBuffer();
+  await page.goto(`${rig.base}/contacts/import`);
+  await page.locator("input[type=file]").setInputFiles({ name: "كشف.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer });
+  await expect.poll(() => page.locator(".map-row select").evaluateAll((s) => s.map((x) => (x as HTMLSelectElement).value))).toEqual(["name", "phone", "field"]);
+  expect(await page.locator(".map-row").nth(2).innerText()).toContain("10:30");
+  await page.getByRole("button", { name: "فحص الأرقام" }).click();
+  await page.getByText("أرقام تبدو دولية وكُتبت دون علامة +").waitFor(); await shot("50-foreign");
+  expect(await page.locator(".figs dd").first().innerText()).toBe("701");
+  await page.getByLabel("هي أرقام دولية صحيحة، استوردها").check();
+  await expect.poll(async () => Number((await page.locator(".figs dd").first().innerText()).replace(/\D/g, ""))).toBeGreaterThan(701);
+  await page.getByLabel("هي أرقام دولية صحيحة، استوردها").uncheck();
+  let calls = 0; await page.route("**/api/imports/*/rows", (r) => (++calls === 2 ? r.abort() : r.continue()));
+  const save = page.getByRole("button", { name: /^استيراد/ });
+  await save.click(); await page.getByText(/حفظنا 500 من 701/).waitFor(); await shot("51-stopped");
+  await save.click(); await page.getByText("جديدة: 701").waitFor();
+  expect(rig.sql("SELECT COUNT(*) n FROM imports WHERE file_name='كشف.xlsx'")[0].n).toBe(1);
+}, 60_000);
+
+test("رابط التأكيد من جهاز بلا جلسة: يدخل ثم يكتمل", async () => {
+  const c = rig.client(), email = "late@example.test"; await c.post("/api/auth/register", { name: "متأخر", org: "جهة", email, password: "correct horse battery", kind: "company", locale: "ar" });
+  const token = await until(async () => [...rig.log().matchAll(/\[mail:verify_email\] \S*token=(\S+)/g)].at(-1)?.[1]);
+  await until(async () => !(await c.get("/api/me")).json.user.emailVerified && token);
+  const x = await browser.newContext({ locale: "ar-SA" }), p = await x.newPage();
+  await p.goto(`${rig.base}/verify?token=${token}`); await p.getByText("ادخل بحسابك لإكمال تأكيد البريد.").waitFor();
+  await p.getByLabel("البريد الإلكتروني").fill(email); await p.getByLabel("كلمة المرور", { exact: true }).fill("correct horse battery"); await p.locator("form button[type=submit]").click();
+  await p.getByText("تم تأكيد بريدك.").waitFor(); await x.close();
+}, 40_000);

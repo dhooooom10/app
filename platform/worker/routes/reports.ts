@@ -3,9 +3,9 @@ import type { Report, ReportRow } from "../../shared/api";
 import type { HonoEnv } from "../env";
 import { DAY } from "../lib/util";
 
-const KEYS = ["accepted", "delivered", "read", "failed", "replied", "stopped"] as const;
+const KEYS = ["accepted", "delivered", "read", "failed", "attempted", "replied", "stopped"] as const;
 const SUMS = `SUM(m.accepted_at IS NOT NULL) accepted, SUM(m.delivered_at IS NOT NULL OR m.read_at IS NOT NULL) delivered, SUM(m.read_at IS NOT NULL) "read",
-  SUM(m.status='failed') failed, SUM(m.replied_at IS NOT NULL) replied, SUM(m.stopped_at IS NOT NULL) stopped`;
+  SUM(m.status='failed') failed, SUM(m.accepted_at IS NOT NULL OR m.status='failed') attempted, SUM(m.replied_at IS NOT NULL) replied, SUM(m.stopped_at IS NOT NULL) stopped`;
 const pick = (r: any) => Object.fromEntries(KEYS.map((k) => [k, r?.[k] ?? 0])) as Report["total"];
 
 /** مقارنة الحملات الفعلية التي بدأت خلال الفترة، مع الفترة السابقة المساوية لها. التجريبية لا تدخل في النسب. */

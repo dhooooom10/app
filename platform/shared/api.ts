@@ -22,7 +22,7 @@ export interface WaNumber {
 }
 export interface WaAccount {
   id: string; wabaId: string; name: string | null; status: string; statusReason: string | null;
-  limitTier: string | null; numbers: WaNumber[];
+  limitTier: string | null; expiresAt: number | null; numbers: WaNumber[];
 }
 export interface Template {
   id: string; accountId: string | null; name: string | null; title: string; language: string;
@@ -37,7 +37,7 @@ export interface Contact {
 }
 export interface Group { id: string; name: string; origin: string; count: number }
 export interface Counts {
-  total: number; pending: number; accepted: number; delivered: number; read: number; failed: number;
+  total: number; pending: number; accepted: number; delivered: number; read: number; failed: number; attempted: number;
   unknown: number; skipped: number; cancelled: number; replied: number; stopped: number;
 }
 export interface Campaign {
@@ -58,7 +58,7 @@ export interface Cost { amount: number; currency: string; covered: number; uncov
 /** سعة كل رقم ونشاطه خلال 30 يوماً. الحد مشترك بين أرقام المحفظة التجارية الواحدة. */
 export interface NumberUsage { id: string; limit: number | null; used: number; sharedWith: number; accepted: number; delivered: number; failed: number; busy: string | null }
 export interface Suggestion { title: string; versions: { kind: "professional" | "short" | "formal"; body: string }[]; examples: Record<string, string>; buttons: string[] }
-export interface ReportRow { id: string; name: string; numberId: string | null; templateId: string | null; startedAt: number; accepted: number; delivered: number; read: number; failed: number; replied: number; stopped: number }
+export interface ReportRow { id: string; name: string; numberId: string | null; templateId: string | null; startedAt: number; accepted: number; delivered: number; read: number; failed: number; attempted: number; replied: number; stopped: number }
 export interface Report { rows: ReportRow[]; total: Omit<ReportRow, "id" | "name" | "numberId" | "templateId" | "startedAt">; previous: Report["total"]; errors: { code: number | null; n: number }[]; from: number; to: number }
 export const MAX_RATE = 25;
 export const TEST_MAX = 10;

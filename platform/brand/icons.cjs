@@ -9,7 +9,7 @@ const sized = (f, w) => `<img style="display:block;width:${w}px" src="data:image
     await p.setContent(`<style>*{margin:0}body{width:${w}px;height:${h}px;${bg ? `background:${bg};` : ""}display:grid;place-items:center;overflow:hidden}</style>${html}`, { waitUntil: "load" });
     await p.screenshot({ path: path.join(out, name), omitBackground: !bg });
   };
-  for (const n of [192, 512]) await shot(`icon-${n}.png`, n, n, sized("app-icon.svg", n));
+  for (const n of [192, 512, 1024]) await shot(`icon-${n}.png`, n, n, sized("app-icon.svg", n));
   await shot("icon-180.png", 180, 180, sized("app-icon-full.svg", 180), "#067a57");
   await shot("icon-maskable-512.png", 512, 512, sized("app-icon-full.svg", 512), "#067a57");
   await shot("og.png", 1200, 630, sized("vertical-dark.svg", 360), "#0c2b22");

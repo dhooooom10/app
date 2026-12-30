@@ -19,12 +19,14 @@ export interface TemplateContent {
 export const LIMITS = { header: 60, body: 1024, footer: 60, buttonText: 25, quickReplies: 3, urls: 2, phones: 1, vars: 15, buttonsTotal: 10 };
 export const OPT_OUT_BUTTON: Record<string, string> = { ar: "إيقاف الرسائل", en: "Stop messages" };
 
-const VAR = /\{\{\s*([^{}]*?)\s*\}\}/g;
+const VAR = /\{\{([^{}]*)\}\}/g; // دون \s* حول الاسم: الجمع بينهما يبطئ النص المصنوع لذلك
 export const VAR_NAME = /^[a-z][a-z0-9_]{0,59}$/;
 
 /** أسماء المتغيرات بترتيب ظهورها دون تكرار. */
+/** كل ظهور لمتغير في النص مع طوله كما كُتب. */
+export const extractAll = (text: string) => [...text.matchAll(VAR)].map((m) => ({ name: m[1]!.trim(), raw: m[0].length }));
 export function extractVars(text: string): string[] {
-  return [...new Set([...text.matchAll(VAR)].map((m) => m[1]!))];
+  return [...new Set([...text.matchAll(VAR)].map((m) => m[1]!.trim()))];
 }
 
 export function templateVars(t: { headerType: string; headerText: string; body: string }): string[] {
@@ -32,7 +34,7 @@ export function templateVars(t: { headerType: string; headerText: string; body: 
 }
 
 export function renderText(text: string, values: Record<string, string>): string {
-  return text.replace(VAR, (_, k: string) => values[k] || `{{${k}}}`);
+  return text.replace(VAR, (_, x: string) => { const k = x.trim(); return values[k] || `{{${k}}}`; });
 }
 
 /** ترفض Meta الأسطر الجديدة والمسافات المتكررة داخل قيمة المتغير. */

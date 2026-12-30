@@ -7,7 +7,8 @@ import type { Period, Plan } from "../../shared/billing";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Segmented, Skeleton } from "../ui/kit";
-import { brandName } from "../lib/brand";
+import { LegalLinks } from "./legal";
+import { BRAND, brandName } from "../../shared/brand";
 import { Logo, Mark } from "../ui/logo";
 import { Bubble } from "../ui/preview";
 import { Track } from "../ui/track";
@@ -60,7 +61,7 @@ export default function Landing() {
   const feats: [string, string, ReactNode][] = [
     [L("تعرف ما سيحدث قبل أن ترسل", "Know what will happen before you send"), L("فحص واحد يقرأ القائمة والقالب والمتغيرات وحدود رقمك. ما يمنع الإرسال يوقفه، وما يحتاج انتباهك يشرحه لك.", "One check reads your list, template, variables and limits. Blockers stop the launch; the rest is explained."),
       <dl className="figs review" key="a">{([[L("سيستلمون", "Will receive"), 1232], [L("مكررة", "Duplicates"), 36], [L("دون موافقة", "No consent"), 8]] as const).map(([t, v]) => <div key={t}><dt>{t}</dt><dd className="num">{i.n(v)}</dd></div>)}</dl>],
-    [L("نتيجة كل رسالة، لا متوسطات فقط", "Every message's result, not just averages"), L("مرسلة، أو تم تسليمها، أو قُرئت، أو فشلت مع السبب بكلام مفهوم. وتعرف من ضغط أي زر، فتتابع معه وحده.", "Sent, delivered, read, or failed with a plain reason. See who tapped which button and follow up with just them."), <Track key="b" d={{ total: 1232, accepted: 1204, delivered: 1131, read: 842, failed: 28 }} />],
+    [L("نتيجة كل رسالة، لا متوسطات فقط", "Every message's result, not just averages"), L("مرسلة، أو تم تسليمها، أو قُرئت، أو فشلت مع السبب بكلام مفهوم. وتعرف من ضغط أي زر، فتتابع معه وحده.", "Sent, delivered, read, or failed with a plain reason. See who tapped which button and follow up with just them."), <Track key="b" d={{ total: 1232, accepted: 1204, delivered: 1131, read: 842, failed: 28, attempted: 1232 }} />],
     [L("نص أوضح في دقيقة", "Clearer copy in a minute"), L("اكتب هدفك، ويقترح المساعد صياغة مهنية ومختصرة ورسمية. تعدّلها كما تشاء، ولا يُرسل شيء دون مراجعتك.", "Describe your goal and get professional, short and formal versions. Edit freely; nothing goes out without your review."),
       <div className="paper" key="c"><Bubble d={{ headerType: "NONE", headerText: "", body: L("مرحباً {{name}}، نفتتح فرعنا الجديد في {{city}} يوم {{date}}، ويسعدنا حضورك.", "Hi {{name}}, our new {{city}} branch opens on {{date}}. We'd love to see you."), footer: "", language: i.locale, buttons: [{ type: "QUICK_REPLY", text: L("سأحضر", "I'll be there") }], values: {} }} /></div>],
   ];
@@ -69,7 +70,7 @@ export default function Landing() {
     <header className="land-top"><Link to="/" className="brand"><Logo size={32} /></Link><nav aria-label={L("أقسام الصفحة", "Page sections")}>{nav.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
       <div className="row nowrap"><button type="button" className="icon-btn" aria-label={i.locale === "ar" ? "English" : "العربية"} onClick={() => i.setLocale(i.locale === "ar" ? "en" : "ar")}><Languages size={20} /></button><Link className="btn btn-quiet" to="/login">{L("دخول", "Sign in")}</Link><Link className="btn btn-primary not-sm" to="/register">{L("ابدأ الآن", "Start now")}</Link></div></header>
     <main>
-      <section className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L("رَسِل واتساب منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.", "RASEL WhatsApp sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.")}</p>
+      <section className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L(`${BRAND.ar} منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.`, `${BRAND.en} sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.`)}</p>
         <div className="row">{start}<a className="btn btn-quiet btn-lg" href="#how">{L("شاهد طريقة العمل", "See how it works")}</a></div>{free && <p className="small muted">{L("تبدأ مجاناً، دون بطاقة بنكية.", "Start free, no card needed.")}</p>}</div><Scene /></section>
 
       <section id="how" className="wrap"><h2>{L("من ملف Excel إلى رسالة مقروءة", "From a spreadsheet to a read message")}</h2><ol className="how">{how.map(([t, s], k) => <li key={t}><span className="num" aria-hidden>{i.n(k + 1)}</span><h3>{t}</h3><p>{s}</p></li>)}</ol></section>
@@ -90,6 +91,6 @@ export default function Landing() {
       <section id="faq" className="wrap faq"><h2>{L("أسئلة قبل أن تبدأ", "Before you start")}</h2><div>{faq.map(([a, b]) => <details key={a}><summary>{a}</summary><p>{b}</p></details>)}</div></section>
       <section className="wrap last"><h2>{L("رسالتك القادمة تستحق أن تصل", "Your next message deserves to arrive")}</h2><p>{L("أنشئ حسابك، واربط رقمك، وجرّب حملة على أرقامك أولاً.", "Create an account, connect your number, and try a campaign on your own phones first.")}</p>{start}</section>
     </main>
-    <footer className="land-foot"><Logo size={26} /><p className="small muted grow">{L("رَسِل واتساب منصة مستقلة تستخدم WhatsApp Business Platform، وليست تابعة لـ Meta أو واتساب ولا معتمدة منهما. واتساب علامة تجارية لشركة WhatsApp LLC.", "RASEL WhatsApp is an independent platform that uses the WhatsApp Business Platform. It isn't affiliated with or endorsed by Meta or WhatsApp. WhatsApp is a trademark of WhatsApp LLC.")}</p>{d?.supportEmail && <a className="small" href={`mailto:${d.supportEmail}`}><bdi>{d.supportEmail}</bdi></a>}</footer>
+    <footer className="land-foot"><Logo size={26} /><p className="small muted grow">{L(`${BRAND.ar} منصة مستقلة تستخدم WhatsApp Business Platform، وليست تابعة لـ Meta أو واتساب ولا معتمدة منهما. واتساب علامة تجارية لشركة WhatsApp LLC.`, `${BRAND.en} is an independent platform that uses the WhatsApp Business Platform. It isn't affiliated with or endorsed by Meta or WhatsApp. WhatsApp is a trademark of WhatsApp LLC.`)}</p><LegalLinks />{d?.supportEmail && <a className="small" href={`mailto:${d.supportEmail}`}><bdi>{d.supportEmail}</bdi></a>}</footer>
   </div>;
 }

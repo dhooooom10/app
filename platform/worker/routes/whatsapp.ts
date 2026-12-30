@@ -75,7 +75,7 @@ export const whatsapp = new Hono<HonoEnv>()
       c.env.DB.prepare("SELECT * FROM wa_numbers WHERE tenant_id=? ORDER BY created_at").bind(t),
     ]);
     return c.json<WaAccount[]>(acc!.results.map((a) => ({
-      id: a.id, wabaId: a.waba_id, name: a.name, status: a.status, statusReason: a.status_reason, limitTier: a.limit_tier,
+      id: a.id, wabaId: a.waba_id, name: a.name, status: a.status, statusReason: a.status_reason, limitTier: a.limit_tier, expiresAt: a.status === "connected" ? a.token_expires_at : null,
       numbers: nums!.results.filter((n) => n.account_id === a.id).map(toNumber),
     })));
   })
@@ -89,13 +89,21 @@ export const whatsapp = new Hono<HonoEnv>()
     }));
     try {
       const token = await exchangeCode(env, b.code);
-      const granted = await grantedAccounts(env, token);
+      const { ids: granted, expiresAt } = await grantedAccounts(env, token);
       const wabaId = b.wabaId ?? (granted.length === 1 ? granted[0]! : null);
       // لا نثق بمعرّف قادم من المتصفح: يجب أن يكون ضمن ما منحته Meta لهذا الرمز.
       if (!wabaId || !granted.includes(wabaId)) throw new AppError("wa_not_granted", 403);
 
-      const existing = await env.DB.prepare("SELECT id, tenant_id FROM wa_accounts WHERE waba_id=?").bind(wabaId).first<any>();
-      if (existing && existing.tenant_id !== tenantId) throw new AppError("wa_linked_elsewhere", 409);
+      let existing = await env.DB.prepare("SELECT id, tenant_id, status FROM wa_accounts WHERE waba_id=?").bind(wabaId).first<any>();
+      if (existing && existing.tenant_id !== tenantId) {
+        if (existing.status !== "disconnected") throw new AppError("wa_linked_elsewhere", 409);
+        // فصله حساب آخر في المنصة، وأثبتت Meta ملكية من يربطه الآن: نحرر المعرّفات وتبقى تقارير الأول عنده
+        await env.DB.batch([
+          env.DB.prepare("UPDATE wa_numbers SET phone_number_id='x:'||id WHERE account_id=?").bind(existing.id),
+          env.DB.prepare("UPDATE wa_accounts SET waba_id='x:'||id WHERE id=? AND status='disconnected'").bind(existing.id),
+        ]);
+        existing = null;
+      }
 
       let phones = await listPhones(env, token, wabaId);
       if (b.phoneNumberId && !phones.some((p) => p.id === b.phoneNumberId)) throw new AppError("wa_not_granted", 403);
@@ -110,10 +118,10 @@ export const whatsapp = new Hono<HonoEnv>()
       const now = Date.now();
       const accountId = existing?.id ?? id();
       await env.DB.prepare(
-        `INSERT INTO wa_accounts (id,tenant_id,waba_id,business_id,name,token_enc,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'connected',?,?)
-         ON CONFLICT(waba_id) DO UPDATE SET business_id=COALESCE(excluded.business_id,business_id), name=excluded.name, token_enc=excluded.token_enc,
+        `INSERT INTO wa_accounts (id,tenant_id,waba_id,business_id,name,token_enc,token_expires_at,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'connected',?,?)
+         ON CONFLICT(waba_id) DO UPDATE SET business_id=COALESCE(excluded.business_id,business_id), name=excluded.name, token_enc=excluded.token_enc, token_expires_at=excluded.token_expires_at, reminded=0,
            status='connected', status_reason=NULL, updated_at=excluded.updated_at WHERE wa_accounts.tenant_id=excluded.tenant_id`,
-      ).bind(accountId, tenantId, wabaId, b.businessId ?? null, info.name ?? null, await encrypt(env.TOKEN_KEY, token, ctx(tenantId, wabaId)), now, now).run();
+      ).bind(accountId, tenantId, wabaId, b.businessId ?? null, info.name ?? null, await encrypt(env.TOKEN_KEY, token, ctx(tenantId, wabaId)), expiresAt, now, now).run();
 
       await graph(env, token, `${wabaId}/subscribed_apps`, { method: "POST" });
 

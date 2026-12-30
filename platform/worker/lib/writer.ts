@@ -72,7 +72,7 @@ export async function suggest(env: AppEnv, a: Ask): Promise<{ suggestion: Sugges
     // نص الخطأ قد يحوي ما كتبه العميل، فلا نسجّل إلا نوعه ورمزه
     const status = e instanceof Anthropic.APIError ? e.status : undefined;
     console.error("assistant_failed", status ?? (e as Error).name);
-    throw new AppError(status === 429 || status === 529 ? "ai_busy" : "ai_failed", 502);
+    throw new AppError(status === 429 || status === 529 ? "ai_busy" : "ai_failed", 502, "unbilled");
   }
   if (r.stop_reason === "refusal") throw new AppError("ai_refused", 422);
   const s = r.stop_reason === "end_turn" && r.parsed_output ? clean(r.parsed_output, a) : null;

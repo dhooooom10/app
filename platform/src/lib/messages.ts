@@ -8,6 +8,7 @@ type T = [ar: string, en: string];
 const ERR: Record<string, T> = {
   network: ["تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.", "Couldn't reach the server. Check your connection and try again."],
   server_error: ["حدث خطأ لدينا ولم تُنفَّذ العملية. أعد المحاولة بعد قليل.", "Something failed on our side and nothing was changed. Try again shortly."],
+  too_many: ["بلغت الحد الأقصى لعدد العناصر المحفوظة. احذف ما لا تحتاجه ثم أعد المحاولة.", "You've reached the maximum number of saved items. Delete some and try again."],
   rate_limited: ["محاولات كثيرة متتالية. انتظر دقيقة ثم أعد المحاولة.", "Too many attempts. Wait a minute and try again."],
   bad_credentials: ["البريد أو كلمة المرور غير صحيحة.", "The email or password is incorrect."],
   wrong_password: ["كلمة المرور الحالية غير صحيحة.", "The current password is incorrect."],
@@ -42,7 +43,7 @@ const ERR: Record<string, T> = {
   plan_storage: ["بلغت حد مساحة الملفات في باقتك. اختر باقة أكبر للمتابعة.", "You've reached your plan's storage limit. Choose a larger plan to continue."],
   plan_ai: ["استخدمت كل اقتراحات المساعد لهذا الشهر. يمكنك الكتابة بنفسك أو اختيار باقة أكبر.", "You've used this month's writing suggestions. Write it yourself or choose a larger plan."],
   ai_unavailable: ["مساعد الكتابة غير مفعّل على هذه المنصة.", "The writing assistant isn't enabled here."], ai_busy: ["المساعد مشغول الآن. أعد المحاولة بعد دقيقة، ولم تُحسب هذه المحاولة.", "The assistant is busy. Try again in a minute; this attempt wasn't counted."],
-  ai_failed: ["لم يصلنا اقتراح صالح. أعد المحاولة، ولم تُحسب هذه المحاولة.", "We didn't get a usable suggestion. Try again; this attempt wasn't counted."], ai_refused: ["لا يستطيع المساعد كتابة هذه الرسالة. عدّل الهدف، أو اكتبها بنفسك.", "The assistant can't write this one. Change the goal or write it yourself."],
+  ai_failed: ["لم يصلنا اقتراح صالح. وضّح المناسبة والجمهور ثم أعد المحاولة.", "We didn't get a usable suggestion. Describe the occasion and audience, then try again."], ai_refused: ["لا يستطيع المساعد كتابة هذه الرسالة. عدّل الهدف، أو اكتبها بنفسك.", "The assistant can't write this one. Change the goal or write it yourself."],
   group_empty: ["لا يوجد مستلمون لحفظهم.", "There's nobody to save."],
   plan_users: ["بلغت عدد المستخدمين في باقتك، بما فيه الدعوات المعلّقة. اختر باقة أكبر لإضافة زميل.", "Your plan's seats are full, including pending invitations. Choose a larger plan to add someone."],
   invite_taken: ["لهذا البريد حساب في المنصة. استخدم بريداً آخر للدعوة.", "This email already has an account here. Invite a different address."],
@@ -86,6 +87,7 @@ const META: Record<number, T> = {
   131048: ["قيّدت Meta الإرسال من الرقم لكثرة الحظر أو البلاغات", "Meta limited this number after blocks or reports"],
   131049: ["لم تسلّمها Meta حفاظاً على تجربة المستلم", "Meta held it back to protect the recipient's experience"], 131066: ["لم تسلّمها Meta حفاظاً على تجربة المستلم", "Meta held it back to protect the recipient's experience"],
   131050: ["أوقف المستلم الرسائل التسويقية", "The recipient stopped marketing messages"], 131056: ["رسائل كثيرة إلى المستلم نفسه", "Too many messages to this recipient"],
+  132005: ["نص الرسالة أطول من حد Meta بسبب قيمة متغير طويلة", "The message is too long because of a long variable value"], 131008: ["قيمة ناقصة في بيانات المستلم", "A value is missing in this recipient's data"], 131009: ["قيمة غير مقبولة في بيانات المستلم", "A value in this recipient's data isn't accepted"],
   132000: ["عدد المتغيرات لا يطابق القالب", "Variables don't match the template"], 132001: ["القالب غير موجود أو غير معتمد", "Template missing or not approved"], 132012: ["صيغة المتغيرات لا تطابق القالب", "Variable format doesn't match"],
   132015: ["أوقفت Meta القالب مؤقتاً لانخفاض جودته", "Template paused by Meta for low quality"], 132016: ["عطّلت Meta القالب نهائياً", "Template disabled by Meta"], 133010: ["الرقم غير مفعّل للإرسال", "The number isn't registered"],
 };
@@ -102,6 +104,7 @@ export function campaignReason(i: I18n, r: string | null): string | null {
     quality_red: ["انخفضت جودة الرقم لدى Meta", "The number's quality dropped at Meta"], template_not_approved: ["القالب لم يعد معتمداً لدى Meta", "The template is no longer approved"],
     media_missing: ["ملف الرسالة غير متاح", "The media file is missing"], wa_disconnected: ["حساب واتساب غير متصل", "WhatsApp is disconnected"], wa_needs_reauth: ["انتهت صلاحية الربط مع Meta. أعد الربط ثم استكمل", "The Meta connection expired. Reconnect, then resume"],
     wa_restricted: ["قيّدت Meta حساب واتساب", "Meta restricted the WhatsApp account"], tenant_suspended: ["الحساب موقوف", "The account is suspended"],
+    schedule_failed: ["تعذّر إطلاقها في موعدها بسبب عطل. راجعها ثم أطلقها من جديد", "It couldn't launch on schedule because of an error. Review and launch again"],
     preflight_failed: ["لم تنطلق في موعدها لأنها لم تجتز الفحص. راجعها ثم أطلقها من جديد", "It didn't launch on schedule because the check failed. Review and launch again"],
   };
   return m[r] ? i.L(...m[r]) : null;
@@ -155,6 +158,7 @@ export function checkText(i: I18n, c: Check): { title: string; help?: string } {
     no_consent: [`${v} دون موافقة مسجلة، وسيُستبعدون`, `${v} without recorded consent will be excluded`, "سجّل مصدر موافقتهم في جهات الاتصال إن كانت متوفرة لديك.", "Record their consent source in Contacts if you have it."], suppressed: [`${v} في قائمة المنع، وسيُستبعدون`, `${v} on the block list will be excluded`],
     test_too_many: [`الحملة التجريبية لا تتجاوز ${v} مستلمين`, `Test campaigns are limited to ${v} recipients`, "قلّل المستلمين أو حوّلها إلى حملة فعلية.", "Reduce the recipients or switch to a live campaign."],
     var_unmapped: [`المتغير ${c.extra} غير مرتبط بأي بيانات`, `Variable ${c.extra} isn't linked to any data`, "اربطه في خطوة الرسالة.", "Link it in the message step."],
+    too_long: [`نص الرسالة أطول من حد Meta لدى ${v} من المستلمين`, `The message is over Meta's length limit for ${v} recipients`, "تطول الرسالة بسبب قيمة متغير طويلة، ولن تصل إليهم. اختصر القيمة في بياناتهم أو اختر حقلاً أقصر.", "A long variable value makes it too long, so it won't reach them. Shorten the value or use another field."],
     var_missing: [`المتغير ${c.extra} فارغ لدى ${v} من المستلمين`, `Variable ${c.extra} is empty for ${v} recipients`, "أضف قيمة بديلة تظهر عند غياب البيانات.", "Add a fallback value for missing data."], vars_ok: ["كل المتغيرات مكتملة", "All variables are complete"],
     limit_ok: [c.value === -1 ? "رقمك بلا حد يومي لدى Meta" : `ضمن حد Meta: ${v} مستلم خلال 24 ساعة`, c.value === -1 ? "No daily limit at Meta" : `Within Meta's limit of ${v} recipients per 24 hours`],
     limit_exceeded: [`المتاح الآن ${v} من حد Meta البالغ ${i.n(Number(c.extra))} خلال 24 ساعة`, `${v} available of Meta's ${i.n(Number(c.extra))} per 24 hours`, "سيُرسل المتاح أولاً، ثم تُستكمل الحملة تلقائياً مع توفر السعة.", "We'll send what's available, then continue automatically."],

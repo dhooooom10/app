@@ -30,7 +30,7 @@ async function checkCoupon(env: AppEnv, tenantId: string, k: any, planId: string
   if (!u!.mine) {
     if (k.starts_at && k.starts_at > now) fail("coupon_not_started", { at: k.starts_at });
     if (k.ends_at && k.ends_at <= now) fail("coupon_expired");
-    if (k.max_customers !== null && u!.others >= k.max_customers) fail("coupon_exhausted");
+    if (k.max_customers !== null && u!.others + k.gone >= k.max_customers) fail("coupon_exhausted");
   }
   if (k.restricted && !(await eligible(env, tenantId, k.id))) fail("coupon_not_eligible");
   if (k.plan_ids && !JSON.parse(k.plan_ids).includes(planId)) fail("coupon_plan");
@@ -92,7 +92,11 @@ export async function checkout(env: AppEnv, a: { tenantId: string; userId: strin
   if (open) {
     // قد يكون العميل دفع في تبويب آخر ولم يصلنا الإشعار بعد
     if ((await settle(env, open.id)).paid) throw new AppError("already_paid", 409);
-    if (open.provider_ref) await provider.cancel(env, open.provider_ref).catch((e: PaymentError) => { if (e.ambiguous) throw new AppError("payment_gateway", 502); });
+    if (open.provider_ref) await provider.cancel(env, open.provider_ref).catch(async (e: PaymentError) => {
+      if (e.ambiguous) throw new AppError("payment_gateway", 502);
+      // رفض الإلغاء قد يعني أنها دُفعت في هذه اللحظة
+      if ((await settle(env, open.id)).paid) throw new AppError("already_paid", 409);
+    });
     else if (open.created_at > Date.now() - MINUTE) throw new AppError("checkout_busy", 409);
     await close(env, open.id, "cancelled");
   }
@@ -107,7 +111,7 @@ export async function checkout(env: AppEnv, a: { tenantId: string; userId: strin
      SELECT ?1,k.id,?2,?3,'reserved',?4 FROM coupons k WHERE k.id=?5 AND k.active=1
        AND (k.cycles IS NULL OR (SELECT COUNT(*) FROM coupon_redemptions r WHERE r.coupon_id=k.id AND r.tenant_id=?2 AND r.status IN ('used','reserved'))<k.cycles)
        AND (k.max_customers IS NULL OR EXISTS (SELECT 1 FROM coupon_redemptions r WHERE r.coupon_id=k.id AND r.tenant_id=?2 AND r.status='used')
-            OR (SELECT COUNT(DISTINCT r.tenant_id) FROM coupon_redemptions r WHERE r.coupon_id=k.id AND r.tenant_id<>?2 AND r.status IN ('used','reserved'))<k.max_customers)`).bind(oid, a.tenantId, q.discount, now, couponId));
+            OR (SELECT COUNT(DISTINCT r.tenant_id) FROM coupon_redemptions r WHERE r.coupon_id=k.id AND r.tenant_id<>?2 AND r.status IN ('used','reserved'))+k.gone<k.max_customers)`).bind(oid, a.tenantId, q.discount, now, couponId));
   st.push(env.DB.prepare(
     `INSERT INTO orders (id,tenant_id,plan_id,period,kind,replaces,limits,list_amount,discount,credit,amount,vat_rate,coupon_id,provider,live,created_by,created_at,expires_at)
      SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18 WHERE ?13 IS NULL OR EXISTS (SELECT 1 FROM coupon_redemptions WHERE order_id=?1)`)

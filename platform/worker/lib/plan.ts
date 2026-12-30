@@ -30,8 +30,9 @@ export async function planOf(env: AppEnv, tenantId: string) {
   return { id: r.plan_id as string, nameAr: r.name_ar as string, nameEn: r.name_en as string, limits: limitsOf(r.limits), state: s.state, endsAt: (s.next?.ends_at ?? s.last?.ends_at ?? null) as number | null };
 }
 
-/** بداية الشهر الميلادي الحالي (UTC). */
-export const monthStart = (now = Date.now()) => { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
+/** بداية الشهر الميلادي بتوقيت الرياض. */
+const KSA = 3 * 3_600_000;
+export const monthStart = (now = Date.now()) => { const d = new Date(now + KSA); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - KSA; };
 
 export async function usage(env: AppEnv, tenantId: string) {
   const q = (sql: string, ...a: unknown[]) => env.DB.prepare(sql).bind(tenantId, ...a);

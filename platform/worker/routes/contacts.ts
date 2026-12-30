@@ -5,10 +5,10 @@ import { normalizePhone } from "../../shared/phone";
 import { normalizeText } from "../../shared/text";
 import type { AppEnv, HonoEnv } from "../env";
 import { enforce, planOf, usage } from "../lib/plan";
-import { AppError, audit, body, DAY, id, need, notFound } from "../lib/util";
+import { AppError, audit, body, DAY, id, need, notFound, room } from "../lib/util";
 
 const str = (n: number) => z.string().trim().max(n);
-const fields = z.record(str(60).min(1), str(1000)).refine((f) => Object.keys(f).length <= 40);
+const fields = z.record(str(60).min(1), str(1000)).refine((f) => Object.keys(f).length <= 40 && JSON.stringify(f).length <= 8000);
 const person = { name: str(200).default(""), email: str(200).default(""), org: str(200).default(""), fields: fields.default({}) };
 const consentIn = z.object({ source: str(300).min(3), at: z.number().int().positive() }).refine((x) => x.at <= Date.now() + DAY);
 
@@ -18,35 +18,35 @@ const searchText = (r: Row) => normalizeText([r.name, r.org, r.email, r.phone].j
 /** إدراج أو تحديث دفعة بعبارة واحدة. القيم الفارغة لا تمحو بيانات موجودة، والإلغاء السابق للموافقة لا يُنقض بالاستيراد. */
 async function upsert(env: AppEnv, tenantId: string, rows: Row[], consent: { source: string; at: number } | null, groupId: string | null) {
   const now = Date.now();
-  const json = JSON.stringify(rows.map((r) => ({ ...r, id: id(), s: searchText(r) })));
   const phones = JSON.stringify(rows.map((r) => r.phone));
-  const before = await env.DB.prepare("SELECT COUNT(*) n FROM contacts WHERE tenant_id=? AND phone IN (SELECT value FROM json_each(?))").bind(tenantId, phones).first<{ n: number }>();
-  const created = rows.length - before!.n;
-  if (created) {
-    const [{ limits }, used] = await Promise.all([planOf(env, tenantId), usage(env, tenantId)]);
-    enforce(used.contacts + created, limits.contacts, "plan_contacts");
-  }
+  const before = new Map((await env.DB.prepare("SELECT phone,name,email,org FROM contacts WHERE tenant_id=? AND phone IN (SELECT value FROM json_each(?))").bind(tenantId, phones).all<Row>()).results.map((r) => [r.phone, r]));
+  // نص البحث من البيانات بعد الدمج: القيمة الفارغة في الملف لا تمحو المحفوظ، فلا تمحوه من البحث أيضاً
+  const json = JSON.stringify(rows.map((r) => { const o = before.get(r.phone); return { ...r, id: id(), s: searchText({ ...r, name: r.name || o?.name || "", email: r.email || o?.email || "", org: r.org || o?.org || "" }) }; }));
+  const created = rows.length - before.size;
+  const { limits } = await planOf(env, tenantId);
+  if (created) enforce((await usage(env, tenantId)).contacts + created, limits.contacts, "plan_contacts");
   const g = consent ? "granted" : "none";
   const st = [env.DB.prepare(
     `INSERT INTO contacts (id,tenant_id,phone,name,email,org,fields,search,consent,consent_source,consent_at,created_at,updated_at)
      SELECT value->>'id', ?1, value->>'phone', value->>'name', value->>'email', value->>'org', value->'fields', value->>'s', ?2, ?3, ?4, ?5, ?5
-     FROM json_each(?6) WHERE true
+     FROM json_each(?6) WHERE ?7=0 OR (SELECT COUNT(*) FROM contacts WHERE tenant_id=?1)+?7<=?8
      ON CONFLICT(tenant_id,phone) DO UPDATE SET
        name=CASE WHEN excluded.name<>'' THEN excluded.name ELSE name END,
        email=CASE WHEN excluded.email<>'' THEN excluded.email ELSE email END,
        org=CASE WHEN excluded.org<>'' THEN excluded.org ELSE org END,
        fields=json_patch(fields, excluded.fields),
-       search=CASE WHEN excluded.name<>'' OR excluded.email<>'' OR excluded.org<>'' THEN excluded.search ELSE search END,
+       search=excluded.search,
        consent_source=CASE WHEN consent='none' THEN excluded.consent_source ELSE consent_source END,
        consent_at=CASE WHEN consent='none' THEN excluded.consent_at ELSE consent_at END,
        consent=CASE WHEN consent='none' THEN excluded.consent ELSE consent END,
        updated_at=excluded.updated_at`,
-  ).bind(tenantId, g, consent?.source ?? null, consent?.at ?? null, now, json)];
+  ).bind(tenantId, g, consent?.source ?? null, consent?.at ?? null, now, json, created, limits.contacts)];
   if (groupId) st.push(env.DB.prepare(
     "INSERT OR IGNORE INTO group_members SELECT tenant_id, ?, id FROM contacts WHERE tenant_id=? AND phone IN (SELECT value FROM json_each(?))",
   ).bind(groupId, tenantId, phones));
-  await env.DB.batch(st);
-  return { created, updated: before!.n };
+  const res = await env.DB.batch(st);
+  if (!res[0]!.meta.changes) throw new AppError("plan_contacts", 403, { max: limits.contacts });
+  return { created, updated: before.size };
 }
 
 async function ownGroup(env: AppEnv, tenantId: string, gid: string) {
@@ -110,6 +110,9 @@ export const contacts = new Hono<HonoEnv>()
       c.env.DB.prepare("DELETE FROM group_members WHERE contact_id=? AND tenant_id=?").bind(c.req.param("id"), a.tenantId),
       c.env.DB.prepare("INSERT INTO group_members SELECT tenant_id, id, ? FROM groups WHERE tenant_id=? AND id IN (SELECT value FROM json_each(?))")
         .bind(c.req.param("id"), a.tenantId, JSON.stringify(b.groupIds)),
+      // إلغاء الموافقة منعٌ يسري على ما ينتظر الإرسال، ويبقى إن حُذفت الجهة ثم استُوردت. تسجيل موافقة جديدة يرفعه.
+      b.consent ? c.env.DB.prepare("DELETE FROM suppressions WHERE tenant_id=? AND phone=? AND reason='revoked'").bind(a.tenantId, cur.phone)
+        : c.env.DB.prepare("INSERT OR IGNORE INTO suppressions SELECT ?,?,'revoked',? WHERE ?='revoked'").bind(a.tenantId, cur.phone, Date.now(), state),
     ]);
     return c.json({ ok: true });
   })
@@ -120,7 +123,7 @@ export const contacts = new Hono<HonoEnv>()
     // حذف الجهة يمحو هويتها من سجلات الحملات أيضاً؛ وتبقى في قائمة المنع إن كانت فيها.
     await c.env.DB.batch([
       c.env.DB.prepare(
-        `UPDATE campaign_messages SET phone='x:'||id, name='', params='{}', contact_id=NULL, status=CASE WHEN status='pending' THEN 'cancelled' ELSE status END
+        `UPDATE campaign_messages SET phone='x:'||id, name='', params='{}', error_detail=NULL, contact_id=NULL, status=CASE WHEN status='pending' THEN 'cancelled' ELSE status END
          WHERE tenant_id=? AND contact_id IN (SELECT value FROM json_each(?))`).bind(a.tenantId, list),
       c.env.DB.prepare("DELETE FROM contacts WHERE tenant_id=? AND id IN (SELECT value FROM json_each(?))").bind(a.tenantId, list),
     ]);
@@ -166,6 +169,7 @@ export const groups = new Hono<HonoEnv>()
 
 async function createGroup(env: AppEnv, tenantId: string, name: string, origin: string) {
   const gid = id();
+  await room(env, tenantId, "groups", 1000);
   const r = await env.DB.prepare("INSERT OR IGNORE INTO groups VALUES (?,?,?,?,?)").bind(gid, tenantId, name, origin, Date.now()).run();
   if (!r.meta.changes) throw new AppError("group_exists", 409);
   return gid;
@@ -190,16 +194,23 @@ export const suppressions = new Hono<HonoEnv>()
   // من طلب الإيقاف بنفسه لا يعيده العميل؛ يعود فقط إذا طلب هو ذلك عبر واتساب.
   .delete("/:phone", async (c) => {
     const a = need(c, "operator");
-    const r = await c.env.DB.prepare("DELETE FROM suppressions WHERE tenant_id=? AND phone=? AND reason='manual'").bind(a.tenantId, c.req.param("phone")).run();
+    const r = await c.env.DB.prepare("DELETE FROM suppressions WHERE tenant_id=? AND phone=? AND reason IN ('manual','revoked')").bind(a.tenantId, c.req.param("phone")).run();
     if (!r.meta.changes) throw new AppError("suppression_locked", 409);
     await audit(c, "suppression.removed");
     return c.json({ ok: true });
   });
 
 export const imports = new Hono<HonoEnv>()
+  /** قبل حفظ أي صف: كم رقماً من هذه جديد؟ وكم يتسع له الحساب؟ */
+  .post("/check", async (c) => {
+    const a = need(c, "operator"), { phones } = await body(c, z.object({ phones: z.array(str(20)).max(10_000) }));
+    const [known, { limits }, used] = await Promise.all([
+      c.env.DB.prepare("SELECT COUNT(*) n FROM contacts WHERE tenant_id=? AND phone IN (SELECT value FROM json_each(?))").bind(a.tenantId, JSON.stringify(phones)).first<{ n: number }>(), planOf(c.env, a.tenantId), usage(c.env, a.tenantId)]);
+    return c.json({ fresh: phones.length - known!.n, room: Math.max(0, limits.contacts - used.contacts) });
+  })
   .post("/", async (c) => {
     const a = need(c, "operator");
-    const b = await body(c, z.object({ fileName: str(200).min(1), groupId: str(64).nullish(), newGroup: str(100).nullish(), consent: consentIn.nullable() }));
+    const b = await body(c, z.object({ fileName: str(200).min(1), groupId: str(64).nullish(), newGroup: str(100).nullish(), consent: consentIn.nullable(), excluded: z.number().int().min(0).max(50_000).default(0) }));
     let gid = b.groupId ?? null;
     if (gid) await ownGroup(c.env, a.tenantId, gid);
     else {
@@ -208,8 +219,9 @@ export const imports = new Hono<HonoEnv>()
       for (let i = 1; !gid; i++) gid = await createGroup(c.env, a.tenantId, i === 1 ? base : `${base} (${i})`, "import").catch((e) => { if (e.code === "group_exists" && i < 50) return null; throw e; });
     }
     const iid = id();
-    await c.env.DB.prepare("INSERT INTO imports (id,tenant_id,file_name,group_id,consent_source,consent_at,created_by,created_at) VALUES (?,?,?,?,?,?,?,?)")
-      .bind(iid, a.tenantId, b.fileName, gid, b.consent?.source ?? null, b.consent?.at ?? null, a.userId, Date.now()).run();
+    await room(c.env, a.tenantId, "imports", 5000);
+    await c.env.DB.prepare("INSERT INTO imports (id,tenant_id,file_name,group_id,consent_source,consent_at,invalid_count,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
+      .bind(iid, a.tenantId, b.fileName, gid, b.consent?.source ?? null, b.consent?.at ?? null, b.excluded, a.userId, Date.now()).run();
     await audit(c, "contacts.import", iid, { file: b.fileName, consent: !!b.consent });
     return c.json({ id: iid, groupId: gid }, 201);
   })

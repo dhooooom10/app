@@ -84,7 +84,7 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
       const t = url.searchParams.get("input_token");
       if (url.searchParams.get("access_token") !== `${appId}|${secret}`) return err(190, "bad app token", 401);
       const target_ids = [t.slice(4)];
-      return send({ data: { app_id: appId, is_valid: true, granular_scopes: [{ scope: "whatsapp_business_management", target_ids }, { scope: "whatsapp_business_messaging", target_ids }] } });
+      return send({ data: { app_id: appId, is_valid: true, expires_at: Math.floor(Date.now() / 1000) + 60 * 86400, granular_scopes: [{ scope: "whatsapp_business_management", target_ids }, { scope: "whatsapp_business_messaging", target_ids }] } });
     }
     const auth = req.headers.authorization ?? "";
     const granted = auth.replace(/^(Bearer|OAuth) tok_/, "");
@@ -141,6 +141,9 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
       const need = [...(t.components.find((c) => c.type === "BODY")?.text ?? "").matchAll(/\{\{(.*?)\}\}/g)].map((m) => m[1]);
       const got = b.template.components?.find((c) => c.type === "body")?.parameters ?? [];
       if (new Set(need).size !== got.length || got.some((p) => !need.includes(p.parameter_name) || !p.text || /\n/.test(p.text))) return err(132000, "Number of parameters does not match");
+      const text = (t.components.find((c) => c.type === "BODY")?.text ?? "").replace(/\{\{(.*?)\}\}/g, (_, k) => got.find((p) => p.parameter_name === k).text);
+      if (text.length > 1024) return err(132005, "Translated text too long");
+      if (text.includes("[معيب]")) return err(131009, "Parameter value is not valid");
       const end = b.to.slice(-4), id = "wamid." + rid(16), key = b.biz_opaque_callback_data;
       const n = (tries.get(key) ?? 0) + 1; tries.set(key, n);
       if (end === "0004" && n === 1) return err(130429, "Rate limit hit");

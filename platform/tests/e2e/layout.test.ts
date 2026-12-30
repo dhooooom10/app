@@ -27,11 +27,12 @@ test.concurrent.each([["ar", "rtl"], ["en", "ltr"]] as const)("كل الصفحا
   await page.evaluate((l) => localStorage.setItem("locale", l), lang);
   await page.reload();
   const wrong: string[] = [];
-  await page.goto(rig.base); await page.locator(".plans").waitFor(); expect(await page.locator("html").getAttribute("dir")).toBe(dir);
+  for (const path of ["/", "/privacy", "/terms", "/data-deletion", "/register"]) {
+  await page.goto(rig.base + path); await page.locator(path === "/" ? ".plans" : "h1").first().waitFor(); expect(await page.locator("html").getAttribute("dir")).toBe(dir);
   for (const width of [320, 390, 768, 1024, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 860 }); const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) wrong.push(`landing @${width}: +${over}`); for (const c of await cut(page)) wrong.push(`landing @${width} ${c}`);
-    if (shots && (width === 390 || width === 1280)) { await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/${lang}-${width}-landing.png`, fullPage: true }); }
-  }
+    await page.setViewportSize({ width, height: 860 }); const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) wrong.push(`public ${path} @${width}: +${over}`); for (const c of await cut(page)) wrong.push(`public ${path} @${width} ${c}`);
+    if (shots && (width === 390 || width === 1280)) { await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/${lang}-${width}-${path.slice(1) || "landing"}.png`, fullPage: true }); }
+  } }
   await page.goto(rig.base + "/login");
   await page.locator("input[name=email]").fill(c.email); await page.locator("input[name=password]").fill("correct horse battery"); await page.locator("button[type=submit]").click();
   await page.locator(".shell").waitFor();

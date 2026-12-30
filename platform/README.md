@@ -7,6 +7,8 @@
 | أفهم الصفحات وقاعدة البيانات والتكاملات وخطة المراحل | [docs/architecture.md](docs/architecture.md) |
 | أربط Meta وأنشر المنصة | [docs/meta-and-deploy.md](docs/meta-and-deploy.md) |
 | أستخدم الشعار والألوان | [docs/brand.md](docs/brand.md) |
+| أحصل على موافقة Meta خطوة بخطوة | [docs/meta-paper.md](docs/meta-paper.md) |
+| أراجع نتائج الفحص الأمني وفحص الجودة | [docs/review.md](docs/review.md) |
 | أعرف ما اكتمل وما لم يُختبر | [docs/status.md](docs/status.md) |
 
 ## التشغيل المحلي

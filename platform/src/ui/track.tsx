@@ -16,7 +16,7 @@ export function Num({ value }: { value: number }) {
   return <span className="num">{n(v)}</span>;
 }
 
-interface Data { total: number; accepted: number; delivered: number; read: number; failed: number }
+interface Data { total: number; accepted: number; delivered: number; read: number; failed: number; attempted: number }
 /** أين وصلت الرسائل: شريط واحد مقسوم بين قُرئت، وصلت، قبلتها Meta، فشلت، والباقي. */
 export function Bar({ d, thin }: { d: Data; thin?: boolean }) {
   const { L, n } = useI18n();
@@ -32,7 +32,7 @@ export function Track({ d }: { d: Data }) {
   const { L, pct } = useI18n();
   const f = [
     { t: L("مرسلة", "Sent"), v: d.accepted, c: TONE.sent, s: L("قبلتها Meta", "Accepted by Meta") }, { t: L("تم التسليم", "Delivered"), v: d.delivered, c: TONE.delivered, s: pct(d.delivered, d.accepted) },
-    { t: L("مقروءة", "Read"), v: d.read, c: TONE.read, s: pct(d.read, d.accepted) }, { t: L("فشلت", "Failed"), v: d.failed, c: TONE.failed, s: pct(d.failed, d.total) },
+    { t: L("مقروءة", "Read"), v: d.read, c: TONE.read, s: pct(d.read, d.accepted) }, { t: L("فشلت", "Failed"), v: d.failed, c: TONE.failed, s: pct(d.failed, d.attempted) },
   ];
   return <div className="track"><dl className="track-figs">{f.map((x) => <div key={x.t}><dt><i style={{ background: x.c }} />{x.t}</dt><dd><Num value={x.v} /><small>{x.s}</small></dd></div>)}</dl><Bar d={d} /></div>;
 }

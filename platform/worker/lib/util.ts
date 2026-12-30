@@ -28,6 +28,13 @@ export function need(c: Context<HonoEnv>, role: Role) {
   return auth;
 }
 
+/** سقف لعدد الصفوف التي يحفظها العميل الواحد، فلا يستهلك حساب واحد سعة قاعدة البيانات المشتركة. */
+export async function room(env: AppEnv, tenantId: string, table: "campaigns" | "templates" | "groups" | "imports", max: number) {
+  const where = table === "campaigns" ? " AND status='draft'" : table === "templates" ? " AND status='DRAFT'" : "";
+  const r = await env.DB.prepare(`SELECT COUNT(*) n FROM (SELECT 1 FROM ${table} WHERE tenant_id=?${where} LIMIT ?)`).bind(tenantId, max).first<{ n: number }>();
+  if (r!.n >= max) throw new AppError("too_many", 409, { max });
+}
+
 export function audit(c: Context<HonoEnv>, action: string, targetId?: string | null, meta?: unknown) {
   const a = c.get("auth");
   return auditRaw(c.env, a.tenantId, a.userId, action, targetId, meta, c.req.header("cf-connecting-ip"));

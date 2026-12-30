@@ -79,7 +79,7 @@ tile = lambda r, pad, bg=EMERALD: f'<rect width="64" height="64" rx="{r}" fill="
 write("app-icon", 64, 64, tile(15, 11.5)); write("app-icon-full", 64, 64, tile(0, 16)) # المربعة لأنظمة التشغيل التي تقص الزوايا بنفسها
 (ROOT / "public/favicon.svg").write_text((OUT / "app-icon.svg").read_text("utf8"), "utf8")
 
-box = lambda x: f'box: "{x[2][0]:.1f} {x[2][1]:.1f} {w(x[2]):.1f} {x[2][3]-x[2][1]:.1f}", height: {x[2][3]-x[2][1]:.1f}, ratio: {w(x[2])/(x[2][3]-x[2][1]):.3f}, word: "{x[0]}", dx: {x[1]:.2f}'
+box = lambda x: f'box: "{x[2][0]:.1f} {x[2][1]:.1f} {w(x[2]):.1f} {x[2][3]-x[2][1]:.1f}", height: {x[2][3]-x[2][1]:.1f}, ratio: {w(x[2])/(x[2][3]-x[2][1]):.3f}, word: "{x[0]}", dx: {x[1]:.2f}, ' + (lambda o: f'solo: {{ box: "{o[0]:.1f} {o[1]:.1f} {w(o):.1f} {o[3]-o[1]:.1f}", height: {o[3]-o[1]:.1f}, ratio: {w(o)/(o[3]-o[1]):.3f} }}')(AB1 if x is WA else EB1)
 (ROOT / "src/ui/logo-paths.ts").write_text(f'''// مولّد من brand/build.py — لا يُعدَّل يدوياً
 export const RA = "{RA}";
 export const BUBBLE = "{BUBBLE}";

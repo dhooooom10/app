@@ -31,12 +31,12 @@ describe("المساعد", () => {
     // لا مفاتيح ولا نص العميل في السجلات أو قاعدة البيانات
     expect(JSON.stringify(rig.sql("SELECT * FROM ai_usage"))).not.toContain("افتتاح"); expect(rig.log()).not.toContain("افتتاح فرع");
   });
-  it("العطل والرد المخالف والامتناع لا تُحسب على العميل، وتعيد سبباً مفهوماً", async () => {
+  it("العطل لا يُحسب على العميل، والرد المخالف والامتناع يُحسبان، وكلها تعيد سبباً مفهوماً", async () => {
     const used = async () => (await a.get("/api/assistant")).json.used, n = await used();
-    expect((await ask("دعوة العملاء [عطل]")).json.error.code).toBe("ai_failed");
+    expect((await ask("دعوة العملاء [عطل]")).json.error.code).toBe("ai_failed"); expect(await used()).toBe(n);
     expect((await ask("دعوة العملاء [مخالف]")).json.error.code).toBe("ai_failed");
     expect((await ask("دعوة العملاء [رفض]")).json.error.code).toBe("ai_refused");
-    expect(await used()).toBe(n);
+    expect(await used()).toBe(n + 2);
     expect((await ask("قصير")).status).toBe(422);
   });
   it("لا تتجاوز الطلبات المتزامنة حد الباقة", async () => {

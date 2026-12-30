@@ -1,7 +1,9 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { AppEnv, HonoEnv, WebhookJob } from "./env";
+import { alertNotLaunched, remindLinks } from "./lib/links";
 import { toCampaign } from "./lib/rows";
-import { AppError, auditRaw } from "./lib/util";
+import { AppError, auditRaw, MINUTE } from "./lib/util";
 import { retention } from "./purge";
 import { account, publicAuth, requireAuth } from "./routes/auth";
 import { assistant } from "./routes/assistant";
@@ -29,6 +31,12 @@ app.onError((e, c) => {
   return c.json({ error: { code: "server_error" } }, 500);
 });
 app.notFound((c) => c.json({ error: { code: "not_found" } }, 404));
+
+const MB = 1024 * 1024;
+const upTo = (mb: number) => bodyLimit({ maxSize: mb * MB, onError: () => { throw new AppError("file_too_large", 413, { mb }); } });
+app.use("/webhooks/meta", upTo(4));
+app.use("/webhooks/moyasar", upTo(0.25));
+app.use("/api/*", (c, next) => upTo(c.req.path.startsWith("/api/media") ? 21 : c.req.path.startsWith("/api/imports/") ? 1.5 : 0.25)(c, next));
 
 app.route("/webhooks", webhooks);
 app.route("/webhooks", paymentWebhook);
@@ -61,25 +69,35 @@ app.route("/api/admin", admin);
 /** كل دقيقة: إطلاق الحملات المجدولة، وإيقاظ أي مُرسِل لديه عمل (شبكة أمان إن ضاع التنبيه). */
 async function everyMinute(env: AppEnv, tick: Date) {
   const now = Date.now();
-  const due = (await env.DB.prepare("SELECT * FROM campaigns WHERE status='scheduled' AND scheduled_at<=? LIMIT 20").bind(now).all<any>()).results;
+  const due = (await env.DB.prepare(// بالتناوب بين العملاء: لا يؤخر عميل لديه حملات كثيرة أو معطوبة مواعيد غيره
+    "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY scheduled_at) turn FROM campaigns WHERE status='scheduled' AND scheduled_at<=?) ORDER BY turn, scheduled_at LIMIT 20").bind(now).all<any>()).results;
   for (const r of due) {
-    const cam = toCampaign(r);
+    // أي سبب يمنع انطلاق الحملة في موعدها يصل منشئها بالبريد، فلا يكتشفه بعد فوات المناسبة
+    const back = async (reason: string, pf: unknown = null) => {
+      const x = await env.DB.prepare("UPDATE campaigns SET status='draft', reason=?, scheduled_at=NULL, preflight=? WHERE id=? AND status='scheduled' AND scheduled_at=?").bind(reason, pf && JSON.stringify(pf), r.id, r.scheduled_at).run();
+      if (x.meta.changes) await alertNotLaunched(env, r);
+    };
     try {
+      const cam = toCampaign(r);
       const pf = await preflight(env, r.tenant_id, cam, true);
       if (pf.canLaunch) {
         await start(env, r.tenant_id, cam, "scheduled", pf);
         await auditRaw(env, r.tenant_id, r.created_by, "campaign.launched", cam.id, { scheduled: true, recipients: pf.eligible });
       } else {
         // تغيّرت الظروف منذ الجدولة: تعود مسودة مع سبب ظاهر بدلاً من إرسال غير سليم.
-        await env.DB.prepare("UPDATE campaigns SET status='draft', reason='preflight_failed', scheduled_at=NULL, preflight=? WHERE id=? AND status='scheduled' AND scheduled_at=?").bind(JSON.stringify(pf), cam.id, cam.scheduledAt).run();
+        await back("preflight_failed", pf);
       }
-    } catch (e) { console.error("schedule_failed", cam.id, e); }
+    } catch (e) {
+      console.error("schedule_failed", r.id, e);
+      // عطل عابر يُعاد كل دقيقة لنصف ساعة، ثم تعود مسودة ليراها العميل بدلاً من محاولات لا تنتهي
+      if (e instanceof AppError || r.scheduled_at < now - 30 * MINUTE) await back("schedule_failed").catch((x) => console.error("schedule_back_failed", r.id, x));
+    }
   }
   const busy = (await env.DB.prepare("SELECT DISTINCT number_id n FROM campaigns WHERE status='running' AND (reason IS NULL OR reason='queued')").all<{ n: string }>()).results;
   await Promise.all(busy.map((b) => env.SENDER.get(env.SENDER.idFromName(b.n)).ensure(b.n)));
   await reconcile(env, now).catch((e) => console.error("reconcile_failed", e));
   // نقارن بموعد المؤقت لا بالساعة، فلا يضيع العمل إن تأخر التنفيذ إلى الدقيقة التالية
-  if (tick.getUTCMinutes() === 5) await remind(env, now);
+  if (tick.getUTCMinutes() === 5) { await remind(env, now); await remindLinks(env, now); }
   if (tick.getUTCHours() === 0 && tick.getUTCMinutes() === 0) await retention(env, now);
 }
 

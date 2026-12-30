@@ -6,7 +6,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api, post } from "../lib/api";
 import { can, useMe } from "../lib/data";
 import { useI18n } from "../lib/i18n";
-import { brandName } from "../lib/brand";
+import { brandName } from "../../shared/brand";
 import { Logo } from "../ui/logo";
 import { Button, Note, useFail, useToast } from "../ui/kit";
 
