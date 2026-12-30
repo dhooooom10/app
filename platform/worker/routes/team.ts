@@ -31,7 +31,7 @@ export const team = new Hono<HonoEnv>()
     const token = newToken(), iid = id(), now = Date.now();
     await c.env.DB.prepare("INSERT INTO invites VALUES (?,?,?,?,?,?,?)").bind(iid, sha256(token), a.tenantId, b.email, b.role, now + 7 * DAY, now).run();
     const org = u.org.slice(0, 80);
-    await notice(c.env, b.email, "ar", "invite", [`دعوة للانضمام إلى ${org}`, `دعاك ${u.name} للعمل على حملات ${org} في نداء. الرابط صالح 7 أيام.\n${u.name} invited you to ${org} on Nidaa. The link is valid for 7 days.`, "قبول الدعوة | Accept"], `${c.env.APP_URL}/join?token=${token}`);
+    await notice(c.env, b.email, "ar", "invite", [`دعوة للانضمام إلى ${org}`, `دعاك ${u.name} للعمل على حملات ${org} في رَسِل. الرابط صالح 7 أيام.\n${u.name} invited you to ${org} on RASEL. The link is valid for 7 days.`, "قبول الدعوة | Accept"], `${c.env.APP_URL}/join?token=${token}`);
     await audit(c, "team.invited", iid, { role: b.role });
     return c.json({ id: iid }, 201);
   })

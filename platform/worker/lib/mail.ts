@@ -2,8 +2,8 @@ import type { AppEnv } from "../env";
 
 const COPY = {
   verify_email: {
-    ar: ["تأكيد بريدك في نداء", "اضغط الزر لتأكيد بريدك الإلكتروني.", "تأكيد البريد"],
-    en: ["Confirm your email for Nidaa", "Use the button below to confirm your email address.", "Confirm email"],
+    ar: ["تأكيد بريدك في رَسِل", "اضغط الزر لتأكيد بريدك الإلكتروني.", "تأكيد البريد"],
+    en: ["Confirm your email for RASEL", "Use the button below to confirm your email address.", "Confirm email"],
   },
   reset_password: {
     ar: ["إعادة تعيين كلمة المرور", "طُلب تعيين كلمة مرور جديدة لحسابك. إن لم تطلب ذلك فتجاهل الرسالة. الرابط صالح لساعة واحدة.", "تعيين كلمة مرور جديدة"],
@@ -22,7 +22,7 @@ export async function notice(env: AppEnv, to: string, locale: string, kind: stri
     return;
   }
   const dir = locale === "en" ? "ltr" : "rtl";
-  const html = `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1d1a1c"><p>${esc(text)}</p><p><a href="${url}" style="display:inline-block;background:#6b1d52;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${esc(cta)}</a></p></div>`;
+  const html = `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7;color:#13211c"><p>${esc(text)}</p><p><a href="${url}" style="display:inline-block;background:#067a57;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${esc(cta)}</a></p></div>`;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },

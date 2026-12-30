@@ -4,8 +4,11 @@ import { toCampaign } from "./lib/rows";
 import { AppError, auditRaw } from "./lib/util";
 import { retention } from "./purge";
 import { account, publicAuth, requireAuth } from "./routes/auth";
+import { assistant } from "./routes/assistant";
 import { campaigns, preflight, start } from "./routes/campaigns";
 import { contacts, groups, imports, suppressions } from "./routes/contacts";
+import { publicSite } from "./routes/public";
+import { reports } from "./routes/reports";
 import { dashboard } from "./routes/dashboard";
 import { media } from "./routes/media";
 import { templates } from "./routes/templates";
@@ -36,6 +39,7 @@ app.use("/api/*", async (c, next) => {
   await next();
   c.header("cache-control", c.res.headers.get("cache-control") ?? "no-store");
 });
+app.route("/api/public", publicSite);
 app.route("/api/auth", publicAuth);
 app.use("/api/*", requireAuth);
 app.route("/api", account);
@@ -48,6 +52,8 @@ app.route("/api/imports", imports);
 app.route("/api/media", media);
 app.route("/api/templates", templates);
 app.route("/api/campaigns", campaigns);
+app.route("/api/reports", reports);
+app.route("/api/assistant", assistant);
 app.route("/api/billing", billing);
 app.route("/api/team", team);
 app.route("/api/admin", admin);
@@ -65,7 +71,7 @@ async function everyMinute(env: AppEnv, tick: Date) {
         await auditRaw(env, r.tenant_id, r.created_by, "campaign.launched", cam.id, { scheduled: true, recipients: pf.eligible });
       } else {
         // تغيّرت الظروف منذ الجدولة: تعود مسودة مع سبب ظاهر بدلاً من إرسال غير سليم.
-        await env.DB.prepare("UPDATE campaigns SET status='draft', reason='preflight_failed', scheduled_at=NULL, preflight=? WHERE id=? AND status='scheduled'").bind(JSON.stringify(pf), cam.id).run();
+        await env.DB.prepare("UPDATE campaigns SET status='draft', reason='preflight_failed', scheduled_at=NULL, preflight=? WHERE id=? AND status='scheduled' AND scheduled_at=?").bind(JSON.stringify(pf), cam.id, cam.scheduledAt).run();
       }
     } catch (e) { console.error("schedule_failed", cam.id, e); }
   }

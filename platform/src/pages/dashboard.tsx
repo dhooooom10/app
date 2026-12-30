@@ -1,53 +1,47 @@
 import { useQuery } from "@tanstack/react-query";
-import { CircleCheck, Circle } from "lucide-react";
+import { ChevronLeft, CircleCheck, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../lib/api";
 import { can, useAccounts, useCampaigns, useMe, useTemplates } from "../lib/data";
-import { recipients, useI18n } from "../lib/i18n";
+import { useI18n } from "../lib/i18n";
 import { campaignReason, STATUS } from "../lib/messages";
 import { ActivityChart } from "../ui/chart";
 import { Badge, LoadError, PageHead, Segmented, Skeleton } from "../ui/kit";
-import { Bar, Track } from "../ui/track";
+import { Bar, Num } from "../ui/track";
 import { NumberState } from "./whatsapp";
 
 export function Dashboard() {
-  const i = useI18n(), me = useMe().data!, [days, setDays] = useState("30");
+  const i = useI18n(), { L } = i, me = useMe().data!, op = can(me, "operator"), [days, setDays] = useState("30");
   const q = useQuery<any>({ queryKey: ["dashboard", days], queryFn: () => api(`/dashboard?days=${days}`), refetchInterval: 15_000, placeholderData: (p: any) => p });
-  const acc = useAccounts(), tpl = useTemplates(), cam = useCampaigns();
-  const d = q.data;
-  const numbers = acc.data?.flatMap((a) => a.numbers.map((n) => ({ n, a }))) ?? [];
+  const acc = useAccounts(), tpl = useTemplates(), cam = useCampaigns(), d = q.data;
+  const numbers = acc.data?.flatMap((a) => a.numbers.map((n) => ({ n, a }))) ?? [], first = me.user.name.split(" ")[0]!;
   const steps = [
-    { done: acc.data?.some((a) => a.status === "connected"), to: "/whatsapp", t: i.L("اربط رقم واتساب", "Connect your WhatsApp number"), s: i.L("عبر نافذة Meta الرسمية", "Through Meta's official window") },
-    { done: (d?.used.contacts ?? 0) > 0, to: "/contacts/import", t: i.L("استورد المستلمين من Excel", "Import recipients from Excel"), s: i.L("ونفحص الأرقام قبل الحفظ", "We check numbers before saving") },
-    { done: tpl.data?.some((t) => t.status === "APPROVED"), to: "/messages/new", t: i.L("اكتب رسالتك وأرسلها للاعتماد", "Write a message and submit it"), s: i.L("تراجعها Meta غالباً خلال دقائق، وقد تطول إلى يوم", "Meta usually reviews within minutes, up to a day") },
-    { done: (d?.campaigns ?? 0) > 0, to: "/campaigns/new", t: i.L("أطلق حملة تجريبية", "Launch a test campaign"), s: i.L("لعدد قليل من أرقامك أولاً", "To a few of your own numbers first") },
+    { done: acc.data?.some((a) => a.status === "connected"), to: "/whatsapp", t: L("اربط رقم واتساب", "Connect your WhatsApp number"), s: L("من نافذة Meta الرسمية", "Through Meta's official window"), go: L("ربط الرقم", "Connect") },
+    { done: (d?.used.contacts ?? 0) > 0, to: "/contacts/import", t: L("أضف جهات الاتصال", "Add your contacts"), s: L("من ملف Excel أو CSV، ونفحص الأرقام قبل الحفظ", "From Excel or CSV; we check the numbers first"), go: L("استيراد ملف", "Import a file") },
+    { done: tpl.data?.some((t) => t.status === "APPROVED"), to: "/messages/new", t: L("جهّز قالب رسالتك", "Prepare your template"), s: L("تراجعه Meta غالباً خلال دقائق، وقد تطول إلى يوم", "Meta usually reviews it within minutes, up to a day"), go: L("كتابة القالب", "Write it") },
+    { done: (d?.campaigns ?? 0) > 0, to: "/campaigns/new", t: L("أطلق حملة تجريبية", "Launch a test campaign"), s: L("إلى بعض أرقامك أولاً", "To a few of your own numbers first"), go: L("بدء الحملة", "Start") },
   ];
-  const loaded = d && acc.data && tpl.data, ready = loaded && steps.every((s) => s.done), next = steps.findIndex((s) => !s.done);
-  const active = cam.data?.filter((c) => ["running", "paused", "scheduled"].includes(c.status)).slice(0, 4) ?? [];
-  const meter = (label: string, used: number, max: number) => <div className="stack tight"><div className="row between small"><span>{label}</span><span className="num muted">{i.L(`${i.n(used)} من ${i.n(max)}`, `${i.n(used)} of ${i.n(max)}`)}</span></div><div className="meter" role="img" aria-label={`${label} ${i.pct(used, max)}`}><span style={{ width: `${Math.min(100, (used / max) * 100)}%` }} /></div></div>;
+  const loaded = d && acc.data && tpl.data && cam.data, left = steps.filter((s) => !s.done).length, next = steps.findIndex((s) => !s.done);
   if (q.error && !d) return <LoadError error={q.error} retry={() => q.refetch()} />;
-  if (!loaded) return <><PageHead title={i.L(`أهلاً ${me.user.name.split(" ")[0]}`, `Hello ${me.user.name.split(" ")[0]}`)} /><Skeleton h={180} /><Skeleton h={260} /></>;
-  return <>
-    <PageHead title={i.L(`أهلاً ${me.user.name.split(" ")[0]}`, `Hello ${me.user.name.split(" ")[0]}`)} sub={ready ? undefined : i.L("أربع خطوات تفصلك عن أول حملة.", "Four steps to your first campaign.")}>
-      {ready && <Link className="btn btn-primary" to="/campaigns/new">{i.L("حملة جديدة", "New campaign")}</Link>}</PageHead>
-    {!ready && <ol className="checks panel" style={{ paddingBlock: ".5rem" }}>{steps.map((s, k) => <li key={s.to} style={{ alignItems: "center" }}>{s.done ? <CircleCheck className="ok" size={26} aria-label={i.L("تم", "Done")} /> : <Circle size={26} color="var(--line-2)" aria-hidden />}<div className="grow"><strong style={{ fontWeight: 600, color: s.done ? "var(--ink-3)" : undefined }}>{s.t}</strong><div className="muted small">{s.s}</div></div>{!s.done && <Link className={`btn btn-sm ${k === next ? "btn-primary" : "btn-plain"}`} to={s.to}>{i.L("ابدأ", "Start")}</Link>}</li>)}</ol>}
-    {d.campaigns > 0 && <div className="split">
-      <div className="stack-lg">
-        <section className="stack"><div className="row between"><h2>{i.L("أداء الرسائل", "Message performance")}</h2><Segmented label={i.L("الفترة", "Period")} value={days} onChange={setDays} options={[{ value: "7", label: i.L("7 أيام", "7 days") }, { value: "30", label: i.L("30 يوماً", "30 days") }, { value: "90", label: i.L("90 يوماً", "90 days") }]} /></div>
-          <Track d={{ total: d.attempted, accepted: d.sent, delivered: d.delivered, read: d.read, failed: d.failed }} /></section>
-        <section className="stack"><h2>{i.L("نشاط الإرسال اليومي", "Daily sending")}</h2>{d.sent ? <ActivityChart data={d.series} /> : <p className="muted">{i.L("يظهر الرسم هنا بعد إرسال أول حملة.", "The chart appears after your first campaign.")}</p>}</section>
-      </div>
-      <aside className="aside">
-        <section><div className="row between"><h2>{i.L("الحملات", "Campaigns")}</h2><Link to="/campaigns" className="small">{i.L("عرض الكل", "View all")}</Link></div>
-          <p className="muted">{i.L(`${i.n(d.campaigns)} إجمالاً، ${i.n(d.active)} نشطة، وصلت إلى ${recipients(i, d.recipients)} في هذه الفترة`, `${i.n(d.campaigns)} total, ${i.n(d.active)} active, ${recipients(i, d.recipients)} reached in this period`)}</p>
-          {active.map((c) => <Link key={c.id} to={`/campaigns/${c.id}`} className="stack tight" style={{ color: "inherit", textDecoration: "none" }}><div className="row between nowrap"><span className="trunc" style={{ fontWeight: 500 }}>{c.name}</span><Badge tone={STATUS[c.status]!.tone}>{i.L(...STATUS[c.status]!.t)}</Badge></div>{c.status === "scheduled" ? <span className="small muted">{i.date(c.scheduledAt!)}</span> : <Bar thin d={c.counts!} />}{c.reason && <span className="small muted">{campaignReason(i, c.reason)}</span>}</Link>)}</section>
-        <section><div className="row between"><h2>{i.L("واتساب", "WhatsApp")}</h2><Link to="/whatsapp" className="small">{i.L("إدارة", "Manage")}</Link></div>
-          {numbers.length ? numbers.map(({ n, a }) => <div key={n.id} className="row between"><bdi dir="ltr" className="num">{n.displayPhone}</bdi><NumberState account={a} number={n} /></div>) : <p className="muted">{i.L("لا يوجد رقم مرتبط بعد.", "No number connected yet.")}</p>}</section>
-        <section><div className="row between"><h2>{i.L("الاشتراك", "Subscription")}</h2>{can(me, "admin") && <Link to="/billing" className="small">{i.L("إدارة", "Manage")}</Link>}</div>
-          <p>{i.L(`باقة ${d.plan.nameAr}`, `${d.plan.nameEn} plan`)}{d.plan.state === "active" && d.plan.endsAt && <span className="muted">{i.L("، التجديد قبل ", ", renew by ")}{i.date(d.plan.endsAt, { dateStyle: "long" })}</span>}</p>
-          {meter(i.L("رسائل هذا الشهر", "Messages this month"), d.used.messages, d.plan.limits.messages_per_month)}{meter(i.L("جهات الاتصال", "Contacts"), d.used.contacts, d.plan.limits.contacts)}
-          <p className="muted small">{i.L("رسوم رسائل واتساب منفصلة عن باقتك، وتدفعها مباشرة إلى Meta.", "WhatsApp message fees are separate from your plan and paid directly to Meta.")}</p></section>
-      </aside>
-    </div>}</>;
+  const running = cam.data?.filter((c) => c.status === "running").length ?? 0;
+  const head = <PageHead title={L(`أهلاً ${first}`, `Hello ${first}`)} sub={!loaded ? undefined : left ? i.count(left, ["", "بقيت خطوة واحدة لتكتمل جاهزيتك.", "بقيت خطوتان لتكتمل جاهزيتك.", "# خطوات تفصلك عن أول حملة.", "# خطوة تفصلك عن أول حملة.", "# خطوة تفصلك عن أول حملة."], ["One step left to get ready.", "# steps to your first campaign."]) : running ? i.count(running, ["", "لديك حملة تُرسل الآن.", "لديك حملتان تُرسلان الآن.", "لديك # حملات تُرسل الآن.", "لديك # حملة تُرسل الآن.", "لديك # حملة تُرسل الآن."], ["# campaign is sending now.", "# campaigns are sending now."]) : L("كل شيء جاهز لحملتك القادمة.", "You're ready for your next campaign.")}>
+    {op && <Link className="btn btn-primary btn-lg" to="/campaigns/new"><Plus size={20} aria-hidden />{L("إنشاء حملة جديدة", "Create a campaign")}</Link>}</PageHead>;
+  if (!loaded) return <>{head}<Skeleton h={120} /><Skeleton h={300} /></>;
+  const figs = [
+    { t: L("الحملات المرسلة", "Campaigns sent"), v: d.launched, s: L("منذ البداية", "All time"), to: "/campaigns" }, { t: L("إجمالي الرسائل", "Total messages"), v: d.attempted, s: L("في هذه الفترة", "In this period"), to: "/reports" },
+    { t: L("رسائل ناجحة", "Successful"), v: d.delivered, s: L(`${i.pct(d.delivered, d.attempted)} تم تسليمها`, `${i.pct(d.delivered, d.attempted)} delivered`), to: "/reports", dot: "var(--s-delivered)" }, { t: L("رسائل فاشلة", "Failed"), v: d.failed, s: d.failed ? L("اعرف الأسباب", "See why") : L("لا إخفاقات", "None"), to: "/reports", dot: "var(--s-failed)" },
+    { t: L("جهات الاتصال", "Contacts"), v: d.used.contacts, s: L(`من ${i.n(d.plan.limits.contacts)} في باقتك`, `of ${i.n(d.plan.limits.contacts)} in your plan`), to: "/contacts" },
+  ];
+  const wa = <section className="stack tight"><div className="row between"><h2>{L("حساب واتساب", "WhatsApp account")}</h2>{numbers.length > 0 && <Link to="/whatsapp" className="small">{L("إدارة", "Manage")}</Link>}</div>
+    {numbers.length ? <ul className="lines">{numbers.map(({ n, a }) => <li key={n.id} className="between"><span className="grow trunc">{n.label && <><bdi>{n.label}</bdi><br /></>}<bdi dir="ltr" className={`num ${n.label ? "small muted" : ""}`}>{n.displayPhone}</bdi></span><NumberState account={a} number={n} /></li>)}</ul> : <p className="muted">{L("لم تربط رقماً بعد. تحتاجه لإرسال أول حملة.", "No number yet. You need one to send.")} <Link to="/whatsapp">{L("ربط رقم", "Connect one")}</Link></p>}</section>;
+  const used = d.used.messages / Math.max(1, d.plan.limits.messages_per_month);
+  return <>{head}
+    {left > 0 && <ol className="setup-path">{steps.map((s, k) => <li key={s.to} data-s={s.done ? "done" : k === next ? "on" : ""}><span className="dot" aria-hidden>{s.done ? <CircleCheck size={24} /> : i.n(k + 1)}</span><div className="grow"><strong>{s.t}{s.done && <span className="sr"> {L("تمت", "Done")}</span>}</strong><span className="small muted">{s.s}</span></div>{!s.done && op && <Link className={`btn btn-sm ${k === next ? "btn-primary" : "btn-quiet"}`} to={s.to}>{s.go}</Link>}</li>)}</ol>}
+    {d.campaigns > 0 && <><dl className="kpis">{figs.map((f) => <div key={f.t}><dt>{f.dot && <i style={{ background: f.dot }} aria-hidden />}<Link to={f.to}>{f.t}</Link></dt><dd><Num value={f.v} /><small>{f.s}</small></dd></div>)}</dl>
+      <section className="stack"><div className="row between"><h2>{L("أداء الحملات", "Campaign performance")}</h2><Segmented label={L("الفترة", "Period")} value={days} onChange={setDays} options={[{ value: "7", label: L("7 أيام", "7 days") }, { value: "30", label: L("30 يوماً", "30 days") }, { value: "90", label: L("90 يوماً", "90 days") }]} /></div>
+        {d.sent ? <ActivityChart data={d.series} /> : <p className="muted">{L("لا رسائل في هذه الفترة.", "No messages in this period.")}</p>}</section></>}
+    <div className="split">{d.campaigns > 0 || cam.data!.length > 0 ? <section className="stack tight"><div className="row between"><h2>{L("آخر الحملات", "Recent campaigns")}</h2><Link to="/campaigns" className="small">{L("عرض الكل", "View all")}</Link></div>
+        <ul className="recent">{cam.data!.slice(0, 5).map((c) => <li key={c.id}><Link to={c.status === "draft" ? `/campaigns/${c.id}/edit` : `/campaigns/${c.id}`}><span className="grow"><bdi>{c.name}</bdi><span className="small muted">{c.reason && c.reason !== "user" ? campaignReason(i, c.reason) : c.status === "scheduled" ? L("موعدها ", "Scheduled for ") + i.date(c.scheduledAt!) : i.date(c.startedAt ?? c.createdAt)}</span></span>{c.total > 0 && <span className="mini"><Bar thin d={c.counts!} /></span>}<Badge tone={STATUS[c.status]!.tone}>{L(...STATUS[c.status]!.t)}</Badge><ChevronLeft size={18} className={i.dir === "rtl" ? "" : "mirror"} aria-hidden /></Link></li>)}</ul></section> : <section className="stack tight"><h2>{L("أول حملة لك", "Your first campaign")}</h2><p className="muted">{L("تظهر هنا حملاتك ونتائج كل رسالة: أُرسلت، أو سُلّمت، أو فشلت ولماذا.", "Your campaigns appear here with each message's result: sent, delivered, or failed and why.")}</p></section>}
+      <aside className="aside">{wa}<section className="stack tight"><div className="row between"><h2>{L(`باقتك: ${d.plan.nameAr}`, `${d.plan.nameEn} plan`)}</h2>{can(me, "admin") && <Link to="/billing" className="small">{L("إدارة", "Manage")}</Link>}</div><div className="row between small"><span>{L("رسائل هذا الشهر", "Messages this month")}</span><span className="num muted">{L(`${i.n(d.used.messages)} من ${i.n(d.plan.limits.messages_per_month)}`, `${i.n(d.used.messages)} of ${i.n(d.plan.limits.messages_per_month)}`)}</span></div><div className="meter" role="img" aria-label={i.pct(d.used.messages, d.plan.limits.messages_per_month)}><span style={{ width: `${Math.min(100, used * 100)}%` }} /></div></section></aside></div></>;
 }

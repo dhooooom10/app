@@ -1,13 +1,14 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import type { WaAccount } from "../../shared/api";
+import type { NumberUsage, WaAccount } from "../../shared/api";
 import type { AppEnv, HonoEnv } from "../env";
 import { decrypt, encrypt } from "../lib/crypto";
 import { enforce, planOf, usage } from "../lib/plan";
 import { toNumber } from "../lib/rows";
-import { AppError, audit, body, id, logIntegration, need, notFound } from "../lib/util";
+import { AppError, audit, body, DAY, id, logIntegration, need, notFound } from "../lib/util";
 import { exchangeCode, getPhone, graph, grantedAccounts, listPhones, MetaError, type MetaPhone } from "../meta/client";
 import { accountStatusFor } from "../meta/errors";
+import { limitUsage } from "../lib/capacity";
 import { syncTemplates } from "./templates";
 
 const ctx = (tenantId: string, wabaId: string) => `${tenantId}:${wabaId}`;
@@ -129,6 +130,32 @@ export const whatsapp = new Hono<HonoEnv>()
       await logIntegration(env, tenantId, "meta.connect", e.message, { code: e.code, subcode: e.subcode });
       throw new AppError("wa_connect_failed", 502, { code: e.code, message: e.message });
     }
+  })
+  .get("/usage", async (c) => {
+    const t = c.get("auth").tenantId;
+    const [nums, stats, busy] = await c.env.DB.batch<any>([
+      c.env.DB.prepare("SELECT n.id, n.account_id, a.business_id FROM wa_numbers n JOIN wa_accounts a ON a.id=n.account_id WHERE n.tenant_id=?").bind(t),
+      c.env.DB.prepare(
+        `SELECT k.number_id id, SUM(m.accepted_at IS NOT NULL) accepted, SUM(m.delivered_at IS NOT NULL OR m.read_at IS NOT NULL) delivered, SUM(m.status='failed') failed
+         FROM campaign_messages m JOIN campaigns k ON k.id=m.campaign_id WHERE m.tenant_id=?1 AND k.started_at>=?2 GROUP BY k.number_id`).bind(t, Date.now() - 30 * DAY),
+      c.env.DB.prepare("SELECT number_id id, name FROM campaigns WHERE tenant_id=? AND status='running' ORDER BY started_at DESC").bind(t),
+    ]);
+    const caps = new Map(await Promise.all([...new Set(nums!.results.map((n) => n.account_id as string))].map(async (a) => [a, await limitUsage(c.env, t, a)] as const)));
+    return c.json<NumberUsage[]>(nums!.results.map((n) => {
+      const s = stats!.results.find((x) => x.id === n.id), cap = caps.get(n.account_id)!;
+      return {
+        id: n.id, limit: cap.limit, used: cap.used, accepted: s?.accepted ?? 0, delivered: s?.delivered ?? 0, failed: s?.failed ?? 0,
+        sharedWith: nums!.results.filter((x) => x.id !== n.id && (x.account_id === n.account_id || (n.business_id && x.business_id === n.business_id))).length,
+        busy: busy!.results.find((x) => x.id === n.id)?.name ?? null,
+      };
+    }));
+  })
+  .patch("/numbers/:id", async (c) => {
+    const { tenantId } = need(c, "admin");
+    const b = await body(c, z.object({ label: z.string().trim().max(40) }));
+    const r = await c.env.DB.prepare("UPDATE wa_numbers SET label=? WHERE id=? AND tenant_id=?").bind(b.label, c.req.param("id"), tenantId).run();
+    if (!r.meta.changes) throw notFound();
+    return c.json({ ok: true });
   })
   .post("/numbers/:id/refresh", async (c) => {
     const { tenantId } = need(c, "operator");

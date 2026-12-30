@@ -28,7 +28,7 @@ const ERR: Record<string, T> = {
   template_in_use: ["هذه الرسالة مستخدمة في حملة، فلا يمكن حذفها.", "This message is used by a campaign and can't be deleted."],
   template_positional: ["يستخدم هذا القالب متغيرات مرقّمة أُنشئت خارج المنصة، فلا يمكن نسخه هنا.", "This template uses numbered variables created elsewhere and can't be copied here."],
   template_invalid: ["في الرسالة ملاحظات يجب إصلاحها قبل إرسالها للاعتماد.", "Fix the highlighted issues before submitting."],
-  wa_disconnected: ["حساب واتساب غير متصل. أعد ربطه من صفحة واتساب.", "The WhatsApp account isn't connected. Reconnect it first."],
+  wa_disconnected: ["حساب واتساب غير متصل. أعد ربطه من الإعدادات، صفحة واتساب.", "The WhatsApp account isn't connected. Reconnect it first."],
   wa_not_granted: ["لم تمنح Meta المنصةَ صلاحية هذا الحساب. أعد الربط ووافق على كل الصلاحيات المطلوبة.", "Meta didn't grant access to this account. Connect again and accept all requested permissions."],
   wa_linked_elsewhere: ["هذا الحساب مرتبط بجهة أخرى في المنصة. افصله هناك أولاً.", "This account is linked to another organization here. Disconnect it there first."],
   wa_no_phone: ["لا يوجد رقم في هذا الحساب. أعد الربط وأضف رقماً.", "This account has no phone number. Connect again and add one."],
@@ -40,6 +40,10 @@ const ERR: Record<string, T> = {
   plan_contacts: ["بلغت حد جهات الاتصال في باقتك. احذف ما لا تحتاجه أو اختر باقة أكبر.", "You've reached your plan's contact limit. Remove some or choose a larger plan."],
   plan_numbers: ["بلغت حد أرقام واتساب في باقتك. اختر باقة أكبر لإضافة رقم آخر.", "You've reached your plan's number limit. Choose a larger plan to add one."],
   plan_storage: ["بلغت حد مساحة الملفات في باقتك. اختر باقة أكبر للمتابعة.", "You've reached your plan's storage limit. Choose a larger plan to continue."],
+  plan_ai: ["استخدمت كل اقتراحات المساعد لهذا الشهر. يمكنك الكتابة بنفسك أو اختيار باقة أكبر.", "You've used this month's writing suggestions. Write it yourself or choose a larger plan."],
+  ai_unavailable: ["مساعد الكتابة غير مفعّل على هذه المنصة.", "The writing assistant isn't enabled here."], ai_busy: ["المساعد مشغول الآن. أعد المحاولة بعد دقيقة، ولم تُحسب هذه المحاولة.", "The assistant is busy. Try again in a minute; this attempt wasn't counted."],
+  ai_failed: ["لم يصلنا اقتراح صالح. أعد المحاولة، ولم تُحسب هذه المحاولة.", "We didn't get a usable suggestion. Try again; this attempt wasn't counted."], ai_refused: ["لا يستطيع المساعد كتابة هذه الرسالة. عدّل الهدف، أو اكتبها بنفسك.", "The assistant can't write this one. Change the goal or write it yourself."],
+  group_empty: ["لا يوجد مستلمون لحفظهم.", "There's nobody to save."],
   plan_users: ["بلغت عدد المستخدمين في باقتك، بما فيه الدعوات المعلّقة. اختر باقة أكبر لإضافة زميل.", "Your plan's seats are full, including pending invitations. Choose a larger plan to add someone."],
   invite_taken: ["لهذا البريد حساب في المنصة. استخدم بريداً آخر للدعوة.", "This email already has an account here. Invite a different address."],
   payments_unavailable: ["الدفع الإلكتروني غير متاح حالياً. تواصل مع الدعم.", "Online payment isn't available right now. Contact support."],
@@ -116,8 +120,8 @@ export const TPL_REASON: Record<string, T> = {
   PROMOTIONAL: ["محتوى ترويجي لا يناسب التصنيف", "Promotional content"], SCAM: ["اشتبهت Meta بمحتوى احتيالي", "Flagged as scam"], TAG_CONTENT_MISMATCH: ["اللغة أو التصنيف لا يطابق النص", "Language or category mismatch"],
 };
 export const MSG_STATUS: Record<string, { t: T; tone: string }> = {
-  pending: { t: ["في الانتظار", "Waiting"], tone: "" }, sending: { t: ["يُرسل الآن", "Sending"], tone: "" }, unknown: { t: ["غير مؤكدة", "Unconfirmed"], tone: "warn" },
-  accepted: { t: ["قبلتها Meta", "Accepted by Meta"], tone: "brand-b" }, sent: { t: ["أُرسلت", "Sent"], tone: "brand-b" }, delivered: { t: ["وصلت", "Delivered"], tone: "good" }, read: { t: ["قُرئت", "Read"], tone: "info" },
+  pending: { t: ["قيد الانتظار", "Waiting"], tone: "" }, sending: { t: ["يُرسل الآن", "Sending"], tone: "" }, unknown: { t: ["غير مؤكدة", "Unconfirmed"], tone: "warn" },
+  accepted: { t: ["مرسلة", "Sent"], tone: "brand-b" }, sent: { t: ["مرسلة", "Sent"], tone: "brand-b" }, delivered: { t: ["تم التسليم", "Delivered"], tone: "good" }, read: { t: ["مقروءة", "Read"], tone: "good" },
   failed: { t: ["فشلت", "Failed"], tone: "bad" }, skipped: { t: ["استُبعدت", "Skipped"], tone: "" }, cancelled: { t: ["ألغيت", "Cancelled"], tone: "" },
 };
 
@@ -139,7 +143,7 @@ export function checkText(i: I18n, c: Check): { title: string; help?: string } {
   const v = typeof c.value === "number" ? i.n(c.value) : c.value;
   const m: Record<string, [ar: string, en: string, arHelp?: string, enHelp?: string]> = {
     number_ok: ["رقم واتساب متصل وجاهز", "WhatsApp number is ready"], number_missing: ["لم تختر رقم الإرسال", "No sending number selected"],
-    number_disconnected: ["حساب واتساب غير متصل", "WhatsApp is disconnected", "أعد ربطه من صفحة واتساب.", "Reconnect it from the WhatsApp page."], number_not_ready: ["الرقم غير مفعّل للإرسال بعد", "The number isn't active yet", "فعّله من صفحة واتساب.", "Activate it from the WhatsApp page."],
+    number_disconnected: ["حساب واتساب غير متصل", "WhatsApp is disconnected", "أعد ربطه من الإعدادات، صفحة واتساب.", "Reconnect it from the WhatsApp page."], number_not_ready: ["الرقم غير مفعّل للإرسال بعد", "The number isn't active yet", "فعّله من الإعدادات، صفحة واتساب.", "Activate it from the WhatsApp page."],
     quality_red: ["جودة الرقم منخفضة لدى Meta", "Number quality is low", "الإرسال الآن قد يؤدي إلى تقييد الرقم. انتظر حتى تتحسن الجودة.", "Sending now may get the number restricted. Wait until it recovers."], quality_yellow: ["جودة الرقم متوسطة", "Number quality is medium", "أرسل لمن يتفاعل معك فقط وتجنّب التكرار.", "Send only to engaged people and avoid repetition."],
     template_ok: [`الرسالة معتمدة من Meta: ${v}`, `Message approved by Meta: ${v}`], template_missing: ["لم تختر رسالة", "No message selected"],
     template_not_approved: ["الرسالة غير معتمدة من Meta", "The message isn't approved by Meta", "تشترط Meta اعتماد الرسالة قبل إرسالها في حملة.", "Meta requires approval before a message can be used in a campaign."],
@@ -155,6 +159,10 @@ export function checkText(i: I18n, c: Check): { title: string; help?: string } {
     limit_ok: [c.value === -1 ? "رقمك بلا حد يومي لدى Meta" : `ضمن حد Meta: ${v} مستلم خلال 24 ساعة`, c.value === -1 ? "No daily limit at Meta" : `Within Meta's limit of ${v} recipients per 24 hours`],
     limit_exceeded: [`المتاح الآن ${v} من حد Meta البالغ ${i.n(Number(c.extra))} خلال 24 ساعة`, `${v} available of Meta's ${i.n(Number(c.extra))} per 24 hours`, "سيُرسل المتاح أولاً، ثم تُستكمل الحملة تلقائياً مع توفر السعة.", "We'll send what's available, then continue automatically."],
     number_busy: [`تُرسل الآن حملة أخرى على الرقم: ${c.extra}`, `Another campaign is sending on this number: ${c.extra}`, "ستبدأ هذه بعد انتهائها.", "This one starts when it finishes."],
+    not_on_whatsapp: [`${v} لم تصلهم رسالة سابقة لأن أرقامهم ليست على واتساب`, `${v} previously failed because they aren't on WhatsApp`, "الأفضل حذفهم من القائمة: تكرار الإرسال إليهم يضر بجودة رقمك.", "Better to remove them: repeated attempts hurt your number's quality."],
+    recent: [`${v} استلموا منك رسالة خلال آخر 24 ساعة`, `${v} received a message from you in the last 24 hours`, "الرسائل المتقاربة تزيد الحظر. فكّر في تأجيل الحملة.", "Frequent messages lead to blocks. Consider waiting."],
+    quiet_hours: ["موعد الإرسال في وقت متأخر", "This sends during quiet hours", "بين العاشرة مساءً والثامنة صباحاً بتوقيت الحملة. الإرسال نهاراً أنسب للمستلمين.", "Between 10 PM and 8 AM in the campaign's time zone. Daytime suits recipients better."],
+    schedule_overlap: [`حملة أخرى مجدولة على الرقم نفسه في وقت قريب: ${c.extra}`, `Another campaign is scheduled on this number around the same time: ${c.extra}`, "ستنطلقان واحدة بعد الأخرى.", "They'll run one after the other."],
     plan_messages: [`المتبقي في باقتك هذا الشهر ${v} رسالة`, `${v} messages left in your plan this month`, "قلّل عدد المستلمين أو اختر باقة أكبر.", "Reduce the recipients or choose a larger plan."],
     plan_campaigns: [`أطلقت ${v} حملة هذا الشهر، وهذا حد باقتك`, `You've launched ${v} campaigns this month, your plan's limit`, "اختر باقة أكبر أو انتظر بداية الشهر.", "Choose a larger plan or wait for next month."],
     plan_scheduling: ["الجدولة غير متاحة في باقتك", "Scheduling isn't included in your plan", "اختر الإرسال الآن أو باقة تشمل الجدولة.", "Send now, or choose a plan with scheduling."],

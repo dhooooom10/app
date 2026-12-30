@@ -8,7 +8,7 @@ export const toTemplate = (r: any): Template => ({
 });
 export const toNumber = (r: any): WaNumber => ({
   id: r.id, accountId: r.account_id, displayPhone: r.display_phone ?? "", verifiedName: r.verified_name ?? "",
-  nameStatus: r.name_status, quality: r.quality, status: r.status, isOnBizApp: !!r.is_on_biz_app, syncedAt: r.synced_at,
+  nameStatus: r.name_status, quality: r.quality, status: r.status, isOnBizApp: !!r.is_on_biz_app, label: r.label, syncedAt: r.synced_at,
 });
 export const toCampaign = (r: any): Campaign => ({
   id: r.id, name: r.name, description: r.description, numberId: r.number_id, templateId: r.template_id,

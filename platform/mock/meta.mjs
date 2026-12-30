@@ -67,6 +67,7 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
       if (req.method === "GET") return send({ sent, templates, accounts });
       const b = json();
       if (b.phone) Object.assign(accounts[wabaOf(b.phone.id)].phones[b.phone.id], b.phone.set);
+      if (b.pricing) accounts[b.pricing.wabaId].pricing = b.pricing.points;
       if ("failNext" in b) failNext = b.failNext;
       if ("latency" in b) latency = b.latency;
       if (b.webhook) await webhook(b.webhook.wabaId, b.webhook.field, b.webhook.value);
@@ -97,6 +98,11 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
     const acc = accounts[waba];
 
     if (accounts[node]) {
+      const f = url.searchParams.get("fields") ?? "";
+      if (!edge && f.includes("pricing_analytics")) {
+        if (acc.pricing === "error") return err(200, "Permissions error", 403);
+        return send({ id: node, currency: "SAR", pricing_analytics: { data: [{ data_points: acc.pricing ?? [] }] } });
+      }
       if (!edge) return send({ id: node, name: acc.name });
       if (edge === "phone_numbers") return send({ data: Object.entries(acc.phones).map(([id, p]) => ({ id, ...p })) });
       if (edge === "subscribed_apps") return send({ success: true });

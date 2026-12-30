@@ -1,5 +1,5 @@
 export type Period = "month" | "year";
-export interface PlanLimits { users: number; numbers: number; contacts: number; messages_per_month: number; campaigns_per_month: number | null; storage_mb: number; scheduling: boolean }
+export interface PlanLimits { users: number; numbers: number; contacts: number; messages_per_month: number; campaigns_per_month: number | null; storage_mb: number; scheduling: boolean; ai_per_month: number }
 export interface Plan { id: string; nameAr: string; nameEn: string; descriptionAr: string; descriptionEn: string; priceMonth: number | null; priceYear: number | null; public: boolean; active: boolean; sort: number; limits: PlanLimits; isFree: boolean }
 export type SubState = "free" | "active" | "grace" | "expired";
 export interface Subscription { id: string; planId: string; planAr: string; planEn: string; period: string; startsAt: number; endsAt: number; status: string; amount: number; granted: boolean }

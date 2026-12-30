@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Campaign, Group, Me, Preflight, Template, WaAccount } from "../../shared/api";
+import type { Campaign, Group, Me, NumberUsage, Preflight, Template, WaAccount } from "../../shared/api";
 import { api } from "./api";
 
 export const useMe = () => useQuery<Me>({ queryKey: ["me"], queryFn: () => api("/me"), staleTime: 60_000, retry: false });
 export const useAccounts = () => useQuery<WaAccount[]>({ queryKey: ["accounts"], queryFn: () => api("/whatsapp/accounts") });
+export const useNumberUsage = () => useQuery<NumberUsage[]>({ queryKey: ["accounts", "usage"], queryFn: () => api("/whatsapp/usage"), staleTime: 15_000 });
 export const useGroups = () => useQuery<Group[]>({ queryKey: ["groups"], queryFn: () => api("/groups") });
 export const useFields = () => useQuery<string[]>({ queryKey: ["fields"], queryFn: () => api("/contacts/fields") });
 export const useTemplates = () => useQuery<Template[]>({
@@ -13,7 +14,7 @@ export const useTemplates = () => useQuery<Template[]>({
 });
 const live = (c: Campaign) => c.status === "running" && c.reason !== "waiting_limit";
 export const useCampaigns = () => useQuery<Campaign[]>({ queryKey: ["campaigns"], queryFn: () => api("/campaigns"), refetchInterval: (q) => (q.state.data?.some(live) ? 3000 : 30_000) });
-export type CampaignDetail = Campaign & { preflight: Preflight | null; errors: { code: number | null; n: number }[] };
+export type CampaignDetail = Campaign & { preflight: Preflight | null; errors: { code: number | null; n: number }[]; buttons: { text: string; n: number }[] };
 export const useCampaign = (id: string) => useQuery<CampaignDetail>({
   queryKey: ["campaign", id], queryFn: () => api(`/campaigns/${id}`),
   // بعد الاكتمال تستمر حالات التسليم والقراءة بالوصول، فنتابعها ببطء

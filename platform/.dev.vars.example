@@ -10,6 +10,9 @@ GRAPH_BASE_URL=http://localhost:4010
 MOYASAR_BASE_URL=http://localhost:4020/v1
 MOYASAR_SECRET_KEY=sk_test_local_simulator
 MOYASAR_WEBHOOK_SECRET=local-payment-secret
+# محاكي مساعد الكتابة: يعيد نصوصاً جاهزة. للتجربة الفعلية ضع مفتاح Anthropic واجعل العنوان https://api.anthropic.com
+ANTHROPIC_BASE_URL=http://localhost:4030
+ANTHROPIC_API_KEY=local-simulator
 # من يسجّل بهذا البريد ويؤكده يرى لوحة مالك المنصة
 PLATFORM_ADMINS=owner@example.test
 TOKEN_KEY=REPLACE_WITH_32_BYTES_BASE64

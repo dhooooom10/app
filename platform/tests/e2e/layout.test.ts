@@ -24,10 +24,16 @@ test.concurrent.each([["ar", "rtl"], ["en", "ltr"]] as const)("كل الصفحا
   await page.goto(rig.base + "/login");
   await page.evaluate((l) => localStorage.setItem("locale", l), lang);
   await page.reload();
+  const wrong: string[] = [];
+  await page.goto(rig.base); await page.locator(".plans").waitFor(); expect(await page.locator("html").getAttribute("dir")).toBe(dir);
+  for (const width of [320, 390, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 860 }); const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) wrong.push(`landing @${width}: +${over}`);
+    if (shots && (width === 390 || width === 1280)) { await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/${lang}-${width}-landing.png`, fullPage: true }); }
+  }
+  await page.goto(rig.base + "/login");
   await page.locator("input[name=email]").fill(c.email); await page.locator("input[name=password]").fill("correct horse battery"); await page.locator("button[type=submit]").click();
   await page.locator(".shell").waitFor();
-  const wrong: string[] = [];
-  for (const path of ["/", "/campaigns", report, "/campaigns/new", "/messages", "/messages/new", `/messages/${tpl}`, "/contacts", "/contacts?tab=groups", "/contacts?tab=blocked", "/contacts/import", "/whatsapp", "/settings"]) {
+  for (const path of ["/", "/campaigns", report, "/campaigns/new", "/messages", "/messages/new", `/messages/${tpl}`, "/contacts", "/contacts?tab=groups", "/contacts?tab=blocked", "/contacts/import", "/reports", "/whatsapp", "/billing", "/settings"]) {
     await page.goto(rig.base + path); await page.locator("h1").waitFor(); await page.locator(".skel").waitFor({ state: "detached" }).catch(() => {}); await page.waitForTimeout(350);
     expect(await page.locator("html").getAttribute("dir"), path).toBe(dir);
     const name = path === "/" ? "home" : path === report ? "report" : path.endsWith(tpl) ? "template" : path.replace(/[^a-z]/g, "");

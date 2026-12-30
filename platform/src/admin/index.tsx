@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from "react-router";
 import { useI18n } from "../lib/i18n";
 import { useLogout } from "../pages/shell";
+import { Logo } from "../ui/logo";
 import { InvoicePage } from "../ui/invoice";
 import { Coupons } from "./coupons";
 import { Customer, Customers } from "./customers";
@@ -31,7 +32,7 @@ function AdminShell() {
   useEffect(() => { document.title = `${title} · ${i.L("لوحة المالك", "Owner panel")}`; window.scrollTo(0, 0); tabs.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [at, i.locale]);
   const back = <><ArrowRight size={20} className={i.dir === "rtl" ? "" : "mirror"} aria-hidden />{i.L("العودة إلى حسابي", "Back to my account")}</>, lang = () => i.setLocale(i.locale === "ar" ? "en" : "ar");
   return <div className="shell">
-    <aside className="rail"><Link to="/admin" className="brand"><img src="/favicon.svg" alt="" />{i.L("نداء", "Nidaa")}</Link><p className="where">{i.L("لوحة مالك المنصة", "Platform owner panel")}</p>
+    <aside className="rail"><Link to="/admin" className="brand"><Logo /></Link><p className="where">{i.L("لوحة مالك المنصة", "Platform owner panel")}</p>
       <nav aria-label={i.L("أقسام لوحة المالك", "Owner sections")}>{nav.map(({ to, t, I }) => <Link key={to} to={to} className={on(to) ? "active" : ""} aria-current={on(to) ? "page" : undefined}>{on(to) && <motion.span className="pill" layoutId="apill" transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }} />}<I size={20} aria-hidden /><span>{t}</span></Link>)}</nav>
       <div className="rail-foot"><Link to="/">{back}</Link><button type="button" onClick={lang} lang={i.locale === "ar" ? "en" : "ar"}><Languages size={20} aria-hidden />{i.locale === "ar" ? "English" : "العربية"}</button><button type="button" onClick={logout}><LogOut size={20} className="flip" aria-hidden />{i.L("تسجيل الخروج", "Sign out")}</button></div></aside>
     <main className="main admin"><div className="only-sm between no-print" style={{ marginBottom: ".75rem" }}><strong>{i.L("لوحة المالك", "Owner panel")}</strong><NavLink to="/" className="btn btn-quiet btn-sm">{i.L("العودة إلى حسابي", "Back to my account")}</NavLink></div>

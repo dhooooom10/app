@@ -6,6 +6,8 @@ import { createHmac } from "node:crypto";
 // @ts-expect-error ملف JS للتطوير
 import { startSimulator } from "../../mock/meta.mjs";
 // @ts-expect-error ملف JS للتطوير
+import { startAnthropic } from "../../mock/anthropic.mjs";
+// @ts-expect-error ملف JS للتطوير
 import { startMoyasar } from "../../mock/moyasar.mjs";
 
 export const SECRET = "test-secret";
@@ -18,7 +20,7 @@ export async function until<T>(f: () => Promise<T | false | null | undefined>, m
 /** خادم wrangler حقيقي (workerd + D1 + R2 + Queues + DO) بقاعدة بيانات مؤقتة، ومحاكي Meta بجانبه. */
 /** limits: حدود الباقة المجانية في هذا الاختبار؛ واسعة ما لم يكن الاختبار عن الحدود نفسها. */
 export async function boot(port: number, opts: { realLimits?: boolean } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "nidaa-"));
+  const dir = mkdtempSync(join(tmpdir(), "rasel-"));
   const base = `http://localhost:${port}`, graph = `http://localhost:${port + 1000}`;
   const sql = (q: string) => {
     const r = spawnSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", dir, "--json", "--command", q], { encoding: "utf8" });
@@ -30,8 +32,9 @@ export async function boot(port: number, opts: { realLimits?: boolean } = {}) {
   if (!opts.realLimits) sql(`UPDATE plans SET limits='{"users":5,"numbers":2,"contacts":25000,"messages_per_month":20000,"campaigns_per_month":null,"storage_mb":200,"scheduling":true}' WHERE id='early'`);
   const sim = await startSimulator({ port: port + 1000, webhookUrl: `${base}/webhooks/meta`, appId: "1", secret: SECRET, approveAfter: 200, statusDelay: 150 });
   const pay = await startMoyasar({ port: port + 3000, webhookUrl: `${base}/webhooks/moyasar`, key: "sk_test_x", secret: SECRET });
+  const ai = await startAnthropic({ port: port + 4000 });
   const admin = `owner-${port}@example.test`;
-  const vars = { MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
+  const vars = { ANTHROPIC_BASE_URL: `http://localhost:${port + 4000}`, ANTHROPIC_API_KEY: "sim", MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
   let log = "";
   const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false",
     ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { detached: true });
@@ -69,10 +72,10 @@ export async function boot(port: number, opts: { realLimits?: boolean } = {}) {
     return fetch(`${base}/webhooks/meta`, { method: "POST", body, headers: { "x-hub-signature-256": "sha256=" + createHmac("sha256", secret).update(body).digest("hex") } });
   };
   return {
-    base, graph, sim, pay, admin, sql, client, signup, hook, log: () => log,
+    base, graph, sim, pay, ai, admin, sql, client, signup, hook, log: () => log,
     cron: () => fetch(`${base}/cdn-cgi/handler/scheduled?cron=*+*+*+*+*`),
     simctl: (b: unknown) => fetch(`${graph}/_sim`, { method: "POST", body: JSON.stringify(b) }),
-    stop: () => { try { process.kill(-p.pid!); } catch { /* انتهى */ } sim.server.closeAllConnections(); sim.close(); pay.server.closeAllConnections(); pay.close(); rmSync(dir, { recursive: true, force: true }); },
+    stop: () => { try { process.kill(-p.pid!); } catch { /* انتهى */ } sim.server.closeAllConnections(); sim.close(); pay.server.closeAllConnections(); pay.close(); ai.server.closeAllConnections(); ai.close(); rmSync(dir, { recursive: true, force: true }); },
   };
 }
 export type Rig = Awaited<ReturnType<typeof boot>>;

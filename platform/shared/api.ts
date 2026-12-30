@@ -18,7 +18,7 @@ export interface Me {
 }
 export interface WaNumber {
   id: string; accountId: string; displayPhone: string; verifiedName: string; nameStatus: string | null;
-  quality: string | null; status: string | null; isOnBizApp: boolean; syncedAt: number | null;
+  quality: string | null; status: string | null; isOnBizApp: boolean; label: string; syncedAt: number | null;
 }
 export interface WaAccount {
   id: string; wabaId: string; name: string | null; status: string; statusReason: string | null;
@@ -38,7 +38,7 @@ export interface Contact {
 export interface Group { id: string; name: string; origin: string; count: number }
 export interface Counts {
   total: number; pending: number; accepted: number; delivered: number; read: number; failed: number;
-  unknown: number; skipped: number; cancelled: number;
+  unknown: number; skipped: number; cancelled: number; replied: number; stopped: number;
 }
 export interface Campaign {
   id: string; name: string; description: string; numberId: string | null; templateId: string | null;
@@ -50,6 +50,15 @@ export interface Check { code: string; level: "ok" | "warn" | "block"; value?: n
 export interface Preflight {
   audience: number; eligible: number; overlap: number; noConsent: number; suppressed: number;
   limit: number | null; limitUsed: number; canLaunch: boolean; checks: Check[]; checkedAt: number;
+  /** أرقام رفضها الاستيراد في المجموعات المختارة. */
+  invalid?: number; cost?: Cost | null;
 }
+/** تقدير من متوسط ما دفعه العميل فعلاً لـ Meta. covered: من لهم سعر سابق في بلدهم. */
+export interface Cost { amount: number; currency: string; covered: number; uncovered: number }
+/** سعة كل رقم ونشاطه خلال 30 يوماً. الحد مشترك بين أرقام المحفظة التجارية الواحدة. */
+export interface NumberUsage { id: string; limit: number | null; used: number; sharedWith: number; accepted: number; delivered: number; failed: number; busy: string | null }
+export interface Suggestion { title: string; versions: { kind: "professional" | "short" | "formal"; body: string }[]; examples: Record<string, string>; buttons: string[] }
+export interface ReportRow { id: string; name: string; numberId: string | null; templateId: string | null; startedAt: number; accepted: number; delivered: number; read: number; failed: number; replied: number; stopped: number }
+export interface Report { rows: ReportRow[]; total: Omit<ReportRow, "id" | "name" | "numberId" | "templateId" | "startedAt">; previous: Report["total"]; errors: { code: number | null; n: number }[]; from: number; to: number }
 export const MAX_RATE = 25;
 export const TEST_MAX = 10;

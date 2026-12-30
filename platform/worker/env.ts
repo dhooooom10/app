@@ -1,7 +1,7 @@
 import type { NumberSender } from "./sender";
 import type { Role } from "../shared/api";
 
-type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE";
+type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "ANTHROPIC_BASE_URL";
 export type AppEnv = Omit<Env, Plain> & {
   SENDER: DurableObjectNamespace<NumberSender>;
   WEBHOOK_QUEUE: Queue<WebhookJob>;
@@ -11,6 +11,9 @@ export type AppEnv = Omit<Env, Plain> & {
   MOYASAR_BASE_URL: string;
   MOYASAR_SECRET_KEY?: string;
   MOYASAR_WEBHOOK_SECRET?: string;
+  ANTHROPIC_BASE_URL: string;
+  ANTHROPIC_API_KEY?: string;
+  AI_MODEL: string;
   /** بريد مالك المنصة، ويمكن أكثر من بريد بفواصل. لا يُمنح هذا الدور من داخل المنصة. */
   PLATFORM_ADMINS?: string;
 };

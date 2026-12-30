@@ -33,10 +33,10 @@ describe("المبالغ", () => {
 });
 describe("الفاتورة", () => {
   it("encodes the five QR fields as TLV with byte lengths", () => {
-    const bytes = Uint8Array.from(atob(zatcaQr({ seller: "نداء", vatNumber: "310122393500003", issuedAt: d("2026-12-30T08:00:00.123"), total: 11500, vat: 1500 })), (c) => c.charCodeAt(0));
+    const bytes = Uint8Array.from(atob(zatcaQr({ seller: "رَسِل", vatNumber: "310122393500003", issuedAt: d("2026-12-30T08:00:00.123"), total: 11500, vat: 1500 })), (c) => c.charCodeAt(0));
     const out: string[] = [];
     for (let i = 0; i < bytes.length; i += 2 + bytes[i + 1]!) { expect(bytes[i]).toBe(out.length + 1); out.push(new TextDecoder().decode(bytes.slice(i + 2, i + 2 + bytes[i + 1]!))); }
-    expect(out).toEqual(["نداء", "310122393500003", "2026-12-30T08:00:00Z", "115.00", "15.00"]);
+    expect(out).toEqual(["رَسِل", "310122393500003", "2026-12-30T08:00:00Z", "115.00", "15.00"]);
   });
   it("validates VAT numbers and normalizes codes", () => {
     expect(isVatNumber("310122393500003")).toBe(true); expect(isVatNumber("110122393500003")).toBe(false);

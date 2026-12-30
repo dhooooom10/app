@@ -90,6 +90,11 @@ async function handle(env: AppEnv, tenantId: string, accountId: string, { field,
       st.push(db.prepare("UPDATE contacts SET last_inbound_at=MAX(COALESCE(last_inbound_at,0),?) WHERE tenant_id=? AND phone=?").bind(at, tenantId, m.from));
       const text = m.text?.body ?? m.button?.text ?? m.interactive?.button_reply?.title ?? "";
       const intent = optIntent(text);
+      // رد على رسالة حملة بعينها: ضغطة زر أو اقتباس. طلب الإيقاف يُحسب وحده ولا يُعد تفاعلاً.
+      if (m.context?.id) st.push(intent === "stop"
+        ? db.prepare("UPDATE campaign_messages SET stopped_at=COALESCE(stopped_at,?) WHERE wamid=? AND account_id=?").bind(at, m.context.id, accountId)
+        : db.prepare("UPDATE campaign_messages SET replied_at=?1, reply_button=COALESCE(?2,reply_button) WHERE wamid=?3 AND account_id=?4 AND COALESCE(replied_at,0)<=?1")
+          .bind(at, m.type === "button" ? String(m.button?.text ?? "").slice(0, 60) || null : null, m.context.id, accountId));
       if (intent) st.push(...opt(db, tenantId, m.from, intent, "opt_out", at));
     }
     if (st.length) await db.batch(st);

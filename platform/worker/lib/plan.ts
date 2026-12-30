@@ -6,7 +6,7 @@ import { AppError, DAY } from "./util";
 export const FREE = "early";
 /** بعد انتهاء المدة يبقى كل شيء يعمل أسبوعاً، ثم تُطبَّق حدود المجانية دون حذف أي بيانات. */
 export const GRACE = 7 * DAY;
-const LEAST: PlanLimits = { users: 1, numbers: 1, contacts: 0, messages_per_month: 0, campaigns_per_month: null, storage_mb: 0, scheduling: true };
+const LEAST: PlanLimits = { users: 1, numbers: 1, contacts: 0, messages_per_month: 0, campaigns_per_month: null, storage_mb: 0, scheduling: true, ai_per_month: 30 };
 export const limitsOf = (json: string): PlanLimits => ({ ...LEAST, ...JSON.parse(json) });
 
 export const toPlan = (r: any): Plan => ({

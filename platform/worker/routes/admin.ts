@@ -24,7 +24,7 @@ const planInput = z.object({
   nameAr: z.string().trim().min(1).max(40), nameEn: z.string().trim().min(1).max(40), descriptionAr: z.string().trim().max(120), descriptionEn: z.string().trim().max(120),
   priceMonth: z.number().int().min(100).max(100_000_000).nullable(), priceYear: z.number().int().min(100).max(100_000_000).nullable(),
   public: z.boolean(), active: z.boolean(), sort: z.number().int().min(0).max(999),
-  limits: z.object({ users: lim.min(1), numbers: lim.min(1), contacts: lim, messages_per_month: lim, campaigns_per_month: lim.nullable(), storage_mb: lim, scheduling: z.boolean() }) satisfies z.ZodType<PlanLimits>,
+  limits: z.object({ users: lim.min(1), numbers: lim.min(1), contacts: lim, messages_per_month: lim, campaigns_per_month: lim.nullable(), storage_mb: lim, scheduling: z.boolean(), ai_per_month: lim }) satisfies z.ZodType<PlanLimits>,
 });
 const couponInput = z.object({
   name: z.string().trim().min(1).max(80), kind: z.enum(["percent", "fixed"]), value: z.number().int().min(1).max(100_000_000),

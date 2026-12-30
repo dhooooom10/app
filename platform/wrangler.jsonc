@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nidaa-platform",
+  "name": "rasel-platform",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-23",
   "compatibility_flags": ["nodejs_compat"],
@@ -15,14 +15,14 @@
   },
 
   "d1_databases": [
-    // استبدل database_id بالقيمة الناتجة من: npx wrangler d1 create nidaa
-    { "binding": "DB", "database_name": "nidaa", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    // استبدل database_id بالقيمة الناتجة من: npx wrangler d1 create rasel
+    { "binding": "DB", "database_name": "rasel", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "nidaa-media" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "rasel-media" }],
   "queues": {
-    "producers": [{ "binding": "WEBHOOK_QUEUE", "queue": "nidaa-webhooks" }],
+    "producers": [{ "binding": "WEBHOOK_QUEUE", "queue": "rasel-webhooks" }],
     "consumers": [
-      { "queue": "nidaa-webhooks", "max_batch_size": 50, "max_batch_timeout": 1, "max_retries": 8, "retry_delay": 10, "dead_letter_queue": "nidaa-webhooks-dlq" }
+      { "queue": "rasel-webhooks", "max_batch_size": 50, "max_batch_timeout": 1, "max_retries": 8, "retry_delay": 10, "dead_letter_queue": "rasel-webhooks-dlq" }
     ]
   },
   "durable_objects": { "bindings": [{ "name": "SENDER", "class_name": "NumberSender" }] },
@@ -35,7 +35,8 @@
 
   // قيم عامة غير سرية. الأسرار تُضاف عبر: npx wrangler secret put <NAME>
   //   META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN, TOKEN_KEY, RESEND_API_KEY,
-  //   MOYASAR_SECRET_KEY, MOYASAR_WEBHOOK_SECRET, PLATFORM_ADMINS
+  //   MOYASAR_SECRET_KEY, MOYASAR_WEBHOOK_SECRET, PLATFORM_ADMINS,
+  //   ANTHROPIC_API_KEY (اختياري: بدونه يختفي مساعد الكتابة ويعمل كل ما عداه)
   "vars": {
     "APP_URL": "https://example.com",
     "META_APP_ID": "",
@@ -43,6 +44,9 @@
     "GRAPH_BASE_URL": "https://graph.facebook.com",
     "GRAPH_VERSION": "v27.0",
     "MAIL_FROM": "",
-    "MOYASAR_BASE_URL": "https://api.moyasar.com/v1"
+    "MOYASAR_BASE_URL": "https://api.moyasar.com/v1",
+    // مساعد الكتابة: نموذج اقتصادي سريع يكفي لنص قصير، ويمكن تغييره من هنا
+    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+    "AI_MODEL": "claude-haiku-5-5"
   }
 }

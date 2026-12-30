@@ -28,7 +28,7 @@ test("المالك يجهّز البيع وينشئ خصماً لجمعية، ث
   const o = await enter(rig.admin);
   await o.getByRole("link", { name: "لوحة المالك" }).click();
   await o.getByRole("link", { name: "بيانات البائع على الفواتير" }).click();
-  await o.getByLabel("اسم المنشأة القانوني").fill("مؤسسة نداء التقنية"); await o.getByLabel("الرقم الضريبي").fill("310122393500003"); await o.getByLabel("نسبة الضريبة %").fill("15"); await o.getByLabel("العنوان الوطني").fill("الرياض، حي العليا"); await o.getByLabel("بريد الدعم").fill("support@example.test");
+  await o.getByLabel("اسم المنشأة القانوني").fill("مؤسسة رسل التقنية"); await o.getByLabel("الرقم الضريبي").fill("310122393500003"); await o.getByLabel("نسبة الضريبة %").fill("15"); await o.getByLabel("العنوان الوطني").fill("الرياض، حي العليا"); await o.getByLabel("بريد الدعم").fill("support@example.test");
   await btn(o, "حفظ إعدادات البيع").click(); await o.getByText("تم الحفظ").waitFor();
   await go(o, "/admin/plans");
   await o.locator("article", { hasText: "البداية" }).getByRole("button", { name: "تعديل" }).click();
@@ -43,7 +43,7 @@ test("المالك يجهّز البيع وينشئ خصماً لجمعية، ث
   await btn(o, "حفظ القسيمة").click(); await o.getByText("AYTAM25").waitFor();
 
   const p = await enter(c.email, "ar", { width: 390, height: 844 });
-  await go(p, "/settings"); await p.getByRole("link", { name: "الاشتراك", exact: true }).last().click();
+  await go(p, "/settings"); await p.getByRole("link", { name: "الاشتراك والفواتير", exact: true }).click();
   await btn(p, "اشترك: النمو").click();
   await p.getByLabel("قسيمة الخصم").fill("خطأ"); await btn(p, "تطبيق").click(); await p.getByText("هذا الرمز غير صحيح أو أُوقف.").waitFor();
   await p.getByLabel("قسيمة الخصم").fill("AYTAM25"); await btn(p, "تطبيق").click();
@@ -79,7 +79,7 @@ test("المالك يسترد مبلغاً ويوقف عميلاً ثم يعيد
   const j = await (await browser.newContext({ locale: "ar-SA" })).newPage(); await j.goto(`${rig.base}/join?token=${token}`);
   await j.getByRole("heading", { name: /الانضمام إلى جمعية رعاية/ }).waitFor(); if (shots) await j.screenshot({ path: `${shots}/flow-join.png` });
   await j.getByLabel("اسمك").fill("سعود"); await j.getByLabel("كلمة المرور").fill(PW); await btn(j, "إنشاء حسابي والانضمام").click(); await j.locator(".shell").waitFor();
-  expect(await j.getByRole("link", { name: "الاشتراك", exact: true }).count()).toBe(0);
+  expect(await j.getByRole("link", { name: "الاشتراك والفواتير", exact: true }).count()).toBe(0);
   await j.goto(rig.base + "/admin"); await j.locator(".shell").waitFor(); expect(new URL(j.url()).pathname).toBe("/");
 
   const o = await enter(rig.admin); await go(o, "/admin/payments");

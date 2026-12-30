@@ -7,7 +7,10 @@ import type { AppEnv, HonoEnv } from "../env";
 import { monthStart, planOf } from "../lib/plan";
 import { toCampaign, toTemplate } from "../lib/rows";
 import { AppError, audit, body, DAY, id, logIntegration, MINUTE, need, notFound } from "../lib/util";
-import { MetaError, tierLimit } from "../meta/client";
+import { limitUsage } from "../lib/capacity";
+import { MetaError } from "../meta/client";
+import { estimate } from "../meta/costs";
+import { tzOffset } from "../../shared/time";
 import { accountToken, refreshNumber } from "./whatsapp";
 import { ownMedia, syncTemplates } from "./templates";
 
@@ -16,6 +19,8 @@ const varSource = z.discriminatedUnion("type", [
   z.object({ type: z.literal("field"), key: z.string().min(1).max(60), fallback: z.string().max(300) }),
   z.object({ type: z.literal("text"), value: z.string().max(300) }),
 ]);
+/** منطقة زمنية يعرفها المتصفح والخادم، وإلا تعطل حساب الموعد والفحص. */
+const zone = z.string().max(60).refine((v) => { try { new Intl.DateTimeFormat("en", { timeZone: v }); return true; } catch { return false; } });
 const input = z.object({
   name: z.string().trim().min(1).max(120), description: z.string().max(500).default(""),
   numberId: ref.nullable(), templateId: ref.nullable(), headerMediaId: ref.nullable(),
@@ -24,7 +29,7 @@ const input = z.object({
     z.object({ type: z.literal("groups"), ids: z.array(ref).max(200) }), z.object({ type: z.literal("contacts"), ids: z.array(ref).max(10_000) }),
   ]),
   varMap: z.record(z.string().max(60), varSource).refine((m) => Object.keys(m).length <= 20),
-  isTest: z.boolean(), rate: z.number().int().min(1).max(MAX_RATE), timezone: z.string().max(60),
+  isTest: z.boolean(), rate: z.number().int().min(1).max(MAX_RATE), timezone: zone,
   scheduledAt: z.number().int().nullable(),
 });
 
@@ -49,16 +54,6 @@ const BUILTIN: Record<string, string> = { name: "c.name", org: "c.org", email: "
 function valueSql(key: string): { sql: string; args: unknown[] } {
   const col = BUILTIN[key];
   return col ? { sql: `trim(${col})`, args: [] } : { sql: "trim(COALESCE((SELECT j.value FROM json_each(c.fields) j WHERE j.key=?),''))", args: [key] };
-}
-
-export async function limitUsage(env: AppEnv, tenantId: string, accountId: string) {
-  const a = await env.DB.prepare("SELECT business_id, limit_tier FROM wa_accounts WHERE id=? AND tenant_id=?").bind(accountId, tenantId).first<any>();
-  // الحد مشترك بين كل أرقام المحفظة التجارية، فنجمع كل حساباتها المرتبطة لدينا.
-  const r = await env.DB.prepare(
-    `SELECT COUNT(DISTINCT phone) n FROM campaign_messages WHERE accepted_at>=? AND account_id IN
-     (SELECT id FROM wa_accounts WHERE tenant_id=? AND (id=? OR (business_id IS NOT NULL AND business_id=?)))`,
-  ).bind(Date.now() - DAY, tenantId, accountId, a?.business_id ?? "").first<{ n: number }>();
-  return { limit: tierLimit(a?.limit_tier ?? null), used: r!.n };
 }
 
 /** فحص ما قبل الإطلاق. live: يحدّث حالة الرقم والقالب من Meta قبل الحكم. */
@@ -110,6 +105,23 @@ export async function preflight(env: AppEnv, tenantId: string, cam: Campaign, li
   if (r.suppressed) add("suppressed", "warn", r.suppressed);
   if (cam.isTest && r.eligible > TEST_MAX) add("test_too_many", "block", TEST_MAX);
 
+  let invalid = 0;
+  if (cam.audience.type === "groups") invalid = (await env.DB.prepare("SELECT COALESCE(SUM(invalid_count),0) n FROM imports WHERE tenant_id=? AND group_id IN (SELECT value FROM json_each(?))").bind(tenantId, JSON.stringify(cam.audience.ids)).first<any>()).n;
+  if (r.eligible) {
+    const seen = (x: string, ...args: unknown[]) => env.DB.prepare(`SELECT COUNT(*) n FROM contacts c WHERE ${w.sql} AND ${ELIGIBLE} AND EXISTS (SELECT 1 FROM campaign_messages m WHERE m.contact_id=c.id AND m.tenant_id=c.tenant_id AND ${x})`).bind(...w.args, ...args);
+    const [bad, recent] = await env.DB.batch<any>([seen("m.error_code=131026"), seen("m.accepted_at>=?", Date.now() - DAY)]);
+    if (bad!.results[0].n) add("not_on_whatsapp", "warn", bad!.results[0].n);
+    if (recent!.results[0].n && !cam.isTest) add("recent", "warn", recent!.results[0].n);
+  }
+
+  // التوقيت
+  const at = cam.scheduledAt ?? Date.now(), hour = new Date(at + tzOffset(cam.timezone, at)).getUTCHours();
+  if (!cam.isTest && (hour >= 22 || hour < 8)) add("quiet_hours", "warn", hour);
+  if (cam.scheduledAt !== null && cam.numberId) {
+    const near = await env.DB.prepare("SELECT name FROM campaigns WHERE tenant_id=? AND number_id=? AND status='scheduled' AND id<>? AND scheduled_at BETWEEN ? AND ? LIMIT 1").bind(tenantId, cam.numberId, cam.id, at - 30 * MINUTE, at + 30 * MINUTE).first<any>();
+    if (near) add("schedule_overlap", "warn", undefined, near.name);
+  }
+
   // المتغيرات: كل متغير يحتاج مصدراً، وكل مستلم يحتاج قيمة أو بديلاً
   let varsOk = true;
   if (tpl) for (const v of templateVars(tpl)) {
@@ -149,8 +161,15 @@ export async function preflight(env: AppEnv, tenantId: string, cam: Campaign, li
     if (m.n >= limits.numbers) add("plan_number", "block", limits.numbers);
   }
 
+  // التكلفة تقدير لا يمنع الإطلاق ولا يعطّله إن تعذّر
+  let cost: Preflight["cost"] = null;
+  if (live && num?.astatus === "connected" && tpl && r.eligible) {
+    const by = (await env.DB.prepare(`SELECT substr(c.phone,1,4) p, COUNT(*) n FROM contacts c WHERE ${w.sql} AND ${ELIGIBLE} GROUP BY p`).bind(...w.args).all<{ p: string; n: number }>()).results;
+    cost = await estimate(env, tenantId, num, tpl.category, by).catch((e) => { console.error("cost_failed", e); return null; });
+  }
+
   return {
-    audience: r.total, eligible: r.eligible, overlap, noConsent: r.no_consent, suppressed: r.suppressed, limit, limitUsed,
+    invalid, cost, audience: r.total, eligible: r.eligible, overlap, noConsent: r.no_consent, suppressed: r.suppressed, limit, limitUsed,
     canLaunch: !checks.some((x) => x.level === "block"), checks, checkedAt: Date.now(),
   };
 }
@@ -168,8 +187,9 @@ export async function start(env: AppEnv, tenantId: string, cam: Campaign, from: 
   }
   const now = Date.now(), run = id();
   const res = await env.DB.batch([
-    env.DB.prepare("UPDATE campaigns SET status='running', reason=?, started_at=?, resumed_at=?, preflight=?, updated_at=? WHERE id=? AND tenant_id=? AND status=?")
-      .bind(run, now, now, JSON.stringify(pf), now, cam.id, tenantId, from),
+    // scheduled_at شرط أيضاً: إن غيّر العميل الموعد أثناء الفحص فلا تنطلق في الموعد القديم
+    env.DB.prepare("UPDATE campaigns SET status='running', reason=?, started_at=?, resumed_at=?, preflight=?, updated_at=? WHERE id=? AND tenant_id=? AND status=? AND scheduled_at IS ?")
+      .bind(run, now, now, JSON.stringify(pf), now, cam.id, tenantId, from, cam.scheduledAt),
     env.DB.prepare(
       `INSERT OR IGNORE INTO campaign_messages (id,tenant_id,campaign_id,account_id,contact_id,phone,name,params)
        SELECT lower(hex(randomblob(16))), c.tenant_id, k.id, n.account_id, c.id, c.phone, c.name, json_object(${parts.join(",")})
@@ -183,8 +203,9 @@ export async function start(env: AppEnv, tenantId: string, cam: Campaign, from: 
 
 const COUNTS = `COUNT(*) total, SUM(status IN ('pending','sending')) pending, SUM(accepted_at IS NOT NULL) accepted,
   SUM(delivered_at IS NOT NULL OR read_at IS NOT NULL) delivered, SUM(read_at IS NOT NULL) "read", SUM(status='failed') failed,
-  SUM(status='unknown') unknown, SUM(status='skipped') skipped, SUM(status='cancelled') cancelled`;
-const toCounts = (r: any): Counts => Object.fromEntries(["total", "pending", "accepted", "delivered", "read", "failed", "unknown", "skipped", "cancelled"].map((k) => [k, r?.[k] ?? 0])) as unknown as Counts;
+  SUM(status='unknown') unknown, SUM(status='skipped') skipped, SUM(status='cancelled') cancelled,
+  SUM(replied_at IS NOT NULL) replied, SUM(stopped_at IS NOT NULL) stopped`;
+const toCounts = (r: any): Counts => Object.fromEntries(["total", "pending", "accepted", "delivered", "read", "failed", "unknown", "skipped", "cancelled", "replied", "stopped"].map((k) => [k, r?.[k] ?? 0])) as unknown as Counts;
 
 async function get(env: AppEnv, tenantId: string, cid: string) {
   const r = await env.DB.prepare("SELECT * FROM campaigns WHERE id=? AND tenant_id=?").bind(cid, tenantId).first<any>();
@@ -200,9 +221,19 @@ async function checkRefs(env: AppEnv, t: string, b: z.infer<typeof input>) {
   if (b.headerMediaId) await ownMedia(env, t, b.headerMediaId);
 }
 
+/** تصفية مستلمي الحملة، للجدول والتصدير وحفظ المجموعة. */
+function msgWhere(t: string, cid: string, q: { status?: string; q?: string; button?: string }) {
+  const w = ["campaign_id=?", "tenant_id=?"], args: unknown[] = [cid, t];
+  if (q.status && MSG_FILTER[q.status]) w.push(MSG_FILTER[q.status]!);
+  if (q.button) { w.push("reply_button=?"); args.push(q.button); }
+  if (q.q) { const s = q.q.trim().replace(/[\\%_]/g, "\\$&"); w.push("(name LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')"); args.push(`%${s}%`, `%${normalizeText(s).replace(/[^\d]/g, "") || "—"}%`); }
+  return { sql: w.join(" AND "), args };
+}
+
 const MSG_FILTER: Record<string, string> = {
   pending: "status IN ('pending','sending')", accepted: "accepted_at IS NOT NULL", delivered: "(delivered_at IS NOT NULL OR read_at IS NOT NULL)",
   read: "read_at IS NOT NULL", failed: "status='failed'", unknown: "status='unknown'", skipped: "status='skipped'", cancelled: "status='cancelled'",
+  replied: "replied_at IS NOT NULL", stopped: "stopped_at IS NOT NULL",
 };
 
 export const campaigns = new Hono<HonoEnv>()
@@ -218,23 +249,22 @@ export const campaigns = new Hono<HonoEnv>()
   .get("/:id", async (c) => {
     const t = c.get("auth").tenantId;
     const cam = await get(c.env, t, c.req.param("id"));
-    const [counts, errors] = await c.env.DB.batch<any>([
+    const [counts, errors, buttons] = await c.env.DB.batch<any>([
       c.env.DB.prepare(`SELECT ${COUNTS} FROM campaign_messages WHERE campaign_id=? AND tenant_id=?`).bind(cam.id, t),
       c.env.DB.prepare("SELECT error_code code, COUNT(*) n FROM campaign_messages WHERE campaign_id=? AND tenant_id=? AND status='failed' GROUP BY error_code ORDER BY n DESC LIMIT 20").bind(cam.id, t),
+      c.env.DB.prepare("SELECT reply_button text, COUNT(*) n FROM campaign_messages WHERE campaign_id=? AND tenant_id=? AND reply_button IS NOT NULL GROUP BY reply_button ORDER BY n DESC LIMIT 10").bind(cam.id, t),
     ]);
-    return c.json({ ...cam, counts: toCounts(counts!.results[0]), errors: errors!.results });
+    return c.json({ ...cam, counts: toCounts(counts!.results[0]), errors: errors!.results, buttons: buttons!.results });
   })
   .get("/:id/messages", async (c) => {
     const t = c.get("auth").tenantId;
     const q = c.req.query();
     const size = Math.min(Math.max(Number(q.size) || 50, 1), 1000), page = Math.max(Number(q.page) || 1, 1);
-    const w = ["campaign_id=?", "tenant_id=?"], args: unknown[] = [c.req.param("id"), t];
-    if (q.status && MSG_FILTER[q.status]) w.push(MSG_FILTER[q.status]!);
-    if (q.q) { const s = q.q.trim().replace(/[\\%_]/g, "\\$&"); w.push("(name LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')"); args.push(`%${s}%`, `%${normalizeText(s).replace(/[^\d]/g, "") || "—"}%`); }
+    const { sql, args } = msgWhere(t, c.req.param("id"), q);
     const [rows, n] = await c.env.DB.batch<any>([
-      c.env.DB.prepare(`SELECT id, CASE WHEN phone LIKE 'x:%' THEN '' ELSE phone END phone, name, status, attempts, error_code errorCode, error_detail errorDetail, accepted_at acceptedAt, sent_at sentAt, delivered_at deliveredAt, read_at readAt, failed_at failedAt
-        FROM campaign_messages WHERE ${w.join(" AND ")} ORDER BY id LIMIT ? OFFSET ?`).bind(...args, size, (page - 1) * size),
-      c.env.DB.prepare(`SELECT COUNT(*) n FROM campaign_messages WHERE ${w.join(" AND ")}`).bind(...args),
+      c.env.DB.prepare(`SELECT id, CASE WHEN phone LIKE 'x:%' THEN '' ELSE phone END phone, name, status, attempts, error_code errorCode, error_detail errorDetail, accepted_at acceptedAt, sent_at sentAt, delivered_at deliveredAt, read_at readAt, failed_at failedAt, replied_at repliedAt, reply_button replyButton, stopped_at stoppedAt
+        FROM campaign_messages WHERE ${sql} ORDER BY id LIMIT ? OFFSET ?`).bind(...args, size, (page - 1) * size),
+      c.env.DB.prepare(`SELECT COUNT(*) n FROM campaign_messages WHERE ${sql}`).bind(...args),
     ]);
     return c.json({ items: rows!.results, total: n!.results[0].n });
   })
@@ -284,6 +314,38 @@ export const campaigns = new Hono<HonoEnv>()
     } else await start(c.env, a.tenantId, cam, "draft", pf);
     await audit(c, later ? "campaign.scheduled" : "campaign.launched", cam.id, { recipients: pf.eligible, test: cam.isTest });
     return c.json({ status: later ? "scheduled" : "running" });
+  })
+  // تعديل حملة مجدولة: تعود مسودة ولا تنطلق حتى تُفحص وتُؤكد من جديد
+  .post("/:id/unschedule", async (c) => {
+    const a = need(c, "operator");
+    await transition(c.env, a.tenantId, c.req.param("id"), "status='draft', reason=NULL", "scheduled");
+    await audit(c, "campaign.unscheduled", c.req.param("id"));
+    return c.json({ ok: true });
+  })
+  .post("/:id/reschedule", async (c) => {
+    const a = need(c, "operator");
+    const b = await body(c, z.object({ scheduledAt: z.number().int(), timezone: zone }));
+    if (b.scheduledAt < Date.now() + MINUTE) throw new AppError("schedule_past", 422);
+    const cid = c.req.param("id");
+    const r = await c.env.DB.prepare("UPDATE campaigns SET scheduled_at=?, timezone=?, updated_at=? WHERE id=? AND tenant_id=? AND status='scheduled'").bind(b.scheduledAt, b.timezone, Date.now(), cid, a.tenantId).run();
+    if (!r.meta.changes) { await get(c.env, a.tenantId, cid); throw new AppError("campaign_state", 409); }
+    await audit(c, "campaign.rescheduled", cid, { at: b.scheduledAt });
+    return c.json({ ok: true });
+  })
+  // متابعة من ردّ أو قرأ: مجموعة جديدة من نتيجة الحملة. الموافقة وقائمة المنع تُطبَّقان عند الإرسال كالمعتاد.
+  .post("/:id/group", async (c) => {
+    const a = need(c, "operator");
+    const b = await body(c, z.object({ name: z.string().trim().min(1).max(120), status: z.enum(Object.keys(MSG_FILTER) as [string, ...string[]]).optional(), button: z.string().max(60).optional() }));
+    const cam = await get(c.env, a.tenantId, c.req.param("id")), gid = id(), f = msgWhere(a.tenantId, cam.id, b);
+    if (await c.env.DB.prepare("SELECT 1 FROM groups WHERE tenant_id=? AND name=?").bind(a.tenantId, b.name).first()) throw new AppError("group_exists", 409);
+    const from = `FROM campaign_messages WHERE ${f.sql} AND contact_id IN (SELECT id FROM contacts WHERE tenant_id=?)`;
+    const n = (await c.env.DB.prepare(`SELECT COUNT(DISTINCT contact_id) n ${from}`).bind(...f.args, a.tenantId).first<any>()).n;
+    if (!n) throw new AppError("group_empty", 422);
+    await c.env.DB.batch([
+      c.env.DB.prepare("INSERT INTO groups (id,tenant_id,name,origin,created_at) VALUES (?,?,?,'manual',?)").bind(gid, a.tenantId, b.name, Date.now()),
+      c.env.DB.prepare(`INSERT OR IGNORE INTO group_members (tenant_id,group_id,contact_id) SELECT tenant_id, ?, contact_id ${from}`).bind(gid, ...f.args, a.tenantId),
+    ]);
+    return c.json({ id: gid, count: n }, 201);
   })
   .post("/:id/pause", async (c) => {
     const a = need(c, "operator");

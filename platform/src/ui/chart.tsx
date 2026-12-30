@@ -31,9 +31,9 @@ function Bars({ data, label, format, head }: { data: BarItem[]; label: string; f
 
 export function ActivityChart({ data }: { data: { date: string; sent: number; delivered: number; read: number }[] }) {
   const i = useI18n();
-  return <Bars label={i.L("الرسائل المرسلة يومياً", "Messages sent per day")} format={i.n} head={[i.L("اليوم", "Day"), i.L("أُرسلت", "Sent"), i.L("وصلت", "Delivered"), i.L("قُرئت", "Read")]} data={data.map((d) => ({
+  return <Bars label={i.L("الرسائل المرسلة يومياً", "Messages sent per day")} format={i.n} head={[i.L("اليوم", "Day"), i.L("مرسلة", "Sent"), i.L("تم التسليم", "Delivered"), i.L("مقروءة", "Read")]} data={data.map((d) => ({
     key: d.date, value: d.sent, tick: i.day(d.date), row: [i.day(d.date), i.n(d.sent), i.n(d.delivered), i.n(d.read)],
-    tip: <><strong>{i.day(d.date, { weekday: "short", day: "numeric", month: "long" })}</strong><br />{i.L("أُرسلت", "Sent")} {i.n(d.sent)}، {i.L("وصلت", "delivered")} {i.n(d.delivered)}، {i.L("قُرئت", "read")} {i.n(d.read)}</> }))} />;
+    tip: <><strong>{i.day(d.date, { weekday: "short", day: "numeric", month: "long" })}</strong><br />{i.L("مرسلة", "Sent")} {i.n(d.sent)}، {i.L("تم تسليم", "delivered")} {i.n(d.delivered)}، {i.L("مقروءة", "read")} {i.n(d.read)}</> }))} />;
 }
 export function RevenueChart({ data }: { data: { month: string; total: number }[] }) {
   const i = useI18n(), m = (x: string, month: "short" | "long") => i.day(`${x}-01`, { month, ...(month === "long" && { year: "numeric" }) });

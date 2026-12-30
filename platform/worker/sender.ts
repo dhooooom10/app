@@ -5,7 +5,7 @@ import { toTemplate } from "./lib/rows";
 import { graph, MetaError } from "./meta/client";
 import { accountStatusFor, backoff, BENIGN, classify, MAX_ATTEMPTS } from "./meta/errors";
 import { toSendPayload } from "./meta/templates";
-import { limitUsage } from "./routes/campaigns";
+import { limitUsage } from "./lib/capacity";
 import { accountToken, refreshNumber } from "./routes/whatsapp";
 
 interface Msg { id: string; phone: string; params: string; attempts: number; suppressed: number }

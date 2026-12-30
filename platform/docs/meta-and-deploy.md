@@ -16,21 +16,21 @@
 ## 2. موارد Cloudflare
 
 ```bash
-npx wrangler d1 create nidaa
+npx wrangler d1 create rasel
 ```
 
 ضع `database_id` الناتج في `wrangler.jsonc`، ثم:
 
 ```bash
-npx wrangler r2 bucket create nidaa-media
+npx wrangler r2 bucket create rasel-media
 ```
 
 ```bash
-npx wrangler queues create nidaa-webhooks
+npx wrangler queues create rasel-webhooks
 ```
 
 ```bash
-npx wrangler queues create nidaa-webhooks-dlq
+npx wrangler queues create rasel-webhooks-dlq
 ```
 
 واملأ في `wrangler.jsonc` القيم: `APP_URL` (نطاقك)، `META_APP_ID`، `META_CONFIG_ID`، `MAIL_FROM`.
@@ -57,6 +57,12 @@ npx wrangler secret put RESEND_API_KEY
 
 ```bash
 openssl rand -base64 32 | npx wrangler secret put TOKEN_KEY
+```
+
+ومساعد الكتابة اختياري، ويبقى مخفياً دون مفتاحه. أنشئ المفتاح من https://platform.claude.com وضع له حد إنفاق شهرياً:
+
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY
 ```
 
 - `META_WEBHOOK_VERIFY_TOKEN` نص عشوائي تختاره وتكتبه نفسه في لوحة Meta.
@@ -108,8 +114,10 @@ npx wrangler secret put PLATFORM_ADMINS
 - [ ] اربط رقماً تجريبياً، ويظهر «جاهز للإرسال»
 - [ ] أضف وسيلة دفع في مدير واتساب
 - [ ] أرسل قالباً ويصل اعتماده تلقائياً
-- [ ] أرسل حملة تجريبية إلى رقمين تملكهما، وراقب «وصلت» ثم «قُرئت»
+- [ ] أرسل حملة تجريبية إلى رقمين تملكهما، وراقب «تم التسليم» ثم «مقروءة»
 - [ ] اضغط «إيقاف الرسائل» من أحدهما وتأكد أنه دخل قائمة المنع
+- [ ] جرّب مساعد الكتابة بعشرة أهداف من عملك، وراجع جودة العربية
+- [ ] بعد أول رسائل مدفوعة، قارن تقدير التكلفة بفاتورة Meta
 - [ ] افصل الحساب وأعد ربطه
 - [ ] اشترك ببطاقة Moyasar التجريبية وتأكد من التفعيل والفاتورة، ثم جرّب بطاقة مرفوضة
 - [ ] تأكد أن «جاهزية المنصة» في لوحة المالك تعرض آخر إشعار من Moyasar

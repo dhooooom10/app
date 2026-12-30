@@ -41,8 +41,8 @@ describe("لوحة المالك محجوبة", () => {
 describe("الدفع", () => {
   it("won't sell before the seller's details are set", async () => {
     expect((await checkout(a, "starter")).json.error.code).toBe("payments_unavailable");
-    expect((await owner.put("/api/admin/settings", { nameAr: "مؤسسة نداء", nameEn: "Nidaa", vatNumber: "", crNumber: "", address: "الرياض", supportEmail: "", vatRate: 15 })).status).toBe(422); // ضريبة بلا رقم ضريبي
-    expect((await owner.put("/api/admin/settings", { nameAr: "مؤسسة نداء", nameEn: "Nidaa", vatNumber: "310122393500003", crNumber: "", address: "الرياض", supportEmail: "", vatRate: 15 })).status).toBe(200);
+    expect((await owner.put("/api/admin/settings", { nameAr: "مؤسسة رسل", nameEn: "RASEL", vatNumber: "", crNumber: "", address: "الرياض", supportEmail: "", vatRate: 15 })).status).toBe(422); // ضريبة بلا رقم ضريبي
+    expect((await owner.put("/api/admin/settings", { nameAr: "مؤسسة رسل", nameEn: "RASEL", vatNumber: "310122393500003", crNumber: "", address: "الرياض", supportEmail: "", vatRate: 15 })).status).toBe(200);
   });
   it("rejects a tampered total", async () => {
     const r = await a.post("/api/billing/checkout", { planId: "business", period: "month", coupon: null, total: 100 });

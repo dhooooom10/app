@@ -22,15 +22,17 @@ afterAll(async () => { await browser?.close(); rig?.stop(); });
 
 test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رسالة ← حملة ← نتائج", async () => {
   await page.goto(rig.base);
-  await shot("01-login");
-  await page.getByRole("link", { name: "أنشئ حساباً" }).click();
+  await page.getByRole("heading", { level: 1, name: /أرسل رسائلك إلى جمهورك/ }).waitFor();
+  await page.locator("article", { hasText: "النمو" }).getByText("149").waitFor(); // الأسعار من الخادم
+  await shot("01-landing");
+  await page.getByRole("link", { name: "ابدأ الآن" }).first().click();
   await page.getByLabel("اسمك").fill("نورة العتيبي");
   await page.getByLabel("اسم الجهة").fill("شركة الأفق");
   await page.getByLabel("البريد الإلكتروني").fill("owner@example.test");
   await page.getByLabel("كلمة المرور").fill("correct horse battery");
   await shot("02-register");
   await page.getByRole("button", { name: "إنشاء الحساب" }).click();
-  await page.getByText("أربع خطوات تفصلك").waitFor();
+  await page.getByText("4 خطوات تفصلك").waitFor();
   await shot("03-onboarding");
   const token = await until(async () => rig.log().match(/\[mail:verify_email\] \S*token=(\S+)/)?.[1]);
   await page.goto(`${rig.base}/verify?token=${token}`);
@@ -38,7 +40,7 @@ test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رس
   await page.getByRole("link", { name: "المتابعة" }).click();
 
   // الربط
-  await page.getByRole("link", { name: "ابدأ" }).first().click();
+  await page.getByRole("link", { name: "ربط الرقم" }).first().click();
   await shot("04-whatsapp-empty");
   const popup = page.waitForEvent("popup");
   await page.getByRole("button", { name: "ربط حساب واتساب" }).click();
@@ -92,7 +94,7 @@ test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رس
   await shot("14-step1");
   const next = page.getByRole("button", { name: "التالي" });
   await next.click();
-  await page.getByText("مجموعات أو ملف مستورد").click();
+  await page.getByText("مجموعة محفوظة").click();
   await page.locator("tbody").getByText("ضيوف الافتتاح").click();
   await page.getByText("ستصل إلى").waitFor();
   await shot("15-step2");
@@ -110,7 +112,8 @@ test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رس
   await shot("18-step5");
   await page.getByRole("button", { name: "إطلاق الحملة" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "إطلاق الآن" }).click();
-  await page.getByText("مكتملة").first().waitFor({ timeout: 30_000 });
+  await page.getByText("انطلقت حملتك").waitFor(); await shot("18b-launched");
+  await page.getByText("اكتملت").first().waitFor({ timeout: 30_000 });
   await page.getByText("لماذا فشلت؟").waitFor();
   await page.waitForTimeout(2500);
   await shot("19-report");
@@ -127,8 +130,8 @@ test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رس
   await page.waitForURL(/\/edit$/);
   await expect.poll(() => page.getByLabel("اسم الحملة").inputValue()).toBe("دعوة الافتتاح");
   await page.goto(rig.base);
-  await page.getByText("أداء الرسائل").waitFor();
-  expect(await page.locator(".track-figs small").last().innerText()).toBe("33%"); // 2 من 6، لا من 7
+  await page.getByText("أداء الحملات").waitFor();
+  expect((await page.locator(".kpis dd .num").allInnerTexts()).slice(0, 4)).toEqual(["1", "6", "4", "2"]); // حملة، 6 محاولات: 4 سُلّمت و2 فشلت
   await shot("20-dashboard");
   await page.goto(`${rig.base}/campaigns`); await page.locator("tbody tr").first().waitFor(); await shot("21-campaigns");
   await page.goto(`${rig.base}/messages`); await page.locator(".msg-card").first().waitFor(); await shot("22-messages");
@@ -163,7 +166,7 @@ test("الحوارات والتحكم بالحملة من الجوال", async (
   await page.locator("a[href$='/edit']").first().click();
   await page.getByLabel("اسم الحملة").waitFor();
   await page.getByRole("button", { name: "التالي" }).click();
-  await page.getByText("مجموعات أو ملف مستورد").click();
+  await page.getByText("مجموعة محفوظة").click();
   await page.locator("tbody").getByText("قائمة كبيرة").click();
   await page.getByRole("button", { name: "التالي" }).click();
   await page.getByText("من أين تأتي البيانات؟").waitFor();
@@ -183,6 +186,44 @@ test("الحوارات والتحكم بالحملة من الجوال", async (
   await page.getByRole("dialog").getByRole("button", { name: "إلغاء الحملة" }).click();
   await page.getByText("ملغاة").or(page.getByText("أُلغيت")).or(page.getByText("ألغيت")).first().waitFor(); await shot("34-cancelled");
 }, 90_000);
+
+test("داخل الحملة: استيراد ملف جديد، ثم جدولة وتغيير الموعد وتعديل", async () => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  const next = page.getByRole("button", { name: "التالي" }), cell = (value: string) => ({ value, type: String });
+  await page.goto(`${rig.base}/campaigns/new`);
+  await page.getByLabel("اسم الحملة").fill("تذكير بالموعد"); await next.click();
+  await page.getByRole("button", { name: /استيراد ملف جديد/ }).click();
+  await page.locator("input[type=file]").setInputFiles({ name: "عملاء جدة.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: await writeXlsx([["الاسم", "الجوال"], ["ليلى", "0567771111"], ["عمر", "0567772222"]].map((r) => r.map(cell))).toBuffer() });
+  await page.getByRole("button", { name: "فحص الأرقام" }).click();
+  await page.getByLabel(/أقر بأن/).check(); await page.getByLabel("مصدر الموافقة").fill("المتجر"); await shot("40-inline-import");
+  await page.getByRole("button", { name: /^استيراد/ }).last().click();
+  await page.getByText("ستصل إلى").waitFor(); // عدنا إلى الخطوة والقائمة مختارة
+  expect(await page.locator("tbody tr", { hasText: "عملاء جدة" }).getByRole("checkbox").isChecked()).toBe(true);
+  await next.click(); await page.getByRole("group", { name: "الرسائل المعتمدة" }).getByRole("button").first().click();
+  await page.getByLabel("بديل عند غياب البيانات").first().fill("عميلنا"); await page.getByLabel("{{date}}").selectOption({ label: "الموعد" }); await page.getByLabel("بديل عند غياب البيانات").nth(1).fill("الأحد"); await next.click();
+  await page.getByText("في موعد لاحق").click();
+  const day = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+  await page.locator("input[type=datetime-local]").fill(`${day(3)}T11:00`); await shot("41-schedule");
+  await page.getByRole("button", { name: "فحص الحملة" }).click();
+  await page.getByText("تكلفة الرسائل لدى Meta").waitFor(); await shot("42-review");
+  await page.getByRole("button", { name: /جدولة/ }).last().click(); await page.getByRole("dialog").getByRole("button", { name: "تأكيد الجدولة" }).click();
+  await page.getByRole("button", { name: "تغيير الموعد" }).click();
+  await page.getByLabel("التاريخ والوقت").fill(`${day(5)}T12:30`); await page.getByRole("button", { name: "حفظ الموعد" }).click();
+  await page.getByText("تغيّر الموعد").waitFor(); await page.getByText(/12:30/).first().waitFor(); await shot("43-scheduled");
+  await page.getByRole("button", { name: "تعديل الحملة" }).click(); await page.waitForURL(/\/edit$/);
+  await expect.poll(() => page.getByLabel("اسم الحملة").inputValue()).toBe("تذكير بالموعد");
+}, 70_000);
+
+test("المساعد يعبّئ المحرر ولا يرسل، ويبقى زر الإيقاف", async () => {
+  await page.goto(`${rig.base}/messages/new`);
+  await page.getByRole("button", { name: "ساعدني في الكتابة" }).click();
+  await page.getByLabel("ما هدف رسالتك؟").fill("أريد دعوة العملاء لحضور افتتاح فرع جديد"); await page.getByRole("button", { name: "اقترح رسالة" }).click();
+  await page.getByRole("button", { name: "رسمية" }).click(); await shot("44-assistant");
+  await page.getByRole("button", { name: "استخدام في المحرر" }).click();
+  expect((await page.getByRole("textbox", { name: "نص الرسالة" }).inputValue()).length).toBeGreaterThan(20);
+  expect(await page.getByLabel("عنوان داخلي").inputValue()).not.toBe("");
+  await page.locator(".phone").getByText("إيقاف الرسائل").waitFor(); await shot("45-assistant-used");
+}, 40_000);
 
 test("ملف Excel من 5,000 صف من المتصفح", async () => {
   await page.setViewportSize({ width: 1280, height: 860 });

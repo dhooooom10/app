@@ -9,7 +9,7 @@ import { planOf } from "../lib/plan";
 import { AppError, audit, auditRaw, body, DAY, id, MINUTE, need } from "../lib/util";
 import { purgeTenant } from "../purge";
 
-const COOKIE = "nidaa_session";
+const COOKIE = "rasel_session";
 const SESSION_TTL = 14 * DAY;
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 const password = z.string().min(10).max(200);

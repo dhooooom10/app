@@ -22,6 +22,7 @@ export const limitRows = (i: I18n, l: Plan["limits"]) => {
     { t: i.count(l.numbers, ["لا أرقام واتساب", "رقم واتساب واحد", "رقما واتساب", "# أرقام واتساب", "# رقم واتساب", "# رقم واتساب"], ["# WhatsApp number", "# WhatsApp numbers"]), on: true },
     { t: i.count(l.users, ["لا مستخدمين", "مستخدم واحد", "مستخدمان", "# مستخدمين", "# مستخدماً", "# مستخدم"], ["# user", "# users"]), on: true },
     { t: i.L(`${size} للملفات`, `${size} file storage`), on: true }, { t: i.L("جدولة الحملات", "Campaign scheduling"), on: l.scheduling },
+    { t: i.count(l.ai_per_month, ["مساعد الكتابة", "اقتراح واحد من المساعد شهرياً", "اقتراحان من المساعد شهرياً", "# اقتراحات من المساعد شهرياً", "# اقتراحاً من المساعد شهرياً", "# اقتراح من المساعد شهرياً"], ["# writing suggestion a month", "# writing suggestions a month"]), on: l.ai_per_month > 0 },
   ];
 };
 const day = { dateStyle: "long" } as const;

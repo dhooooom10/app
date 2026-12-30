@@ -12,8 +12,8 @@ export async function purgeTenant(env: AppEnv, tenantId: string) {
   const orphan = (await env.DB.prepare(users).bind(tenantId).all<{ user_id: string }>()).results.map((r) => r.user_id);
   const del = (t: string) => env.DB.prepare(`DELETE FROM ${t} WHERE tenant_id=?`).bind(tenantId);
   await env.DB.batch([
-    ...["campaign_messages", "campaigns", "templates", "media", "wa_numbers", "wa_accounts", "group_members", "groups", "contacts",
-      "suppressions", "imports", "payments", "coupon_redemptions", "subscriptions", "orders", "invites", "audit_logs", "integration_logs", "sessions", "memberships"].map(del),
+    ...["campaign_messages", "campaigns", "templates", "media", "wa_numbers", "wa_costs", "wa_accounts", "group_members", "groups", "contacts",
+      "suppressions", "imports", "ai_usage", "payments", "coupon_redemptions", "subscriptions", "orders", "invites", "audit_logs", "integration_logs", "sessions", "memberships"].map(del),
     env.DB.prepare("DELETE FROM tenants WHERE id=?").bind(tenantId),
     env.DB.prepare("DELETE FROM users WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(orphan)),
   ]);
