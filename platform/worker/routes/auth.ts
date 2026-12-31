@@ -3,9 +3,10 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import type { Me, Role } from "../../shared/api";
 import type { HonoEnv } from "../env";
-import { DUMMY_HASH, hashPassword, newToken, sha256, verifyPassword } from "../lib/crypto";
+import { DUMMY_HASH, encrypt, hashPassword, newToken, sha256, verifyPassword } from "../lib/crypto";
 import { sendMail } from "../lib/mail";
 import { planOf } from "../lib/plan";
+import { newRecovery, newSecret, recoveryHash, totpContext, useCode } from "../lib/totp";
 import { AppError, audit, auditRaw, body, DAY, id, MINUTE, need } from "../lib/util";
 import { purgeTenant } from "../purge";
 
@@ -55,9 +56,23 @@ async function inviteOf(c: Context<HonoEnv>, token: string) {
   return r;
 }
 
+const listed = (list: string | undefined, email: string) => (list ?? "").toLowerCase().split(",").map((s) => s.trim()).includes(email);
 /** مالك المنصة: بريده في إعدادات الخادم ومؤكد. */
-export const isPlatformAdmin = (env: HonoEnv["Bindings"], u: { email: string; email_verified_at: number | null }) =>
-  !!u.email_verified_at && (env.PLATFORM_ADMINS ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean).includes(u.email);
+export const isPlatformAdmin = (env: HonoEnv["Bindings"], u: { email: string; email_verified_at: number | null }) => !!u.email_verified_at && listed(env.PLATFORM_ADMINS, u.email);
+/** التسجيل مغلق ما لم يُفتح صراحة: عنوان النشر التجريبي عام، ومن يجده لا يصير عميلاً قبل أن تكتمل الجاهزية. */
+export const signupsOpen = (env: HonoEnv["Bindings"]) => env.SIGNUPS === "open";
+
+/** خطوة التحقق الثانية، بحد محاولات مستقل لا يصل إليه إلا من عرف كلمة المرور. */
+async function secondStep(c: Context<HonoEnv>, u: { id: string; totp_secret: string | null }, code: string | undefined) {
+  if (!code?.trim()) throw new AppError("code_required", 401);
+  await limit(c, `2fa:${u.id}`);
+  if (!(await useCode(c.env, u, code))) throw new AppError("code_wrong", 400);
+}
+async function checkPassword(c: Context<HonoEnv>, pw: string) {
+  const u = await c.env.DB.prepare("SELECT id, email, password_hash, totp_secret, totp_on FROM users WHERE id=?").bind(c.get("auth").userId).first<{ id: string; email: string; password_hash: string; totp_secret: string | null; totp_on: number }>();
+  if (!(await verifyPassword(pw, u!.password_hash))) throw new AppError("wrong_password", 400);
+  return u!;
+}
 
 export const requireAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
   const token = getCookie(c, COOKIE);
@@ -80,12 +95,14 @@ export const requireAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
 };
 
 export const publicAuth = new Hono<HonoEnv>()
+  .get("/signups", (c) => c.json({ open: signupsOpen(c.env) }))
   .post("/register", async (c) => {
     const b = await body(c, z.object({
       name: z.string().trim().min(2).max(100), org: z.string().trim().min(2).max(120), email, password,
       kind: z.enum(["company", "nonprofit", "individual", "education", "government"]), locale: z.enum(["ar", "en"]).default("ar"),
     }));
     await limit(c, `reg:${b.email}`);
+    if (!signupsOpen(c.env) && !listed(c.env.SIGNUP_EMAILS, b.email) && !listed(c.env.PLATFORM_ADMINS, b.email)) throw new AppError("signup_closed", 403);
     if (await c.env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(b.email).first()) throw new AppError("email_taken", 409);
     const hash = await hashPassword(b.password);
     const [uid, tid, now] = [id(), id(), Date.now()];
@@ -100,15 +117,16 @@ export const publicAuth = new Hono<HonoEnv>()
     return c.json({ ok: true }, 201);
   })
   .post("/login", async (c) => {
-    const b = await body(c, z.object({ email, password: z.string().max(200) }));
+    const b = await body(c, z.object({ email, password: z.string().max(200), code: z.string().max(40).optional() }));
     await limit(c, `login:${b.email}:${ipOf(c)}`);
     // حد أوسع للبريد نفسه من كل العناوين: يبطئ التخمين الموزع دون أن يقفل الحساب على صاحبه بسهولة
     if (!(await c.env.API_LIMITER.limit({ key: `login:${b.email}` })).success) throw new AppError("rate_limited", 429);
     const u = await c.env.DB.prepare(
-      "SELECT u.id, u.password_hash, m.tenant_id FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.email=? LIMIT 1",
-    ).bind(b.email).first<{ id: string; password_hash: string; tenant_id: string }>();
+      "SELECT u.id, u.password_hash, u.totp_on, u.totp_secret, m.tenant_id FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.email=? LIMIT 1",
+    ).bind(b.email).first<{ id: string; password_hash: string; totp_on: number; totp_secret: string | null; tenant_id: string }>();
     const ok = await verifyPassword(b.password, u?.password_hash ?? DUMMY_HASH);
     if (!u || !ok) throw new AppError("bad_credentials", 401);
+    if (u.totp_on) await secondStep(c, u, b.code);
     await startSession(c, u.id, u.tenant_id);
     await auditRaw(c.env, u.tenant_id, u.id, "auth.login", null, null, c.req.header("cf-connecting-ip"));
     return c.json({ ok: true });
@@ -160,11 +178,11 @@ export const account = new Hono<HonoEnv>()
   .get("/me", async (c) => {
     const a = c.get("auth");
     const r = await c.env.DB.prepare(
-      `SELECT u.name, u.email, u.locale, u.email_verified_at, t.name tname, t.kind, t.country, t.timezone, t.status
+      `SELECT u.name, u.email, u.locale, u.email_verified_at, u.totp_on, t.name tname, t.kind, t.country, t.timezone, t.status
        FROM users u, tenants t WHERE u.id=? AND t.id=?`).bind(a.userId, a.tenantId).first<any>();
     const plan = await planOf(c.env, a.tenantId);
     return c.json<Me>({
-      user: { id: a.userId, name: r.name, email: r.email, locale: r.locale, emailVerified: !!r.email_verified_at },
+      user: { id: a.userId, name: r.name, email: r.email, locale: r.locale, emailVerified: !!r.email_verified_at, twoFactor: !!r.totp_on },
       tenant: { id: a.tenantId, name: r.tname, kind: r.kind, country: r.country, timezone: r.timezone, status: r.status },
       role: a.role, platformAdmin: isPlatformAdmin(c.env, r),
       plan: { nameAr: plan.nameAr, nameEn: plan.nameEn, state: plan.state, endsAt: plan.endsAt, scheduling: plan.limits.scheduling },
@@ -206,6 +224,40 @@ export const account = new Hono<HonoEnv>()
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
     ]);
     await audit(c, "auth.password_changed");
+    return c.json({ ok: true });
+  })
+  // ————— التحقق بخطوتين —————
+  .post("/auth/2fa/setup", async (c) => {
+    const a = c.get("auth");
+    await limit(c, `pw:${a.userId}`);
+    const u = await checkPassword(c, (await body(c, z.object({ password: z.string().max(200) }))).password);
+    const secret = newSecret();
+    const r = await c.env.DB.prepare("UPDATE users SET totp_secret=? WHERE id=? AND totp_on=0").bind(await encrypt(c.env.TOKEN_KEY, secret, totpContext(u.id)), u.id).run();
+    if (!r.meta.changes) throw new AppError("two_factor_on", 409);
+    return c.json({ secret, uri: `otpauth://totp/${encodeURIComponent(`RASEL:${u.email}`)}?secret=${secret}&issuer=RASEL` });
+  })
+  .post("/auth/2fa/enable", async (c) => {
+    const a = c.get("auth"), b = await body(c, z.object({ code: z.string().max(40) }));
+    const u = await c.env.DB.prepare("SELECT id, totp_secret, totp_on FROM users WHERE id=?").bind(a.userId).first<{ id: string; totp_secret: string | null; totp_on: number }>();
+    if (u!.totp_on) throw new AppError("two_factor_on", 409);
+    await secondStep(c, u!, b.code);
+    const codes = newRecovery();
+    const r = await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE users SET totp_on=1, recovery=? WHERE id=? AND totp_on=0 AND totp_secret=?").bind(JSON.stringify(codes.map(recoveryHash)), a.userId, u!.totp_secret),
+      c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
+    ]);
+    if (!r[0]!.meta.changes) throw new AppError("two_factor_on", 409);
+    await audit(c, "auth.2fa_on");
+    return c.json({ codes });
+  })
+  .post("/auth/2fa/disable", async (c) => {
+    const a = c.get("auth");
+    await limit(c, `pw:${a.userId}`);
+    const b = await body(c, z.object({ password: z.string().max(200), code: z.string().max(40) }));
+    const u = await checkPassword(c, b.password);
+    if (u.totp_on) await secondStep(c, u, b.code);
+    await c.env.DB.prepare("UPDATE users SET totp_on=0, totp_secret=NULL, recovery='[]' WHERE id=?").bind(a.userId).run();
+    await audit(c, "auth.2fa_off");
     return c.json({ ok: true });
   })
   .patch("/tenant", async (c) => {

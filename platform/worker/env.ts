@@ -1,7 +1,7 @@
 import type { NumberSender } from "./sender";
 import type { Role } from "../shared/api";
 
-type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "ANTHROPIC_BASE_URL";
+type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "SIGNUPS" | "ANTHROPIC_BASE_URL";
 export type AppEnv = Omit<Env, Plain> & {
   SENDER: DurableObjectNamespace<NumberSender>;
   WEBHOOK_QUEUE: Queue<WebhookJob>;
@@ -14,6 +14,9 @@ export type AppEnv = Omit<Env, Plain> & {
   ANTHROPIC_BASE_URL: string;
   ANTHROPIC_API_KEY?: string;
   AI_MODEL: string;
+  /** "open" يفتح التسجيل للجميع. أي قيمة أخرى تقصره على SIGNUP_EMAILS ومالك المنصة. */
+  SIGNUPS?: string;
+  SIGNUP_EMAILS?: string;
   /** بريد مالك المنصة، ويمكن أكثر من بريد بفواصل. لا يُمنح هذا الدور من داخل المنصة. */
   PLATFORM_ADMINS?: string;
 };

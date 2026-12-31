@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { ApiError, post } from "../lib/api";
+import { ApiError, api, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { errorText } from "../lib/messages";
 import { Button, Note, SelectField, TextField } from "../ui/kit";
@@ -12,8 +13,9 @@ import { Bubble } from "../ui/preview";
 export function Auth() {
   const i = useI18n(), mode = useLocation().pathname.slice(1) || "login", go = useNavigate(), qc = useQueryClient(), [q] = useSearchParams();
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [ok, setOk] = useState<string | null>(null);
-  const once = useRef(false);
-  useEffect(() => { setErr(null); setOk(null); document.title = brandName(i.locale); }, [mode, i.locale]);
+  const [second, setSecond] = useState(false), once = useRef(false);
+  const signups = useQuery<{ open: boolean }>({ queryKey: ["signups"], queryFn: () => api("/auth/signups"), enabled: mode === "register", staleTime: 60_000 });
+  useEffect(() => { setErr(null); setOk(null); setSecond(false); document.title = brandName(i.locale); }, [mode, i.locale]);
   useEffect(() => {
     if (mode !== "verify" || once.current) return;
     once.current = true;
@@ -36,7 +38,7 @@ export function Auth() {
       else if (mode === "join") { await post("/auth/join", { token, name: f.name, password: f.password, locale: i.locale }); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
       else if (mode === "forgot") { await post("/auth/forgot", { email: f.email }); setOk(i.L("إن كان البريد مسجلاً فستصلك رسالة خلال دقائق.", "If that email is registered, a message will arrive within minutes.")); }
       else { await post(`/auth/${mode}`, mode === "register" ? { ...f, locale: i.locale } : f); if (pending) { once.current = false; return go(`/verify?token=${encodeURIComponent(pending)}`); } await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
-    } catch (x) { setErr(errorText(i, x)); } finally { setBusy(false); }
+    } catch (x) { if (x instanceof ApiError && x.code === "code_required") setSecond(true); else setErr(errorText(i, x)); } finally { setBusy(false); }
   };
   const title: Record<string, string> = {
     login: i.L("تسجيل الدخول", "Sign in"), register: i.L("إنشاء حساب", "Create an account"), forgot: i.L("استعادة كلمة المرور", "Reset your password"),
@@ -50,7 +52,7 @@ export function Auth() {
       <div className="demo"><Bubble d={{ headerType: "NONE", headerText: "", body: i.L("مرحباً {{name}}،\nيسعدنا دعوتك إلى *{{event}}* مساء {{date}}. ننتظر حضورك.", "Hello {{name}},\nYou're invited to *{{event}}* on {{date}}. We hope to see you."), footer: "", language: i.locale, buttons: [{ type: "QUICK_REPLY", text: i.L("سأحضر", "I'll be there") }, { type: "QUICK_REPLY", text: i.L("إيقاف الرسائل", "Stop messages") }], values: { name: i.L("نورة", "Noura"), event: i.L("افتتاح فرعنا الجديد", "our new branch opening"), date: i.L("الأحد", "Sunday") } }} /></div>
     </section>
     <main className="auth-form"><div className="stack-lg"><h1>{title[mode] ?? title.login}</h1>
-      {err && <Note tone="bad">{err}</Note>}{ok && <Note tone="good">{ok}</Note>}{pending && <Note>{i.L("ادخل بحسابك لإكمال تأكيد البريد.", "Sign in to finish confirming your email.")}</Note>}
+      {err && <Note tone="bad">{err}</Note>}{ok && <Note tone="good">{ok}</Note>}{signups.data?.open === false && !err && <Note>{i.L("التسجيل متاح حالياً لمن دُعي فقط. استخدم البريد الذي وصلتك عليه الدعوة.", "Sign-up is by invitation for now. Use the email address that was invited.")}</Note>}{pending && <Note>{i.L("ادخل بحسابك لإكمال تأكيد البريد.", "Sign in to finish confirming your email.")}</Note>}
       {(mode === "verify" || ok || (mode === "join" && !inv)) ? <Link className="btn btn-primary" to="/">{i.L("المتابعة إلى المنصة", "Continue")}</Link> :
         <form className="stack" onSubmit={submit}>
           {mode === "register" && <><TextField label={i.L("اسمك", "Your name")} name="name" required minLength={2} autoComplete="name" /><TextField label={i.L("اسم الجهة", "Organization name")} name="org" required minLength={2} autoComplete="organization" />
@@ -58,6 +60,7 @@ export function Auth() {
           {mode === "join" && <><p className="muted">{i.L("ستدخل بالبريد ", "You'll sign in with ")}<bdi>{inv?.email}</bdi></p><TextField label={i.L("اسمك", "Your name")} name="name" required minLength={2} autoComplete="name" /></>}
           {!["reset", "join"].includes(mode) && <TextField label={i.L("البريد الإلكتروني", "Email")} name="email" type="email" required autoComplete="email" />}
           {mode !== "forgot" && pw}
+          {second && <TextField label={i.L("رمز التحقق", "Verification code")} name="code" required autoFocus dir="ltr" autoComplete="one-time-code" maxLength={20} hint={i.L("من تطبيق المصادقة، أو أحد رموز الاسترداد", "From your authenticator app, or one of your recovery codes")} />}
           <Button type="submit" kind="primary" busy={busy}>{{ login: i.L("دخول", "Sign in"), register: i.L("إنشاء الحساب", "Create account"), join: i.L("إنشاء حسابي والانضمام", "Create my account and join"), forgot: i.L("إرسال رابط الاستعادة", "Send reset link"), reset: i.L("حفظ كلمة المرور", "Save password") }[mode]}</Button>
           {["register", "join"].includes(mode) && <p className="small muted">{i.L("بإنشاء الحساب توافق على ", "By creating an account you agree to the ")}<Link to="/terms">{i.L("الشروط", "terms")}</Link>{i.L(" و", " and ")}<Link to="/privacy">{i.L("سياسة الخصوصية", "privacy policy")}</Link>.</p>}
         </form>}

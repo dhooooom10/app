@@ -38,9 +38,12 @@
   // قيم عامة غير سرية. الأسرار تُضاف عبر: npx wrangler secret put <NAME>
   //   META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN, TOKEN_KEY, RESEND_API_KEY,
   //   MOYASAR_SECRET_KEY, MOYASAR_WEBHOOK_SECRET, PLATFORM_ADMINS,
+  //   SIGNUP_EMAILS (بريد من تسمح لهم بالتسجيل قبل الافتتاح، بفواصل)
   //   ANTHROPIC_API_KEY (اختياري: بدونه يختفي مساعد الكتابة ويعمل كل ما عداه)
   "vars": {
     "APP_URL": "https://example.com",
+    // "invited": لا يسجل إلا من في السر SIGNUP_EMAILS ومالك المنصة. غيّرها إلى "open" بعد موافقة Meta
+    "SIGNUPS": "invited",
     "META_APP_ID": "",
     "META_CONFIG_ID": "",
     "GRAPH_BASE_URL": "https://graph.facebook.com",

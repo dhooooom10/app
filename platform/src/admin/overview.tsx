@@ -2,19 +2,22 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { Link } from "react-router";
 import { api } from "../lib/api";
+import { useMe } from "../lib/data";
 import { useI18n } from "../lib/i18n";
 import { RevenueChart } from "../ui/chart";
 import { LoadError, Note, PageHead, Skeleton } from "../ui/kit";
 
 export function Overview() {
-  const i = useI18n(), { L } = i, q = useQuery<any>({ queryKey: ["admin", "overview"], queryFn: () => api("/admin/overview"), refetchInterval: 60_000 }), d = q.data;
+  const i = useI18n(), { L } = i, me = useMe().data!, q = useQuery<any>({ queryKey: ["admin", "overview"], queryFn: () => api("/admin/overview"), refetchInterval: 60_000 }), d = q.data;
   if (q.error && !d) return <LoadError error={q.error} retry={() => q.refetch()} />;
   if (!d) return <><PageHead title={L("نظرة عامة", "Overview")} /><Skeleton h={110} /><Skeleton h={260} /></>;
   const fig = (t: string, v: string, s?: string) => <div><dt>{t}</dt><dd className="num"><bdi>{v}</bdi></dd>{s && <span className="small muted">{s}</span>}</div>;
   const s = d.setup, setup = [
     { ok: s.seller, t: L("بيانات البائع على الفواتير", "Seller details on invoices"), to: "/admin/settings" }, { ok: !!s.payments, t: s.payments === "test" ? L("Moyasar متصلة بمفتاح اختبار", "Moyasar connected with a test key") : L("مفاتيح Moyasar", "Moyasar keys") },
     { ok: !!s.paymentWebhookAt, t: s.paymentWebhookAt ? L(`وصل آخر إشعار من Moyasar في \u2068${i.date(s.paymentWebhookAt)}\u2069`, `Last Moyasar webhook: ${i.date(s.paymentWebhookAt)}`) : L("لم يصل أي إشعار من Moyasar بعد", "No Moyasar webhook received yet") },
-    { ok: s.meta, t: L("إعدادات تطبيق Meta", "Meta app settings") }, { ok: s.mail, t: L("خدمة البريد", "Email service") },
+    { ok: s.meta, t: L("إعدادات تطبيق Meta", "Meta app settings") }, { ok: s.mail, t: L("خدمة البريد من نطاقك", "Email from your own domain") },
+    { ok: me.user.twoFactor, t: L("التحقق بخطوتين لحسابك", "Two-step sign-in on your account"), to: "/settings" },
+    { ok: s.signups, t: s.signups ? L("التسجيل مفتوح للجميع", "Sign-up is open to everyone") : L("التسجيل للمدعوين فقط", "Sign-up is by invitation only") },
   ];
   const line = (t: string, v: number, to?: string) => <div className="row between nowrap"><dt>{to ? <Link to={to}>{t}</Link> : t}</dt><dd className="num">{i.n(v)}</dd></div>;
   return <><PageHead title={L("نظرة عامة", "Overview")} />

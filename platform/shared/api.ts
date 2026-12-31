@@ -10,7 +10,7 @@ export type Audience =
   | { type: "contacts"; ids: string[] };
 
 export interface Me {
-  user: { id: string; name: string; email: string; locale: string; emailVerified: boolean };
+  user: { id: string; name: string; email: string; locale: string; emailVerified: boolean; twoFactor: boolean };
   tenant: { id: string; name: string; kind: string; country: string; timezone: string; status: string };
   role: Role;
   platformAdmin: boolean;

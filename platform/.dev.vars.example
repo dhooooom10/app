@@ -16,3 +16,4 @@ ANTHROPIC_API_KEY=local-simulator
 # من يسجّل بهذا البريد ويؤكده يرى لوحة مالك المنصة
 PLATFORM_ADMINS=owner@example.test
 TOKEN_KEY=REPLACE_WITH_32_BYTES_BASE64
+SIGNUPS=open

@@ -201,3 +201,7 @@ dialog[open] { animation: pop .22s var(--ease); } @keyframes pop { from { opacit
 @media (max-width: 860px) { .plans { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .plans article { grid-row: auto; grid-template-rows: none; border-inline-start: 0; border-top: 1px solid var(--line); } .plans ul { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
 @media print { .rail, .topbar, .tabs-bottom, .no-print, .admin-tabs, .note { display: none !important; } .shell { display: block; } .main { padding: 0; } .invoice { border: 0; padding: 0; } @page { margin: 18mm; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+.qr2 { width: 200px; margin-inline: auto; border-radius: 8px; overflow: hidden; background: #fff; }
+.qr2 svg { display: block; width: 100%; height: auto; }
+.key2 { font-family: ui-monospace, monospace; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.codes2 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: ui-monospace, monospace; text-align: center; }

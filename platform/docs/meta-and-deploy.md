@@ -15,61 +15,48 @@
 
 قبل اكتمال المراجعة يمكنك تجربة الربط بحسابات مضافة إلى التطبيق بدور مطوّر أو مختبِر.
 
-## 2. موارد Cloudflare
+## 2. النشر على Cloudflare
+
+تحتاج إلى خطة Workers Paid، وهي [5 دولارات شهرياً على الأقل](https://developers.cloudflare.com/workers/platform/pricing/). الخطة المجانية [تحدد المعالجة بـ 10 مللي ثانية للطلب](https://developers.cloudflare.com/workers/platform/limits/)، وتشفير كلمة المرور وحده يحتاج نحو 135. فعّل أيضاً خدمة R2 مرة واحدة من اللوحة.
 
 ```bash
-npx wrangler d1 create rasel
-```
-
-ضع `database_id` الناتج في `wrangler.jsonc`، ثم:
-
-```bash
-npx wrangler r2 bucket create rasel-media
+npx wrangler login
 ```
 
 ```bash
-npx wrangler queues create rasel-webhooks
+npm run setup
 ```
 
-```bash
-npx wrangler queues create rasel-webhooks-dlq
-```
+ينشئ الأمر الثاني القاعدة ومساحة الملفات وقوائم الانتظار، وينشر المنصة، ويولّد مفتاح التشفير `TOKEN_KEY`. تكراره آمن ولا يستبدل شيئاً موجوداً. لا يحتاج إلى نطاق: يعطيك عنواناً مثل `https://rasel-platform.اسمك.workers.dev`.
 
-واملأ في `wrangler.jsonc` القيم: `APP_URL` (نطاقك)، `META_APP_ID`، `META_CONFIG_ID`، `MAIL_FROM`.
+`TOKEN_KEY` محفوظ في Cloudflare فقط ولا يُعرض. حذفه أو استبداله يعني أن يعيد كل العملاء ربط أرقامهم، وألا يدخل من فعّل التحقق بخطوتين إلا برمز استرداد.
 
-## 3. النشر والأسرار
+للتحديثات اللاحقة:
 
 ```bash
 npm run deploy
 ```
 
-ثم أضف كل سر، ويطلب الأمر القيمة دون إظهارها:
+## 3. القيم والأسرار
 
-```bash
-npx wrangler secret put META_APP_SECRET
-```
+الأسرار تُضاف من لوحة Cloudflare: ‏Workers ← ‏`rasel-platform` ← ‏Settings ← ‏Variables and Secrets، بنوع **Secret**:
 
-```bash
-npx wrangler secret put META_WEBHOOK_VERIFY_TOKEN
-```
+| السر | القيمة |
+|---|---|
+| `PLATFORM_ADMINS` | بريدك. من يسجل به ويؤكده يصبح مالك المنصة |
+| `RESEND_API_KEY` | من حسابك في Resend. دونه لا تصل رسائل التأكيد ولا تُطلق حملة |
+| `META_APP_SECRET` | من تطبيق Meta |
+| `META_WEBHOOK_VERIFY_TOKEN` | نص عشوائي تختاره وتكتبه نفسه في لوحة Meta |
+| `SIGNUP_EMAILS` | بريد من تسمح لهم بالتسجيل قبل الافتتاح، بفواصل. ضع فيه حساب مراجع Meta |
+| `ANTHROPIC_API_KEY` | اختياري لمساعد الكتابة. ضع له حد إنفاق شهرياً |
 
-```bash
-npx wrangler secret put RESEND_API_KEY
-```
+أما `META_APP_ID` و`META_CONFIG_ID` فيُكتبان في `wrangler.jsonc` ثم يُعاد النشر.
 
-```bash
-openssl rand -base64 32 | npx wrangler secret put TOKEN_KEY
-```
+**قبل شراء النطاق:** يستخدم الإعداد مرسل Resend التجريبي، ولا [يصل إلا إلى بريد صاحب حساب Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). فسجّل في المنصة بالبريد نفسه.
 
-ومساعد الكتابة اختياري، ويبقى مخفياً دون مفتاحه. أنشئ المفتاح من https://platform.claude.com وضع له حد إنفاق شهرياً:
+**عند شراء النطاق:** اربطه من Settings ← ‏Domains & Routes، وغيّر `APP_URL` و`MAIL_FROM` في `wrangler.jsonc`، وأعد النشر، ثم حدّث العنوان لدى Meta وMoyasar.
 
-```bash
-npx wrangler secret put ANTHROPIC_API_KEY
-```
-
-- `META_WEBHOOK_VERIFY_TOKEN` نص عشوائي تختاره وتكتبه نفسه في لوحة Meta.
-- `TOKEN_KEY` يشفّر رموز عملائك. احتفظ بنسخة منه في مدير كلمات مرور: ضياعه يعني أن يعيد كل العملاء ربط أرقامهم.
-- دون `RESEND_API_KEY` و`MAIL_FROM` لا تصل رسائل التأكيد، ولا يستطيع أحد إطلاق حملة.
+**التسجيل مغلق افتراضياً** إلا للمدعوين. لفتحه للجميع اجعل `SIGNUPS` في `wrangler.jsonc` بقيمة `open` وأعد النشر.
 
 ## 4. الـ Webhook
 
@@ -98,12 +85,7 @@ npx wrangler secret put MOYASAR_WEBHOOK_SECRET
 
    الأمر الأوسط يولّد نصاً عشوائياً: ضعه في السر الأخير، وفي خانة Secret Token لدى Moyasar.
 3. في لوحة Moyasar أضف Webhook إلى `https://نطاقك/webhooks/moyasar` لأحداث الدفع والاسترداد. إن طلبت رمز تحقق فستجده في لوحة المالك ← السجلات.
-4. حدّد بريدك مالكاً للمنصة، ثم سجّل به وأكّده وافتح `/admin`:
-
-```bash
-npx wrangler secret put PLATFORM_ADMINS
-```
-
+4. افتح `/admin` بحساب المالك، وفعّل له **التحقق بخطوتين** من «الحساب والفريق».
 5. من «إعدادات البيع» أدخل اسم المنشأة. الدفع مغلق إلى أن يُحفظ.
 6. من «الباقات» اعتمد أسعارك وحدودك. **الأسعار الحالية أمثلة.**
 7. بعد نجاح التجربة استبدل المفتاح بـ `sk_live_`. الفواتير الحقيقية تبدأ من `INV-000001` منفصلة عن التجريبية.

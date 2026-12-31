@@ -13,7 +13,7 @@ if (!existsSync(".dev.vars") || readFileSync(".dev.vars", "utf8").includes("REPL
 const have = readFileSync(".dev.vars", "utf8");
 const added = readFileSync(".dev.vars.example", "utf8").split("\n").filter((l) => /^\w+=/.test(l) && !l.includes("REPLACE_WITH") && !l.startsWith("GRAPH_BASE_URL") && !new RegExp(`^${l.split("=")[0]}=`, "m").test(have));
 // من يستخدم قيماً حقيقية يحذف عناوين المحاكيات عمداً، فلا نعيدها
-const groups = [["MOYASAR_SECRET_KEY", /^(MOYASAR|PLATFORM)_/], ["ANTHROPIC_API_KEY", /^ANTHROPIC_/]].filter(([k]) => !have.includes(k));
+const groups = [["MOYASAR_SECRET_KEY", /^(MOYASAR|PLATFORM)_/], ["ANTHROPIC_API_KEY", /^ANTHROPIC_/], ["SIGNUPS", /^SIGNUPS=/]].filter(([k]) => !have.includes(k));
 const fresh = added.filter((l) => groups.some(([, re]) => re.test(l)));
 if (fresh.length) writeFileSync(".dev.vars", `${have.trimEnd()}\n${fresh.join("\n")}\n`);
 const vars = Object.fromEntries(readFileSync(".dev.vars", "utf8").split("\n").filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));

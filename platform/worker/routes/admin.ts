@@ -8,7 +8,7 @@ import { FREE, GRACE, limitsOf, monthStart, subscriptionOf, toPlan, usage } from
 import { saveSeller, sellerOf } from "../lib/settings";
 import { redact } from "../lib/redact";
 import { AppError, auditRaw, body, DAY, id, notFound } from "../lib/util";
-import { isPlatformAdmin } from "./auth";
+import { isPlatformAdmin, signupsOpen } from "./auth";
 import { toSub } from "./billing";
 
 // لوحة مالك المنصة. كل استعلام هنا يقرأ أعداداً وحالات فقط: لا أسماء مستلمين ولا أرقامهم ولا نصوص رسائل ولا أسماء حملات.
@@ -80,7 +80,7 @@ export const admin = new Hono<HonoEnv>()
       revenue: Array.from({ length: 12 }, (_, i) => { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11 + i, 1)).toISOString().slice(0, 7); return { month: m, total: by.get(m) ?? 0 }; }),
       setup: {
         meta: (["META_APP_ID", "META_CONFIG_ID", "META_APP_SECRET", "META_WEBHOOK_VERIFY_TOKEN", "TOKEN_KEY"] as const).every((k) => e[k]),
-        payments: provider.mode(e), paymentWebhookAt: lastHook ? Number(lastHook.value) : null, seller: !!seller.nameAr, mail: !!(e.RESEND_API_KEY && e.MAIL_FROM),
+        payments: provider.mode(e), paymentWebhookAt: lastHook ? Number(lastHook.value) : null, seller: !!seller.nameAr, mail: !!(e.RESEND_API_KEY && e.MAIL_FROM && !e.MAIL_FROM.includes("resend.dev")), signups: signupsOpen(e),
       },
     });
   })
