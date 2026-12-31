@@ -48,7 +48,9 @@ describe('daily training reminder (READINESS note 17)', () => {
   const trainingCalls = () => N.scheduleNotificationAsync.mock.calls.map((c) => c[0]).filter((r) => r.identifier.startsWith('training-reminder'));
   /** Today's training, all slots finished. */
   const finishToday = (size = 4) =>
-    useApp.setState({ results: Array.from({ length: size }, (_, i) => makeResult({ localDate: day, context: 'training', planDate: day, planSlot: i, planSize: size })) });
+    useApp.setState({
+      results: Array.from({ length: size }, (_, i) => makeResult({ localDate: day, context: 'training', planDate: day, planSlot: i, planSize: size })),
+    });
 
   it('is scheduled once per day ahead, today included, and the repeating alarm of earlier builds is removed', async () => {
     N.getAllScheduledNotificationsAsync.mockResolvedValueOnce([{ identifier: 'training-reminder' }, { identifier: 'screen-break-reminder' }]);
@@ -87,4 +89,3 @@ describe('daily training reminder (READINESS note 17)', () => {
     expect(trainingCalls()).toHaveLength(0);
   });
 });
-

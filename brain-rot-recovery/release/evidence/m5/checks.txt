@@ -80,3 +80,10 @@ errors: 0
 - expo-doctor: 18/20 passed; the 2 others need exp.host / api.expo.dev, not reachable from this environment.
 - expo install --check (offline): dependencies up to date.
 - Licenses: react-native-google-mobile-ads 17.6.1 Apache-2.0; expo-iap 6.8.5 MIT.
+
+## 2026-12-31 final verify
+Test Suites: 134 passed, 134 total
+Tests:       835 passed, 835 total
+exit 0
+- Reminders card (web, free version on): ar-reminders.png, en-reminders.png
+- Flow 10 route on web (free version on): 5 free games played in training, 2 locked games showed gate-locked, free games left stayed 3
