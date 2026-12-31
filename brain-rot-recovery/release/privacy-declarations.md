@@ -4,7 +4,7 @@
 
 **الخلاصة:** كود التطبيق نفسه لا يجمع بيانات ولا يرسلها: التدريب يبقى على الجهاز، ولا حساب، ولا خادم، ولا تحليلات. لكن النسخة المجانية تعرض إعلانات Google AdMob (غير مخصصة فقط)، و**مكتبة Google الإعلانية ترسل إلى Google بيانات تقنية**، فلم يعد الجواب «Data Not Collected». والمشتريات تمر عبر Apple وGoogle، ولا تصلنا بيانات الدفع.
 
-> ⚠️ **لم أستطع قراءة صفحتي Google الرسميتين من هذه البيئة** (النطاق `developers.google.com` غير مسموح فيها). ما في القسمين 1 و3 عن بيانات AdMob **مسودة غير متحقق منها**، فطابقها سطراً سطراً مع الصفحتين قبل الإرسال:
+> **حالة التحقق (2026-12-31):** لم أستطع فتح صفحتي Google من هذه البيئة (النطاق `developers.google.com` غير مسموح فيها)، لكن نتائج البحث العامة عن الصفحتين نفسيهما **تؤكد أنواع البيانات والأغراض** في القسمين 1 و3 (✅ أدناه). المكتبة المثبتة تحمل Google Mobile Ads **13.13.0 لـ iOS** (الصفحة تصف ما يُجمع منذ 13.12.0) و**25.5.0 لـ Android**. بقي ⚠️ واحد يحتاج قرارك: سؤال Apple عن «التتبع». افتح الصفحتين مرة قبل الإرسال لتطابق الجدول مع إصدار المكتبة:
 > - Apple: https://developers.google.com/admob/ios/privacy/data-disclosure
 > - Google Play: https://developers.google.com/admob/android/privacy/play-data-disclosure
 
@@ -23,10 +23,10 @@
 | السؤال | الإجابة |
 |---|---|
 | Do you or your third-party partners collect data from this app? | **Yes** (مكتبة Google Mobile Ads شريك طرف ثالث) |
-| أنواع البيانات | ⚠️ مسودة، طابقها مع صفحة Google: Location ← Coarse Location؛ Identifiers ← Device ID؛ Usage Data ← Product Interaction وAdvertising Data؛ Diagnostics ← Crash Data وPerformance Data وOther Diagnostic Data |
-| الأغراض | ⚠️ مسودة: Third-Party Advertising، وAnalytics (قياس الإعلانات)، وربما App Functionality (منع الاحتيال). خذ الأغراض كما تكتبها صفحة Google |
-| Linked to the user's identity? | ⚠️ لا حساب عندنا ولا اسم ولا بريد، لكن خذ الجواب من صفحة Google |
-| Used for tracking? | ⚠️ قرار يحتاج صفحة Google: التطبيق لا يطلب ATT والإعلانات غير مخصصة، فمعرّف IDFA لا يصل إلى أحد. إن قالت الصفحة إن البيانات لا تُستخدم للتتبع في هذه الحالة فالجواب No |
+| أنواع البيانات | ✅ Location ← **Coarse Location** (من عنوان IP)؛ Identifiers ← **Device ID** (معرّف إعلانات أو معرّف خاص بالمطوّر)؛ Usage Data ← **Product Interaction** (مثل فتح التطبيق والنقرات ومشاهدة الفيديو) و**Advertising Data** (الإعلانات التي رآها المستخدم)؛ Diagnostics ← **Crash Data** و**Performance Data** |
+| الأغراض | ✅ **Third-Party Advertising** و**Analytics** لكل نوع. صفحة Google تذكر أن بيانات التشخيص تُستخدم أيضاً للإعلان والتحليلات |
+| Linked to the user's identity? | خذه من عمود الصفحة لكل نوع. من جهتنا: لا حساب ولا اسم ولا بريد |
+| Used for tracking? | ⚠️ **قرارك، وتوصيتي No.** التطبيق لا يطلب إذن التتبع (ATT)، فلا يحصل أحد على معرّف IDFA، وكل طلب إعلان «غير مخصص» (`requestNonPersonalizedAdsOnly`). إن أجبت Yes فستطلب Apple نافذة ATT، وهذا يخالف قرارك «غير مخصصة فقط». إن رأيت في صفحة Google أنها تعتبر Device ID مستخدماً للتتبع حتى دون ATT، فأخبرني قبل الإرسال |
 | مشتريات النسخة الكاملة | لا تُذكر: Apple تتولى الدفع، والتطبيق لا يرسل سجل الشراء لأحد |
 
 ملف الخصوصية الخاص بمكتبة Google (`PrivacyInfo.xcprivacy` داخل GoogleMobileAds) يأتي معها ويُدمج في التقرير، فلا يُكرر في ملفنا.
@@ -56,10 +56,10 @@ React Native وبقية وحدات Expo تحمل ملفات خصوصيتها ب�
 | السؤال | الإجابة |
 |---|---|
 | Does your app collect or share any of the required user data types? | **Yes** (مكتبة Google Mobile Ads) |
-| أنواع البيانات | ⚠️ مسودة، طابقها مع صفحة Google: Location ← Approximate location (من عنوان IP)؛ App activity ← App interactions؛ App info and performance ← Crash logs وDiagnostics؛ Device or other IDs (معرّف App Set؛ معرّف الإعلانات محذوف من البيان) |
-| Collected / Shared | ⚠️ خذهما كما تكتبهما صفحة Google لكل نوع |
-| الأغراض | ⚠️ مسودة: Advertising or marketing، وAnalytics، وFraud prevention, security, and compliance |
-| Is all of the user data collected by your app encrypted in transit? | Yes (المكتبة ترسل عبر HTTPS) ⚠️ تأكد من الصفحة |
+| أنواع البيانات | ✅ Location ← **Approximate location** (من عنوان IP)؛ App activity ← **App interactions**؛ App info and performance ← **Crash logs** و**Diagnostics**؛ **Device or other IDs** (معرّف App Set. معرّف الإعلانات محذوف من بيان التطبيق فلا يُرسل) |
+| Collected / Shared | ✅ **الاثنان**: الصفحة تقول إن المكتبة «تجمع وتشارك» هذه البيانات تلقائياً |
+| الأغراض | ✅ **Advertising or marketing**، و**Analytics**، و**Fraud prevention, security, and compliance** |
+| Is all of the user data collected by your app encrypted in transit? | ✅ **Yes**: الصفحة تذكر أن كل ما تجمعه المكتبة مشفّر أثناء النقل (TLS) |
 | Do you provide a way for users to request that their data is deleted? | بيانات كودنا على الجهاز فقط وتُحذف من الإعدادات ← «حذف جميع بياناتي». ما تستلمه Google تحكمه سياستها |
 
 البيانات التي تبقى على الجهاز ولا تُرسل لا تُعد «جمعاً». النسخ الاحتياطي التلقائي في Android (`android:allowBackup="true"`، الافتراضي في Expo) يحفظ بيانات التطبيق في حساب Google الخاص بالمستخدم نفسه، ولا تصلنا. **تحقق من هذين التعريفين في صفحة Google الرسمية قبل الإرسال:** https://support.google.com/googleplay/android-developer/answer/10787469 (لم تُقرأ آلياً من هذه البيئة) ⚠️
@@ -116,3 +116,10 @@ React Native وبقية وحدات Expo تحمل ملفات خصوصيتها ب�
 | السجلات في الإنتاج | لا: كل `console.warn` محاطة بـ `__DEV__` (3 مواضع) |
 | مدخلات المستخدم | حقل واحد: اسم العرض، محدود بـ 40 حرفاً ومقصوص. كل استعلامات SQLite بمعاملات مربوطة (`?`)، وقراءة JSON محمية بـ try/catch |
 | التشفير وتصدير البرمجيات | `usesNonExemptEncryption: false` (لا تشفير غير معفى) |
+
+## مصادر التحقق من بيانات AdMob (بحث 2026-12-31)
+
+- Apple: [App store data disclosure (iOS)](https://developers.google.com/admob/ios/privacy/data-disclosure)، و[نسخة Ad Manager](https://developers.google.com/ad-manager/mobile-ads-sdk/ios/privacy/data-disclosure)، و[نسخة Unity](https://developers.google.com/ad-manager/mobile-ads-sdk/unity/privacy/data-disclosure) (تشرح كل نوع)
+- Google Play: [Google Play data disclosure (Android)](https://developers.google.com/admob/android/privacy/play-data-disclosure)، و[نسخة Ad Manager](https://developers.google.com/ad-manager/mobile-ads-sdk/android/privacy/play-data-disclosure)
+- النتائج قُرئت من ملخصات البحث لا من الصفحة نفسها. الصفحتان تتغيران مع إصدارات المكتبة، وGoogle تقول إن المطوّر مسؤول عن مطابقة إجاباته.
+
