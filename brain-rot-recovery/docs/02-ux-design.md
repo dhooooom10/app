@@ -38,7 +38,7 @@ Splash
 | 13 | Digital Wellness | `src/app/(tabs)/wellness.tsx` + `focus-session.tsx` |
 | 14 | Profile | `src/app/(tabs)/profile.tsx` |
 | 15 | Settings | `src/app/settings.tsx` |
-| 16 | Subscription | `src/app/premium.tsx` (مخفية خلف `EXPO_PUBLIC_PREMIUM_ENABLED`) |
+| 16 | Subscription | `src/app/premium.tsx` (النسخة الكاملة: السعران من المتجر، وشروط التجديد، والاستعادة؛ تظهر حين `EXPO_PUBLIC_PREMIUM_ENABLED=true`، أي في نسخ المتجر منذ 2026-12-29). وشاشتا القفل وحد اللعب اليومي في `src/games/GateView.tsx` |
 
 ## 3. تشريح واجهة اللعبة
 
