@@ -346,6 +346,7 @@ export const en = {
     remindersTitle: 'Reminders',
     remindersBody: 'Optional, and you choose the time. Off by default.',
     trainingReminder: 'Daily training reminder',
+    trainingReminderBody: 'Skipped on days you have already finished the training.',
     breakReminder: 'Screen-break reminder',
     breakReminderBody: 'An evening nudge to step away from short\u2011video feeds.',
     time: 'Time',

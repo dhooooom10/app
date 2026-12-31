@@ -407,6 +407,7 @@ export const ar: Widen<Dict> = {
     remindersTitle: 'التذكيرات',
     remindersBody: 'اختيارية، وأنت تختار وقتها. متوقفة افتراضياً.',
     trainingReminder: 'تذكير التدريب اليومي',
+    trainingReminderBody: 'لا يصلك في يوم أنهيت فيه التدريب.',
     breakReminder: 'تذكير الاستراحة من الشاشة',
     breakReminderBody: 'تنبيه مسائي للابتعاد عن المقاطع القصيرة.',
     time: 'الوقت',

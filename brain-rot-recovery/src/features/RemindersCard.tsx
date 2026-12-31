@@ -43,6 +43,7 @@ export function RemindersCard({ inSettings = false }: { inSettings?: boolean }) 
         wellness={wellness}
         icon="bell"
         title={t('wellness.trainingReminder')}
+        subtitle={t('wellness.trainingReminderBody')}
         value={settings.trainingReminder.enabled}
         onChange={(v) => setReminder('trainingReminder', { enabled: v })}
         testID="reminder-training"

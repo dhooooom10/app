@@ -8,7 +8,7 @@ import { useSystemPrefs } from '@/theme';
 
 import { loadSession, syncIfDue } from './cloud/account';
 import { monetizationOnActive, startMonetization } from './monetization';
-import { configureNotifications } from './notifications';
+import { configureNotifications, refreshTrainingReminder } from './notifications';
 
 /** Starts the app: at once on Android and iOS; on the web once the database worker has loaded. */
 export function start(): void {
@@ -27,6 +27,8 @@ export function bootstrap(): void {
     reloadAppAsync('layout-direction').catch(() => {});
   }
   configureNotifications();
+  // Tops up the daily training reminder (one notification per day ahead; today's is left out once done).
+  refreshTrainingReminder().catch(() => {});
   // The free version's limits, purchases and ads (only when switched on for the build).
   startMonetization();
   // Optional cloud sync: restore the session and sync quietly when due.
@@ -48,10 +50,16 @@ export function subscribeSystemPrefs(): () => void {
     if (useApp.getState().saveFailed) retryPendingWrites();
     syncIfDue();
     monetizationOnActive();
+    refreshTrainingReminder().catch(() => {});
+  });
+  // Finishing today's training removes today's reminder.
+  const results = useApp.subscribe((s, prev) => {
+    if (s.results !== prev.results && s.status === 'ready') refreshTrainingReminder().catch(() => {});
   });
   return () => {
     sub.remove();
     app.remove();
+    results();
   };
 }
 
