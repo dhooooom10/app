@@ -26,9 +26,23 @@ let connected: Promise<boolean> | null = null;
 let onOwned: (owned: Owned) => void = () => {};
 const waiting = new Map<string, (r: BuyResult) => void>();
 
+/**
+ * Whether a purchase the store reports gives the full version now. Not yet: a payment still pending (cash at a shop,
+ * Ask to Buy). No longer: a Google Play subscription suspended because the payment failed (Google: do not grant
+ * access), or an Apple purchase that was refunded. Android also reports a state it cannot name ('unknown'), which
+ * does not count; Apple's current entitlements are only ever paid ones.
+ */
+export function grantsAccess(p: Purchase): boolean {
+  if (p.purchaseState === 'pending') return false;
+  if ('isSuspendedAndroid' in p && p.isSuspendedAndroid === true) return false;
+  if ('revocationDateIOS' in p && typeof p.revocationDateIOS === 'number') return false;
+  if (Platform.OS === 'android') return p.purchaseState === 'purchased';
+  return true;
+}
+
 function toOwned(p: Purchase): Owned | null {
   const kind = kindOf(p.productId);
-  if (!kind) return null;
+  if (!kind || !grantsAccess(p)) return null;
   const expires = 'expirationDateIOS' in p ? p.expirationDateIOS : null;
   return { kind, expiresAt: kind === 'yearly' && typeof expires === 'number' ? expires : null };
 }
@@ -53,10 +67,10 @@ export function connect(handler: (owned: Owned) => void): Promise<boolean> {
     connected = initConnection()
       .then(() => {
         purchaseUpdatedListener(async (p: Purchase) => {
+          if (!kindOf(p.productId)) return;
+          if (p.purchaseState === 'pending') return settle(p.productId, 'pending');
           const owned = toOwned(p);
           if (!owned) return;
-          if (p.purchaseState === 'pending') return settle(p.productId, 'pending');
-          if (p.purchaseState !== 'purchased') return;
           onOwned(owned);
           // Unfinished purchases are refunded by Google after 3 days and replayed by Apple at every launch.
           await finishTransaction({ purchase: p, isConsumable: false }).catch(() => {});
@@ -97,6 +111,13 @@ export async function ownedPlans(): Promise<Owned[] | null> {
   if (!(await connected)) return null;
   try {
     const purchases = await getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
+    // A paid Google Play purchase that was never acknowledged (the app closed before it could) is refunded by Google
+    // after 3 days: acknowledge it now.
+    for (const p of purchases) {
+      if ('isAcknowledgedAndroid' in p && p.isAcknowledgedAndroid === false && grantsAccess(p) && kindOf(p.productId)) {
+        await finishTransaction({ purchase: p, isConsumable: false }).catch(() => {});
+      }
+    }
     return purchases.map(toOwned).filter((o): o is Owned => o !== null);
   } catch {
     return null;
