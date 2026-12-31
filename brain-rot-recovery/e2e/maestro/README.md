@@ -12,8 +12,12 @@ maestro record e2e/maestro/03-play-and-result.yaml   # a video of one flow
 
 **Free version.** Every `eas.json` profile builds with the free version on (3 free games a day, 13 locked
 games, ads, purchases). A local `npx expo run:android` build has it off unless `EXPO_PUBLIC_PREMIUM_ENABLED=true`
-is set. Flows 01 to 15 were written for a build with it off: on an EAS build, `10-every-game` stops at the first
-locked game, and the flows that play games stop after three free games in a day. `16-free-version` needs it on.
+is set. All flows run on either build. Each flow starts from a fresh install, so it runs on the install day (no
+full-screen ad) and plays at most two free games. `10-every-game` opens games as part of training, which the daily
+limit does not count: with the free version on and nothing bought, its 13 full-version games show their locked
+screen instead of being played. To play those 13 on a store build, buy the full version once with a store test
+account (Sandbox on iPhone, license testing on Google Play: no money is taken), then run it again.
+`16-free-version` needs the free version on.
 
 Every `id:` is a React Native `testID` from the app. `_onboard-en.yaml` and `_onboard-ar.yaml`
 are shared sub-flows.
@@ -29,7 +33,7 @@ are shared sub-flows.
 | 07-wellness-breathing | wellness tab, breathing phases change after about 4 s and 6 s, focus session runs |
 | 08-arabic-reduce-motion | Arabic layout with reduce motion and relaxed timers switched on in Settings |
 | 09-assessment | first run with the five-task check-in, baseline results, then Today |
-| 10-every-game | all 28 games played to a result (long: about 30 to 60 minutes) |
+| 10-every-game | all 28 games played to a result; with the free version on and nothing bought, 15 played and 13 locked (long: about 30 to 60 minutes) |
 | 11-personal-best | the same game twice: first-session badge, then a new best or the best to beat |
 | 12-language-theme | Dark and Light themes, then English → Arabic (the app reloads right-to-left) and back |
 | 13-notifications | reminders off by default, on (system permission prompt), off again |
@@ -37,7 +41,7 @@ are shared sub-flows.
 | 15-help | Settings → Need help? in Arabic, emergency guidance first |
 | 16-free-version | free games left on Games, a locked game opens the paywall, the daily limit after three free games, training still opens |
 
-`_play-game.yaml` plays the game named in `env.GAME`. `src/__tests__/maestro-flows.test.ts` checks
+`_play-game.yaml` opens and plays the game named in `env.GAME`; `_play-open-game.yaml` plays the game already on screen; `_play-or-locked.yaml` (flow 10) opens a game in training and plays it, or checks its locked screen. `src/__tests__/maestro-flows.test.ts` checks
 every flow statically on each test run: element ids exist in the app, sub-flows exist, deep links
 open real routes, and `10-every-game` lists every game in the catalog.
 

@@ -66,11 +66,12 @@ describe('Maestro flows match the app', () => {
     const text = fs.readFileSync(path.join(FLOWS, file), 'utf8');
     expect(text).toMatch(/^appId: com\.brainrotrecovery\.app$/m);
 
-    const ids = [...text.matchAll(/\bid: "([^"]+)"/g)].map((m) => m[1]);
+    // An id may list alternatives ("game-start|gate-locked"): each must exist.
+    const ids = [...text.matchAll(/\bid: "([^"]+)"/g)].flatMap((m) => m[1].split('|'));
     const missing = ids.filter((id) => !literalIds.has(id) && !templatePrefixes.some((p) => p && id.startsWith(p)));
     expect(missing).toEqual([]);
 
-    const subFlows = [...text.matchAll(/runFlow:\s*(?:\n\s+file:\s*)?([\w.-]+\.yaml)/g)].map((m) => m[1]);
+    const subFlows = [...text.matchAll(/(?:runFlow|file):\s*([\w.-]+\.yaml)/g)].map((m) => m[1]);
     for (const s of subFlows) expect(flowFiles).toContain(s);
 
     const links = [...text.matchAll(/openLink: "([^"]+)"/g)].map((m) => m[1].replace('${GAME}', 'reaction'));

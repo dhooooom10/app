@@ -1,0 +1,26 @@
+# Sub-flow for 10-every-game: opens one game (env GAME) as part of training, which the daily limit of
+# free games does not count. In a build with the free version on and nothing bought, a full-version
+# game shows its locked screen, which is checked and photographed; every other game is played to
+# its result. With the free version off (a local build), or after a test purchase, all 28 are played.
+appId: com.brainrotrecovery.app
+---
+- openLink: "brainrotrecovery://game/${GAME}?context=training"
+- extendedWaitUntil:
+    visible:
+      id: "game-start|gate-locked"
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: "gate-locked"
+    commands:
+      - assertVisible:
+          id: "gate-see-full"
+      - takeScreenshot: locked-${GAME}
+- runFlow:
+    when:
+      visible:
+        id: "game-start"
+    file: _play-open-game.yaml
+    env:
+      GAME: ${GAME}
