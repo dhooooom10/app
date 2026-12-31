@@ -73,3 +73,10 @@ PASS the limit screen leads to today's training
 PASS training still opens a game after the limit
 errors: 0
 
+
+## 2026-12-31 additions
+- npm audit (production): {'info': 0, 'low': 0, 'moderate': 22, 'high': 2, 'critical': 0, 'total': 24} after node-forge 1.4.5 -> 1.7.0; the 2 high are css-select/domutils via react-native-svg (no SVG/CSS parsing from text in src).
+- expo export android + ios (free version on): both Hermes bundles built (5.5 MB each); each contains mindreset.pro.yearly and requestNonPersonalizedAdsOnly.
+- expo-doctor: 18/20 passed; the 2 others need exp.host / api.expo.dev, not reachable from this environment.
+- expo install --check (offline): dependencies up to date.
+- Licenses: react-native-google-mobile-ads 17.6.1 Apache-2.0; expo-iap 6.8.5 MIT.
