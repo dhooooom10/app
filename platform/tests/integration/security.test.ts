@@ -69,6 +69,9 @@ describe("استهلاك السعة", () => {
     const png = new Uint8Array(4 * 1024 * 1024); png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     const r = await Promise.all(Array.from({ length: 5 }, () => b.call("POST", "/api/media?name=x.png", png)));
     expect(r.filter((x) => x.status === 201).length).toBe(2);
+    expect(r.filter((x) => x.json?.error?.code === "plan_storage").length).toBe(3);
+    for (let i = 0; i < 3; i++) expect((await b.call("POST", "/api/media?name=x.png", png)).json.error.code).toBe("plan_storage");
+    expect((await b.call("POST", "/api/media?name=x.png", new Uint8Array(4 * 1024 * 1024))).json.error.code).toBe("file_type");
     rig.sql(`UPDATE plans SET limits='${JSON.stringify(plan)}' WHERE id='early'`);
   });
   it("محاولات المساعد المدفوعة تُحسب، والعطل لا يُحسب", async () => {

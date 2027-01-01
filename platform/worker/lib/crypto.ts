@@ -1,23 +1,21 @@
-import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
+import { randomBytes, timingSafeEqual, createHash, createHmac } from "node:crypto";
 
 const b64 = (b: Uint8Array) => Buffer.from(b).toString("base64");
 const unb64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
 
-// scrypt بمعاملات OWASP (N=2^14, r=8, p=5) تناسب ذاكرة العامل.
-const S = { N: 16384, r: 8, p: 5 };
-const derive = (pw: string, salt: Uint8Array) =>
-  new Promise<Buffer>((ok, no) => scrypt(pw.normalize("NFKC"), salt, 32, S, (e, k) => (e ? no(e) : ok(k))));
-
-export async function hashPassword(pw: string) {
-  const salt = randomBytes(16);
-  return `s1$${b64(salt)}$${b64(await derive(pw, salt))}`;
+/**
+ * المتصفح يشتق المفتاح من كلمة المرور بـ scrypt (انظر src/lib/password.ts)، فلا تصلنا هي أبداً.
+ * ما يصلنا 256 بت، فيكفيه HMAC بسر الخادم: تسريب القاعدة وحدها لا يسمح حتى ببدء التخمين.
+ */
+export const PASS_KEY = /^[A-Za-z0-9_-]{43}$/;
+export const hashPassKey = (secret: string, key: string) => {
+  if (unb64(secret ?? "").length !== 32) throw new Error("TOKEN_KEY must be 32 bytes, base64 encoded");
+  return `k1$${createHmac("sha256", unb64(secret)).update(`password:${key}`).digest("base64")}`;
+};
+export function verifyPassKey(secret: string, key: string, stored: string | undefined) {
+  const a = Buffer.from(hashPassKey(secret, key)), b = Buffer.from(stored ?? "");
+  return a.length === b.length && timingSafeEqual(a, b);
 }
-export async function verifyPassword(pw: string, stored: string) {
-  const [, salt, hash] = stored.split("$");
-  return timingSafeEqual(await derive(pw, unb64(salt!)), unb64(hash!));
-}
-/** تجزئة وهمية تُستخدم عندما لا يوجد الحساب حتى لا يكشف زمن الرد وجوده. */
-export const DUMMY_HASH = `s1$${b64(new Uint8Array(16))}$${b64(new Uint8Array(32))}`;
 
 export const newToken = () => randomBytes(32).toString("base64url");
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");

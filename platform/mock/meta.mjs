@@ -17,6 +17,7 @@ export function startSimulator({ port = 4010, webhookUrl, appId, secret, stateFi
   let templates = {};
   if (stateFile && existsSync(stateFile)) templates = JSON.parse(readFileSync(stateFile, "utf8"));
   const save = () => stateFile && writeFileSync(stateFile, JSON.stringify(templates));
+  const files = []; // ما رُفع من ملفات
   const sent = []; // {to, phoneId, payload, at}
   const tries = new Map();
   let failNext = null; // {code, count}
@@ -90,6 +91,7 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
     const granted = auth.replace(/^(Bearer|OAuth) tok_/, "");
     if (!accounts[granted]) return err(190, "Invalid OAuth access token", 401);
     if (path.endsWith("/uploads")) return send({ id: "upload:" + rid() });
+    if (path.startsWith("upload:")) files.push({ via: "example", bytes: raw });
     if (path.startsWith("upload:")) return raw.length ? send({ h: "4::" + rid() }) : err(100, "empty upload");
 
     const [node, edge] = path.split("/");
@@ -130,6 +132,11 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
     if (!phone) return err(100, "unknown object");
     if (!edge) return send({ id: node, ...phone });
     if (edge === "register") { if (!/^\d{6}$/.test(json().pin)) return err(100, "pin"); phone.status = "CONNECTED"; return send({ success: true }); }
+    if (edge === "media") {
+      const f = await new Response(raw, { headers: { "content-type": req.headers["content-type"] ?? "" } }).formData().catch(() => null), file = f?.get("file");
+      if (f?.get("messaging_product") !== "whatsapp" || !file?.size || file.type !== f.get("type")) return err(100, "invalid media upload");
+      files.push({ via: "media", name: file.name, type: file.type, bytes: Buffer.from(await file.arrayBuffer()) });
+    }
     if (edge === "media") return send({ id: "media" + rid(6) });
     if (edge === "messages") {
       if (latency) await new Promise((r) => setTimeout(r, latency));
@@ -161,5 +168,5 @@ document.getElementById("x").onclick=()=>s({simulator:true,cancel:true});</scrip
     }
     err(100, "unsupported in simulator: " + path);
   });
-  return new Promise((ok) => server.listen(port, () => ok({ server, sent, close: () => server.close() })));
+  return new Promise((ok) => server.listen(port, () => ok({ server, sent, files, close: () => server.close() })));
 }

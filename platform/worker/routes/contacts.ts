@@ -4,7 +4,8 @@ import type { Contact, Group } from "../../shared/api";
 import { normalizePhone } from "../../shared/phone";
 import { normalizeText } from "../../shared/text";
 import type { AppEnv, HonoEnv } from "../env";
-import { enforce, planOf, usage } from "../lib/plan";
+import { dailyRoom, onFree } from "../lib/capacity";
+import { planOf, usage } from "../lib/plan";
 import { AppError, audit, body, DAY, id, need, notFound, room } from "../lib/util";
 
 const str = (n: number) => z.string().trim().max(n);
@@ -24,7 +25,7 @@ async function upsert(env: AppEnv, tenantId: string, rows: Row[], consent: { sou
   const json = JSON.stringify(rows.map((r) => { const o = before.get(r.phone); return { ...r, id: id(), s: searchText({ ...r, name: r.name || o?.name || "", email: r.email || o?.email || "", org: r.org || o?.org || "" }) }; }));
   const created = rows.length - before.size;
   const { limits } = await planOf(env, tenantId);
-  if (created) enforce((await usage(env, tenantId)).contacts + created, limits.contacts, "plan_contacts");
+  // حد الباقة شرط في العبارة نفسها أدناه: لا يُحفظ شيء من الدفعة إن تجاوزته
   const g = consent ? "granted" : "none";
   const st = [env.DB.prepare(
     `INSERT INTO contacts (id,tenant_id,phone,name,email,org,fields,search,consent,consent_source,consent_at,created_at,updated_at)
@@ -47,6 +48,12 @@ async function upsert(env: AppEnv, tenantId: string, rows: Row[], consent: { sou
   const res = await env.DB.batch(st);
   if (!res[0]!.meta.changes) throw new AppError("plan_contacts", 403, { max: limits.contacts });
   return { created, updated: before.size };
+}
+
+/** سعة المنصة كلها لليوم على الخطة المجانية. */
+async function today(env: AppEnv, n: number) {
+  const { contacts } = await dailyRoom(env);
+  if (n > contacts) throw new AppError("platform_daily", 503, { max: contacts });
 }
 
 async function ownGroup(env: AppEnv, tenantId: string, gid: string) {
@@ -203,7 +210,8 @@ export const suppressions = new Hono<HonoEnv>()
 export const imports = new Hono<HonoEnv>()
   /** قبل حفظ أي صف: كم رقماً من هذه جديد؟ وكم يتسع له الحساب؟ */
   .post("/check", async (c) => {
-    const a = need(c, "operator"), { phones } = await body(c, z.object({ phones: z.array(str(20)).max(10_000) }));
+    const a = need(c, "operator"), { phones, total } = await body(c, z.object({ phones: z.array(str(20)).max(10_000), total: z.number().int().min(0).default(0) }));
+    await today(c.env, Math.max(total, phones.length));
     const [known, { limits }, used] = await Promise.all([
       c.env.DB.prepare("SELECT COUNT(*) n FROM contacts WHERE tenant_id=? AND phone IN (SELECT value FROM json_each(?))").bind(a.tenantId, JSON.stringify(phones)).first<{ n: number }>(), planOf(c.env, a.tenantId), usage(c.env, a.tenantId)]);
     return c.json({ fresh: phones.length - known!.n, room: Math.max(0, limits.contacts - used.contacts) });
@@ -223,7 +231,8 @@ export const imports = new Hono<HonoEnv>()
     await c.env.DB.prepare("INSERT INTO imports (id,tenant_id,file_name,group_id,consent_source,consent_at,invalid_count,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
       .bind(iid, a.tenantId, b.fileName, gid, b.consent?.source ?? null, b.consent?.at ?? null, b.excluded, a.userId, Date.now()).run();
     await audit(c, "contacts.import", iid, { file: b.fileName, consent: !!b.consent });
-    return c.json({ id: iid, groupId: gid }, 201);
+    // حجم الدفعة بما يتسع له حد المعالجة للطلب الواحد
+    return c.json({ id: iid, groupId: gid, batch: onFree(c.env) ? 50 : 500 }, 201);
   })
   // الصفوف تصل على دفعات بعد قراءتها في المتصفح؛ الخادم يعيد التحقق من كل رقم ولا يعتمد على فحص الواجهة.
   .post("/:id/rows", async (c) => {
@@ -231,6 +240,7 @@ export const imports = new Hono<HonoEnv>()
     const imp = await c.env.DB.prepare("SELECT * FROM imports WHERE id=? AND tenant_id=?").bind(c.req.param("id"), a.tenantId).first<any>();
     if (!imp) throw notFound();
     const { rows } = await body(c, z.object({ rows: z.array(z.object({ phone: str(60), ...person })).min(1).max(500) }));
+    await today(c.env, rows.length);
     const unique = new Map<string, Row>();
     let invalid = 0;
     for (const r of rows) {

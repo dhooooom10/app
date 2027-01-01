@@ -2,10 +2,15 @@ import { Hono } from "hono";
 import { optIntent } from "../shared/text";
 import type { AppEnv, HonoEnv, WebhookJob } from "./env";
 import { verifySignature } from "./lib/crypto";
+import { onFree } from "./lib/capacity";
 import { logIntegration } from "./lib/util";
 import { classify } from "./meta/errors";
 
-/** الاستقبال: تحقق من التوقيع ثم ضع في الطابور ورد فوراً. المعالجة لاحقة حتى لا تتأخر Meta في التسليم. */
+/**
+ * الاستقبال: تحقق من التوقيع ثم ضع في الطابور ورد فوراً. المعالجة لاحقة حتى لا تتأخر Meta في التسليم.
+ * على الخطة المجانية نعالج القليل مباشرة: الطابور فيها 10,000 عملية يومياً، وكل رسالة واتساب تستهلك منها نحو تسع.
+ * وما يفشل يدخل الطابور ليُعاد، فإن تعذر الطابور أيضاً رددنا بخطأ وأعادت Meta الإرسال بنفسها.
+ */
 export const webhooks = new Hono<HonoEnv>()
   .get("/meta", (c) => {
     const q = c.req.query();
@@ -26,24 +31,35 @@ export const webhooks = new Hono<HonoEnv>()
         else jobs.push({ body: { ...base, value: ch.value } });
       }
     }
+    if (onFree(c.env) && jobs.length <= 3) {
+      const done = await work(jobs.map((j) => j.body), c.env);
+      jobs.splice(0, jobs.length, ...jobs.filter((_, i) => !done[i]));
+    }
     for (let i = 0; i < jobs.length; i += 5) await c.env.WEBHOOK_QUEUE.sendBatch(jobs.slice(i, i + 5));
     return c.text("ok");
   });
 
 export async function consume(batch: MessageBatch<WebhookJob>, env: AppEnv) {
-  const accounts = new Map<string, any>();
-  for (const m of batch.messages) {
+  const done = await work(batch.messages.map((m) => m.body), env);
+  batch.messages.forEach((m, i) => (done[i] ? m.ack() : m.retry()));
+}
+
+/** ينفذ التحديثات بترتيبها ويعيد ما نجح منها. */
+async function work(jobs: WebhookJob[], env: AppEnv) {
+  const accounts = new Map<string, any>(), done: boolean[] = [];
+  for (const job of jobs) {
     try {
-      const { wabaId } = m.body;
+      const { wabaId } = job;
       if (!accounts.has(wabaId)) accounts.set(wabaId, await env.DB.prepare("SELECT id, tenant_id FROM wa_accounts WHERE waba_id=?").bind(wabaId).first());
       const a = accounts.get(wabaId);
-      if (a) await handle(env, a.tenant_id, a.id, m.body);
-      m.ack();
+      if (a) await handle(env, a.tenant_id, a.id, job);
+      done.push(true);
     } catch (e) {
-      console.error("webhook_failed", m.body.field, e);
-      m.retry();
+      console.error("webhook_failed", job.field, e);
+      done.push(false);
     }
   }
+  return done;
 }
 
 // الحالات قد تصل مكررة أو بغير ترتيبها: نحفظ توقيت كل مرحلة ونُبقي أبعد حالة بلغتها الرسالة.
@@ -66,14 +82,17 @@ async function handle(env: AppEnv, tenantId: string, accountId: string, { field,
       const err = s.errors?.[0];
       const key = s.biz_opaque_callback_data || s.id;
       // account_id شرط إلزامي: إشعار حساب لا يغيّر رسائل حساب آخر مهما كان المعرّف.
+      const mine = (key: number) => `${s.biz_opaque_callback_data ? "id" : "wamid"}=?${key} AND account_id=?${key + 1}`;
+      // المعرّف ووقت القبول مفهرسان، والكتابة فوقهما بالقيمة نفسها تُحسب. لا نكتبهما إلا إن سبق الإشعارُ المُرسِلَ.
+      st.push(db.prepare(`UPDATE campaign_messages SET wamid=COALESCE(wamid,?1), accepted_at=COALESCE(accepted_at,?2) WHERE ${mine(3)} AND (wamid IS NULL OR (accepted_at IS NULL AND ?2 IS NOT NULL))`)
+        .bind(s.id, status === "failed" ? null : at, key, accountId));
       st.push(db.prepare(
-        `UPDATE campaign_messages SET wamid=COALESCE(wamid,?1), ${stage.col}=COALESCE(${stage.col},?2),
-           accepted_at=${status === "failed" ? "accepted_at" : "COALESCE(accepted_at,?2)"},
-           error_code=CASE WHEN ?3 IS NOT NULL AND ${RANK}<3 THEN ?3 ELSE error_code END,
-           error_detail=CASE WHEN ?3 IS NOT NULL AND ${RANK}<3 THEN ?4 ELSE error_detail END,
+        `UPDATE campaign_messages SET ${stage.col}=COALESCE(${stage.col},?1),
+           error_code=CASE WHEN ?2 IS NOT NULL AND ${RANK}<3 THEN ?2 ELSE error_code END,
+           error_detail=CASE WHEN ?2 IS NOT NULL AND ${RANK}<3 THEN ?3 ELSE error_detail END,
            status=CASE WHEN ${RANK}<${stage.rank} THEN '${status}' ELSE status END
-         WHERE ${s.biz_opaque_callback_data ? "id" : "wamid"}=?5 AND account_id=?6`,
-      ).bind(s.id, at, err?.code ?? null, err ? String(err.error_data?.details ?? err.message ?? err.title ?? "").slice(0, 300) : null, key, accountId));
+         WHERE ${mine(4)}`,
+      ).bind(at, err?.code ?? null, err ? String(err.error_data?.details ?? err.message ?? err.title ?? "").slice(0, 300) : null, key, accountId));
       if (err) failures.push({ code: Number(err.code), key });
     }
     for (const f of failures) {

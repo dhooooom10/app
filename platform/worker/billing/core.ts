@@ -1,3 +1,4 @@
+import { onFree } from "../lib/capacity";
 import { addPeriod, discountOf, normalizeCode, payable, unusedCredit, vatInside, type Invoice, type Period, type Quote } from "../../shared/billing";
 import type { AppEnv } from "../env";
 import { notice } from "../lib/mail";
@@ -260,7 +261,7 @@ export async function onWebhook(env: AppEnv, body: any): Promise<boolean> {
 
 /** شبكة أمان: يسأل عن الطلبات المعلقة إن ضاع الإشعار، ويغلق المنتهية. */
 export async function reconcile(env: AppEnv, now = Date.now()) {
-  const rows = (await env.DB.prepare("SELECT id, provider_ref, created_at FROM orders WHERE status='pending' AND created_at<? ORDER BY checked_at LIMIT 20").bind(now - 2 * MINUTE).all<any>()).results;
+  const rows = (await env.DB.prepare("SELECT id, provider_ref, created_at FROM orders WHERE status='pending' AND created_at<? ORDER BY checked_at LIMIT ?").bind(now - 2 * MINUTE, onFree(env) ? 5 : 20).all<any>()).results;
   for (const o of rows) {
     if (!o.provider_ref) { await close(env, o.id, "cancelled"); continue; }
     await settle(env, o.id).catch((e) => console.error("reconcile_failed", o.id, String(e)));
@@ -276,7 +277,7 @@ export async function remind(env: AppEnv, now = Date.now()) {
     const due = (await env.DB.prepare(
       `UPDATE subscriptions SET reminded=?1 WHERE id IN (SELECT s.id FROM subscriptions s WHERE s.status='active' AND s.reminded<?1 AND s.ends_at+?2<=?3 AND s.ends_at>?3-30*${DAY}
          AND (?1<>1 OR s.ends_at-s.starts_at>14*${DAY})
-         AND NOT EXISTS (SELECT 1 FROM subscriptions n WHERE n.tenant_id=s.tenant_id AND n.status='active' AND n.ends_at>s.ends_at) LIMIT 50)
+         AND NOT EXISTS (SELECT 1 FROM subscriptions n WHERE n.tenant_id=s.tenant_id AND n.status='active' AND n.ends_at>s.ends_at) LIMIT ${onFree(env) ? 5 : 50})
        RETURNING tenant_id, plan_id, ends_at`).bind(s.n, s.at, now).all<any>()).results;
     for (const d of due) {
       const p = await env.DB.prepare("SELECT name_ar ar, name_en en FROM plans WHERE id=?").bind(d.plan_id).first<any>();

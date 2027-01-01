@@ -258,7 +258,7 @@ test("ملف كما يصل من العميل: عنوان فوق الأعمدة �
   await page.getByLabel("هي أرقام دولية صحيحة، استوردها").uncheck();
   let calls = 0; await page.route("**/api/imports/*/rows", (r) => (++calls === 2 ? r.abort() : r.continue()));
   const save = page.getByRole("button", { name: /^استيراد/ });
-  await save.click(); await page.getByText(/حفظنا 500 من 701/).waitFor(); await shot("51-stopped");
+  await save.click(); await page.getByText(/حفظنا 50 من 701/).waitFor(); await shot("51-stopped");
   await save.click(); await page.getByText("جديدة: 701").waitFor();
   expect(rig.sql("SELECT COUNT(*) n FROM imports WHERE file_name='كشف.xlsx'")[0].n).toBe(1);
 }, 60_000);

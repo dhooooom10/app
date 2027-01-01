@@ -13,7 +13,7 @@ import { NumberState } from "./whatsapp";
 
 export function Dashboard() {
   const i = useI18n(), { L } = i, me = useMe().data!, op = can(me, "operator"), [days, setDays] = useState("30");
-  const q = useQuery<any>({ queryKey: ["dashboard", days], queryFn: () => api(`/dashboard?days=${days}`), refetchInterval: 15_000, placeholderData: (p: any) => p });
+  const q = useQuery<any>({ queryKey: ["dashboard", days], queryFn: () => api(`/dashboard?days=${days}`), refetchInterval: 120_000, placeholderData: (p: any) => p });
   const acc = useAccounts(), tpl = useTemplates(), cam = useCampaigns(), d = q.data;
   const numbers = acc.data?.flatMap((a) => a.numbers.map((n) => ({ n, a }))) ?? [], first = me.user.name.split(" ")[0]!;
   const steps = [

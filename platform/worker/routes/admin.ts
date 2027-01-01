@@ -1,3 +1,4 @@
+import { dailyRoom, FREE_DAY, onFree } from "../lib/capacity";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { isVatNumber, normalizeCode, type PlanLimits } from "../../shared/billing";
@@ -61,7 +62,7 @@ export const admin = new Hono<HonoEnv>()
     const d = new Date(now), from = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11, 1);
     const live = provider.mode(c.env) === "test" ? 0 : 1; // في وضع الاختبار تظهر المدفوعات التجريبية بوصفها كذلك
     const net = "SUM(CASE WHEN type='credit_note' THEN -total ELSE total END)";
-    const [t, s, rev, series, msg, q, lastHook, vis, seller] = await Promise.all([
+    const [t, s, rev, series, msg, q, lastHook, vis, seller, room] = await Promise.all([
       db.prepare("SELECT COUNT(*) total, COALESCE(SUM(status='suspended'),0) suspended, COALESCE(SUM(EXISTS (SELECT 1 FROM campaigns k WHERE k.tenant_id=t.id AND k.started_at>=?)),0) active FROM tenants t").bind(now - 30 * DAY).first<any>(),
       db.prepare(`SELECT COALESCE(SUM(st='active' AND order_id IS NOT NULL),0) paid, COALESCE(SUM(st='active' AND order_id IS NULL),0) granted, COALESCE(SUM(st='grace'),0) grace, COALESCE(SUM(st='expired'),0) expired
         FROM (SELECT s.order_id, ${STATE} st FROM (${LAST_SUB}) s WHERE s.rn=1)`).bind(now).first<any>(),
@@ -71,12 +72,13 @@ export const admin = new Hono<HonoEnv>()
       db.prepare(`SELECT COUNT(*) numbers, COALESCE(SUM(a.status<>'connected'),0) disconnected, COALESCE(SUM(a.status='connected' AND n.quality='GREEN'),0) green, COALESCE(SUM(a.status='connected' AND n.quality='YELLOW'),0) yellow, COALESCE(SUM(a.status='connected' AND n.quality='RED'),0) red
         FROM wa_numbers n JOIN wa_accounts a ON a.id=n.account_id`).first<any>(),
       db.prepare("SELECT value FROM settings WHERE key='payment_webhook_at'").first<any>(),
-      db.prepare("SELECT COUNT(*) n FROM integration_logs WHERE created_at>=?").bind(now - DAY).first<any>(), sellerOf(c.env),
+      db.prepare("SELECT COUNT(*) n FROM integration_logs WHERE created_at>=?").bind(now - DAY).first<any>(), sellerOf(c.env), dailyRoom(c.env),
     ]);
     const by = new Map(series.results.map((r) => [r.m, r.n]));
     const e = c.env;
     return c.json({
       customers: t, subscriptions: s, revenueMonth: rev.n, live: !!live, messages: msg, whatsapp: q, errors24h: vis.n,
+      today: onFree(c.env) ? { left: room.messages, max: FREE_DAY.writes / FREE_DAY.message } : null,
       revenue: Array.from({ length: 12 }, (_, i) => { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11 + i, 1)).toISOString().slice(0, 7); return { month: m, total: by.get(m) ?? 0 }; }),
       setup: {
         meta: (["META_APP_ID", "META_CONFIG_ID", "META_APP_SECRET", "META_WEBHOOK_VERIFY_TOKEN", "TOKEN_KEY"] as const).every((k) => e[k]),

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { approvedTemplate, boot, campaign, connect, importRows, phones, until, type Rig } from "./harness";
 
 let rig: Rig;
-beforeAll(async () => { rig = await boot(8803); });
+beforeAll(async () => { rig = await boot(8803, { paid: true }); });
 afterAll(() => rig?.stop());
 
 it("imports 5,000 recipients and builds their queue; throughput matches the chosen rate", async () => {

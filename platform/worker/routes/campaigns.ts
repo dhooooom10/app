@@ -7,7 +7,7 @@ import type { AppEnv, HonoEnv } from "../env";
 import { monthStart, planOf } from "../lib/plan";
 import { toCampaign, toTemplate } from "../lib/rows";
 import { AppError, audit, body, DAY, id, logIntegration, MINUTE, need, notFound, room } from "../lib/util";
-import { limitUsage } from "../lib/capacity";
+import { dailyRoom, limitUsage } from "../lib/capacity";
 import { MetaError } from "../meta/client";
 import { estimate } from "../meta/costs";
 import { tzOffset } from "../../shared/time";
@@ -167,6 +167,8 @@ export async function preflight(env: AppEnv, tenantId: string, cam: Campaign, li
   const { limits } = await planOf(env, tenantId);
   const month = await env.DB.prepare(`SELECT ${SPENT} n`).bind(tenantId, monthStart(at), tenantId).first<any>();
   if (month.n + r.eligible > limits.messages_per_month) add("plan_messages", "block", Math.max(0, limits.messages_per_month - month.n));
+  const today = (await dailyRoom(env, at)).messages;
+  if (r.eligible > today) add("platform_daily", "block", today);
   if (!cam.isTest && limits.campaigns_per_month !== null) {
     const m = await env.DB.prepare("SELECT COUNT(*) n FROM campaigns WHERE tenant_id=? AND is_test=0 AND started_at>=?").bind(tenantId, monthStart(at)).first<any>();
     if (m.n >= limits.campaigns_per_month) add("plan_campaigns", "block", limits.campaigns_per_month);
@@ -276,12 +278,14 @@ export const campaigns = new Hono<HonoEnv>()
   .get("/:id", async (c) => {
     const t = c.get("auth").tenantId;
     const cam = await get(c.env, t, c.req.param("id"));
-    const [counts, errors, buttons] = await c.env.DB.batch<any>([
-      c.env.DB.prepare(`SELECT ${COUNTS} FROM campaign_messages WHERE campaign_id=? AND tenant_id=?`).bind(cam.id, t),
-      c.env.DB.prepare("SELECT error_code code, COUNT(*) n FROM campaign_messages WHERE campaign_id=? AND tenant_id=? AND status='failed' GROUP BY error_code ORDER BY n DESC LIMIT 20").bind(cam.id, t),
-      c.env.DB.prepare("SELECT reply_button text, COUNT(*) n FROM campaign_messages WHERE campaign_id=? AND tenant_id=? AND reply_button IS NOT NULL GROUP BY reply_button ORDER BY n DESC LIMIT 10").bind(cam.id, t),
+    const counts = toCounts(await c.env.DB.prepare(`SELECT ${COUNTS} FROM campaign_messages WHERE campaign_id=? AND tenant_id=?`).bind(cam.id, t).first());
+    // كل استعلام يمر على رسائل الحملة كلها والصفحة تتحدث تلقائياً، فلا نطلب تفصيل ما لم يحدث
+    const none = { results: [] };
+    const [errors, buttons] = await Promise.all([
+      !counts.failed ? none : c.env.DB.prepare("SELECT error_code code, COUNT(*) n FROM campaign_messages WHERE campaign_id=? AND tenant_id=? AND status='failed' GROUP BY error_code ORDER BY n DESC LIMIT 20").bind(cam.id, t).all(),
+      !counts.replied ? none : c.env.DB.prepare("SELECT reply_button text, COUNT(*) n FROM campaign_messages WHERE campaign_id=? AND tenant_id=? AND reply_button IS NOT NULL GROUP BY reply_button ORDER BY n DESC LIMIT 10").bind(cam.id, t).all(),
     ]);
-    return c.json({ ...cam, counts: toCounts(counts!.results[0]), errors: errors!.results, buttons: buttons!.results });
+    return c.json({ ...cam, counts, errors: errors.results, buttons: buttons.results });
   })
   .get("/:id/messages", async (c) => {
     const t = c.get("auth").tenantId;

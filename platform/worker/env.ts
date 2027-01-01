@@ -1,10 +1,14 @@
 import type { NumberSender } from "./sender";
 import type { Role } from "../shared/api";
 
-type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "SIGNUPS" | "ANTHROPIC_BASE_URL";
+type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "SIGNUPS" | "ANTHROPIC_BASE_URL" | "CLOUDFLARE_PLAN" | "MEDIA";
 export type AppEnv = Omit<Env, Plain> & {
   SENDER: DurableObjectNamespace<NumberSender>;
   WEBHOOK_QUEUE: Queue<WebhookJob>;
+  /** غائبة إن لم تُفعَّل R2: تعمل المنصة بالرسائل النصية وحدها. */
+  MEDIA?: R2Bucket;
+  /** "free" أو "paid": خطة Workers في حساب Cloudflare. */
+  CLOUDFLARE_PLAN: string;
   GRAPH_VERSION: string;
   MAIL_FROM: string;
   RESEND_API_KEY?: string;

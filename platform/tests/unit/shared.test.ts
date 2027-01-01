@@ -1,4 +1,6 @@
+import { scryptSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { passKey } from "../../src/lib/password";
 import { normalizePhone, readPhone } from "../../shared/phone";
 import { cleanParam, extractVars, renderText, validateTemplate, type TemplateContent } from "../../shared/template";
 import { normalizeText, optIntent } from "../../shared/text";
@@ -7,7 +9,7 @@ import { fromMetaTemplate, toMetaTemplate, toSendPayload } from "../../worker/me
 import { classify } from "../../worker/meta/errors";
 import { cell, tidy, uniqueNames } from "../../src/lib/sheet";
 import { monthStart } from "../../worker/lib/plan";
-import { decrypt, encrypt, hashPassword, verifyPassword } from "../../worker/lib/crypto";
+import { decrypt, encrypt, hashPassKey, verifyPassKey } from "../../worker/lib/crypto";
 
 const T: TemplateContent = {
   category: "MARKETING", language: "ar", headerType: "NONE", headerText: "", headerMediaId: null,
@@ -115,8 +117,17 @@ describe("crypto", () => {
     await expect(decrypt(key, e, "t2:w1")).rejects.toThrow();
   });
   it("hashes passwords", async () => {
-    const h = await hashPassword("كلمة-مرور-طويلة");
-    expect(await verifyPassword("كلمة-مرور-طويلة", h)).toBe(true);
-    expect(await verifyPassword("x", h)).toBe(false);
+    const k = await passKey(" Owner@Example.test ", "كلمة-مرور-طويلة"), secret = Buffer.alloc(32, 1).toString("base64");
+    // المتصفح وNode يحسبان القيمة نفسها بمعاملات OWASP (N=2^14، r=8، p=5)
+    expect(k).toBe(scryptSync("كلمة-مرور-طويلة".normalize("NFKC"), "rasel:v1:owner@example.test", 32, { N: 2 ** 14, r: 8, p: 5 }).toString("base64url"));
+    expect(k).not.toBe(await passKey("other@example.test", "كلمة-مرور-طويلة"));
+    const h = hashPassKey(secret, k);
+    expect(h).not.toContain(k);
+    expect(verifyPassKey(secret, k, h)).toBe(true);
+    expect(verifyPassKey(secret, await passKey("owner@example.test", "x"), h)).toBe(false);
+    expect(verifyPassKey(secret, k, undefined)).toBe(false);
+    // القاعدة وحدها لا تكفي للتحقق من تخمين
+    expect(verifyPassKey(Buffer.alloc(32, 2).toString("base64"), k, h)).toBe(false);
+    expect(() => hashPassKey("", k)).toThrow();
   });
 });

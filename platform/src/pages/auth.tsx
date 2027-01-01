@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { ApiError, api, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { errorText } from "../lib/messages";
+import { passKey } from "../lib/password";
 import { Button, Note, SelectField, TextField } from "../ui/kit";
 import { brandName } from "../../shared/brand";
 import { Logo } from "../ui/logo";
@@ -34,10 +35,10 @@ export function Auth() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true); setErr(null);
     try {
-      if (mode === "reset") { await post("/auth/reset", { token: q.get("token") ?? "", password: f.password }); setOk(i.L("حُفظت كلمة المرور الجديدة.", "Your new password is saved.")); }
-      else if (mode === "join") { await post("/auth/join", { token, name: f.name, password: f.password, locale: i.locale }); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
+      if (mode === "reset") { const { email } = await post<{ email: string }>("/auth/reset/check", { token }); await post("/auth/reset", { token, password: await passKey(email, f.password!) }); setOk(i.L("حُفظت كلمة المرور الجديدة.", "Your new password is saved.")); }
+      else if (mode === "join") { await post("/auth/join", { token, name: f.name, password: await passKey(inv!.email, f.password!), locale: i.locale }); await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
       else if (mode === "forgot") { await post("/auth/forgot", { email: f.email }); setOk(i.L("إن كان البريد مسجلاً فستصلك رسالة خلال دقائق.", "If that email is registered, a message will arrive within minutes.")); }
-      else { await post(`/auth/${mode}`, mode === "register" ? { ...f, locale: i.locale } : f); if (pending) { once.current = false; return go(`/verify?token=${encodeURIComponent(pending)}`); } await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
+      else { const v = { ...f, password: await passKey(f.email!, f.password!) }; await post(`/auth/${mode}`, mode === "register" ? { ...v, locale: i.locale } : v); if (pending) { once.current = false; return go(`/verify?token=${encodeURIComponent(pending)}`); } await qc.resetQueries({ queryKey: ["me"] }); go("/"); }
     } catch (x) { if (x instanceof ApiError && x.code === "code_required") setSecond(true); else setErr(errorText(i, x)); } finally { setBusy(false); }
   };
   const title: Record<string, string> = {

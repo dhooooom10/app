@@ -60,13 +60,13 @@ export async function ownMedia(env: AppEnv, tenantId: string, mediaId: string, k
 
 /** رفع ملف المثال عبر Resumable Upload API؛ تطلبه Meta لاعتماد قالب بترويسة وسائط. */
 async function uploadExample(env: AppEnv, token: string, m: any): Promise<string> {
-  const file = await env.MEDIA.get(m.r2_key);
+  const file = await env.MEDIA?.get(m.r2_key);
   if (!file) throw new AppError("media_invalid", 422);
   const s = await graph<{ id: string }>(env, token, `${env.META_APP_ID}/uploads`, {
     method: "POST", query: { file_name: m.file_name, file_length: String(m.size), file_type: m.mime },
   });
   const r = await graph<{ h: string }>(env, null, s.id, {
-    method: "POST", headers: { authorization: `OAuth ${token}`, file_offset: "0" }, body: await file.arrayBuffer(), timeout: 60_000,
+    method: "POST", headers: { authorization: `OAuth ${token}`, file_offset: "0" }, body: file.body, timeout: 60_000,
   });
   return r.h;
 }

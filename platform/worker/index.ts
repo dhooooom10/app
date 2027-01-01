@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { AppEnv, HonoEnv, WebhookJob } from "./env";
 import { alertNotLaunched, remindLinks } from "./lib/links";
+import { onFree } from "./lib/capacity";
 import { toCampaign } from "./lib/rows";
 import { AppError, auditRaw, MINUTE } from "./lib/util";
 import { retention } from "./purge";
@@ -69,8 +70,9 @@ app.route("/api/admin", admin);
 /** كل دقيقة: إطلاق الحملات المجدولة، وإيقاظ أي مُرسِل لديه عمل (شبكة أمان إن ضاع التنبيه). */
 async function everyMinute(env: AppEnv, tick: Date) {
   const now = Date.now();
+  // كل حملة تتصل بـ Meta مرات قبل إطلاقها، والمجانية تسمح بـ 50 اتصالاً في التشغيل الواحد: حملتان كل دقيقة، والباقي في التالية
   const due = (await env.DB.prepare(// بالتناوب بين العملاء: لا يؤخر عميل لديه حملات كثيرة أو معطوبة مواعيد غيره
-    "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY scheduled_at) turn FROM campaigns WHERE status='scheduled' AND scheduled_at<=?) ORDER BY turn, scheduled_at LIMIT 20").bind(now).all<any>()).results;
+    "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY scheduled_at) turn FROM campaigns WHERE status='scheduled' AND scheduled_at<=?) ORDER BY turn, scheduled_at LIMIT ?").bind(now, onFree(env) ? 2 : 20).all<any>()).results;
   for (const r of due) {
     // أي سبب يمنع انطلاق الحملة في موعدها يصل منشئها بالبريد، فلا يكتشفه بعد فوات المناسبة
     const back = async (reason: string, pf: unknown = null) => {

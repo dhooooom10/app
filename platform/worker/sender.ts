@@ -2,10 +2,11 @@ import { DurableObject } from "cloudflare:workers";
 import type { AppEnv } from "./env";
 import { DAY, logIntegration, MINUTE } from "./lib/util";
 import { toTemplate } from "./lib/rows";
-import { graph, MetaError } from "./meta/client";
+import { graph, MetaError, tierLimit } from "./meta/client";
 import { accountStatusFor, backoff, BENIGN, classify, PARAMS, MAX_ATTEMPTS } from "./meta/errors";
 import { toSendPayload } from "./meta/templates";
 import { limitUsage } from "./lib/capacity";
+import { around } from "./lib/stream";
 import { accountToken, refreshNumber } from "./routes/whatsapp";
 
 interface Msg { id: string; phone: string; params: string; attempts: number; suppressed: number }
@@ -28,6 +29,7 @@ const CONCURRENCY = 6; // حد الاتصالات المتزامنة في الع
 export class NumberSender extends DurableObject<AppEnv> {
   private busy = false;
   private again = false;
+  private used = { account: "", at: 0, n: 0 };
 
   /** ابدأ الآن (إطلاق أو استكمال). أثناء التنفيذ يكفي تسجيل الطلب حتى لا تتجاوز السرعة المحددة. */
   async kick(numberId: string) {
@@ -75,7 +77,7 @@ export class NumberSender extends DurableObject<AppEnv> {
     }
 
     const n = await db.prepare(
-      `SELECT n.*, a.waba_id, a.token_enc, a.status astatus, t.status tstatus FROM wa_numbers n
+      `SELECT n.*, a.waba_id, a.token_enc, a.limit_tier, a.status astatus, t.status tstatus FROM wa_numbers n
        JOIN wa_accounts a ON a.id=n.account_id JOIN tenants t ON t.id=n.tenant_id WHERE n.id=?`).bind(numberId).first<any>();
     const trow = await db.prepare("SELECT * FROM templates WHERE id=? AND tenant_id=?").bind(cam.template_id, cam.tenant_id).first<any>();
     const stop = (reason: string) => this.pause(cam.id, reason);
@@ -85,14 +87,10 @@ export class NumberSender extends DurableObject<AppEnv> {
     if (trow?.status !== "APPROVED") return stop("template_not_approved");
 
     // مؤشر الخطر
-    const h = await db.prepare(
-      `SELECT COUNT(*) n, COALESCE(SUM(status='failed' AND error_code NOT IN (${BENIGN.join(",")})),0) f FROM campaign_messages
-       WHERE campaign_id=? AND claimed_at>=? AND status NOT IN ('pending','sending')`).bind(cam.id, cam.resumed_at).first<any>();
-    if (h.n >= DANGER.min && h.f / h.n >= DANGER.ratio) return stop("failure_rate");
+    if (await this.failing(cam)) return stop("failure_rate");
 
     // حد Meta: مستلمون فريدون خلال 24 ساعة متحركة على مستوى المحفظة التجارية
-    const { limit, used } = await limitUsage(this.env, cam.tenant_id, n.account_id);
-    const room = limit === null ? Infinity : limit - used;
+    const room = await this.room(cam.tenant_id, n.account_id, tierLimit(n.limit_tier));
     if (room <= 0) {
       await db.prepare("UPDATE campaigns SET reason='waiting_limit' WHERE id=? AND status='running'").bind(cam.id).run();
       // قد يكون الحد ارتفع؛ نحدّثه من Meta ثم نعيد الفحص لاحقاً.
@@ -144,6 +142,7 @@ export class NumberSender extends DurableObject<AppEnv> {
         return e.ambiguous ? { m, kind: "unknown", detail: e.message } : { m, kind: "error", code: e.code, detail: e.message };
       }
     };
+    this.used.n += batch.length;
     const todo = batch.filter((m) => !m.suppressed);
     const results: Result[] = [];
     let halt: { code: number; detail: string } | null = null, slow = false;
@@ -199,6 +198,24 @@ export class NumberSender extends DurableObject<AppEnv> {
     return slow ? Date.now() + 5_000 : Math.max(Date.now(), t0 + 1000);
   }
 
+  /** الفاشل قليل في الحملة السليمة فنبدأ به، ولا نعدّ بقية الرسائل إلا بقدر ما يحسم النسبة. */
+  private async failing(cam: any) {
+    const count = (sql: string, max: number, ...a: unknown[]) => this.env.DB.prepare(`SELECT COUNT(*) n FROM (SELECT 1 FROM campaign_messages WHERE campaign_id=? AND claimed_at>=? AND ${sql} LIMIT ?)`).bind(cam.id, cam.resumed_at, ...a, max).first<{ n: number }>().then((r) => r!.n);
+    const f = await count(`status='failed' AND error_code NOT IN (${BENIGN.join(",")})`, 1e6);
+    if (f < DANGER.min * DANGER.ratio) return false;
+    const max = Math.floor(f / DANGER.ratio) + 1, n = await count("status IN ('failed','accepted','sent','delivered','read','unknown','skipped')", max);
+    return n >= DANGER.min && f / n >= DANGER.ratio;
+  }
+
+  /** المتبقي من حد Meta. عدّ المستهلَك يمر على كل مستلمي اليوم، فنعيده كل نصف دقيقة ما دام الحد بعيداً، ومع كل دفعة إذا اقترب. */
+  private async room(tenantId: string, accountId: string, limit: number | null) {
+    if (limit === null) return Infinity;
+    const c = this.used;
+    if (c.account !== accountId || limit - c.n < 1000 || Date.now() - c.at > 30_000)
+      this.used = { account: accountId, at: Date.now(), n: (await limitUsage(this.env, tenantId, accountId)).used };
+    return limit - this.used.n;
+  }
+
   private async pause(campaignId: string, reason: string) {
     await this.env.DB.prepare("UPDATE campaigns SET status='paused', reason=?, updated_at=? WHERE id=? AND status='running'").bind(reason, Date.now(), campaignId).run();
     return Date.now(); // ربما توجد حملة أخرى في الدور
@@ -210,13 +227,12 @@ export class NumberSender extends DurableObject<AppEnv> {
     if (!m) return null;
     const [cached, at] = String(cam.meta_media_id ?? "").split("@");
     if (cached && Number(at) > Date.now() - 25 * DAY) return { id: cached, fileName: m.file_name as string };
-    const f = await this.env.MEDIA.get(m.r2_key);
+    const f = await this.env.MEDIA?.get(m.r2_key);
     if (!f) return null;
-    const form = new FormData();
-    form.set("messaging_product", "whatsapp");
-    form.set("type", m.mime);
-    form.set("file", new File([await f.arrayBuffer()], m.file_name, { type: m.mime }));
-    const r = await graph<{ id: string }>(this.env, token, `${phoneNumberId}/media`, { method: "POST", body: form, timeout: 60_000 });
+    // نمرر الملف من R2 إلى Meta مباشرة: نسخ 16 ميجابايت في الذاكرة يتجاوز حد المعالجة
+    const edge = `rasel-${crypto.randomUUID()}`, part = (head: string) => `--${edge}\r\nContent-Disposition: form-data; name=${head}\r\n\r\n`;
+    const head = `${part('"messaging_product"')}whatsapp\r\n${part('"type"')}${m.mime}\r\n${part(`"file"; filename="${String(m.file_name).replace(/["\r\n]/g, "")}"\r\nContent-Type: ${m.mime}`)}`;
+    const r = await graph<{ id: string }>(this.env, token, `${phoneNumberId}/media`, { method: "POST", headers: { "content-type": `multipart/form-data; boundary=${edge}` }, body: around(head, f.body, f.size, `\r\n--${edge}--\r\n`), timeout: 60_000 });
     await this.env.DB.prepare("UPDATE campaigns SET meta_media_id=? WHERE id=?").bind(`${r.id}@${Date.now()}`, cam.id).run();
     return { id: r.id, fileName: m.file_name as string };
   }

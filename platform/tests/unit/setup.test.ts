@@ -11,6 +11,7 @@ let out="",code=0;const input=a.startsWith("secret put")?fs.readFileSync(0,"utf8
 if(a==="whoami")out=s.loggedOut?"You are not authenticated.":"ok";
 else if(a==="d1 list --json")out=JSON.stringify(s.db?[{name:"rasel",uuid:s.db}]:[]);
 else if(a==="d1 create rasel")s.db="11111111-2222-3333-4444-555555555555";
+else if(a.startsWith("r2 ")&&s.noR2){out="Please enable R2 through the Cloudflare Dashboard. [code: 10042]";code=1}
 else if(/ create /.test(a)){if(s.made.includes(a)){out="already exists";code=1}else s.made.push(a)}
 else if(a==="deploy")out="Deployed\\n  https://rasel-platform.demo-1.workers.dev";
 else if(a.startsWith("secret list")){if(s.listFails){out="[ERROR] 500";code=1}else out=JSON.stringify(s.secrets.map(name=>({name})))}
@@ -18,7 +19,7 @@ else if(a.startsWith("secret put")){s.secrets.push(a.split(" ")[2]);s.key=input}
 fs.writeFileSync(S,JSON.stringify(s));console.log(out);process.exit(code)`;
 let dir = "";
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
-function rig(over = {}, domain = false) {
+function rig(over: Record<string, unknown> = {}, domain = false) {
   dir = mkdtempSync(join(tmpdir(), "rasel-setup-"));
   mkdirSync(join(dir, "bin"));
   for (const [n, t] of [["npx", FAKE], ["npm", "#!/bin/sh\nexit 0"]] as const) { writeFileSync(join(dir, "bin", n), t); chmodSync(join(dir, "bin", n), 0o755); }
@@ -27,7 +28,8 @@ function rig(over = {}, domain = false) {
   const state = join(dir, "state.json"), read = () => JSON.parse(readFileSync(state, "utf8"));
   writeFileSync(state, JSON.stringify({ calls: [], made: [], secrets: [], ...over }));
   const run = () => spawnSync(process.execPath, [resolve("scripts/setup.mjs")], { cwd: dir, encoding: "utf8", env: { ...process.env, PATH: `${join(dir, "bin")}:${process.env.PATH}`, FAKE_STATE: state } });
-  return { run, read, config: () => readFileSync(join(dir, "wrangler.jsonc"), "utf8") };
+  const set = (x: object) => writeFileSync(state, JSON.stringify({ ...read(), ...x }));
+  return { run, read, set, config: () => readFileSync(join(dir, "wrangler.jsonc"), "utf8") };
 }
 it("ينشئ الموارد وينشر، والتكرار لا يستبدل شيئاً", () => {
   const r = rig(), one = r.run(), key = r.read().key;
@@ -40,6 +42,14 @@ it("ينشئ الموارد وينشر، والتكرار لا يستبدل شي
   expect(two.status, two.stderr).toBe(0);
   expect(r.config()).toBe(before); expect(r.read().key).toBe(key);
   expect(r.read().calls.filter((c: string) => c === "d1 create rasel")).toHaveLength(1);
+});
+it("دون R2 ينشر بالرسائل النصية، وبعد تفعيلها يعيدها", () => {
+  const r = rig({ noR2: true }), had = r.config().match(/^.*"r2_buckets".*$/m)![0], one = r.run();
+  expect(one.status, one.stderr).toBe(0);
+  expect(one.stdout).toContain("R2 غير مفعّلة");
+  expect(r.config()).toMatch(/^\s*\/\/ "r2_buckets"/m); expect(r.read().calls).toContain("deploy");
+  r.set({ noR2: false }); expect(r.run().status).toBe(0);
+  expect(r.config().match(/^.*"r2_buckets".*$/m)![0]).toBe(had);
 });
 it("لا يكتب مفتاح التشفير إذا تعذر التأكد من غيابه", () => {
   const r = rig({ listFails: true });

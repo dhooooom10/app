@@ -24,7 +24,7 @@ interface Bad { row: number; reason: "empty" | "invalid" | "duplicate" | "long" 
 /** onDone: استيراد من داخل منشئ الحملة، فتُختار القائمة الجديدة مباشرة. */
 export default function Import({ onDone }: { onDone?: (groupId: string) => void }) {
   const i = useI18n(), { L } = i, me = useMe().data!, groups = useGroups(), fail = useFail(), toast = useToast(), qc = useQueryClient();
-  const [nums, setNums] = useState<number[]>([]), [sheet, setSheet] = useState<{ name: string; others: string[] } | null>(null), [foreign, setForeign] = useState(false), run = useRef<{ key: string; id: string; groupId: string; at: number; created: number; updated: number } | null>(null);
+  const [nums, setNums] = useState<number[]>([]), [sheet, setSheet] = useState<{ name: string; others: string[] } | null>(null), [foreign, setForeign] = useState(false), run = useRef<{ key: string; id: string; groupId: string; at: number; batch: number; created: number; updated: number } | null>(null);
   const [file, setFile] = useState(""), [rows, setRows] = useState<Cell[][] | null>(null), [head, setHead] = useState(true), [map, setMap] = useState<string[]>([]), [over, setOver] = useState(false), [reading, setReading] = useState(false);
   const [step, setStep] = useState<"map" | "review" | "save" | "done">("map"), [consent, setConsent] = useState(false), [target, setTarget] = useState(""), [progress, setProgress] = useState(0), [stopped, setStopped] = useState(0), [full, setFull] = useState<{ fresh: number; room: number } | null>(null), [result, setResult] = useState<{ created: number; updated: number; groupId: string } | null>(null);
   const width = rows?.[0]?.length ?? 0;
@@ -82,16 +82,16 @@ export default function Import({ onDone }: { onDone?: (groupId: string) => void 
       // إن انقطع الحفظ نكمل من حيث توقف، في المجموعة نفسها
       if (run.current?.key !== key) {
         let fresh = 0, room = 0;
-        for (let k = 0; k < good.length; k += 10_000) { const r = await post("/imports/check", { phones: good.slice(k, k + 10_000).map((x) => x.phone) }); fresh += r.fresh; room = r.room; }
+        for (let k = 0; k < good.length; k += 10_000) { const r = await post("/imports/check", { phones: good.slice(k, k + 10_000).map((x) => x.phone), total: good.length }); fresh += r.fresh; room = r.room; }
         if (fresh > room) { setStep("review"); return setFull({ fresh, room }); }
         const imp = await post("/imports", { fileName: file, groupId: target || null, newGroup, consent, excluded: checked!.bad.length });
-        run.current = { key, id: imp.id, groupId: imp.groupId, at: 0, created: 0, updated: 0 };
+        run.current = { key, id: imp.id, groupId: imp.groupId, at: 0, batch: imp.batch, created: 0, updated: 0 };
       }
       const sum = run.current;
       for (let n = 0; sum.at < good.length; sum.at += n) {
         setProgress(sum.at);
-        // دفعة من 500 صف على الأكثر، وأقل إن كانت الصفوف طويلة
-        for (let size = n = 0; n < 500 && sum.at + n < good.length && (size += new TextEncoder().encode(JSON.stringify(good[sum.at + n])).length) < 900_000;) n++;
+        // الخادم يحدد حجم الدفعة، وتصغر إن كانت الصفوف طويلة
+        for (let size = n = 0; n < sum.batch && sum.at + n < good.length && (size += new TextEncoder().encode(JSON.stringify(good[sum.at + n])).length) < 900_000;) n++;
         const r = await post(`/imports/${sum.id}/rows`, { rows: good.slice(sum.at, sum.at + (n ||= 1)) }); sum.created += r.created; sum.updated += r.updated;
       }
       if (onDone) { toast("good", L(`حفظنا ${contactsN(i, sum.created + sum.updated).replace("جهتا", "جهتي")} واخترناهم للحملة`, `Saved ${contactsN(i, sum.created + sum.updated)} and selected them`)); await qc.invalidateQueries({ queryKey: ["groups"] }); return onDone(sum.groupId); }

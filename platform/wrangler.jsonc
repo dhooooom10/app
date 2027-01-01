@@ -29,7 +29,8 @@
     "producers": [{ "binding": "WEBHOOK_QUEUE", "queue": "rasel-webhooks" }],
     "consumers": [
       { "queue": "rasel-webhooks", "max_batch_size": 50, "max_batch_timeout": 1, "max_retries": 8, "retry_delay": 10, "dead_letter_queue": "rasel-webhooks-dlq" },
-      // ما فشل ثماني مرات (قاعدة متوقفة مثلاً) يُعاد كل ساعة لأربعة أيام: طلب إيقاف ضائع مخالفة لا عطل
+      // ما فشل ثماني مرات (قاعدة متوقفة مثلاً) يُعاد كل ساعة حتى أربعة أيام: طلب إيقاف ضائع مخالفة لا عطل.
+      // على الخطة المجانية تُحفظ الرسائل 24 ساعة فقط، وهي تكفي لعودة القاعدة بعد تجدد حدها اليومي
       { "queue": "rasel-webhooks-dlq", "max_batch_size": 10, "max_batch_timeout": 30, "max_retries": 96, "retry_delay": 3600 }
     ]
   },
@@ -47,6 +48,8 @@
   //   SIGNUP_EMAILS (بريد من تسمح لهم بالتسجيل قبل الافتتاح، بفواصل)
   //   ANTHROPIC_API_KEY (اختياري: بدونه يختفي مساعد الكتابة ويعمل كل ما عداه)
   "vars": {
+    // خطة Workers في الحساب. عند الترقية إلى Workers Paid غيّرها إلى "paid" وأعد النشر، فترتفع الحدود اليومية وأحجام الدفعات
+    "CLOUDFLARE_PLAN": "free",
     "APP_URL": "https://rasil.artmimi.app",
     // "invited": لا يسجل إلا من في السر SIGNUP_EMAILS ومالك المنصة. غيّرها إلى "open" بعد موافقة Meta
     "SIGNUPS": "invited",
