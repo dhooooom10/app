@@ -30,8 +30,8 @@ set("database_id", db);
 
 say("مساحة الملفات وقوائم الانتظار");
 // R2 تحتاج تفعيلاً من اللوحة. دونها تُنشر المنصة بالرسائل النصية وحدها، وإعادة الأمر بعد التفعيل تضيفها.
-const r2 = wrangler(["r2", "bucket", "create", "rasel-media"], { may: /already exists|already own|enable R2|10042/i });
-const media = !/enable R2|10042/i.test(r2.out);
+const r2 = wrangler(["r2", "bucket", "create", "rasel-media"], { may: /already exists|already own|enable R2|10042|Authentication error/i });
+const media = !/enable R2|10042|Authentication error/i.test(r2.out);
 writeFileSync(FILE, config().replace(/^(\s*)(?:\/\/ )?("r2_buckets":)/m, (_, s, k) => `${s}${media ? "" : "// "}${k}`));
 for (const q of ["rasel-webhooks", "rasel-webhooks-dlq"]) wrangler(["queues", "create", q], { may: /already (taken|exists)/i });
 
@@ -54,7 +54,7 @@ if (!secrets.includes("TOKEN_KEY")) { wrangler(["secret", "put", "TOKEN_KEY"], {
 
 const app = valueOf("APP_URL"), need = { PLATFORM_ADMINS: "بريدك", RESEND_API_KEY: "مفتاح Resend", META_APP_SECRET: "من تطبيق Meta", META_WEBHOOK_VERIFY_TOKEN: "نص عشوائي تختاره" };
 console.log(`\n✓ المنصة تعمل: ${app}\n  عنوان Webhook لدى Meta: ${app}/webhooks/meta`);
-if (!media) console.log("\n! خدمة R2 غير مفعّلة، فالرسائل نصية فقط ورفع الصور والملفات متوقف. فعّلها من لوحة Cloudflare ثم أعد هذا الأمر.");
+if (!media) console.log("\n! خدمة R2 غير مفعّلة أو لا يشملها المفتاح، فالرسائل نصية فقط ورفع الصور والملفات متوقف. فعّلها من لوحة Cloudflare ثم أعد هذا الأمر.");
 const left = Object.keys(need).filter((k) => !secrets.includes(k));
 if (left.length) console.log(`\nبقي أن تضيف هذه الأسرار من لوحة Cloudflare: Workers ← ${NAME} ← Settings ← Variables and Secrets\n${left.map((k) => `  - ${k}: ${need[k]}`).join("\n")}`);
 for (const k of ["META_APP_ID", "META_CONFIG_ID"]) if (!valueOf(k)) console.log(`  - ${k}: يُكتب في ${FILE} ثم يُعاد هذا الأمر`);

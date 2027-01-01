@@ -11,7 +11,7 @@ let out="",code=0;const input=a.startsWith("secret put")?fs.readFileSync(0,"utf8
 if(a==="whoami")out=s.loggedOut?"You are not authenticated.":"ok";
 else if(a==="d1 list --json")out=JSON.stringify(s.db?[{name:"rasel",uuid:s.db}]:[]);
 else if(a==="d1 create rasel")s.db="11111111-2222-3333-4444-555555555555";
-else if(a.startsWith("r2 ")&&s.noR2){out="Please enable R2 through the Cloudflare Dashboard. [code: 10042]";code=1}
+else if(a.startsWith("r2 ")&&s.noR2){out=s.noR2==="auth"?"Authentication error [code: 10000]":"Please enable R2 through the Cloudflare Dashboard. [code: 10042]";code=1}
 else if(/ create /.test(a)){if(s.made.includes(a)){out="already exists";code=1}else s.made.push(a)}
 else if(a==="deploy")out="Deployed\\n  https://rasel-platform.demo-1.workers.dev";
 else if(a.startsWith("secret list")){if(s.listFails){out="[ERROR] 500";code=1}else out=JSON.stringify(s.secrets.map(name=>({name})))}
@@ -50,6 +50,10 @@ it("دون R2 ينشر بالرسائل النصية، وبعد تفعيلها �
   expect(r.config()).toMatch(/^\s*\/\/ "r2_buckets"/m); expect(r.read().calls).toContain("deploy");
   r.set({ noR2: false }); expect(r.run().status).toBe(0);
   expect(r.config().match(/^.*"r2_buckets".*$/m)![0]).toBe(had);
+});
+it("مفتاح بلا صلاحية R2 لا يوقف النشر", () => {
+  const r = rig({ noR2: "auth" }), one = r.run();
+  expect(one.status, one.stderr).toBe(0); expect(r.read().calls).toContain("deploy");
 });
 it("لا يكتب مفتاح التشفير إذا تعذر التأكد من غيابه", () => {
   const r = rig({ listFails: true });
