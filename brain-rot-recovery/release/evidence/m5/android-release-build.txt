@@ -1,0 +1,49 @@
+# First Android release build (2027-01-01), branch monetization/v1
+
+Built in the cloud session: expo prebuild (android/ is generated and gitignored), then gradlew assembleRelease
+SDK/NDK from React Native's official build image (reactnativecommunity/react-native-android:v22.0): platform android-37.0, build-tools 37.0.0, NDK 28.2.13676358 (Expo's default 27.1 was not available, passed with -PndkVersion).
+Only arm64-v8a, signed with the debug key: a trial copy, NOT the store build (the store build is signed by EAS credentials).
+Result: BUILD SUCCESSFUL, 922 tasks, no errors. Not run on a device or emulator here.
+
+## aapt2 dump badging (free version on)
+package: name='com.brainrotrecovery.app' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'MIND RESET'
+native-code: 'arm64-v8a'
+
+## Permissions in the merged manifest, and the library that adds each
+- android.permission.INTERNET  <- AndroidManifest.xml:9:3-64
+- android.permission.MODIFY_AUDIO_SETTINGS  <- AndroidManifest.xml:10:3-77
+- android.permission.VIBRATE  <- AndroidManifest.xml:14:3-63
+- android.permission.WAKE_LOCK  <- ADDED from :react-native-google-mobile-ads
+- android.permission.ACCESS_NETWORK_STATE  <- ADDED from :react-native-google-mobile-ads
+- com.android.vending.BILLING  <- ADDED from :expo-iap
+- android.permission.RECEIVE_BOOT_COMPLETED  <- ADDED from host.exp.exponent:expo.modules.notifications:58.1.12
+- android.permission.POST_NOTIFICATIONS  <- ADDED from host.exp.exponent:expo.modules.notifications:58.1.12
+- android.permission.USE_BIOMETRIC  <- ADDED from androidx.biometric:biometric:1.1.0
+- android.permission.USE_FINGERPRINT  <- ADDED from androidx.biometric:biometric:1.1.0
+- android.permission.ACCESS_ADSERVICES_ATTRIBUTION  <- ADDED from com.google.android.gms:play-services-ads-api:25.5.0
+- com.google.android.c2dm.permission.RECEIVE  <- ADDED from com.google.firebase:firebase-messaging:25.0.1
+- android.permission.FOREGROUND_SERVICE  <- AndroidManifest.xml:7:3-109
+- com.brainrotrecovery.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION  <- ADDED from androidx.core:core:1.18.0
+- com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE  <- ADDED from com.android.installreferrer:installreferrer:2.2
+- com.sec.android.provider.badge.permission.READ  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.sec.android.provider.badge.permission.WRITE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.htc.launcher.permission.READ_SETTINGS  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.htc.launcher.permission.UPDATE_SHORTCUT  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.sonyericsson.home.permission.BROADCAST_BADGE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.sonymobile.home.permission.PROVIDER_INSERT_BADGE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.anddoes.launcher.permission.UPDATE_COUNT  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.majeur.launcher.permission.UPDATE_BADGE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.huawei.android.launcher.permission.CHANGE_BADGE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.huawei.android.launcher.permission.READ_SETTINGS  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.huawei.android.launcher.permission.WRITE_SETTINGS  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- android.permission.READ_APP_BADGE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.oppo.launcher.permission.READ_SETTINGS  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- com.oppo.launcher.permission.WRITE_SETTINGS  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- me.everything.badger.permission.BADGE_COUNT_READ  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+- me.everything.badger.permission.BADGE_COUNT_WRITE  <- ADDED from me.leolin:ShortcutBadger:1.1.22
+
+## SHA-256
+98828de2dea29c9a7cd0411529cd31f2ec424749657f128b4d4d9a3ff182f68d  MIND-RESET-trial-all-games.apk
+0182b9b7bdfd9ac77c90dad1f06b81b542f8e4dc86b18136b0e2bb1bb4f728ff  MIND-RESET-trial-free-version.apk
