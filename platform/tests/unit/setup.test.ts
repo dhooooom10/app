@@ -23,7 +23,7 @@ function rig(over: Record<string, unknown> = {}, domain = false) {
   dir = mkdtempSync(join(tmpdir(), "rasel-setup-"));
   mkdirSync(join(dir, "bin"));
   for (const [n, t] of [["npx", FAKE], ["npm", "#!/bin/sh\nexit 0"]] as const) { writeFileSync(join(dir, "bin", n), t); chmodSync(join(dir, "bin", n), 0o755); }
-  const own = readFileSync("wrangler.jsonc", "utf8");
+  const own = readFileSync("wrangler.jsonc", "utf8").replace(/\/\/ ("r2_buckets":)/, "$1");
   writeFileSync(join(dir, "wrangler.jsonc"), domain ? own : own.replace(/"APP_URL": "[^"]*"/, '"APP_URL": "https://example.com"'));
   const state = join(dir, "state.json"), read = () => JSON.parse(readFileSync(state, "utf8"));
   writeFileSync(state, JSON.stringify({ calls: [], made: [], secrets: [], ...over }));

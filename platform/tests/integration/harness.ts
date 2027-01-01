@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHmac, scryptSync } from "node:crypto";
@@ -20,6 +20,13 @@ export async function until<T>(f: () => Promise<T | false | null | undefined>, m
 /** نظير src/lib/password.ts بتنفيذ Node الأصلي. */
 export const passKey = (email: string, pw: string) => scryptSync(pw.normalize("NFKC"), `rasel:v1:${email.trim().toLowerCase()}`, 32, { N: 16384, r: 8, p: 5 }).toString("base64url");
 
+/** إعداد النشر نفسه ومعه R2 دائماً: قد تكون موقوفة في الحساب، لكن الملفات تبقى مختبرة. */
+function testConfig() {
+  const file = "wrangler.test.jsonc", text = readFileSync("wrangler.jsonc", "utf8").replace(/\/\/ ("r2_buckets":)/, "$1");
+  if (!existsSync(file) || readFileSync(file, "utf8") !== text) writeFileSync(file, text);
+  return file;
+}
+
 /** خادم wrangler حقيقي (workerd + D1 + R2 + Queues + DO) بقاعدة بيانات مؤقتة، ومحاكي Meta بجانبه. */
 /** limits: حدود الباقة المجانية في هذا الاختبار؛ واسعة ما لم يكن الاختبار عن الحدود نفسها. */
 export async function boot(port: number, opts: { realLimits?: boolean; invited?: string; paid?: boolean; dailyWrites?: string } = {}) {
@@ -39,7 +46,7 @@ export async function boot(port: number, opts: { realLimits?: boolean; invited?:
   const admin = `owner-${port}@example.test`;
   const vars = { ...(opts.invited ? { SIGNUPS: "invited", SIGNUP_EMAILS: opts.invited } : { SIGNUPS: "open" }), CLOUDFLARE_PLAN: opts.paid ? "paid" : "free", DAILY_WRITES: opts.dailyWrites ?? "85000", ANTHROPIC_BASE_URL: `http://localhost:${port + 4000}`, ANTHROPIC_API_KEY: "sim", MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
   let log = "";
-  const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false", "--infer-origin-from-routes=false",
+  const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--config", testConfig(), "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false", "--infer-origin-from-routes=false",
     ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { detached: true });
   p.stdout!.on("data", (d) => (log += d)); p.stderr!.on("data", (d) => (log += d));
   await until(async () => (await fetch(`${base}/api/me`).catch(() => null))?.status === 401, 50_000).catch(() => { throw new Error(log); });

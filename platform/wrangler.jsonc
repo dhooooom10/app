@@ -22,9 +22,9 @@
 
   "d1_databases": [
     // استبدل database_id بالقيمة الناتجة من: npx wrangler d1 create rasel
-    { "binding": "DB", "database_name": "rasel", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "rasel", "database_id": "c3e56b78-b914-44ce-aed8-c6c38024d360", "migrations_dir": "migrations" }
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "rasel-media" }],
+  // "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "rasel-media" }],
   "queues": {
     "producers": [{ "binding": "WEBHOOK_QUEUE", "queue": "rasel-webhooks" }],
     "consumers": [
