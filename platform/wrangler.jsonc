@@ -6,6 +6,12 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
+  // المنصة على نطاق فرعي وحده. artmimi.app نفسه لموقع آخر: لا تضع هنا النطاق الأصلي ولا "*"
+  // لتغيير العنوان: هنا وفي APP_URL وMAIL_FROM معاً
+  "routes": [{ "pattern": "rasil.artmimi.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
   // الواجهة (SPA) تُقدَّم من نفس العامل؛ مسارات الخادم تمر بالكود أولاً
   "assets": {
     "directory": "./dist",
@@ -41,14 +47,14 @@
   //   SIGNUP_EMAILS (بريد من تسمح لهم بالتسجيل قبل الافتتاح، بفواصل)
   //   ANTHROPIC_API_KEY (اختياري: بدونه يختفي مساعد الكتابة ويعمل كل ما عداه)
   "vars": {
-    "APP_URL": "https://example.com",
+    "APP_URL": "https://rasil.artmimi.app",
     // "invited": لا يسجل إلا من في السر SIGNUP_EMAILS ومالك المنصة. غيّرها إلى "open" بعد موافقة Meta
     "SIGNUPS": "invited",
     "META_APP_ID": "",
     "META_CONFIG_ID": "",
     "GRAPH_BASE_URL": "https://graph.facebook.com",
     "GRAPH_VERSION": "v27.0",
-    "MAIL_FROM": "",
+    "MAIL_FROM": "RASEL <no-reply@rasil.artmimi.app>",
     "MOYASAR_BASE_URL": "https://api.moyasar.com/v1",
     // مساعد الكتابة: نموذج اقتصادي سريع يكفي لنص قصير، ويمكن تغييره من هنا
     "ANTHROPIC_BASE_URL": "https://api.anthropic.com",

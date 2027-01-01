@@ -31,7 +31,7 @@ if (vars.MOYASAR_BASE_URL?.includes("localhost:4020")) {
   console.log("Moyasar simulator: http://localhost:4020");
 }
 if (vars.ANTHROPIC_BASE_URL?.includes("localhost:4030")) { await startAnthropic({ port: 4030 }); console.log("Assistant simulator: http://localhost:4030"); }
-const kids = [run("vite", ["build", "--watch", "--mode", "development"]), run("wrangler", ["dev", "--port", "8787"])];
+const kids = [run("vite", ["build", "--watch", "--mode", "development"]), run("wrangler", ["dev", "--port", "8787", "--infer-origin-from-routes=false"])];
 // wrangler المحلي لا يطلق المؤقتات، فنستدعيها هنا كل دقيقة كما تفعل Cloudflare
 setInterval(() => fetch("http://localhost:8787/cdn-cgi/handler/scheduled?cron=*+*+*+*+*").catch(() => {}), 60_000);
 const stop = () => { kids.forEach((k) => k.kill()); process.exit(); };

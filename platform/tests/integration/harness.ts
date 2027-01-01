@@ -36,7 +36,7 @@ export async function boot(port: number, opts: { realLimits?: boolean; invited?:
   const admin = `owner-${port}@example.test`;
   const vars = { ...(opts.invited ? { SIGNUPS: "invited", SIGNUP_EMAILS: opts.invited } : { SIGNUPS: "open" }), ANTHROPIC_BASE_URL: `http://localhost:${port + 4000}`, ANTHROPIC_API_KEY: "sim", MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
   let log = "";
-  const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false",
+  const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false", "--infer-origin-from-routes=false",
     ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { detached: true });
   p.stdout!.on("data", (d) => (log += d)); p.stderr!.on("data", (d) => (log += d));
   await until(async () => (await fetch(`${base}/api/me`).catch(() => null))?.status === 401, 50_000).catch(() => { throw new Error(log); });

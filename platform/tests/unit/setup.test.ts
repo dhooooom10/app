@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -18,11 +18,12 @@ else if(a.startsWith("secret put")){s.secrets.push(a.split(" ")[2]);s.key=input}
 fs.writeFileSync(S,JSON.stringify(s));console.log(out);process.exit(code)`;
 let dir = "";
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
-function rig(over = {}) {
+function rig(over = {}, domain = false) {
   dir = mkdtempSync(join(tmpdir(), "rasel-setup-"));
   mkdirSync(join(dir, "bin"));
   for (const [n, t] of [["npx", FAKE], ["npm", "#!/bin/sh\nexit 0"]] as const) { writeFileSync(join(dir, "bin", n), t); chmodSync(join(dir, "bin", n), 0o755); }
-  copyFileSync("wrangler.jsonc", join(dir, "wrangler.jsonc"));
+  const own = readFileSync("wrangler.jsonc", "utf8");
+  writeFileSync(join(dir, "wrangler.jsonc"), domain ? own : own.replace(/"APP_URL": "[^"]*"/, '"APP_URL": "https://example.com"'));
   const state = join(dir, "state.json"), read = () => JSON.parse(readFileSync(state, "utf8"));
   writeFileSync(state, JSON.stringify({ calls: [], made: [], secrets: [], ...over }));
   const run = () => spawnSync(process.execPath, [resolve("scripts/setup.mjs")], { cwd: dir, encoding: "utf8", env: { ...process.env, PATH: `${join(dir, "bin")}:${process.env.PATH}`, FAKE_STATE: state } });
@@ -47,4 +48,13 @@ it("لا يكتب مفتاح التشفير إذا تعذر التأكد من غ
 it("يتوقف قبل أي تغيير دون تسجيل دخول", () => {
   const r = rig({ loggedOut: true });
   expect(r.run().status).toBe(1); expect(r.read().calls).toEqual(["whoami"]);
+});
+it("النطاق المكتوب يبقى كما هو، والنشر لا يمس إلا النطاق الفرعي", () => {
+  const r = rig({}, true), out = r.run();
+  expect(out.status, out.stderr).toBe(0);
+  expect(out.stdout).toContain("https://rasil.artmimi.app/webhooks/meta");
+  expect(r.read().calls.filter((c: string) => c === "deploy")).toHaveLength(1);
+  const routes = r.config().match(/"routes": (\[.*\])/)![1]!;
+  expect(JSON.parse(routes)).toEqual([{ pattern: "rasil.artmimi.app", custom_domain: true }]);
+  expect(r.config()).toContain('"workers_dev": false');
 });

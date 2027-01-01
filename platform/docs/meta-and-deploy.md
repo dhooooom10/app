@@ -10,7 +10,7 @@
 2. أنشئ تطبيقاً من نوع Business وأضف منتج WhatsApp، وسجّل بصفة **Tech Provider**.
 3. اطلب **Advanced Access** لصلاحيتي `whatsapp_business_management` و`whatsapp_business_messaging`. تطلب المراجعة تسجيلاً مصوراً لإنشاء قالب وإرسال رسالة.
 4. من Facebook Login for Business أنشئ إعداد Embedded Signup واحتفظ برقمه (**Configuration ID**).
-5. أضف نطاقك (HTTPS) إلى Allowed domains وValid OAuth redirect URIs.
+5. أضف `rasil.artmimi.app` إلى Allowed domains وValid OAuth redirect URIs.
 6. أضف روابط `/privacy` و`/terms` و`/data-deletion`. نصها مسودة يجب أن يعتمدها صاحب المنشأة.
 
 قبل اكتمال المراجعة يمكنك تجربة الربط بحسابات مضافة إلى التطبيق بدور مطوّر أو مختبِر.
@@ -27,7 +27,21 @@ npx wrangler login
 npm run setup
 ```
 
-ينشئ الأمر الثاني القاعدة ومساحة الملفات وقوائم الانتظار، وينشر المنصة، ويولّد مفتاح التشفير `TOKEN_KEY`. تكراره آمن ولا يستبدل شيئاً موجوداً. لا يحتاج إلى نطاق: يعطيك عنواناً مثل `https://rasel-platform.اسمك.workers.dev`.
+ينشئ الأمر الثاني القاعدة ومساحة الملفات وقوائم الانتظار، وينشر المنصة، ويولّد مفتاح التشفير `TOKEN_KEY`. تكراره آمن ولا يستبدل شيئاً موجوداً. العنوان `https://rasil.artmimi.app` مكتوب في `wrangler.jsonc`، وتنشئ Cloudflare [سجله وشهادته تلقائياً](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+
+**حدود هذا النشر:**
+
+- يُنشر في الحساب الذي يملك `artmimi.app` وحده، بمفتاح خاص برَسِل.
+- لا يُلمس `artmimi.app` نفسه ولا `www` ولا سجلاتهما. كل ما يُضاف ينتهي بـ `rasil.artmimi.app`.
+- لا يُنشر شيء على `hemm.org.sa` أو ما تحته، ولا يُستخدم مفتاح «همم».
+
+**صلاحيات المفتاح** (قالب Edit Cloudflare Workers مع إضافتين): ‏D1 Edit وQueues Edit على الحساب، و[Workers Routes Edit](https://developers.cloudflare.com/workers/authorization/workers/) على النطاق `artmimi.app` فقط. قبل أول نشر تأكد أن المفتاح يرى هذا النطاق.
+
+| البند | التكلفة |
+|---|---|
+| Workers Paid | [5 دولارات شهرياً](https://developers.cloudflare.com/workers/platform/pricing/)، تشمل 10 ملايين طلب |
+| R2 | [مجاني حتى 10 جيجابايت](https://developers.cloudflare.com/r2/pricing/) |
+| Resend | [مجاني حتى 3,000 رسالة شهرياً و100 يومياً](https://resend.com/pricing)، ثم 20 دولاراً شهرياً |
 
 `TOKEN_KEY` محفوظ في Cloudflare فقط ولا يُعرض. حذفه أو استبداله يعني أن يعيد كل العملاء ربط أرقامهم، وألا يدخل من فعّل التحقق بخطوتين إلا برمز استرداد.
 
@@ -52,9 +66,9 @@ npm run deploy
 
 أما `META_APP_ID` و`META_CONFIG_ID` فيُكتبان في `wrangler.jsonc` ثم يُعاد النشر.
 
-**قبل شراء النطاق:** يستخدم الإعداد مرسل Resend التجريبي، ولا [يصل إلا إلى بريد صاحب حساب Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). فسجّل في المنصة بالبريد نفسه.
+**بريد الإرسال:** أضف `rasil.artmimi.app` في Resend ← Domains (لا النطاق الأصلي)، ثم أضف السجلات التي يعرضها في DNS لدى Cloudflare كما هي، ودون تفعيل Proxy. يجب أن ينتهي اسم كل سجل بـ `rasil`، فإن ظهر سجل على النطاق الأصلي فتوقف. المرسل هو `no-reply@rasil.artmimi.app`، ولا يعمل البريد قبل أن تصبح الحالة Verified.
 
-**عند شراء النطاق:** اربطه من Settings ← ‏Domains & Routes، وغيّر `APP_URL` و`MAIL_FROM` في `wrangler.jsonc`، وأعد النشر، ثم حدّث العنوان لدى Meta وMoyasar.
+**لتغيير العنوان:** غيّر `routes` و`APP_URL` و`MAIL_FROM` في `wrangler.jsonc` معاً، وأعد النشر، ثم حدّث العنوان لدى Meta وMoyasar وResend.
 
 **التسجيل مغلق افتراضياً** إلا للمدعوين. لفتحه للجميع اجعل `SIGNUPS` في `wrangler.jsonc` بقيمة `open` وأعد النشر.
 
@@ -62,7 +76,7 @@ npm run deploy
 
 في تطبيق Meta ← WhatsApp ← Configuration:
 
-- Callback URL: ‏`https://نطاقك/webhooks/meta`
+- Callback URL: ‏`https://rasil.artmimi.app/webhooks/meta`
 - Verify token: القيمة نفسها أعلاه
 - الحقول: `messages`، `message_template_status_update`، `phone_number_quality_update`، `business_capability_update`، `account_update`، `user_preferences`
 
@@ -84,7 +98,7 @@ npx wrangler secret put MOYASAR_WEBHOOK_SECRET
 ```
 
    الأمر الأوسط يولّد نصاً عشوائياً: ضعه في السر الأخير، وفي خانة Secret Token لدى Moyasar.
-3. في لوحة Moyasar أضف Webhook إلى `https://نطاقك/webhooks/moyasar` لأحداث الدفع والاسترداد. إن طلبت رمز تحقق فستجده في لوحة المالك ← السجلات.
+3. في لوحة Moyasar أضف Webhook إلى `https://rasil.artmimi.app/webhooks/moyasar` لأحداث الدفع والاسترداد. إن طلبت رمز تحقق فستجده في لوحة المالك ← السجلات.
 4. افتح `/admin` بحساب المالك، وفعّل له **التحقق بخطوتين** من «الحساب والفريق».
 5. من «إعدادات البيع» أدخل اسم المنشأة. الدفع مغلق إلى أن يُحفظ.
 6. من «الباقات» اعتمد أسعارك وحدودك. **الأسعار الحالية أمثلة.**

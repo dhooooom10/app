@@ -21,7 +21,7 @@
 |---|---|
 | سجل تجاري ساري | الوثيقة الأساسية للتوثيق في السعودية بحسب مصادر غير رسمية. اختر من القائمة التي تعرضها لك Meta |
 | الاسم والعنوان والهاتف كما في السجل حرفياً | أي اختلاف بينها وبين بيانات Meta سبب شائع للرفض |
-| نطاق خاص، مثل `rasel.example` | لا يلزم للتجربة على أرقامك. اشترِه قبل طلب المراجعة، دون كلمة WhatsApp |
+| عنوان المنصة `rasil.artmimi.app` | النطاق الأصلي مسجّل، ويُفعّل العنوان عند النشر |
 | بريد على النطاق | للدعم وللتواصل مع Meta |
 | حساب فيسبوك شخصي حقيقي مع التحقق بخطوتين | يصبح مدير المحفظة التجارية. قد تطلب Meta هويتك وصورة شخصية |
 | رقم جوال للتجربة | يفضّل رقم جديد لم يُستخدم في واتساب |
@@ -35,11 +35,11 @@
 
 ### الخطوة 1: انشر المنصة
 
-تطلب Meta روابط تعمل بـ HTTPS. يمكنك البدء بعنوان Cloudflare المجاني ثم الانتقال إلى نطاقك. بعد النشر يكون لديك:
+تطلب Meta روابط تعمل بـ HTTPS. بعد النشر يكون لديك:
 
-- الخصوصية: `https://نطاقك/privacy`
-- الشروط: `https://نطاقك/terms`
-- حذف البيانات: `https://نطاقك/data-deletion`
+- الخصوصية: `https://rasil.artmimi.app/privacy`
+- الشروط: `https://rasil.artmimi.app/terms`
+- حذف البيانات: `https://rasil.artmimi.app/data-deletion`
 
 الصفحات جاهزة في المنصة، وتأخذ اسم منشأتك وبريدك من لوحة المالك. **اقرأ نصها واعتمده، ويفضّل مع مختص نظامي.**
 
@@ -72,7 +72,7 @@
 
 1. وافق على شروط Tech Provider من صفحة WhatsApp في التطبيق.
 2. افتح Facebook Login for Business، ثم Settings، وفعّل: Client OAuth login وWeb OAuth login وEnforce HTTPS وEmbedded Browser OAuth Login وStrict Mode وLogin with the JavaScript SDK.
-3. أضف نطاقك في **Allowed domains** وفي **Valid OAuth redirect URIs**.
+3. أضف `rasil.artmimi.app` في **Allowed domains** وفي **Valid OAuth redirect URIs**.
 4. من Configurations أنشئ إعداداً من القالب **WhatsApp Embedded Signup Configuration With 60 Expiration Token**.
 5. انسخ **Configuration ID** و**App ID** وضعهما في `wrangler.jsonc`.
 
@@ -80,7 +80,7 @@
 
 ### الخطوة 5: اربط الإشعارات (Webhooks)
 
-- Callback URL: ‏`https://نطاقك/webhooks/meta`
+- Callback URL: ‏`https://rasil.artmimi.app/webhooks/meta`
 - Verify token: القيمة التي حفظتها في `META_WEBHOOK_VERIFY_TOKEN`
 - الحقول: `messages` و`message_template_status_update` و`phone_number_quality_update` و`business_capability_update` و`account_update` و`user_preferences`
 
@@ -120,7 +120,7 @@
 
 **Test instructions**
 
-> 1. Open https://YOUR-DOMAIN/login and sign in with the test account provided.
+> 1. Open https://rasil.artmimi.app/login and sign in with the test account provided.
 > 2. Switch the interface to English.
 > 3. Open "Settings", then "WhatsApp number", to see the Embedded Signup entry point.
 > 4. Open "Templates" and choose "New template" to create a template.
