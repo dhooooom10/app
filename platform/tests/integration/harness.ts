@@ -22,7 +22,7 @@ export const passKey = (email: string, pw: string) => scryptSync(pw.normalize("N
 
 /** خادم wrangler حقيقي (workerd + D1 + R2 + Queues + DO) بقاعدة بيانات مؤقتة، ومحاكي Meta بجانبه. */
 /** limits: حدود الباقة المجانية في هذا الاختبار؛ واسعة ما لم يكن الاختبار عن الحدود نفسها. */
-export async function boot(port: number, opts: { realLimits?: boolean; invited?: string; paid?: boolean } = {}) {
+export async function boot(port: number, opts: { realLimits?: boolean; invited?: string; paid?: boolean; dailyWrites?: string } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "rasel-"));
   const base = `http://localhost:${port}`, graph = `http://localhost:${port + 1000}`;
   const sql = (q: string) => {
@@ -37,7 +37,7 @@ export async function boot(port: number, opts: { realLimits?: boolean; invited?:
   const pay = await startMoyasar({ port: port + 3000, webhookUrl: `${base}/webhooks/moyasar`, key: "sk_test_x", secret: SECRET });
   const ai = await startAnthropic({ port: port + 4000 });
   const admin = `owner-${port}@example.test`;
-  const vars = { ...(opts.invited ? { SIGNUPS: "invited", SIGNUP_EMAILS: opts.invited } : { SIGNUPS: "open" }), CLOUDFLARE_PLAN: opts.paid ? "paid" : "free", ANTHROPIC_BASE_URL: `http://localhost:${port + 4000}`, ANTHROPIC_API_KEY: "sim", MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
+  const vars = { ...(opts.invited ? { SIGNUPS: "invited", SIGNUP_EMAILS: opts.invited } : { SIGNUPS: "open" }), CLOUDFLARE_PLAN: opts.paid ? "paid" : "free", DAILY_WRITES: opts.dailyWrites ?? "85000", ANTHROPIC_BASE_URL: `http://localhost:${port + 4000}`, ANTHROPIC_API_KEY: "sim", MOYASAR_BASE_URL: `http://localhost:${port + 3000}/v1`, MOYASAR_SECRET_KEY: "sk_test_x", MOYASAR_WEBHOOK_SECRET: SECRET, PLATFORM_ADMINS: admin, APP_URL: base, META_APP_ID: "1", META_CONFIG_ID: "2", META_APP_SECRET: SECRET, META_WEBHOOK_VERIFY_TOKEN: "vt", GRAPH_BASE_URL: graph, TOKEN_KEY: Buffer.alloc(32, 9).toString("base64") };
   let log = "";
   const p: ChildProcess = spawn("npx", ["wrangler", "dev", "--port", String(port), "--inspector-port", String(port + 2000), "--persist-to", dir, "--show-interactive-dev-session=false", "--infer-origin-from-routes=false",
     ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { detached: true });

@@ -1,7 +1,7 @@
 import type { NumberSender } from "./sender";
 import type { Role } from "../shared/api";
 
-type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "SIGNUPS" | "ANTHROPIC_BASE_URL" | "CLOUDFLARE_PLAN" | "MEDIA";
+type Plain = "SENDER" | "GRAPH_VERSION" | "MAIL_FROM" | "WEBHOOK_QUEUE" | "AI_MODEL" | "SIGNUPS" | "ANTHROPIC_BASE_URL" | "CLOUDFLARE_PLAN" | "DAILY_WRITES" | "MEDIA";
 export type AppEnv = Omit<Env, Plain> & {
   SENDER: DurableObjectNamespace<NumberSender>;
   WEBHOOK_QUEUE: Queue<WebhookJob>;
@@ -9,6 +9,7 @@ export type AppEnv = Omit<Env, Plain> & {
   MEDIA?: R2Bucket;
   /** "free" أو "paid": خطة Workers في حساب Cloudflare. */
   CLOUDFLARE_PLAN: string;
+  DAILY_WRITES: string;
   GRAPH_VERSION: string;
   MAIL_FROM: string;
   RESEND_API_KEY?: string;

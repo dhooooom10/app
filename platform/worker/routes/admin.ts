@@ -1,4 +1,4 @@
-import { dailyRoom, FREE_DAY, onFree } from "../lib/capacity";
+import { dailyMax, dailyRoom, onFree } from "../lib/capacity";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { isVatNumber, normalizeCode, type PlanLimits } from "../../shared/billing";
@@ -78,7 +78,7 @@ export const admin = new Hono<HonoEnv>()
     const e = c.env;
     return c.json({
       customers: t, subscriptions: s, revenueMonth: rev.n, live: !!live, messages: msg, whatsapp: q, errors24h: vis.n,
-      today: onFree(c.env) ? { left: room.messages, max: FREE_DAY.writes / FREE_DAY.message } : null,
+      today: onFree(c.env) ? { left: room.messages, max: dailyMax(c.env) } : null,
       revenue: Array.from({ length: 12 }, (_, i) => { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11 + i, 1)).toISOString().slice(0, 7); return { month: m, total: by.get(m) ?? 0 }; }),
       setup: {
         meta: (["META_APP_ID", "META_CONFIG_ID", "META_APP_SECRET", "META_WEBHOOK_VERIFY_TOKEN", "TOKEN_KEY"] as const).every((k) => e[k]),

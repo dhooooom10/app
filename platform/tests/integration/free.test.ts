@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { approvedTemplate, boot, campaign, connect, importRows, passKey, phones, until, type Client, type Rig } from "./harness";
 
 // سلوك المنصة على خطة Cloudflare المجانية، وهي الافتراضية
 let rig: Rig, a: Client, acc: any, tpl: string;
-beforeAll(async () => { rig = await boot(8813); a = await rig.signup("المجانية"); acc = await connect(a); tpl = await approvedTemplate(a, acc.id); }, 90_000);
+beforeAll(async () => { rig = await boot(8813, { dailyWrites: /"DAILY_WRITES": "(\d+)"/.exec(readFileSync("wrangler.jsonc", "utf8"))![1] }); a = await rig.signup("المجانية"); acc = await connect(a); tpl = await approvedTemplate(a, acc.id); }, 90_000);
 afterAll(() => rig?.stop());
 const make = async (groupId: string, over: object = {}) => (await a.post("/api/campaigns", campaign({ numberId: acc.numbers[0].id, templateId: tpl, audience: { type: "groups", ids: [groupId] }, ...over }))).json.id as string;
 const status = (id: string, s: string, at = Math.floor(Date.now() / 1000)) => ({ object: "whatsapp_business_account", entry: [{ id: "900100", changes: [{ field: "messages", value: { statuses: [{ id, status: s, timestamp: String(at), recipient_id: "9665" }] } }] }] });
@@ -64,7 +65,7 @@ it("ملف الترويسة يصل إلى Meta كما رُفع، عند الاع
 it("سعة اليوم تمنع الحملة والاستيراد قبل أن تتوقف القاعدة، ولا تمنع موعداً في يوم آخر", async () => {
   const g = (await importRows(a, phones(20, 500), { group: "عشرون" })).groupId, id = await make(g);
   const used = (n: number) => rig.sql(`UPDATE imports SET updated_count=${n} WHERE id=(SELECT id FROM imports ORDER BY created_at LIMIT 1)`);
-  used(10_590); // يبقى أقل من 20 رسالة
+  used(6_215); // يبقى أقل من 20 رسالة
   const pf = (await a.post(`/api/campaigns/${id}/preflight`)).json;
   expect(pf.canLaunch).toBe(false);
   expect(pf.checks.find((c: any) => c.code === "platform_daily")).toMatchObject({ level: "block" });
@@ -74,7 +75,7 @@ it("سعة اليوم تمنع الحملة والاستيراد قبل أن ت�
   const later = await make(g, { scheduledAt: Date.now() + 2 * 86_400_000 });
   expect((await a.post(`/api/campaigns/${later}/preflight`)).json.checks.some((c: any) => c.code === "platform_daily")).toBe(false);
   const o = await rig.signup("المالك", rig.admin), seen = (await o.get("/api/admin/overview")).json.today;
-  expect(seen.max).toBe(4250); expect(seen.left).toBeLessThan(20);
+  expect(seen.max).toBe(2500); expect(seen.left).toBeLessThan(20);
   used(0);
   expect((await a.post(`/api/campaigns/${id}/preflight`)).json.canLaunch).toBe(true);
 });

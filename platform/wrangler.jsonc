@@ -50,6 +50,8 @@
   "vars": {
     // خطة Workers في الحساب. عند الترقية إلى Workers Paid غيّرها إلى "paid" وأعد النشر، فترتفع الحدود اليومية وأحجام الدفعات
     "CLOUDFLARE_PLAN": "free",
+    // نصيب رَسِل من 100,000 كتابة يومية تتقاسمها كل قواعد الحساب. الباقي للقواعد الأخرى وللدخول والإعدادات. لا أثر له مع "paid"
+    "DAILY_WRITES": "50000",
     "APP_URL": "https://rasil.artmimi.app",
     // "invited": لا يسجل إلا من في السر SIGNUP_EMAILS ومالك المنصة. غيّرها إلى "open" بعد موافقة Meta
     "SIGNUPS": "invited",
