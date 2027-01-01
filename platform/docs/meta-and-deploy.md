@@ -29,9 +29,9 @@ npm run setup
 
 ينشئ الأمر الثاني القاعدة ومساحة الملفات وقوائم الانتظار، وينشر المنصة، ويولّد مفتاح التشفير `TOKEN_KEY`. تكراره آمن ولا يستبدل شيئاً موجوداً. العنوان `https://rasil.artmimi.app` مكتوب في `wrangler.jsonc`، وتنشئ Cloudflare [سجله وشهادته تلقائياً](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
-**النشر من GitHub (الطريقة المعتمدة للمالك):** تبني Cloudflare المنصة وتنشرها عبر [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)، وهي [مجانية حتى 3,000 دقيقة شهرياً](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/). الإعداد: اسم المشروع `rasel-platform`، والمجلد `platform`، وأمر البناء `npm run build`، وأمر النشر `npx wrangler deploy`. [المفتاح الذي تنشئه Cloudflare تلقائياً](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) لا يشمل Queues، فأضف إليه **Queues ← Edit**. كل رفع إلى الفرع المختار يُنشر تلقائياً. ترحيلات القاعدة لا تُطبَّق معه، فشغّل `npm run db:remote` قبل رفع أي ترحيل جديد.
+**النشر من GitHub (أوفر، لأن ملفات الواجهة لا تُحسب من الطلبات اليومية):** تبني Cloudflare المنصة وتنشرها عبر [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)، وهي [مجانية حتى 3,000 دقيقة شهرياً](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/). الإعداد: اسم المشروع `rasel-platform`، والمجلد `platform`، وأمر البناء `npm run build`، وأمر النشر `npx wrangler deploy`. [المفتاح الذي تنشئه Cloudflare تلقائياً](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) لا يشمل Queues، فأضف إليه **Queues ← Edit**. كل رفع إلى الفرع المختار يُنشر تلقائياً. ترحيلات القاعدة لا تُطبَّق معه، فشغّل `npm run db:remote` قبل رفع أي ترحيل جديد.
 
-لا يعمل `npm run setup` كاملاً من جلسة سحابية تحقن مفتاح Cloudflare في الوسيط: رفع ملفات الواجهة يحتاج رمزاً مؤقتاً في الترويسة نفسها.
+لا يعمل `npm run setup` كاملاً من جلسة سحابية تحقن مفتاح Cloudflare في الوسيط: رفع ملفات الواجهة يحتاج رمزاً مؤقتاً في الترويسة نفسها. منها استخدم `npm run deploy:embedded`: ينشر الموارد نفسها وملفات الواجهة داخل العامل، وكل ملف يُطلب يُحسب من 100,000 طلب يومي. هكذا نُشرت المنصة أول مرة في 1 يناير 2027.
 
 **حدود هذا النشر:**
 
