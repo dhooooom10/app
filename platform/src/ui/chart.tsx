@@ -8,20 +8,22 @@ interface BarItem { key: string; value: number; tick: string; tip: ReactNode; ro
 /** أعمدة عبر الزمن. في العربية يبدأ الزمن من اليمين ومحور القيم على اليمين. */
 function Bars({ data, label, format, head, empty }: { empty?: string; data: BarItem[]; label: string; format: (v: number) => string; head: string[] }) {
   const i = useI18n(), rtl = i.dir === "rtl";
-  const ref = useRef<HTMLDivElement>(null), [w, setW] = useState(640), [hot, setHot] = useState<number | null>(null);
+  const ref = useRef<HTMLDivElement>(null), [w, setW] = useState(640), [over, setOver] = useState<number | null>(null), [pin, setPin] = useState<string | null>(null), pinned = data.findIndex((d) => d.key === pin), hot = over ?? (pinned < 0 ? null : pinned);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(e!.contentRect.width)); o.observe(ref.current!); return () => o.disconnect(); }, []);
   const none = !!empty && data.every((d) => !d.value), max = nice(Math.max(...data.map((d) => d.value)));
   const axis = 52, inner = w - axis, step = inner / data.length, bw = Math.max(2, Math.min(24, step - 2));
   const cx = (k: number) => { const x = axis + step * (k + 0.5); return rtl ? w - x : x; };
   const y = (v: number) => H - (v / max) * (H - 8);
   const every = Math.ceil(data.length / Math.max(2, Math.floor(inner / 80)));
+  /** العمود تحت المؤشر أو الإصبع. الضغط يثبّت قيمته، فتبقى ظاهرة بعد رفع الإصبع. */
+  const under = (at: number) => { const r = ref.current!.getBoundingClientRect(), x = rtl ? r.right - at : at - r.left, k = Math.floor((x - axis) / step); return k >= 0 && k < data.length ? k : null; };
   const p = hot === null ? null : data[hot]!;
   return <figure>
-    <div className="chart" ref={ref} onPointerLeave={() => setHot(null)} onPointerMove={(e) => { const r = ref.current!.getBoundingClientRect(); const x = rtl ? r.right - e.clientX : e.clientX - r.left; const k = Math.floor((x - axis) / step); setHot(k >= 0 && k < data.length ? k : null); }}>
+    <div className="chart" ref={ref} onPointerLeave={() => setOver(null)} onPointerMove={(e) => setOver(under(e.clientX))} onClick={(e) => { const k = under(e.clientX); setPin((p) => (k === null || p === data[k]!.key ? null : data[k]!.key)); }}>
       <svg height={H + PAD} viewBox={`0 0 ${w} ${H + PAD}`} role="img" aria-label={label}>
         {(max % 2 ? [0, 1] : [0, 0.5, 1]).map((f) => <g key={f}><line x1={rtl ? 0 : axis} x2={rtl ? w - axis : w} y1={y(max * f)} y2={y(max * f)} stroke="var(--line)" /><text x={rtl ? w : 0} y={y(max * f) + 4} textAnchor="start" direction={rtl ? "rtl" : "ltr"}>{format(max * f)}</text></g>)}
         {p && <rect className="band-x" x={0} y={0} width={step} height={H} style={{ transform: `translateX(${cx(hot!) - step / 2}px)` }} />}
-        {data.map((d, k) => { const top = y(d.value), h = H - top, r = Math.min(4, h, bw / 2), x = cx(k) - bw / 2; return d.value > 0 && <path key={d.key} className="col" style={{ animationDelay: `${Math.round((k / data.length) * 260)}ms` }} fill="var(--brand)" opacity={hot === null || hot === k ? 1 : 0.4} d={`M${x} ${H}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${H}Z`} />; })}
+        {data.map((d, k) => { const top = y(d.value), h = H - top, r = Math.min(4, h, bw / 2), x = cx(k) - bw / 2; return d.value > 0 && <path key={d.key} className={pin === d.key ? "col hit" : "col"} style={pin === d.key ? undefined : { animationDelay: `${Math.round((k / data.length) * 260)}ms` }} fill="var(--brand)" opacity={hot === null || hot === k ? 1 : 0.4} d={`M${x} ${H}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${H}Z`} />; })}
         {data.map((d, k) => k % every === 0 && <text key={d.key} x={cx(k)} y={H + 18} textAnchor="middle">{d.tick}</text>)}
       </svg>
       {none && <p className="chart-empty">{empty}</p>}

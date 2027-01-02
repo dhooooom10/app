@@ -17,7 +17,7 @@
   --r: 10px; --r-lg: 16px;
   --display: "Alexandria Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --text: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.3, 1.45, .5, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -121,7 +121,7 @@ dialog[open] { animation: pop .22s var(--ease); } @keyframes pop { from { opacit
 
 .chart { position: relative; } .chart svg { display: block; width: 100%; overflow: visible; } .chart .tip { position: absolute; top: 0; background: var(--ink); color: #fff; padding: .5rem .75rem; border-radius: 8px; font-size: .8125rem; pointer-events: none; white-space: nowrap; z-index: 2; } .chart text { font: 12px var(--text); fill: var(--ink-3); }
 
-.chart .tip { inset-inline: 0 auto; left: 0; right: auto; transition: transform .18s var(--ease); } .chart .band-x { fill: var(--bg-3); transition: transform .18s var(--ease); } .chart .col { transform-origin: 50% 200px; animation: grow .5s var(--ease) both; transition: opacity .15s; } @keyframes grow { from { transform: scaleY(0); } }
+.chart .tip { inset-inline: 0 auto; left: 0; right: auto; transition: transform .18s var(--ease); } .chart .band-x { fill: var(--bg-3); transition: transform .18s var(--ease); } .chart .col { transform-origin: 50% 200px; animation: grow .5s var(--ease) both; transition: opacity .15s; } .chart .col.hit { animation: hit .5s var(--ease); } @keyframes hit { 0% { transform: none; } 30% { transform: scaleY(.9); } 65% { transform: scaleY(1.05); } } @keyframes grow { from { transform: scaleY(0); } }
 .chart-empty { position: absolute; inset: 0 0 24px; display: grid; place-items: center; text-align: center; color: var(--ink-2); padding: 0 3.5rem; }
 
 /* المحرر والمعاينة */
@@ -216,7 +216,10 @@ dialog[open] { animation: pop .22s var(--ease); } @keyframes pop { from { opacit
   .lit, .panel, .msg-card, .plans article { --glow: #2fc48d00; background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent); transition: --glow .35s ease, border-color .25s; }
   .lit:hover, .panel:hover, .msg-card:hover, .plans article:hover { --glow: #2fc48d1f; } .panel:hover { border-color: var(--brand-line); }
 }
-.ticks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; } .glow:not(.dark) { -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.glow > i { position: absolute; left: -320px; top: -320px; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, #2fc48d24, transparent); } .glow.dark > i { background: radial-gradient(closest-side, #2fc48d2e, transparent); }
+.glow .mark { position: absolute; margin: -15px 0 0 -22px; fill: none; stroke: var(--s-delivered); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; animation: mark 1.3s var(--ease) both; } .glow .mark path { stroke-dasharray: 20; animation: stroke .3s ease-out both; } .glow .mark path + path { animation-delay: .28s; }
+@keyframes mark { from { transform: scale(.7); } 25%, 65% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-14px); } } @keyframes stroke { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
 .auth-side { position: relative; isolation: isolate; }
 
 /* لوحة البيانات */
@@ -227,3 +230,33 @@ dialog[open] { animation: pop .22s var(--ease); } @keyframes pop { from { opacit
 .heat tbody td { height: 20px; border-radius: 4px; background: var(--bg-3); transition: box-shadow .12s; } .heat [data-v="1"] { background: #cbe9dc; } .heat [data-v="2"] { background: #7fd0b1; } .heat [data-v="3"] { background: #1f9c72; } .heat [data-v="4"] { background: #05543c; } .heat tbody td:hover { box-shadow: 0 0 0 2px var(--ink); }
 @media (min-width: 1000px) { .setup-path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 1.25rem 0; } .setup-path li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; align-content: start; gap: .5rem .75rem; padding: 0 1.25rem; } .setup-path li + li { border-top: 0; border-inline-start: 1px solid var(--line); } .setup-path .btn { grid-column: 2; justify-self: start; } .setup-path .btn-quiet { padding-inline: 0; } .setup-path .btn-quiet:hover:not([disabled]) { background: none; text-decoration: underline; } .setup-path li { grid-template-rows: 1fr auto; } }
 @media (max-width: 1080px) { .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 680px) { .dash { grid-template-columns: minmax(0, 1fr); } .dash .wide { grid-column: auto; } }
+
+/* الضغط والانتقال. الموجة من موضع الضغط في ui/pointer.tsx */
+.btn, .icon-btn, .seg button, .sc-tabs button, .tabs-bottom a { position: relative; } .btn, .icon-btn { overflow: hidden; }
+.btn, .icon-btn { transition: background .15s, border-color .15s, transform .28s var(--spring), translate .28s var(--ease); } .btn:active:not([disabled]), .icon-btn:active { transform: scale(.95); transition-duration: .15s, .15s, .08s, .28s; }
+.btn::after, .icon-btn::after, .tabs-bottom a::after, .rail nav a::after, .sc-tabs button::after { content: ""; position: absolute; width: 280px; height: 280px; left: calc(var(--px, 50%) - 140px); top: calc(var(--py, 50%) - 140px); border-radius: 50%; background: currentColor; opacity: 0; pointer-events: none; }
+.tabs-bottom a::after, .rail nav a::after, .sc-tabs button::after { width: 76px; height: 76px; left: calc(var(--px, 50%) - 38px); top: calc(var(--py, 50%) - 38px); }
+.btn svg, .icon-btn svg { transition: transform .28s var(--spring); } .btn:active svg, .icon-btn:active svg { transform: scale(.82); }
+@media (hover: hover) { .btn:hover:not([disabled]) svg:not(.spin), .icon-btn:hover svg { transform: scale(1.14); } .btn:hover .lucide-plus { transform: rotate(90deg) scale(1.1); } }
+.seg button > i { position: absolute; inset: 0; border-radius: inherit; background: #fff; box-shadow: 0 1px 2px #13211c1f; } .seg button > span { position: relative; } .seg [aria-pressed=true]:has(> i) { background: none; box-shadow: none; }
+.main { overflow-x: clip; }
+
+/* أيقونات الأقسام: لكل أيقونة حركة من معناها، مرة عند الانتقال إليها */
+.rail nav svg, .tabs-bottom svg { overflow: visible; }
+[aria-current=page] > .g-hop { animation: hop .5s var(--ease); } [aria-current=page] > .g-fly { animation: fly .55s var(--ease); } [aria-current=page] > .g-nod { animation: nod .5s var(--ease); } [aria-current=page] > .g-pop { animation: pop-in .45s var(--ease); } [aria-current=page] > .g-turn { animation: turn .6s var(--ease); } [aria-current=page] > .g-rise > * { transform-origin: 50% 20px; animation: grow .42s var(--ease) both; } [aria-current=page] > .g-rise > :nth-child(2) { animation-delay: .07s; } [aria-current=page] > .g-rise > :nth-child(3) { animation-delay: .14s; }
+@media (hover: hover) and (pointer: fine) { .rail a:not(.active):hover > .g-hop { animation: hop .5s var(--ease); } .rail a:not(.active):hover > .g-fly { animation: fly .55s var(--ease); } .rail a:not(.active):hover > .g-nod { animation: nod .5s var(--ease); } .rail a:not(.active):hover > .g-pop { animation: pop-in .45s var(--ease); } .rail a:not(.active):hover > .g-turn { animation: turn .6s var(--ease); } .rail a:not(.active):hover > .g-rise > * { transform-origin: 50% 20px; animation: grow .42s var(--ease) both; } }
+@keyframes hop { 35% { translate: 0 -5px; } 70% { translate: 0 1px; } } @keyframes fly { 45% { translate: 13px -13px; opacity: 0; } 46% { translate: -13px 13px; opacity: 0; } } @keyframes nod { 25% { rotate: -12deg; } 60% { rotate: 9deg; } } @keyframes pop-in { 0% { scale: .6; } 60% { scale: 1.14; } } @keyframes turn { from { rotate: -90deg; } }
+@media (max-width: 760px) {
+  .tabs-bottom a { align-content: end; transition: color .2s; -webkit-tap-highlight-color: transparent; } .tabs-bottom a > svg { position: relative; z-index: 1; transition: transform .42s var(--spring), color .2s; } .tabs-bottom a.active > svg { transform: translateY(-14px); color: #fff; } .tabs-bottom a:active > svg { scale: .86; }
+  .orb { position: absolute; top: -19px; inset-inline-start: 0; width: 20%; height: 48px; display: grid; justify-items: center; pointer-events: none; transform: translateX(calc(var(--k) * 100%)); transition: transform .42s var(--spring); } .orb:dir(rtl) { transform: translateX(calc(var(--k) * -100%)); }
+  .orb b { width: 48px; height: 48px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 5px #fff, 0 -1px 0 5px var(--line); transition: scale .25s var(--ease); } .orb[data-off] b { scale: 0; }
+  .main { padding-bottom: 7.5rem; }
+}
+
+/* الرسوم تستجيب للضغط */
+.chart, .heat tbody td, .play, .sc-body, .steps-bars > div { cursor: pointer; } .chart { -webkit-tap-highlight-color: transparent; }
+.steps-bars button { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } .steps-bars > div { position: relative; transition: opacity .2s, scale .28s var(--spring); } .steps-bars > div:active { scale: .98; } .steps-bars[data-on] > div:not([data-me]) { opacity: .6; } .steps-bars .meter span { transform-origin: 0 50%; animation: fill .6s var(--ease); } .steps-bars .meter span:dir(rtl) { transform-origin: 100% 50%; } @keyframes fill { from { transform: scaleX(0); } }
+.steps-bars button::before { content: ""; position: absolute; inset: -.5rem 0; }
+.heat tbody td { transition: box-shadow .12s, scale .28s var(--spring); } .heat tbody td:active { scale: .8; } .heat td[data-pin] { box-shadow: 0 0 0 2px var(--ink); scale: 1.12; }
+.kpis > div { transition: scale .28s var(--spring); } .kpis > div:active { scale: .97; }
+.sc-body { -webkit-tap-highlight-color: transparent; transition: scale .28s var(--spring); } .sc-body:active { scale: .97; }

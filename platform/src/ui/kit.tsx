@@ -44,7 +44,8 @@ export function PageHead({ title, sub, children }: { title: ReactNode; sub?: Rea
   return <header className="page-head"><div className="grow"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="row">{children}</div>}</header>;
 }
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string }) {
-  return <div className="seg" role="group" aria-label={label}>{options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>;
+  const pill = useId();
+  return <div className="seg" role="group" aria-label={label}>{options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.value === value && <motion.i layoutId={pill} transition={{ type: "spring", stiffness: 420, damping: 34 }} aria-hidden />}<span>{o.label}</span></button>)}</div>;
 }
 export function Pager({ page, size, total, onPage }: { page: number; size: number; total: number; onPage: (p: number) => void }) {
   const i = useI18n();

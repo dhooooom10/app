@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check, CheckCheck, CircleCheck, FileSpreadsheet, Languages, Minus, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Period, Plan } from "../../shared/billing";
 import { api } from "../lib/api";
@@ -11,8 +11,8 @@ import { LegalLinks } from "./legal";
 import { BRAND, brandName } from "../../shared/brand";
 import { Logo, Mark } from "../ui/logo";
 import { Bubble } from "../ui/preview";
-import { Ticks, Tilt } from "../ui/pointer";
-import { Track } from "../ui/track";
+import { Glow, Play, Tilt } from "../ui/pointer";
+import { Num, Track } from "../ui/track";
 import { limitRows } from "./billing";
 import "../landing.css";
 
@@ -34,7 +34,7 @@ function Scene() {
   ];
   return <figure className="scene" aria-label={L("مثال توضيحي لإنشاء حملة", "An example of creating a campaign")}>
     <div className="sc-tabs">{steps.map((t, k) => <button key={t} type="button" aria-pressed={k === at} onClick={() => { setAuto(false); setAt(k); }}><span>{t}</span>{k === at && <motion.i layoutId="sc" />}</button>)}</div>
-    <div className="sc-body"><AnimatePresence mode="wait"><motion.div key={`${at}${i.locale}`} initial={{ opacity: 0, x: i.dir === "rtl" ? -14 : 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>{scene[at]}</motion.div></AnimatePresence></div>
+    <div className="sc-body" onClick={() => { setAuto(false); setAt((k) => (k + 1) % 4); }}><AnimatePresence mode="wait"><motion.div key={`${at}${i.locale}`} initial={{ opacity: 0, x: i.dir === "rtl" ? -14 : 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>{scene[at]}</motion.div></AnimatePresence></div>
     <figcaption className="small muted">{L("مثال توضيحي", "Illustration")}</figcaption></figure>;
 }
 
@@ -61,8 +61,8 @@ export default function Landing() {
   ];
   const feats: [string, string, ReactNode][] = [
     [L("تعرف ما سيحدث قبل أن ترسل", "Know what will happen before you send"), L("فحص واحد يقرأ القائمة والقالب والمتغيرات وحدود رقمك. ما يمنع الإرسال يوقفه، وما يحتاج انتباهك يشرحه لك.", "One check reads your list, template, variables and limits. Blockers stop the launch; the rest is explained."),
-      <dl className="figs review" key="a">{([[L("سيستلمون", "Will receive"), 1232], [L("مكررة", "Duplicates"), 36], [L("دون موافقة", "No consent"), 8]] as const).map(([t, v]) => <div key={t}><dt>{t}</dt><dd className="num">{i.n(v)}</dd></div>)}</dl>],
-    [L("نتيجة كل رسالة، لا متوسطات فقط", "Every message's result, not just averages"), L("مرسلة، أو تم تسليمها، أو قُرئت، أو فشلت مع السبب بكلام مفهوم. وتعرف من ضغط أي زر، فتتابع معه وحده.", "Sent, delivered, read, or failed with a plain reason. See who tapped which button and follow up with just them."), <Track key="b" d={{ total: 1232, accepted: 1204, delivered: 1131, read: 842, failed: 28, attempted: 1232 }} />],
+      <dl className="figs review" key="a">{([[L("سيستلمون", "Will receive"), 1232], [L("مكررة", "Duplicates"), 36], [L("دون موافقة", "No consent"), 8]] as const).map(([t, v]) => <div key={t}><dt>{t}</dt><dd><Num value={v} from={0} /></dd></div>)}</dl>],
+    [L("نتيجة كل رسالة، لا متوسطات فقط", "Every message's result, not just averages"), L("مرسلة، أو تم تسليمها، أو قُرئت، أو فشلت مع السبب بكلام مفهوم. وتعرف من ضغط أي زر، فتتابع معه وحده.", "Sent, delivered, read, or failed with a plain reason. See who tapped which button and follow up with just them."), <Track key="b" play d={{ total: 1232, accepted: 1204, delivered: 1131, read: 842, failed: 28, attempted: 1232 }} />],
     [L("نص أوضح في دقيقة", "Clearer copy in a minute"), L("اكتب هدفك، ويقترح المساعد صياغة مهنية ومختصرة ورسمية. تعدّلها كما تشاء، ولا يُرسل شيء دون مراجعتك.", "Describe your goal and get professional, short and formal versions. Edit freely; nothing goes out without your review."),
       <div className="paper" key="c"><Bubble d={{ headerType: "NONE", headerText: "", body: L("مرحباً {{name}}، نفتتح فرعنا الجديد في {{city}} يوم {{date}}، ويسعدنا حضورك.", "Hi {{name}}, our new {{city}} branch opens on {{date}}. We'd love to see you."), footer: "", language: i.locale, buttons: [{ type: "QUICK_REPLY", text: L("سأحضر", "I'll be there") }], values: {} }} /></div>],
   ];
@@ -71,12 +71,12 @@ export default function Landing() {
     <header className="land-top"><Link to="/" className="brand"><Logo size={32} /></Link><nav aria-label={L("أقسام الصفحة", "Page sections")}>{nav.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
       <div className="row nowrap"><button type="button" className="icon-btn" aria-label={i.locale === "ar" ? "English" : "العربية"} onClick={() => i.setLocale(i.locale === "ar" ? "en" : "ar")}><Languages size={20} /></button><Link className="btn btn-quiet" to="/login">{L("دخول", "Sign in")}</Link><Link className="btn btn-primary not-sm" to="/register">{L("ابدأ الآن", "Start now")}</Link></div></header>
     <main>
-      <section className="hero-field"><Ticks /><div className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L(`${BRAND.ar} منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.`, `${BRAND.en} sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.`)}</p>
+      <section className="hero-field"><Glow /><div className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L(`${BRAND.ar} منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.`, `${BRAND.en} sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.`)}</p>
         <div className="row">{start}<a className="btn btn-quiet btn-lg" href="#how">{L("شاهد طريقة العمل", "See how it works")}</a></div>{free && <p className="small muted">{L("تبدأ مجاناً، دون بطاقة بنكية.", "Start free, no card needed.")}</p>}</div><Tilt><Scene /></Tilt></div></section>
 
       <section id="how" className="wrap"><h2>{L("من ملف Excel إلى رسالة مقروءة", "From a spreadsheet to a read message")}</h2><ol className="how">{how.map(([t, s], k) => <li key={t}><span className="num" aria-hidden>{i.n(k + 1)}</span><h3>{t}</h3><p>{s}</p></li>)}</ol></section>
 
-      <section id="features" className="wrap feats">{feats.map(([t, s, v]) => <div key={t} className="feat"><div><h2>{t}</h2><p>{s}</p></div><div className="feat-v lit">{v}</div></div>)}
+      <section id="features" className="wrap feats">{feats.map(([t, s, v]) => <div key={t} className="feat"><div><h2>{t}</h2><p>{s}</p></div><div className="feat-v lit"><Play>{(k) => <Fragment key={k}>{v}</Fragment>}</Play></div></div>)}
         <ul className="more">{more.map((t) => <li key={t}><Check size={18} color="var(--brand)" aria-hidden />{t}</li>)}</ul></section>
 
       <section className="band"><div className="wrap"><Mark size={64} dark /><div><h2>{L("رسمي من أول رسالة", "Official from the first message")}</h2><p>{L("نعمل على WhatsApp Business Platform من Meta وحدها. لا أتمتة لواتساب ويب، ولا تجاوز لحدود الإرسال، ولا رسائل لمن لم يوافق. هكذا يبقى رقمك سليماً وتبقى ثقة جمهورك.", "We run only on Meta's WhatsApp Business Platform. No WhatsApp Web automation, no bypassing limits, no messages without consent. That keeps your number healthy and your audience's trust intact.")}</p></div></div></section>

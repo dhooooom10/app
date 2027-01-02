@@ -6,9 +6,9 @@ export const TONE = { sent: "var(--s-sent)", delivered: "var(--s-delivered)", re
 
 let introduced = false;
 /** رقم ينتقل بسلاسة إلى قيمته الجديدة أثناء الإرسال. intro: يعدّ من الصفر مرة واحدة بعد فتح المنصة. */
-export function Num({ value, intro }: { value: number; intro?: boolean }) {
+export function Num({ value, intro, from: zero }: { value: number; intro?: boolean; from?: number }) {
   const { n } = useI18n();
-  const [start] = useState(() => (intro && !introduced && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : value)), [v, set] = useState(start), from = useRef(start);
+  const [start] = useState(() => (zero !== undefined && !matchMedia("(prefers-reduced-motion: reduce)").matches ? zero : intro && !introduced && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : value)), [v, set] = useState(start), from = useRef(start);
   useEffect(() => { if (!intro) return; const t = setTimeout(() => { introduced = true; }, 1000); return () => clearTimeout(t); }, [intro]);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { set(value); return; }
@@ -30,11 +30,11 @@ export function Bar({ d, thin }: { d: Data; thin?: boolean }) {
   return <div className={`bar ${thin ? "thin" : ""}`} role="img" aria-label={parts.map((p) => `${p.k}: ${n(p.v)}`).join(L("، ", ", ")) || L("لم يبدأ الإرسال", "Not started")}>
     {parts.map((p) => <span key={p.k} title={`${p.k}: ${n(p.v)}`} style={{ width: `${(p.v / Math.max(d.total, 1)) * 100}%`, background: p.c }} />)}</div>;
 }
-export function Track({ d }: { d: Data }) {
+export function Track({ d, play }: { d: Data; play?: boolean }) {
   const { L, pct } = useI18n();
   const f = [
     { t: L("مرسلة", "Sent"), v: d.accepted, c: TONE.sent, s: L("قبلتها Meta", "Accepted by Meta") }, { t: L("تم التسليم", "Delivered"), v: d.delivered, c: TONE.delivered, s: pct(d.delivered, d.accepted) },
     { t: L("مقروءة", "Read"), v: d.read, c: TONE.read, s: pct(d.read, d.accepted) }, { t: L("فشلت", "Failed"), v: d.failed, c: TONE.failed, s: pct(d.failed, d.attempted) },
   ];
-  return <div className="track"><dl className="track-figs">{f.map((x) => <div key={x.t}><dt><i style={{ background: x.c }} />{x.t}</dt><dd><Num value={x.v} /><small>{x.s}</small></dd></div>)}</dl><Bar d={d} /></div>;
+  return <div className="track"><dl className="track-figs">{f.map((x) => <div key={x.t}><dt><i style={{ background: x.c }} />{x.t}</dt><dd><Num value={x.v} from={play ? 0 : undefined} /><small>{x.s}</small></dd></div>)}</dl><Bar d={d} /></div>;
 }

@@ -6,7 +6,7 @@ html:has(.land) { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 .land-top .brand { padding: 0; } .land-top nav { display: flex; gap: 1.75rem; } .land-top nav a { color: var(--ink-2); text-decoration: none; padding: .5rem 0; } .land-top nav a:hover { color: var(--ink); }
 .hero { max-width: 1120px; margin-inline: auto; padding: clamp(2.5rem, 6vw, 5.5rem) 1.25rem 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .hero h1 { font-size: clamp(2rem, 4.6vw, 3.375rem); line-height: 1.4; font-weight: 700; } .hero-copy { display: grid; gap: 1.5rem; } .hero-copy > p:not(.small) { font-size: 1.1875rem; color: var(--ink-2); max-width: 46ch; }
-.hero-field { position: relative; isolation: isolate; } .hero-field .ticks { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); } .hero-field .hero { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.hero-field { position: relative; isolation: isolate; } .hero-field .hero { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
 .tilt-in, .tilt-in .scene { transform-style: preserve-3d; } .tilt-in .sc-body { transform: translateZ(26px); } .tilt-in .sc-tabs { transform: translateZ(12px); }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .how li, .feat > *, .band .wrap > *, .last { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; } @keyframes rise { from { opacity: .15; translate: 0 22px; } } } }
 .scene { background: var(--brand-tint); border-radius: 28px; padding: clamp(1rem, 2.5vw, 1.75rem); display: grid; gap: 1rem; } .scene figcaption { text-align: center; }
