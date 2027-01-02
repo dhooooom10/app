@@ -260,3 +260,4 @@ dialog[open] { animation: pop .22s var(--ease); } @keyframes pop { from { opacit
 .heat tbody td { transition: box-shadow .12s, scale .28s var(--spring); } .heat tbody td:active { scale: .8; } .heat td[data-pin] { box-shadow: 0 0 0 2px var(--ink); scale: 1.12; }
 .kpis > div { transition: scale .28s var(--spring); } .kpis > div:active { scale: .97; }
 .sc-body { -webkit-tap-highlight-color: transparent; transition: scale .28s var(--spring); } .sc-body:active { scale: .97; }
+.link-code { font: 600 1.625rem/1.5 var(--display); letter-spacing: .12em; text-align: start; user-select: all; } .link-code:dir(rtl), [dir=rtl] .link-code { text-align: end; } .ext-row { padding: .75rem 0; border-top: 1px solid var(--line); }

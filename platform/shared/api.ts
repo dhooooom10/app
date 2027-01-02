@@ -60,5 +60,8 @@ export interface NumberUsage { id: string; limit: number | null; used: number; s
 export interface Suggestion { title: string; versions: { kind: "professional" | "short" | "formal"; body: string }[]; examples: Record<string, string>; buttons: string[] }
 export interface ReportRow { id: string; name: string; numberId: string | null; templateId: string | null; startedAt: number; accepted: number; delivered: number; read: number; failed: number; attempted: number; replied: number; stopped: number }
 export interface Report { rows: ReportRow[]; total: Omit<ReportRow, "id" | "name" | "numberId" | "templateId" | "startedAt">; previous: Report["total"]; errors: { code: number | null; n: number }[]; from: number; to: number }
+/** ما تعرفه إضافة المتصفح عن الحساب. لا بريد ولا معرّفات. */
+export interface ExtMe { name: string; org: string; role: Role; status: string; timezone: string; emailVerified: boolean; planAr: string; planEn: string; expiresAt: number }
+export interface LinkedExtension { id: string; browser: string; createdAt: number; usedAt: number | null; expiresAt: number }
 export const MAX_RATE = 25;
 export const TEST_MAX = 10;

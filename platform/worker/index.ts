@@ -13,6 +13,7 @@ import { contacts, groups, imports, suppressions } from "./routes/contacts";
 import { publicSite } from "./routes/public";
 import { reports } from "./routes/reports";
 import { dashboard } from "./routes/dashboard";
+import { extension, extensions } from "./routes/extension";
 import { media } from "./routes/media";
 import { templates } from "./routes/templates";
 import { admin } from "./routes/admin";
@@ -42,6 +43,9 @@ app.use("/api/*", (c, next) => upTo(c.req.path.startsWith("/api/media") ? 21 : c
 app.route("/webhooks", webhooks);
 app.route("/webhooks", paymentWebhook);
 
+// قبل حماية CSRF عمداً: هذه المسارات تتجاهل الكوكي وتقبل مفتاح الإضافة وحده.
+app.route("/api/ext", extension);
+
 // حماية CSRF: كل طلب يغيّر بيانات يجب أن يأتي من نطاق المنصة نفسه (إضافة إلى SameSite=Lax).
 app.use("/api/*", async (c, next) => {
   if (c.req.method !== "GET" && c.req.header("origin") !== new URL(c.env.APP_URL).origin) throw new AppError("bad_origin", 403);
@@ -65,6 +69,7 @@ app.route("/api/reports", reports);
 app.route("/api/assistant", assistant);
 app.route("/api/billing", billing);
 app.route("/api/team", team);
+app.route("/api/extensions", extensions);
 app.route("/api/admin", admin);
 
 /** كل دقيقة: إطلاق الحملات المجدولة، وإيقاظ أي مُرسِل لديه عمل (شبكة أمان إن ضاع التنبيه). */

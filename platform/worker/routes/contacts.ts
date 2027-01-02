@@ -71,7 +71,7 @@ export const contacts = new Hono<HonoEnv>()
     const page = Math.max(Number(q.page) || 1, 1);
     const where = ["c.tenant_id=?"];
     const args: unknown[] = [t];
-    if (q.q) { where.push("c.search LIKE ? ESCAPE '\\'"); args.push(`%${normalizeText(q.q).replace(/^\+|(?<=^)00/, "").replace(/[\\%_]/g, "\\$&")}%`); }
+    if (q.q) { where.push("c.search LIKE ? ESCAPE '\\'"); args.push(`%${normalizeText(q.q).replace(/^\+|^0+(?=\d)/, "").replace(/[\\%_]/g, "\\$&")}%`); }
     if (q.group) { where.push("c.id IN (SELECT contact_id FROM group_members WHERE group_id=? AND tenant_id=?)"); args.push(q.group, t); }
     if (q.consent && ["granted", "none", "revoked"].includes(q.consent)) { where.push("c.consent=?"); args.push(q.consent); }
     const w = where.join(" AND ");

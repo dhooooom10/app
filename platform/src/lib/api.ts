@@ -1,12 +1,14 @@
 export class ApiError extends Error {
   constructor(public code: string, public status: number, public detail?: any) { super(code); }
 }
+/** الإضافة تتصل بالخادم نفسه من خارج الموقع وبمفتاحها، والموقع بجلسته. */
+export const link = { base: "/api", key: "" };
 export async function api<T = any>(path: string, opts: { method?: string; json?: unknown; body?: BodyInit } = {}): Promise<T> {
   let r: Response;
   try {
-    r = await fetch("/api" + path, {
+    r = await fetch(link.base + path, {
       method: opts.method ?? (opts.json !== undefined || opts.body ? "POST" : "GET"),
-      headers: opts.json !== undefined ? { "content-type": "application/json" } : undefined,
+      headers: { ...(opts.json !== undefined && { "content-type": "application/json" }), ...(link.key && { authorization: `Bearer ${link.key}` }) },
       body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body,
     });
   } catch { throw new ApiError("network", 0); }

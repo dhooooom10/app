@@ -11,6 +11,7 @@
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "npm run build && npm run db:remote && wrangler deploy",
+    "build:extension": "tsc -b && vite build --config extension/vite.config.ts",
     "setup": "node scripts/setup.mjs",
     "deploy:embedded": "npm run build && npm run db:remote && node scripts/embed.mjs && wrangler deploy --config wrangler.embedded.jsonc",
     "test": "vite build && vitest run",

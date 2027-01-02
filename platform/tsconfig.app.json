@@ -4,5 +4,5 @@
     "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "noUncheckedIndexedAccess": true,
     "types": ["vite/client"], "composite": true, "tsBuildInfoFile": "node_modules/.tmp/app.tsbuildinfo"
   },
-  "include": ["src", "shared"]
+  "include": ["src", "shared", "extension"], "exclude": ["extension/vite.config.ts"]
 }

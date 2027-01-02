@@ -18,6 +18,8 @@ const ERR: Record<string, T> = {
   wrong_password: ["كلمة المرور الحالية غير صحيحة.", "The current password is incorrect."],
   email_taken: ["يوجد حساب بهذا البريد. سجّل الدخول أو استعد كلمة المرور.", "An account already uses this email. Sign in or reset the password."],
   token_invalid: ["انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً.", "This link has expired or was already used. Request a new one."],
+  not_reachable: ["حُفظ الرقم، لكن صاحبه أوقف رسائلك أو سحب موافقته، فلا يمكن مراسلته.", "Saved, but this person opted out or withdrew consent, so they can't be messaged."],
+  link_code: ["الرمز غير صحيح أو انتهت مهلته. أنشئ رمزاً جديداً من صفحة الحساب في رَسِل.", "That code is wrong or has expired. Create a new one on your RASEL account page."],
   invalid_input: ["بعض الحقول غير مكتملة أو غير صحيحة. راجعها ثم أعد المحاولة.", "Some fields are missing or invalid. Review them and try again."],
   forbidden: ["دورك في هذه الجهة لا يسمح بهذا الإجراء. اطلبه من مدير الحساب.", "Your role doesn't allow this. Ask the account admin."],
   not_found: ["هذا العنصر غير موجود أو حُذف.", "This item doesn't exist or was deleted."],

@@ -8,3 +8,4 @@ playwright-report/
 wrangler.test.jsonc
 .embedded/
 wrangler.embedded.jsonc
+.extension/

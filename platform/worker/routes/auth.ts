@@ -179,6 +179,7 @@ export const publicAuth = new Hono<HonoEnv>()
          totp_on=CASE WHEN email_verified_at IS NULL THEN 0 ELSE totp_on END, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?`).bind(hashPassKey(c.env.TOKEN_KEY, b.password), Date.now(), uid),
       c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=?").bind(uid),
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(uid),
+      c.env.DB.prepare("DELETE FROM extensions WHERE user_id=?").bind(uid),
     ]);
     return c.json({ ok: true });
   })
@@ -254,6 +255,7 @@ export const account = new Hono<HonoEnv>()
       c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=? AND purpose='reset_password'").bind(a.userId),
       c.env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(hashPassKey(c.env.TOKEN_KEY, b.password), a.userId),
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
+      c.env.DB.prepare("DELETE FROM extensions WHERE user_id=?").bind(a.userId),
     ]);
     await audit(c, "auth.password_changed");
     return c.json({ ok: true });
@@ -278,6 +280,7 @@ export const account = new Hono<HonoEnv>()
     const r = await c.env.DB.batch([
       c.env.DB.prepare("UPDATE users SET totp_on=1, recovery=? WHERE id=? AND totp_on=0 AND totp_secret=? AND email_verified_at IS NOT NULL").bind(JSON.stringify(codes.map(recoveryHash)), a.userId, u!.totp_secret),
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
+      c.env.DB.prepare("DELETE FROM extensions WHERE user_id=?").bind(a.userId),
     ]);
     if (!r[0]!.meta.changes) throw new AppError("two_factor_on", 409);
     await audit(c, "auth.2fa_on");

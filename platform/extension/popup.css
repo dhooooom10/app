@@ -1,0 +1,19 @@
+/* نافذة الإضافة: 380×600 أقصى ما يسمح به كروم ارتفاعاً */
+.ext { width: 380px; max-width: 100%; height: 600px; overflow: hidden; margin-inline: auto; }
+.ext #root { height: 100%; display: flex; flex-direction: column; position: relative; overflow: clip; }
+.ext h1 { font-size: 1.25rem; }
+.ext-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); flex: none; } .ext-top .trunc { max-width: 11rem; }
+.ext-main { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1rem 6rem; outline: none; }
+.ext .tabs-bottom { display: grid; grid-template-columns: repeat(3, 1fr); position: absolute; } .ext .orb { width: calc(100% / 3); }
+.pair { padding: 1.75rem 1.5rem; display: grid; gap: 1.25rem; align-content: start; height: 100%; overflow-y: auto; }
+.steps { display: grid; gap: 1.5rem; } .steps li { display: flex; gap: .875rem; } .steps li > b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-tint); color: var(--brand); display: grid; place-items: center; font-size: .875rem; } .steps li > div { display: grid; gap: .625rem; justify-items: start; }
+.code-in { font: 600 1.25rem/1.5 var(--display); letter-spacing: .12em; text-align: center; }
+.picks { display: flex; gap: .625rem; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -1rem; padding: 2px 1rem .5rem; } .picks .msg-card { flex: 0 0 190px; scroll-snap-align: center; min-width: 0; } .picks .msg-card > strong { max-width: 100%; }
+.ext-wall { background: #efe9e2; border-radius: var(--r-lg); padding: 1rem; } .ext .grid-2 { grid-template-columns: 1fr; }
+.ext-go { position: sticky; bottom: -1rem; z-index: 2; padding-block: .75rem .5rem; background: linear-gradient(transparent, #fff .75rem); } .ext-go .btn { width: 100%; }
+.ext-card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: .875rem 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .375rem; } .chips li { display: flex; align-items: center; background: var(--brand-tint); border-radius: 99px; padding-inline-start: .75rem; max-width: 100%; font-size: .875rem; } .chips .icon-btn { width: 32px; height: 32px; min-width: 0; min-height: 0; }
+.found { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; } .found li + li { border-top: 1px solid var(--line); } .found li.small { padding: .75rem; } .found button { display: flex; gap: .75rem; align-items: center; width: 100%; min-height: 44px; padding: .375rem .75rem; border: 0; background: none; text-align: start; cursor: pointer; } .found button:hover:not([disabled]) { background: var(--brand-tint); } .found button[disabled] { cursor: not-allowed; color: var(--ink-3); }
+.facts { border: 1px solid var(--line); border-radius: var(--r-lg); } .facts div { display: flex; justify-content: space-between; gap: 1rem; padding: .625rem 1rem; } .facts div + div { border-top: 1px solid var(--line); } .facts dt { color: var(--ink-2); flex: none; } .facts dd { font-weight: 500; text-align: end; min-width: 0; overflow-wrap: anywhere; }
+.ext dialog { max-height: 92%; overflow-y: auto; } .ext .toasts { bottom: 5.5rem; }
+.ext .dlg { padding: 1.25rem; gap: 1rem; } .ext .dlg-foot .btn { padding-inline: .875rem; }

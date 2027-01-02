@@ -21,7 +21,7 @@ export async function purgeTenant(env: AppEnv, tenantId: string) {
   await env.DB.batch([
     env.DB.prepare("UPDATE coupons SET gone=gone+1 WHERE id IN (SELECT coupon_id FROM coupon_redemptions WHERE tenant_id=? AND status='used')").bind(tenantId),
     ...["campaign_messages", "campaigns", "templates", "media", "wa_numbers", "wa_costs", "wa_accounts", "group_members", "groups", "contacts",
-      "suppressions", "imports", "ai_usage", "payments", "coupon_redemptions", "subscriptions", "orders", "invites", "audit_logs", "integration_logs", "sessions", "memberships"].map(del),
+      "suppressions", "imports", "ai_usage", "payments", "coupon_redemptions", "subscriptions", "orders", "invites", "audit_logs", "integration_logs", "sessions", "extensions", "memberships"].map(del),
     env.DB.prepare("DELETE FROM tenants WHERE id=?").bind(tenantId),
     env.DB.prepare("DELETE FROM users WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(orphan)),
   ]);
@@ -31,6 +31,7 @@ export async function purgeTenant(env: AppEnv, tenantId: string) {
 export async function retention(env: AppEnv, now = Date.now()) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now),
+    env.DB.prepare("DELETE FROM extensions WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM auth_tokens WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM invites WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM daily_use WHERE day<?").bind(Math.floor(now / DAY)),
