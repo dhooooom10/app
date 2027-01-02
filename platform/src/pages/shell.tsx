@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ChartNoAxesColumn, ContactRound, Gauge, House, Languages, LogOut, MessageSquareText, Send, Settings as Cog } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api, post } from "../lib/api";
 import { can, useMe } from "../lib/data";
@@ -14,7 +14,7 @@ export function useLogout() { const qc = useQueryClient(), go = useNavigate(); r
 
 export function Shell() {
   const i = useI18n(), me = useMe().data!, at = useLocation(), fail = useFail(), toast = useToast();
-  const main = useRef<HTMLElement>(null), first = useRef(true);
+  const main = useRef<HTMLElement>(null), first = useRef(true), [over, setOver] = useState("");
   const nav = [
     { to: "/", t: i.L("الرئيسية", "Home"), I: House }, { to: "/campaigns", t: i.L("الحملات", "Campaigns"), I: Send }, { to: "/contacts", t: i.L("جهات الاتصال", "Contacts"), I: ContactRound },
     { to: "/messages", t: i.L("القوالب", "Templates"), I: MessageSquareText }, { to: "/reports", t: i.L("التقارير", "Reports"), I: ChartNoAxesColumn }, { to: "/settings", t: i.L("الإعدادات", "Settings"), I: Cog },
@@ -29,7 +29,7 @@ export function Shell() {
   return <div className="shell">
     <aside className="rail">
       <NavLink to="/" className="brand"><Logo size={26} /></NavLink>
-      <nav aria-label={i.L("الأقسام", "Sections")}>{nav.map(({ to, t, I }) => <Link key={to} to={to} className={section === to ? "active" : ""} aria-current={section === to ? "page" : undefined}>{section === to && <motion.span className="pill" layoutId="pill" transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }} />}<I size={20} aria-hidden /><span>{t}</span></Link>)}</nav>
+      <nav aria-label={i.L("الأقسام", "Sections")} onPointerLeave={() => setOver("")}>{nav.map(({ to, t, I }) => <Link key={to} to={to} onPointerEnter={(e) => e.pointerType !== "touch" && setOver(to)} className={section === to ? "active" : ""} aria-current={section === to ? "page" : undefined}>{over === to && section !== to && <motion.span className="pill ghost" layoutId="ghost" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 36 }} />}{section === to && <motion.span className="pill" layoutId="pill" transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }} />}<I size={20} aria-hidden /><span>{t}</span></Link>)}</nav>
       <div className="rail-foot">{me.platformAdmin && <NavLink to="/admin"><Gauge size={20} aria-hidden />{i.L("لوحة المالك", "Owner panel")}</NavLink>}<div className="trunc small" style={{ padding: "0 .75rem .25rem", opacity: 0.85 }} dir="auto" title={me.tenant.name}>{me.tenant.name}</div>
         <button type="button" onClick={lang} lang={i.locale === "ar" ? "en" : "ar"}><Languages size={20} aria-hidden />{i.locale === "ar" ? "English" : "العربية"}</button>
         <button type="button" onClick={logout}><LogOut size={20} className="flip" aria-hidden />{i.L("تسجيل الخروج", "Sign out")}</button></div>

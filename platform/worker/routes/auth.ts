@@ -4,21 +4,22 @@ import { z } from "zod";
 import type { Me, Role } from "../../shared/api";
 import type { HonoEnv } from "../env";
 import { encrypt, hashPassKey, newToken, PASS_KEY, sha256, verifyPassKey } from "../lib/crypto";
-import { sendMail } from "../lib/mail";
+import { bump, spendRequest } from "../lib/capacity";
+import { notice, sendMail } from "../lib/mail";
 import { planOf } from "../lib/plan";
 import { newRecovery, newSecret, recoveryHash, totpContext, useCode } from "../lib/totp";
-import { AppError, audit, auditRaw, body, DAY, id, MINUTE, need } from "../lib/util";
+import { AppError, audit, auditRaw, body, DAY, id, ipKey, MINUTE, need } from "../lib/util";
 import { purgeTenant } from "../purge";
 
-const COOKIE = "rasel_session";
 const SESSION_TTL = 14 * DAY;
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 /** مفتاح مشتق من كلمة المرور في المتصفح. كلمة مرور خام تُرفض هنا، فلا تُحفظ بحماية أضعف. */
 const password = z.string().regex(PASS_KEY);
 const secure = (c: Context<HonoEnv>) => c.env.APP_URL.startsWith("https");
+/** البادئة __Host- تجعل المتصفح يرفض كوكي يزرعه موقع آخر تحت النطاق نفسه. لا تعمل إلا مع https. */
+const cookie = (c: Context<HonoEnv>) => (secure(c) ? "__Host-rasel_session" : "rasel_session");
 
-/** عنوان الزائر. في IPv6 نأخذ الشبكة /64 لأن المشترك الواحد يملكها كلها. */
-const ipOf = (c: Context<HonoEnv>) => { const ip = c.req.header("cf-connecting-ip") ?? "local"; return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip; };
+const ipOf = (c: Context<HonoEnv>) => ipKey(c.req.header("cf-connecting-ip") ?? "local");
 /** حد العنوان أولاً. المفتاح الثاني يخص عنواناً أو مستخدماً بعينه، فلا يستطيع زائر أن يستهلك حد غيره. */
 async function limit(c: Context<HonoEnv>, key?: string) {
   if (!(await c.env.AUTH_LIMITER.limit({ key: `ip:${ipOf(c)}` })).success || (key && !(await c.env.AUTH_LIMITER.limit({ key })).success)) throw new AppError("rate_limited", 429);
@@ -28,13 +29,16 @@ async function startSession(c: Context<HonoEnv>, userId: string, tenantId: strin
   const token = newToken();
   const now = Date.now();
   await c.env.DB.prepare("INSERT INTO sessions VALUES (?,?,?,?,?)").bind(sha256(token), userId, tenantId, now, now + SESSION_TTL).run();
-  setCookie(c, COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: SESSION_TTL / 1000 });
+  setCookie(c, cookie(c), token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: SESSION_TTL / 1000 });
 }
 
+/** خمس رسائل يومياً من كل نوع للحساب الواحد: لا يُغرق بريد أحد ولا تُستنزف حصة البريد المشتركة. */
+const mailLeft = (c: Context<HonoEnv>, userId: string, purpose: string) => bump(c.env, `m:${purpose}:${userId}`, 1, 5);
 async function issueToken(c: Context<HonoEnv>, userId: string, purpose: "verify_email" | "reset_password", ttl: number) {
   const token = newToken();
   await c.env.DB.batch([
-    c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=? AND purpose=?").bind(userId, purpose),
+    // روابط سابقة لم تنتهِ تبقى صالحة: طلب جديد من غير صاحب الحساب لا يُبطل الرابط الذي في بريده
+    c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=? AND purpose=? AND expires_at<?").bind(userId, purpose, Date.now()),
     c.env.DB.prepare("INSERT INTO auth_tokens VALUES (?,?,?,?)").bind(sha256(token), userId, purpose, Date.now() + ttl),
   ]);
   return `${c.env.APP_URL}/${purpose === "verify_email" ? "verify" : "reset"}?token=${token}`;
@@ -67,16 +71,29 @@ export const signupsOpen = (env: HonoEnv["Bindings"]) => env.SIGNUPS === "open";
 async function secondStep(c: Context<HonoEnv>, u: { id: string; totp_secret: string | null }, code: string | undefined) {
   if (!code?.trim()) throw new AppError("code_required", 401);
   await limit(c, `2fa:${u.id}`);
-  if (!(await useCode(c.env, u, code))) throw new AppError("code_wrong", 400);
+  // المحاولة تُحسب قبل فحصها فلا تفلت طلبات متزامنة. بعد العاشرة ننتظر دقيقة ثم الضعف حتى ساعة، والنجاح يصفّر العداد.
+  const now = Date.now(), r = await c.env.DB.prepare(
+    `UPDATE users SET code_fails=code_fails+1, code_wait=CASE WHEN code_fails>=9 THEN ?2+MIN(${60 * MINUTE},${MINUTE}*(1<<MIN(code_fails-9,6))) ELSE 0 END
+     WHERE id=?1 AND code_wait<=?2 RETURNING code_fails fails, email, locale`).bind(u.id, now).first<{ fails: number; email: string; locale: string }>();
+  if (!r) throw new AppError("code_wait", 429);
+  if (await useCode(c.env, u, code)) { await c.env.DB.prepare("UPDATE users SET code_fails=0, code_wait=0 WHERE id=?").bind(u.id).run(); return; }
+  if (r.fails === 10) c.executionCtx.waitUntil((async () => {
+    const t = await c.env.DB.prepare("SELECT tenant_id t FROM memberships WHERE user_id=? LIMIT 1").bind(u.id).first<{ t: string }>();
+    if (t) await auditRaw(c.env, t.t, u.id, "auth.2fa_guessing", null, null, c.req.header("cf-connecting-ip"));
+    await notice(c.env, r.email, r.locale, "guessing", r.locale === "en"
+      ? ["Someone may know your password", "Ten wrong verification codes in a row were entered for your account, after the correct password. If this wasn't you, set a new password now.", "Set a new password"]
+      : ["قد يعرف أحد كلمة مرورك", "أُدخل رمز تحقق خاطئ عشر مرات متتالية على حسابك بعد كلمة المرور الصحيحة. إن لم تكن أنت فعيّن كلمة مرور جديدة الآن.", "تعيين كلمة مرور جديدة"], `${c.env.APP_URL}/forgot`);
+  })());
+  throw new AppError("code_wrong", 400);
 }
 async function checkPassword(c: Context<HonoEnv>, pw: string) {
-  const u = await c.env.DB.prepare("SELECT id, email, password_hash, totp_secret, totp_on FROM users WHERE id=?").bind(c.get("auth").userId).first<{ id: string; email: string; password_hash: string; totp_secret: string | null; totp_on: number }>();
+  const u = await c.env.DB.prepare("SELECT id, email, email_verified_at, password_hash, totp_secret, totp_on FROM users WHERE id=?").bind(c.get("auth").userId).first<{ id: string; email: string; email_verified_at: number | null; password_hash: string; totp_secret: string | null; totp_on: number }>();
   if (!verifyPassKey(c.env.TOKEN_KEY, pw, u!.password_hash)) throw new AppError("wrong_password", 400);
   return u!;
 }
 
 export const requireAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
-  const token = getCookie(c, COOKIE);
+  const token = getCookie(c, cookie(c));
   if (!token) throw new AppError("unauthenticated", 401);
   const hash = sha256(token);
   const s = await c.env.DB.prepare(
@@ -89,8 +106,10 @@ export const requireAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
   if (!(await c.env.API_LIMITER.limit({ key: s.user_id })).success) throw new AppError("rate_limited", 429);
   if (s.expires_at - Date.now() < SESSION_TTL / 2) {
     await c.env.DB.prepare("UPDATE sessions SET expires_at=? WHERE token_hash=?").bind(Date.now() + SESSION_TTL, hash).run();
-    setCookie(c, COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: SESSION_TTL / 1000 });
+    setCookie(c, cookie(c), token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: SESSION_TTL / 1000 });
   }
+  // كل تعديل يكتب في القاعدة. إيقاف الإرسال وأمور الحساب لا يمنعها الحد أبداً.
+  if (c.req.method !== "GET" && !/^\/api\/auth\/|\/(pause|cancel)$/.test(c.req.path)) await spendRequest(c.env, s.tenant_id);
   c.set("auth", { userId: s.user_id, tenantId: s.tenant_id, role: s.role, sessionHash: hash, country: s.country, timezone: s.timezone });
   await next();
 };
@@ -138,7 +157,7 @@ export const publicAuth = new Hono<HonoEnv>()
     // الرد واحد سواء وُجد الحساب أم لا
     c.executionCtx.waitUntil((async () => {
       const u = await c.env.DB.prepare("SELECT id, locale FROM users WHERE email=?").bind(b.email).first<{ id: string; locale: string }>();
-      if (u && !(await fresh(c, u.id, "reset_password", 60 * MINUTE))) await sendMail(c.env, b.email, u.locale, "reset_password", await issueToken(c, u.id, "reset_password", 60 * MINUTE));
+      if (u && !(await fresh(c, u.id, "reset_password", 60 * MINUTE)) && (await mailLeft(c, u.id, "reset"))) await sendMail(c.env, b.email, u.locale, "reset_password", await issueToken(c, u.id, "reset_password", 60 * MINUTE));
     })());
     return c.json({ ok: true });
   })
@@ -155,7 +174,10 @@ export const publicAuth = new Hono<HonoEnv>()
     await limit(c);
     const uid = await consume(c, b.token, "reset_password");
     await c.env.DB.batch([
-      c.env.DB.prepare("UPDATE users SET password_hash=?, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?").bind(hashPassKey(c.env.TOKEN_KEY, b.password), Date.now(), uid),
+      c.env.DB.prepare(// بريد لم يؤكَّد قبل الآن: ربما سجّل به غير صاحبه وفعّل تحققه هو، فلا يبقى ما يقفل الحساب على صاحب البريد
+        `UPDATE users SET password_hash=?, totp_secret=CASE WHEN email_verified_at IS NULL THEN NULL ELSE totp_secret END, recovery=CASE WHEN email_verified_at IS NULL THEN '[]' ELSE recovery END,
+         totp_on=CASE WHEN email_verified_at IS NULL THEN 0 ELSE totp_on END, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?`).bind(hashPassKey(c.env.TOKEN_KEY, b.password), Date.now(), uid),
+      c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=?").bind(uid),
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(uid),
     ]);
     return c.json({ ok: true });
@@ -206,14 +228,14 @@ export const account = new Hono<HonoEnv>()
   })
   .post("/auth/logout", async (c) => {
     await c.env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(c.get("auth").sessionHash).run();
-    deleteCookie(c, COOKIE, { path: "/" });
+    deleteCookie(c, cookie(c), { path: "/", secure: secure(c) });
     return c.json({ ok: true });
   })
   .post("/auth/resend-verification", async (c) => {
     const a = c.get("auth");
     await limit(c, `verify:${a.userId}`);
     const u = await c.env.DB.prepare("SELECT email, locale, email_verified_at FROM users WHERE id=?").bind(a.userId).first<any>();
-    if (!u.email_verified_at && !(await fresh(c, a.userId, "verify_email", 2 * DAY))) await sendMail(c.env, u.email, u.locale, "verify_email", await issueToken(c, a.userId, "verify_email", 2 * DAY));
+    if (!u.email_verified_at && !(await fresh(c, a.userId, "verify_email", 2 * DAY)) && (await mailLeft(c, a.userId, "verify"))) await sendMail(c.env, u.email, u.locale, "verify_email", await issueToken(c, a.userId, "verify_email", 2 * DAY));
     return c.json({ ok: true });
   })
   .patch("/me", async (c) => {
@@ -229,6 +251,7 @@ export const account = new Hono<HonoEnv>()
     const u = await c.env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(a.userId).first<any>();
     if (!verifyPassKey(c.env.TOKEN_KEY, b.current, u.password_hash)) throw new AppError("wrong_password", 400);
     await c.env.DB.batch([
+      c.env.DB.prepare("DELETE FROM auth_tokens WHERE user_id=? AND purpose='reset_password'").bind(a.userId),
       c.env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(hashPassKey(c.env.TOKEN_KEY, b.password), a.userId),
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
     ]);
@@ -240,6 +263,7 @@ export const account = new Hono<HonoEnv>()
     const a = c.get("auth");
     await limit(c, `pw:${a.userId}`);
     const u = await checkPassword(c, (await body(c, z.object({ password: z.string().max(200) }))).password);
+    if (!u.email_verified_at) throw new AppError("email_unverified", 403);
     const secret = newSecret();
     const r = await c.env.DB.prepare("UPDATE users SET totp_secret=? WHERE id=? AND totp_on=0").bind(await encrypt(c.env.TOKEN_KEY, secret, totpContext(u.id)), u.id).run();
     if (!r.meta.changes) throw new AppError("two_factor_on", 409);
@@ -252,7 +276,7 @@ export const account = new Hono<HonoEnv>()
     await secondStep(c, u!, b.code);
     const codes = newRecovery();
     const r = await c.env.DB.batch([
-      c.env.DB.prepare("UPDATE users SET totp_on=1, recovery=? WHERE id=? AND totp_on=0 AND totp_secret=?").bind(JSON.stringify(codes.map(recoveryHash)), a.userId, u!.totp_secret),
+      c.env.DB.prepare("UPDATE users SET totp_on=1, recovery=? WHERE id=? AND totp_on=0 AND totp_secret=? AND email_verified_at IS NOT NULL").bind(JSON.stringify(codes.map(recoveryHash)), a.userId, u!.totp_secret),
       c.env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.userId, a.sessionHash),
     ]);
     if (!r[0]!.meta.changes) throw new AppError("two_factor_on", 409);
@@ -293,6 +317,6 @@ export const account = new Hono<HonoEnv>()
     const u = await c.env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(a.userId).first<any>();
     if (!verifyPassKey(c.env.TOKEN_KEY, b.password, u.password_hash)) throw new AppError("wrong_password", 400);
     await purgeTenant(c.env, a.tenantId);
-    deleteCookie(c, COOKIE, { path: "/" });
+    deleteCookie(c, cookie(c), { path: "/", secure: secure(c) });
     return c.json({ ok: true });
   });

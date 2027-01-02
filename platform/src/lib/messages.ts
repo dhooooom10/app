@@ -42,6 +42,8 @@ const ERR: Record<string, T> = {
   campaign_state: ["تغيّرت حالة الحملة. حدّث الصفحة لترى آخر وضع.", "The campaign's state has changed. Refresh to see the latest."],
   preflight_failed: ["لم تجتز الحملة الفحص. أصلح البنود المعلَّمة ثم أعد المحاولة.", "The campaign didn't pass the check. Fix the marked items and try again."],
   schedule_past: ["موعد الإرسال مضى أو قريب جداً. اختر وقتاً لاحقاً.", "That time is in the past or too close. Pick a later one."],
+  tenant_daily: ["بلغ حسابك حد التعديلات لهذا اليوم. يتجدد عند 3 صباحاً بتوقيت الرياض.", "Your account has reached today's limit for changes. It renews at 3 am Riyadh time."],
+  code_wait: ["رموز خاطئة كثيرة متتالية. انتظر ساعة على الأكثر ثم أعد المحاولة، وأرسلنا تنبيهاً إلى بريدك.", "Too many wrong codes in a row. Wait up to an hour, then try again. We sent an alert to your email."],
   platform_daily: ["بلغت المنصة سعتها لهذا اليوم. تتجدد عند 3 صباحاً بتوقيت الرياض.", "The platform has reached today's capacity. It renews at 3 am Riyadh time."],
   media_off: ["رفع الملفات غير متاح بعد. استخدم رسالة نصية.", "File uploads aren't available yet. Use a text message."],
   plan_contacts: ["بلغت حد جهات الاتصال في باقتك. احذف ما لا تحتاجه أو اختر باقة أكبر.", "You've reached your plan's contact limit. Remove some or choose a larger plan."],

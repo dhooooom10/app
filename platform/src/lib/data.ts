@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { Campaign, Group, Me, NumberUsage, Preflight, Template, WaAccount } from "../../shared/api";
 import { api } from "./api";
 
-export const useMe = () => useQuery<Me>({ queryKey: ["me"], queryFn: () => api("/me"), staleTime: 60_000, retry: false });
+/** من ينتظر تأكيد بريده يعود من تبويب الرسالة، فنسأل فوراً كي لا يبقى التنبيه بعد التأكيد. */
+export const useMe = () => useQuery<Me>({ queryKey: ["me"], queryFn: () => api("/me"), staleTime: 60_000, retry: false, refetchOnWindowFocus: (q) => (q.state.data && !q.state.data.user.emailVerified ? "always" : true) });
 export const useAccounts = () => useQuery<WaAccount[]>({ queryKey: ["accounts"], queryFn: () => api("/whatsapp/accounts") });
 export const useNumberUsage = () => useQuery<NumberUsage[]>({ queryKey: ["accounts", "usage"], queryFn: () => api("/whatsapp/usage"), staleTime: 15_000 });
 export const useGroups = () => useQuery<Group[]>({ queryKey: ["groups"], queryFn: () => api("/groups") });

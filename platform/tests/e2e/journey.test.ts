@@ -33,6 +33,10 @@ test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رس
   await shot("02-register");
   await page.getByRole("button", { name: "إنشاء الحساب" }).click();
   await page.getByText("4 خطوات تفصلك").waitFor();
+  // اللوحة كاملة من أول دخول، بأصفار صريحة لا بأرقام مثال
+  await page.getByText("يبدأ الرسم من أول رسالة ترسلها").waitFor();
+  expect(new Set(await page.locator(".kpis dd .num, .steps-bars dd .num:first-child").allInnerTexts())).toEqual(new Set(["0"]));
+  expect(await page.locator(".chart .col").count()).toBe(0);
   await shot("03-onboarding");
   const token = await until(async () => rig.log().match(/\[mail:verify_email\] \S*token=(\S+)/)?.[1]);
   await page.goto(`${rig.base}/verify?token=${token}`);
@@ -131,7 +135,7 @@ test("الرحلة كاملة: تسجيل ← ربط ← استيراد ← رس
   await expect.poll(() => page.getByLabel("اسم الحملة").inputValue()).toBe("دعوة الافتتاح");
   await page.goto(rig.base);
   await page.getByText("أداء الحملات").waitFor();
-  expect((await page.locator(".kpis dd .num").allInnerTexts()).slice(0, 4)).toEqual(["1", "6", "4", "2"]); // حملة، 6 محاولات: 4 سُلّمت و2 فشلت
+  await expect.poll(async () => (await page.locator(".kpis dd .num").allInnerTexts()).slice(0, 4)).toEqual(["1", "6", "4", "2"]); // حملة، 6 محاولات: 4 سُلّمت و2 فشلت
   await shot("20-dashboard");
   await page.goto(`${rig.base}/campaigns`); await page.locator("tbody tr").first().waitFor(); await shot("21-campaigns");
   await page.goto(`${rig.base}/messages`); await page.locator(".msg-card").first().waitFor(); await shot("22-messages");
@@ -236,7 +240,7 @@ test("ملف Excel من 5,000 صف من المتصفح", async () => {
   await page.getByText("نتيجة الفحص").waitFor();
   expect((await page.locator(".figs dd").allInnerTexts()).slice(0, 2)).toEqual(["4,950", "50"]);
   await page.getByRole("button", { name: /^استيراد/ }).click();
-  await page.getByText("حفظنا").waitFor({ timeout: 40_000 });
+  await page.getByText("جديدة: 4,950").waitFor({ timeout: 40_000 });
   console.log("xlsx 5000 end to end:", Date.now() - t, "ms");
 }, 70_000);
 

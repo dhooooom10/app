@@ -64,7 +64,8 @@ it("ملف الترويسة يصل إلى Meta كما رُفع، عند الاع
 
 it("سعة اليوم تمنع الحملة والاستيراد قبل أن تتوقف القاعدة، ولا تمنع موعداً في يوم آخر", async () => {
   const g = (await importRows(a, phones(20, 500), { group: "عشرون" })).groupId, id = await make(g);
-  const used = (n: number) => rig.sql(`UPDATE imports SET updated_count=${n} WHERE id=(SELECT id FROM imports ORDER BY created_at LIMIT 1)`);
+  // كتابات عملاء آخرين اليوم
+  const used = (n: number) => rig.sql(`INSERT OR REPLACE INTO daily_use VALUES (${Math.floor(Date.now() / 86_400_000)},'w:other',${n * 8})`);
   used(6_215); // يبقى أقل من 20 رسالة
   const pf = (await a.post(`/api/campaigns/${id}/preflight`)).json;
   expect(pf.canLaunch).toBe(false);

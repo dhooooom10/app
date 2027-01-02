@@ -10,21 +10,35 @@ export const dashboard = new Hono<HonoEnv>().get("/", async (c) => {
   const now = Date.now(), off = tzOffset(timezone, now);
   const today = Math.floor((now + off) / DAY);
   const from = (today - days + 1) * DAY - off;
-  const [totals, series, camps, plan, used] = await Promise.all([
+  const [series, fails, camps, people, blocked, plan, used] = await Promise.all([
+    // مرور واحد على رسائل الفترة يكفي الأيام والمراحل وأوقات القراءة: الحد اليومي للقراءة من القاعدة مشترك
+    c.env.DB.prepare(
+      `SELECT CAST((accepted_at+?1)/${DAY} AS INTEGER) d, CAST((read_at+?1)/${DAY / 8} AS INTEGER)%56 slot, COUNT(*) sent, SUM(delivered_at IS NOT NULL OR read_at IS NOT NULL) delivered, SUM(replied_at IS NOT NULL) replied
+       FROM campaign_messages WHERE tenant_id=?2 AND accepted_at>=?3 GROUP BY d, slot`).bind(off, t, from).all<{ d: number; slot: number | null; sent: number; delivered: number; replied: number }>(),
     // الرسائل الفاشلة قد لا تُقبل أصلاً، لذا نحسبها بوقت الفشل
     c.env.DB.prepare(
-      `SELECT SUM(accepted_at>=?1) sent, SUM(accepted_at>=?1 AND (delivered_at IS NOT NULL OR read_at IS NOT NULL)) delivered, SUM(accepted_at>=?1 AND read_at IS NOT NULL) "read",
-         SUM(status='failed' AND failed_at>=?1) failed, SUM(COALESCE(accepted_at>=?1,0) OR (status='failed' AND failed_at>=?1)) attempted, COUNT(DISTINCT CASE WHEN accepted_at>=?1 THEN phone END) recipients
-       FROM campaign_messages WHERE tenant_id=?2 AND (accepted_at>=?1 OR failed_at>=?1)`).bind(from, t).first<any>(),
-    c.env.DB.prepare(
-      `SELECT CAST((accepted_at+?1)/${DAY} AS INTEGER) d, COUNT(*) sent, SUM(delivered_at IS NOT NULL OR read_at IS NOT NULL) delivered, SUM(read_at IS NOT NULL) "read"
-       FROM campaign_messages WHERE tenant_id=?2 AND accepted_at>=?3 GROUP BY d`).bind(off, t, from).all<any>(),
+      `SELECT error_code code, COUNT(*) n, SUM(accepted_at IS NULL OR accepted_at<?2) apart FROM campaign_messages
+       WHERE tenant_id=?1 AND failed_at>=?2 AND status='failed' GROUP BY error_code ORDER BY n DESC`).bind(t, from).all<{ code: number | null; n: number; apart: number }>(),
     c.env.DB.prepare("SELECT COUNT(*) total, SUM(started_at IS NOT NULL) launched, SUM(status IN ('running','scheduled')) active FROM campaigns WHERE tenant_id=? AND status<>'draft'").bind(t).first<any>(),
+    c.env.DB.prepare("SELECT COUNT(*) total, SUM(consent='granted') granted, SUM(consent='none') none FROM contacts WHERE tenant_id=?").bind(t).first<any>(),
+    c.env.DB.prepare("SELECT SUM(c.consent='granted') granted, SUM(c.consent='none') none FROM suppressions s JOIN contacts c ON c.tenant_id=s.tenant_id AND c.phone=s.phone WHERE s.tenant_id=?").bind(t).first<any>(),
     planOf(c.env, t), usage(c.env, t),
   ]);
-  const by = new Map(series.results.map((r) => [r.d, r]));
+  const by = new Map<number, { sent: number; delivered: number; read: number }>(), sum = { sent: 0, delivered: 0, read: 0, replied: 0 };
+  // 7 أيام × 8 فترات، واليوم الأول الأحد
+  const reads = Array.from({ length: 7 }, () => Array<number>(8).fill(0));
+  for (const r of series.results) {
+    const read = r.slot === null ? 0 : r.sent, x = by.get(r.d) ?? { sent: 0, delivered: 0, read: 0 };
+    x.sent += r.sent; x.delivered += r.delivered; x.read += read; by.set(r.d, x);
+    sum.sent += r.sent; sum.delivered += r.delivered; sum.read += read; sum.replied += r.replied;
+    // بداية العدّ 1 يناير 1970 كانت خميساً
+    if (r.slot !== null) reads[(Math.floor(r.slot / 8) + 4) % 7]![r.slot % 8]! += read;
+  }
+  const failed = fails.results.reduce((n, r) => n + r.n, 0), apart = fails.results.reduce((n, r) => n + r.apart, 0);
+  const ready = (people.granted ?? 0) - (blocked.granted ?? 0), none = (people.none ?? 0) - (blocked.none ?? 0);
   return c.json({
-    days, attempted: totals.attempted ?? 0, sent: totals.sent ?? 0, delivered: totals.delivered ?? 0, read: totals.read ?? 0, failed: totals.failed ?? 0, recipients: totals.recipients ?? 0,
+    days, ...sum, failed, attempted: sum.sent + apart, errors: fails.results.slice(0, 3).map(({ code, n }) => ({ code, n })), reads,
+    audience: { ready, none, blocked: people.total - ready - none },
     campaigns: camps.total, launched: camps.launched ?? 0, active: camps.active ?? 0, plan, used,
     series: Array.from({ length: days }, (_, i) => {
       const d = today - days + 1 + i, r = by.get(d);

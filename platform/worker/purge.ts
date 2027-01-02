@@ -33,6 +33,7 @@ export async function retention(env: AppEnv, now = Date.now()) {
     env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM auth_tokens WHERE expires_at<?").bind(now),
     env.DB.prepare("DELETE FROM invites WHERE expires_at<?").bind(now),
+    env.DB.prepare("DELETE FROM daily_use WHERE day<?").bind(Math.floor(now / DAY)),
     env.DB.prepare("DELETE FROM integration_logs WHERE created_at<?").bind(now - 90 * DAY),
     env.DB.prepare("DELETE FROM audit_logs WHERE created_at<?").bind(now - 730 * DAY),
     // حملة متوقفة منذ عام لن تُستكمل: تُلغى، فتدخل بيانات مستلميها في مهلة الحذف

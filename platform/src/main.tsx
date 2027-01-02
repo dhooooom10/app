@@ -9,6 +9,7 @@ import { useMe } from "./lib/data";
 import { I18nProvider } from "./lib/i18n";
 import { Auth } from "./pages/auth";
 import { LoadError, Skeleton, ToastProvider } from "./ui/kit";
+import { usePointerLight } from "./ui/pointer";
 
 // الصفحة التسويقية لا يحمّلها من سجّل دخوله
 const Landing = lazy(() => import("./pages/landing"));
@@ -22,6 +23,7 @@ const qc: QueryClient = new QueryClient({
 
 function App() {
   const me = useMe(), at = useLocation();
+  usePointerLight();
   if (["/reset", "/verify", "/join"].includes(at.pathname)) return <Auth />;
   if (["/privacy", "/terms", "/data-deletion"].includes(at.pathname)) return <Suspense fallback={null}><Legal /></Suspense>;
   if (me.isPending) return <main className="main"><Skeleton h={400} /></main>;

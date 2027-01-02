@@ -56,7 +56,9 @@ export async function quote(env: AppEnv, tenantId: string, planId: string, perio
       const monthly = (p: any) => p.price_month ?? (p.price_year ? p.price_year / 12 : null);
       const cur = monthly(await env.DB.prepare("SELECT price_month, price_year FROM plans WHERE id=?").bind(current.plan_id).first<any>());
       kind = state === "active" && cur !== null && monthly(prow) > cur ? "upgrade" : "change";
-      if (kind === "upgrade") credit = unusedCredit({ amount: current.amount, startsAt: current.starts_at, endsAt: current.ends_at }, now);
+      // ما استُرد لا يُحتسب رصيداً مرة أخرى
+      const back = kind === "upgrade" ? (await env.DB.prepare("SELECT refunded FROM orders WHERE id=?").bind(current.order_id).first<{ refunded: number }>())?.refunded ?? 0 : 0;
+      if (kind === "upgrade") credit = unusedCredit({ amount: Math.max(0, current.amount - back), startsAt: current.starts_at, endsAt: current.ends_at }, now);
     }
   }
   let k: any = null, discount = 0;
@@ -97,6 +99,8 @@ export async function checkout(env: AppEnv, a: { tenantId: string; userId: strin
       if (e.ambiguous) throw new AppError("payment_gateway", 502);
       // رفض الإلغاء قد يعني أنها دُفعت في هذه اللحظة
       if ((await settle(env, open.id)).paid) throw new AppError("already_paid", 409);
+      // وما دامت مفتوحة في البوابة يمكن أن تُدفع، فلا نحرر قسيمتها ولا نفتح غيرها
+      if ((await provider.fetch(env, open.provider_ref)).status === "open") throw new AppError("payment_gateway", 502);
     });
     else if (open.created_at > Date.now() - MINUTE) throw new AppError("checkout_busy", 409);
     await close(env, open.id, "cancelled");

@@ -21,6 +21,14 @@ export async function body<T extends z.ZodType>(c: Context<HonoEnv>, schema: T):
   return r.data;
 }
 
+/** مفتاح حد الزائر. في IPv6 نأخذ الشبكة /64 لأن المشترك الواحد يملكها كلها، بعد بسط «::» حتى لا تدخل بقية العنوان في المفتاح. */
+export function ipKey(ip: string) {
+  if (!ip.includes(":")) return ip;
+  const [a, b] = ip.split("::"), head = a ? a.split(":") : [], tail = b ? b.split(":") : [];
+  const all = b === undefined ? head : [...head, ...Array<string>(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail];
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "").toLowerCase()).join(":");
+}
+
 const LEVEL: Record<Role, number> = { viewer: 0, operator: 1, admin: 2, owner: 3 };
 export function need(c: Context<HonoEnv>, role: Role) {
   const auth = c.get("auth");
@@ -29,7 +37,7 @@ export function need(c: Context<HonoEnv>, role: Role) {
 }
 
 /** سقف لعدد الصفوف التي يحفظها العميل الواحد، فلا يستهلك حساب واحد سعة قاعدة البيانات المشتركة. */
-export async function room(env: AppEnv, tenantId: string, table: "campaigns" | "templates" | "groups" | "imports", max: number) {
+export async function room(env: AppEnv, tenantId: string, table: "campaigns" | "templates" | "groups" | "imports" | "suppressions", max: number) {
   const where = table === "campaigns" ? " AND status='draft'" : table === "templates" ? " AND status='DRAFT'" : "";
   const r = await env.DB.prepare(`SELECT COUNT(*) n FROM (SELECT 1 FROM ${table} WHERE tenant_id=?${where} LIMIT ?)`).bind(tenantId, max).first<{ n: number }>();
   if (r!.n >= max) throw new AppError("too_many", 409, { max });

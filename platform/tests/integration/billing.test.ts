@@ -97,6 +97,21 @@ describe("الدفع", () => {
     const s = await until(async () => { const x = await billing(b); return x.current.planId === "growth" && x; });
     expect(s.history.map((h: any) => h.status)).toEqual(["active", "replaced"]);
   });
+  it("لا يُحسب رصيد الترقية مما استُرد", async () => {
+    const x = await rig.signup("ترقية بعد استرداد"); let r: any = await checkout(x, "starter"); await rig.pay.pay(r.ref);
+    await until(async () => (await me(x)).plan.state === "active");
+    expect((await owner.post(`/api/admin/orders/${r.json.orderId}/refund`, { amount: 2900, reason: "طلب العميل" })).status).toBe(200);
+    const credit = (await x.post("/api/billing/quote", { planId: "growth", period: "month" })).json.credit;
+    expect(credit).toBeGreaterThan(1980); expect(credit).toBeLessThanOrEqual(2000);
+  });
+  it("طلب لم تُلغه البوابة يبقى معلّقاً ولا يُفتح غيره", async () => {
+    const x = await rig.signup("إلغاء متعثر"), r: any = await checkout(x, "starter");
+    rig.pay.state.cancelBreak = true;
+    expect((await checkout(x, "growth")).json.error.code).toBe("payment_gateway");
+    expect(rig.sql(`SELECT status s FROM orders WHERE id='${r.json.orderId}'`)[0].s).toBe("pending");
+    rig.pay.state.cancelBreak = false;
+    expect((await checkout(x, "growth")).status).toBe(200);
+  });
   it("refuses to activate when the paid amount differs, and tells the owner", async () => {
     const c = await rig.signup("شركة ج");
     const r: any = await checkout(c, "starter");

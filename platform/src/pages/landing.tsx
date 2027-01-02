@@ -11,6 +11,7 @@ import { LegalLinks } from "./legal";
 import { BRAND, brandName } from "../../shared/brand";
 import { Logo, Mark } from "../ui/logo";
 import { Bubble } from "../ui/preview";
+import { Ticks, Tilt } from "../ui/pointer";
 import { Track } from "../ui/track";
 import { limitRows } from "./billing";
 import "../landing.css";
@@ -70,12 +71,12 @@ export default function Landing() {
     <header className="land-top"><Link to="/" className="brand"><Logo size={32} /></Link><nav aria-label={L("أقسام الصفحة", "Page sections")}>{nav.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
       <div className="row nowrap"><button type="button" className="icon-btn" aria-label={i.locale === "ar" ? "English" : "العربية"} onClick={() => i.setLocale(i.locale === "ar" ? "en" : "ar")}><Languages size={20} /></button><Link className="btn btn-quiet" to="/login">{L("دخول", "Sign in")}</Link><Link className="btn btn-primary not-sm" to="/register">{L("ابدأ الآن", "Start now")}</Link></div></header>
     <main>
-      <section className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L(`${BRAND.ar} منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.`, `${BRAND.en} sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.`)}</p>
-        <div className="row">{start}<a className="btn btn-quiet btn-lg" href="#how">{L("شاهد طريقة العمل", "See how it works")}</a></div>{free && <p className="small muted">{L("تبدأ مجاناً، دون بطاقة بنكية.", "Start free, no card needed.")}</p>}</div><Scene /></section>
+      <section className="hero-field"><Ticks /><div className="hero"><div className="hero-copy"><h1>{L("أرسل رسائلك إلى جمهورك… وأدر حملاتك بذكاء", "Reach your audience, and run your campaigns smartly")}</h1><p>{L(`${BRAND.ar} منصة لإرسال حملات واتساب من رقمك الرسمي: ترفع قائمتك، تكتب رسالتك، وتتابع وصولها رسالة برسالة.`, `${BRAND.en} sends WhatsApp campaigns from your own official number: upload your list, write your message, and follow every delivery.`)}</p>
+        <div className="row">{start}<a className="btn btn-quiet btn-lg" href="#how">{L("شاهد طريقة العمل", "See how it works")}</a></div>{free && <p className="small muted">{L("تبدأ مجاناً، دون بطاقة بنكية.", "Start free, no card needed.")}</p>}</div><Tilt><Scene /></Tilt></div></section>
 
       <section id="how" className="wrap"><h2>{L("من ملف Excel إلى رسالة مقروءة", "From a spreadsheet to a read message")}</h2><ol className="how">{how.map(([t, s], k) => <li key={t}><span className="num" aria-hidden>{i.n(k + 1)}</span><h3>{t}</h3><p>{s}</p></li>)}</ol></section>
 
-      <section id="features" className="wrap feats">{feats.map(([t, s, v]) => <div key={t} className="feat"><div><h2>{t}</h2><p>{s}</p></div><div className="feat-v">{v}</div></div>)}
+      <section id="features" className="wrap feats">{feats.map(([t, s, v]) => <div key={t} className="feat"><div><h2>{t}</h2><p>{s}</p></div><div className="feat-v lit">{v}</div></div>)}
         <ul className="more">{more.map((t) => <li key={t}><Check size={18} color="var(--brand)" aria-hidden />{t}</li>)}</ul></section>
 
       <section className="band"><div className="wrap"><Mark size={64} dark /><div><h2>{L("رسمي من أول رسالة", "Official from the first message")}</h2><p>{L("نعمل على WhatsApp Business Platform من Meta وحدها. لا أتمتة لواتساب ويب، ولا تجاوز لحدود الإرسال، ولا رسائل لمن لم يوافق. هكذا يبقى رقمك سليماً وتبقى ثقة جمهورك.", "We run only on Meta's WhatsApp Business Platform. No WhatsApp Web automation, no bypassing limits, no messages without consent. That keeps your number healthy and your audience's trust intact.")}</p></div></div></section>

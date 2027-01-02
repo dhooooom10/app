@@ -4,10 +4,12 @@ import { useI18n } from "../lib/i18n";
 
 export const TONE = { sent: "var(--s-sent)", delivered: "var(--s-delivered)", read: "var(--s-read)", failed: "var(--s-failed)" };
 
-/** رقم ينتقل بسلاسة إلى قيمته الجديدة أثناء الإرسال. */
-export function Num({ value }: { value: number }) {
+let introduced = false;
+/** رقم ينتقل بسلاسة إلى قيمته الجديدة أثناء الإرسال. intro: يعدّ من الصفر مرة واحدة بعد فتح المنصة. */
+export function Num({ value, intro }: { value: number; intro?: boolean }) {
   const { n } = useI18n();
-  const [v, set] = useState(value), from = useRef(value);
+  const [start] = useState(() => (intro && !introduced && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : value)), [v, set] = useState(start), from = useRef(start);
+  useEffect(() => { if (!intro) return; const t = setTimeout(() => { introduced = true; }, 1000); return () => clearTimeout(t); }, [intro]);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { set(value); return; }
     const c = animate(from.current, value, { duration: 0.6, ease: "easeOut", onUpdate: (x) => { from.current = x; set(Math.round(x)); } });

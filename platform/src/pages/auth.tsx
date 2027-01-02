@@ -9,6 +9,7 @@ import { passKey } from "../lib/password";
 import { Button, Note, SelectField, TextField } from "../ui/kit";
 import { brandName } from "../../shared/brand";
 import { Logo } from "../ui/logo";
+import { Ticks } from "../ui/pointer";
 import { Bubble } from "../ui/preview";
 
 export function Auth() {
@@ -47,7 +48,7 @@ export function Auth() {
   };
   const pw = <TextField label={i.L("كلمة المرور", "Password")} name="password" type="password" required minLength={mode === "login" ? 1 : 10} autoComplete={mode === "login" ? "current-password" : "new-password"} hint={mode === "login" ? undefined : i.L("10 أحرف على الأقل", "At least 10 characters")} />;
   return <div className="auth">
-    <section className="auth-side"><div className="row between"><Link className="brand" to="/" style={{ padding: 0, color: "#fff" }}><Logo size={34} dark /></Link>
+    <section className="auth-side"><Ticks dark /><div className="row between"><Link className="brand" to="/" style={{ padding: 0, color: "#fff" }}><Logo size={34} dark /></Link>
       <button type="button" className="btn btn-sm" style={{ color: "inherit", background: "#ffffff14", border: 0 }} lang={i.locale === "ar" ? "en" : "ar"} onClick={() => i.setLocale(i.locale === "ar" ? "en" : "ar")}>{i.locale === "ar" ? "English" : "العربية"}</button></div>
       <h2>{i.L("رسائلك… تصل بذكاء", "Your messages, delivered smartly")}</h2>
       <div className="demo"><Bubble d={{ headerType: "NONE", headerText: "", body: i.L("مرحباً {{name}}،\nيسعدنا دعوتك إلى *{{event}}* مساء {{date}}. ننتظر حضورك.", "Hello {{name}},\nYou're invited to *{{event}}* on {{date}}. We hope to see you."), footer: "", language: i.locale, buttons: [{ type: "QUICK_REPLY", text: i.L("سأحضر", "I'll be there") }, { type: "QUICK_REPLY", text: i.L("إيقاف الرسائل", "Stop messages") }], values: { name: i.L("نورة", "Noura"), event: i.L("افتتاح فرعنا الجديد", "our new branch opening"), date: i.L("الأحد", "Sunday") } }} /></div>

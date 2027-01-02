@@ -6,11 +6,11 @@ const nice = (m: number) => { if (m <= 4) return 4; const p = 10 ** Math.floor(M
 
 interface BarItem { key: string; value: number; tick: string; tip: ReactNode; row: ReactNode[] }
 /** أعمدة عبر الزمن. في العربية يبدأ الزمن من اليمين ومحور القيم على اليمين. */
-function Bars({ data, label, format, head }: { data: BarItem[]; label: string; format: (v: number) => string; head: string[] }) {
+function Bars({ data, label, format, head, empty }: { empty?: string; data: BarItem[]; label: string; format: (v: number) => string; head: string[] }) {
   const i = useI18n(), rtl = i.dir === "rtl";
   const ref = useRef<HTMLDivElement>(null), [w, setW] = useState(640), [hot, setHot] = useState<number | null>(null);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(e!.contentRect.width)); o.observe(ref.current!); return () => o.disconnect(); }, []);
-  const max = nice(Math.max(...data.map((d) => d.value)));
+  const none = !!empty && data.every((d) => !d.value), max = nice(Math.max(...data.map((d) => d.value)));
   const axis = 52, inner = w - axis, step = inner / data.length, bw = Math.max(2, Math.min(24, step - 2));
   const cx = (k: number) => { const x = axis + step * (k + 0.5); return rtl ? w - x : x; };
   const y = (v: number) => H - (v / max) * (H - 8);
@@ -20,18 +20,20 @@ function Bars({ data, label, format, head }: { data: BarItem[]; label: string; f
     <div className="chart" ref={ref} onPointerLeave={() => setHot(null)} onPointerMove={(e) => { const r = ref.current!.getBoundingClientRect(); const x = rtl ? r.right - e.clientX : e.clientX - r.left; const k = Math.floor((x - axis) / step); setHot(k >= 0 && k < data.length ? k : null); }}>
       <svg height={H + PAD} viewBox={`0 0 ${w} ${H + PAD}`} role="img" aria-label={label}>
         {(max % 2 ? [0, 1] : [0, 0.5, 1]).map((f) => <g key={f}><line x1={rtl ? 0 : axis} x2={rtl ? w - axis : w} y1={y(max * f)} y2={y(max * f)} stroke="var(--line)" /><text x={rtl ? w : 0} y={y(max * f) + 4} textAnchor="start" direction={rtl ? "rtl" : "ltr"}>{format(max * f)}</text></g>)}
-        {data.map((d, k) => { const top = y(d.value), h = H - top, r = Math.min(4, h, bw / 2), x = cx(k) - bw / 2; return d.value > 0 && <path key={d.key} fill="var(--brand)" opacity={hot === null || hot === k ? 1 : 0.4} d={`M${x} ${H}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${H}Z`} />; })}
+        {p && <rect className="band-x" x={0} y={0} width={step} height={H} style={{ transform: `translateX(${cx(hot!) - step / 2}px)` }} />}
+        {data.map((d, k) => { const top = y(d.value), h = H - top, r = Math.min(4, h, bw / 2), x = cx(k) - bw / 2; return d.value > 0 && <path key={d.key} className="col" style={{ animationDelay: `${Math.round((k / data.length) * 260)}ms` }} fill="var(--brand)" opacity={hot === null || hot === k ? 1 : 0.4} d={`M${x} ${H}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${H}Z`} />; })}
         {data.map((d, k) => k % every === 0 && <text key={d.key} x={cx(k)} y={H + 18} textAnchor="middle">{d.tick}</text>)}
       </svg>
-      {p && <div className="tip" style={{ left: Math.min(Math.max(cx(hot!), 80), w - 80), transform: "translateX(-50%)" }}>{p.tip}</div>}
+      {none && <p className="chart-empty">{empty}</p>}
+      {p && !none && <div className="tip" style={{ transform: `translateX(calc(${Math.min(Math.max(cx(hot!), 110), w - 110)}px - 50%))` }}>{p.tip}</div>}
     </div>
-    <details className="small" style={{ marginTop: ".5rem" }}><summary className="muted">{i.L("عرض الأرقام في جدول", "Show as table")}</summary><div className="table-wrap" style={{ marginTop: ".5rem", maxHeight: 260 }}><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{data.filter((d) => d.value).map((d) => <tr key={d.key}>{d.row.map((r, k) => <td key={k}>{r}</td>)}</tr>)}</tbody></table></div></details>
+    {!none && <details className="small" style={{ marginTop: ".5rem" }}><summary className="muted">{i.L("عرض الأرقام في جدول", "Show as table")}</summary><div className="table-wrap" style={{ marginTop: ".5rem", maxHeight: 260 }}><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{data.filter((d) => d.value).map((d) => <tr key={d.key}>{d.row.map((r, k) => <td key={k}>{r}</td>)}</tr>)}</tbody></table></div></details>}
   </figure>;
 }
 
-export function ActivityChart({ data }: { data: { date: string; sent: number; delivered: number; read: number }[] }) {
+export function ActivityChart({ data, empty }: { empty?: string; data: { date: string; sent: number; delivered: number; read: number }[] }) {
   const i = useI18n();
-  return <Bars label={i.L("الرسائل المرسلة يومياً", "Messages sent per day")} format={i.n} head={[i.L("اليوم", "Day"), i.L("مرسلة", "Sent"), i.L("تم التسليم", "Delivered"), i.L("مقروءة", "Read")]} data={data.map((d) => ({
+  return <Bars empty={empty} label={i.L("الرسائل المرسلة يومياً", "Messages sent per day")} format={i.n} head={[i.L("اليوم", "Day"), i.L("مرسلة", "Sent"), i.L("تم التسليم", "Delivered"), i.L("مقروءة", "Read")]} data={data.map((d) => ({
     key: d.date, value: d.sent, tick: i.day(d.date), row: [i.day(d.date), i.n(d.sent), i.n(d.delivered), i.n(d.read)],
     tip: <><strong>{i.day(d.date, { weekday: "short", day: "numeric", month: "long" })}</strong><br />{i.L("مرسلة", "Sent")} {i.n(d.sent)}، {i.L("تم تسليم", "delivered")} {i.n(d.delivered)}، {i.L("مقروءة", "read")} {i.n(d.read)}</> }))} />;
 }

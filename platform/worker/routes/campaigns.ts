@@ -7,7 +7,7 @@ import type { AppEnv, HonoEnv } from "../env";
 import { monthStart, planOf } from "../lib/plan";
 import { toCampaign, toTemplate } from "../lib/rows";
 import { AppError, audit, body, DAY, id, logIntegration, MINUTE, need, notFound, room } from "../lib/util";
-import { dailyRoom, limitUsage } from "../lib/capacity";
+import { dailyRoom, limitUsage, spendResumed } from "../lib/capacity";
 import { MetaError } from "../meta/client";
 import { estimate } from "../meta/costs";
 import { tzOffset } from "../../shared/time";
@@ -215,11 +215,12 @@ export async function start(env: AppEnv, tenantId: string, cam: Campaign, from: 
         AND ${SPENT}+?<=? AND (is_test=1 OR ? IS NULL OR (SELECT COUNT(*) FROM campaigns x WHERE x.tenant_id=? AND x.is_test=0 AND x.started_at>=?)<?)`)
       .bind(run, now, now, JSON.stringify(pf), now, cam.id, tenantId, from, cam.scheduledAt, tenantId, monthStart(now), tenantId, pf.eligible, limits.messages_per_month,
         limits.campaigns_per_month, tenantId, monthStart(now), limits.campaigns_per_month),
+    // الحد: جهة أُضيفت بعد الفحص لا تدخل، فلا تُتجاوز الباقة ولا سعة اليوم
     env.DB.prepare(
       `INSERT OR IGNORE INTO campaign_messages (id,tenant_id,campaign_id,account_id,contact_id,phone,name,params)
        SELECT lower(hex(randomblob(16))), c.tenant_id, k.id, n.account_id, c.id, c.phone, c.name, json_object(${parts.join(",")})
        FROM contacts c, campaigns k JOIN wa_numbers n ON n.id=k.number_id
-       WHERE k.id=? AND k.tenant_id=? AND k.status='running' AND k.reason=? AND ${w.sql} AND ${ELIGIBLE}`).bind(...pargs, cam.id, tenantId, run, ...w.args),
+       WHERE k.id=? AND k.tenant_id=? AND k.status='running' AND k.reason=? AND ${w.sql} AND ${ELIGIBLE} LIMIT ?`).bind(...pargs, cam.id, tenantId, run, ...w.args, pf.eligible),
     env.DB.prepare("UPDATE campaigns SET reason=NULL, total=(SELECT COUNT(*) FROM campaign_messages WHERE campaign_id=?1) WHERE id=?1 AND reason=?2").bind(cam.id, run),
   ]);
   if (!res[0]!.meta.changes) {
@@ -389,6 +390,7 @@ export const campaigns = new Hono<HonoEnv>()
     const cam = await get(c.env, a.tenantId, c.req.param("id"));
     if (!cam.numberId) throw notFound();
     await refreshNumber(c.env, cam.numberId, a.tenantId);
+    await spendResumed(c.env, cam.id, cam.startedAt);
     await transition(c.env, a.tenantId, cam.id, `status='running', reason=NULL, resumed_at=${Date.now()}`, "paused");
     await kick(c.env, cam.numberId);
     await audit(c, "campaign.resumed", cam.id);

@@ -58,6 +58,7 @@ export function startMoyasar({ port = 4020, webhookUrl, key, secret, autoWebhook
     if (g) {
       const i = invoices.get(g[1]);
       if (!i) return send({ type: "record_not_found", message: "not found", errors: null }, 404);
+      if (g[2] && state.cancelBreak) return send({ type: "rate_limit_error", message: "slow down" }, 429);
       if (g[2]) { if (i.status !== "initiated") return send({ type: "invalid_request_error", message: "cannot cancel" }, 400); i.status = "canceled"; }
       return send(i);
     }

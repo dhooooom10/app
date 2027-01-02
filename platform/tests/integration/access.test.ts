@@ -3,10 +3,11 @@ import { matchStep, totpAt } from "../../worker/lib/totp";
 import { boot, until, type Client, type Rig } from "./harness";
 
 const PW = "correct horse battery", INVITED = "pilot@example.test";
-let rig: Rig, c: Client;
+let rig: Rig, c: Client, seen = 0;
 const verified = async (email: string) => {
   const x = rig.client();
   const r = await x.post("/api/auth/register", { name: "عميل", org: "جهة", email, password: PW, kind: "company", locale: "ar" });
+  if (r.status === 201) { const token = await until(async () => [...rig.log().matchAll(/\[mail:verify_email\] \S*token=(\S+)/g)][seen]?.[1]); seen++; expect((await x.post("/api/auth/verify", { token })).status).toBe(200); }
   return { x: Object.assign(x, { email }), r };
 };
 beforeAll(async () => { rig = await boot(8812, { invited: `someone@example.test, ${INVITED}` }); }, 90_000);

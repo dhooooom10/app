@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { Browser } from "playwright";
 import { totpAt } from "../../worker/lib/totp";
-import { boot, type Rig } from "../integration/harness";
+import { boot, until, type Rig } from "../integration/harness";
 import { launch, shots } from "./browser";
 
 let rig: Rig, browser: Browser;
@@ -21,6 +21,13 @@ test("مدعو يسجل، ويفعّل التحقق بخطوتين، ثم يدخ
   await page.getByLabel("البريد الإلكتروني").fill("pilot@example.test");
   await page.getByRole("button", { name: "إنشاء الحساب" }).click();
   await page.getByText("خطوات تفصلك").waitFor();
+  // لا يُفعّل قبل تأكيد البريد
+  await page.goto(`${rig.base}/settings`);
+  await page.getByRole("button", { name: "تفعيل", exact: true }).click();
+  await page.getByRole("dialog").getByLabel("كلمة المرور").fill("correct horse battery"); await page.getByRole("dialog").getByRole("button", { name: "متابعة" }).click();
+  await page.getByText("أكّد بريدك").last().waitFor(); await shot("2-unverified");
+  await page.goto(`${rig.base}/verify?token=${await until(async () => rig.log().match(/\[mail:verify_email\] \S*token=(\S+)/)?.[1])}`);
+  await until(async () => rig.sql("SELECT email_verified_at v FROM users")[0].v);
   await page.goto(`${rig.base}/settings`);
   await page.getByRole("button", { name: "تفعيل", exact: true }).click();
   const dlg = page.getByRole("dialog");

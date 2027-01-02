@@ -4,7 +4,7 @@ import type { Contact, Group } from "../../shared/api";
 import { normalizePhone } from "../../shared/phone";
 import { normalizeText } from "../../shared/text";
 import type { AppEnv, HonoEnv } from "../env";
-import { dailyRoom, onFree } from "../lib/capacity";
+import { contactsLeft, COST, dailyRoom, onFree, spend } from "../lib/capacity";
 import { planOf, usage } from "../lib/plan";
 import { AppError, audit, body, DAY, id, need, notFound, room } from "../lib/util";
 
@@ -24,6 +24,7 @@ async function upsert(env: AppEnv, tenantId: string, rows: Row[], consent: { sou
   // نص البحث من البيانات بعد الدمج: القيمة الفارغة في الملف لا تمحو المحفوظ، فلا تمحوه من البحث أيضاً
   const json = JSON.stringify(rows.map((r) => { const o = before.get(r.phone); return { ...r, id: id(), s: searchText({ ...r, name: r.name || o?.name || "", email: r.email || o?.email || "", org: r.org || o?.org || "" }) }; }));
   const created = rows.length - before.size;
+  await spend(env, tenantId, created * COST.created + before.size * COST.updated);
   const { limits } = await planOf(env, tenantId);
   // حد الباقة شرط في العبارة نفسها أدناه: لا يُحفظ شيء من الدفعة إن تجاوزته
   const g = consent ? "granted" : "none";
@@ -50,10 +51,11 @@ async function upsert(env: AppEnv, tenantId: string, rows: Row[], consent: { sou
   return { created, updated: before.size };
 }
 
-/** سعة المنصة كلها لليوم على الخطة المجانية. */
-async function today(env: AppEnv, n: number) {
-  const { contacts } = await dailyRoom(env);
+/** سعة المنصة كلها لليوم على الخطة المجانية، ونصيب هذا العميل منها. */
+async function today(env: AppEnv, tenantId: string, n: number) {
+  const [{ contacts }, own] = await Promise.all([dailyRoom(env), contactsLeft(env, tenantId)]);
   if (n > contacts) throw new AppError("platform_daily", 503, { max: contacts });
+  if (n > own) throw new AppError("tenant_daily", 429, { max: own });
 }
 
 async function ownGroup(env: AppEnv, tenantId: string, gid: string) {
@@ -109,6 +111,7 @@ export const contacts = new Hono<HonoEnv>()
     const b = await body(c, z.object({ ...person, consent: consentIn.nullable(), groupIds: z.array(str(64)).max(100) }));
     const cur = await c.env.DB.prepare("SELECT phone, consent, consent_source, consent_at FROM contacts WHERE id=? AND tenant_id=?").bind(c.req.param("id"), a.tenantId).first<any>();
     if (!cur) throw notFound();
+    await spend(c.env, a.tenantId, b.groupIds.length * COST.member);
     const state = b.consent ? "granted" : cur.consent === "granted" ? "revoked" : cur.consent;
     await c.env.DB.batch([
       c.env.DB.prepare("UPDATE contacts SET name=?,email=?,org=?,fields=?,search=?,consent=?,consent_source=?,consent_at=?,updated_at=? WHERE id=? AND tenant_id=?")
@@ -127,6 +130,7 @@ export const contacts = new Hono<HonoEnv>()
     const a = need(c, "operator");
     const { ids } = await body(c, z.object({ ids: z.array(str(64)).min(1).max(1000) }));
     const list = JSON.stringify(ids);
+    await spend(c.env, a.tenantId, ids.length * COST.removed);
     // حذف الجهة يمحو هويتها من سجلات الحملات أيضاً؛ وتبقى في قائمة المنع إن كانت فيها.
     await c.env.DB.batch([
       c.env.DB.prepare(
@@ -141,6 +145,7 @@ export const contacts = new Hono<HonoEnv>()
     const a = need(c, "operator");
     const b = await body(c, z.object({ ids: z.array(str(64)).min(1).max(1000), groupId: str(64), action: z.enum(["add", "remove"]) }));
     await ownGroup(c.env, a.tenantId, b.groupId);
+    await spend(c.env, a.tenantId, b.ids.length * COST.member);
     await (b.action === "add"
       ? c.env.DB.prepare("INSERT OR IGNORE INTO group_members SELECT tenant_id, ?, id FROM contacts WHERE tenant_id=? AND id IN (SELECT value FROM json_each(?))")
       : c.env.DB.prepare("DELETE FROM group_members WHERE group_id=? AND tenant_id=? AND contact_id IN (SELECT value FROM json_each(?))")
@@ -194,6 +199,7 @@ export const suppressions = new Hono<HonoEnv>()
     const b = await body(c, z.object({ phone: str(40) }));
     const phone = normalizePhone(b.phone, a.country);
     if (!phone) throw new AppError("phone_invalid", 422);
+    await room(c.env, a.tenantId, "suppressions", 100_000);
     await c.env.DB.prepare("INSERT OR IGNORE INTO suppressions VALUES (?,?,'manual',?)").bind(a.tenantId, phone, Date.now()).run();
     await audit(c, "suppression.added");
     return c.json({ ok: true }, 201);
@@ -211,7 +217,7 @@ export const imports = new Hono<HonoEnv>()
   /** قبل حفظ أي صف: كم رقماً من هذه جديد؟ وكم يتسع له الحساب؟ */
   .post("/check", async (c) => {
     const a = need(c, "operator"), { phones, total } = await body(c, z.object({ phones: z.array(str(20)).max(10_000), total: z.number().int().min(0).default(0) }));
-    await today(c.env, Math.max(total, phones.length));
+    await today(c.env, a.tenantId, Math.max(total, phones.length));
     const [known, { limits }, used] = await Promise.all([
       c.env.DB.prepare("SELECT COUNT(*) n FROM contacts WHERE tenant_id=? AND phone IN (SELECT value FROM json_each(?))").bind(a.tenantId, JSON.stringify(phones)).first<{ n: number }>(), planOf(c.env, a.tenantId), usage(c.env, a.tenantId)]);
     return c.json({ fresh: phones.length - known!.n, room: Math.max(0, limits.contacts - used.contacts) });
@@ -240,7 +246,6 @@ export const imports = new Hono<HonoEnv>()
     const imp = await c.env.DB.prepare("SELECT * FROM imports WHERE id=? AND tenant_id=?").bind(c.req.param("id"), a.tenantId).first<any>();
     if (!imp) throw notFound();
     const { rows } = await body(c, z.object({ rows: z.array(z.object({ phone: str(60), ...person })).min(1).max(500) }));
-    await today(c.env, rows.length);
     const unique = new Map<string, Row>();
     let invalid = 0;
     for (const r of rows) {
